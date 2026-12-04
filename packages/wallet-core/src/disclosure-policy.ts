@@ -29,7 +29,7 @@ import type { EpochMillis } from "@tamga-network/core/time";
 import { anchoredChainCerts, certMatchesRootOfTrust, certSubjectMatches } from "@tamga-network/trust/core";
 import type { IssuerMetadata } from "./oid4vci.js";
 import type { Match, VpRequest } from "./oid4vp.js";
-import { relevantRegistrationCerts, type RelevantRegistrationCert } from "./wrprc.js";
+import { relevantRegistrationCerts, type OnBehalfRecord, type RelevantRegistrationCert } from "./wrprc.js";
 import { anchorOpts, chainAnchored, type TrustAnchor } from "./anchors.js";
 
 export type { EmbeddedDisclosurePolicy, DisclosurePolicyType } from "@tamga-network/core/disclosure-policy";
@@ -117,6 +117,12 @@ export interface DisclosurePolicyContext {
    * isteğe bağı için; güven kökü kuralında erişim zinciri yine yalnız `trustAnchors` ile sayılır).
    */
   registeredFingerprints?: string[];
+  /**
+   * İstek bir doğrulayıcı ADINA mı yapıldı (ADR-0017 K7 `tamga_on_behalf_of`; `VpRequest.onBehalfOf`). Aracılı kayıt sertifikası
+   * (`intermediary` taşıyan) yalnız böyle bir istekte aracılanan doğrulayıcıyı temsil eder: aracının kendi isteğine eklenen
+   * herkese açık sertifika aracılanan doğrulayıcıya verilen izni taşımaz.
+   */
+  onBehalfOf?: string;
 }
 
 /**
@@ -159,6 +165,8 @@ export function evaluateDisclosurePolicy(
   });
   if (p.type === "authorized_relying_parties") {
     for (const { payload } of certs) {
+      // aracılı sertifika yalnız aracılanan doğrulayıcı adına yapılan istekte sayılır (aracı kendi adına onun iznini kullanamaz)
+      if (payload.intermediary && !ctx.onBehalfOf) continue;
       // (a) ARF EDP_02 ikilisi — aracılı istekte de `sub` aracılanan (asıl) doğrulayıcıdır
       if (
         p.relying_parties?.some(
@@ -203,6 +211,8 @@ export function evaluateDisclosurePolicy(
 /**
  * Sunum isteği için bağlam: kayıt sertifikaları ADR-0026 K5'e göre doğrulanır (kayıt kurumu imzası, süre, erişim sertifikasıyla
  * bağ). Sertifikalar geçersizse `null` döner — çağıran isteği zaten reddeder (WRC4).
+ * ADR-0104 K1: aracılı istekte `onBehalf` (asıl doğrulayıcının kaydı) kayıt sertifikası denetimindekiyle aynıdır — `sub`'ı asıl
+ * doğrulayıcıdan türetilen kimliğe eşit olmayan sertifika bu isteğe ait sayılmaz (bağlam `null`, kısıtlı kural "geçti" olamaz).
  */
 export function disclosurePolicyContext(
   req: VpRequest,
@@ -211,14 +221,17 @@ export function disclosurePolicyContext(
   now?: EpochMillis,
   trustAnchors: TrustAnchor[] = [],
   registeredFingerprints: string[] = [],
+  onBehalf?: OnBehalfRecord | null,
 ): DisclosurePolicyContext | null {
-  const r = relevantRegistrationCerts(req, registrarKeys, match, now);
+  // erişim sertifikasının güvene bağlanması `evaluateDisclosurePolicy`'de (`accessCertAnchored`) ayrıca denetlenir: burada açık "none"
+  const r = relevantRegistrationCerts(req, registrarKeys, match, now, undefined, "none", onBehalf);
   if (!r.valid) return null;
   return {
     registrationCerts: r.certs,
     accessCertChain: req.chainDer?.length ? req.chainDer : [req.leafDer],
     ...(trustAnchors.length ? { trustAnchors } : {}),
     ...(registeredFingerprints.length ? { registeredFingerprints } : {}),
+    ...(req.onBehalfOf ? { onBehalfOf: req.onBehalfOf } : {}),
   };
 }
 
@@ -234,12 +247,14 @@ export function checkDisclosurePolicy(
   now?: EpochMillis,
   trustAnchors: TrustAnchor[] = [],
   registeredFingerprints: string[] = [],
+  /** ADR-0104: aracılı istekte asıl doğrulayıcının kaydı (`checkRegistrationCerts`'e verilenle aynı) */
+  onBehalf?: OnBehalfRecord | null,
 ): DisclosurePolicyResult {
   const stored = match.credential.disclosurePolicy;
   if (!stored) return evaluateDisclosurePolicy(undefined, null);
   return evaluateDisclosurePolicy(
     stored,
-    disclosurePolicyContext(req, registrarKeys, match, now, trustAnchors, registeredFingerprints),
+    disclosurePolicyContext(req, registrarKeys, match, now, trustAnchors, registeredFingerprints, onBehalf),
   );
 }
 

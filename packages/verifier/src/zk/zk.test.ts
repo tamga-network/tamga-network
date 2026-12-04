@@ -2,6 +2,7 @@
  * ADR-0032 Aşama 3 — `mso_mdoc_zk` doğrulaması (paketle gelen WASM; Rust gerekmez). Fikstürler GERÇEK Longfellow ispatıdır
  * (`scripts/zk-fixtures.ts`): deneme kök CA → kurum yaprağı → Tamga kimlik belgesi → "age_over_18 = true" ispatı.
  */
+import { createHash } from "node:crypto";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -163,12 +164,12 @@ describe("mso_mdoc_zk — doğrulama (WASM)", () => {
   it("listede olmayan devre → Z1 RED (ZK2), ispat çalıştırılmaz", async () => {
     expect(await run(valid, { trust: trustWith([]) })).toMatchObject({ ok: false, failedStep: "Z1" });
   });
-  it("devre dosyası listedeki özetle tutmuyor → Z1 RED", async () => {
+  it("devre dosyası listedeki özetle tutmuyor → Z1 DOĞRULANAMADI (güvenlik incelemesi 2026-12-02: doğrulayıcının dosyası bozuk, sunumun suçu değil)", async () => {
     const r = await run(valid, {
       trust: trustWith([{ ...CIRCUIT, sha256: "0".repeat(64) }]),
       backend: new WasmZkBackend(),
     });
-    expect(r).toMatchObject({ ok: false, failedStep: "Z1" });
+    expect(r).toMatchObject({ ok: false, failedStep: "Z1", indeterminate: "SDK_VERSION_MISMATCH" });
     if (!r.ok) expect(r.reason).toMatch(/trusted list/);
   });
   it("devre listede ama ACTIVE değil → Z1 RED (derinlemesine savunma), ispat çalıştırılmaz", async () => {
@@ -219,6 +220,14 @@ describe("mso_mdoc_zk — doğrulama (WASM)", () => {
   it("kök yok / zincir kurulmuyor → A3 RED", async () => {
     expect(await run(valid, { rootCertsDer: [] })).toMatchObject({ ok: false, failedStep: "A3" });
   });
+  it("güvenlik incelemesi 2026-12-02: mdoc ile aynı zincir kuralı — imzacının kendisi çapa olabilir; çapa parmak izi sonuçta", async () => {
+    const leafDer = parseZkDeviceResponse(valid).msoX5chain[0];
+    const fp = (d: Uint8Array) => createHash("sha256").update(d).digest("hex");
+    const viaRoot = await run(valid);
+    expect(viaRoot).toMatchObject({ ok: true, anchorFingerprint: fp(rootDer) });
+    const signerIsAnchor = await run(valid, { rootCertsDer: [new Uint8Array(leafDer)] });
+    expect(signerIsAnchor).toMatchObject({ ok: true, anchorFingerprint: fp(leafDer) });
+  }, 240_000);
   it("docType politikada değil → A8 RED", async () => {
     expect(await run(valid, { expectedDocTypes: ["org.iso.18013.5.1.mDL"] })).toMatchObject({
       ok: false,
@@ -491,4 +500,48 @@ describe("ADR-0044 — ZK kopyası (kısa ömür işareti)", () => {
     const { result } = await run(copyPolicy, zkCopy, trustWith([CIRCUIT], [schemaId]));
     expect(result).toMatchObject({ outcome: "REJECTED", failed_step: "C2" });
   }, 240_000);
+});
+
+describe("ZK arka ucu yük sınırları (kuyruk tavanı, süre sınırı)", () => {
+  it("WASM: kuyruk doluysa yeni iş beklemeye alınmaz → Z1 DOĞRULANAMADI; sıradaki iş yine biter", async () => {
+    const w = new WasmZkBackend({ maxQueue: 1 });
+    try {
+      const [a, b] = await Promise.all([run(valid, { backend: w }), run(valid, { backend: w })]);
+      expect(a.ok).toBe(true);
+      expect(b).toMatchObject({ ok: false, failedStep: "Z1", indeterminate: "SDK_VERSION_MISMATCH" });
+    } finally {
+      await w.close();
+    }
+  }, 240_000);
+  it("WASM: süre sınırı (kuyrukta bekleme dahil) aşılınca iş DOĞRULANAMADI, işçi yeniden kurulur", async () => {
+    const w = new WasmZkBackend({ timeoutMs: 1 });
+    try {
+      expect(await run(valid, { backend: w })).toMatchObject({
+        ok: false,
+        failedStep: "Z1",
+        indeterminate: "SDK_VERSION_MISMATCH",
+      });
+    } finally {
+      await w.close();
+    }
+  }, 240_000);
+  it("yerel: kuyruk tavanı ve kuyrukta bekleme süresi; aşan iş yerel ikiliye ya da WASM'a gitmez", async () => {
+    const slow: ZkBackend = { verify: () => new Promise((r) => setTimeout(() => r(0), 200)) };
+    const nb = new NativeZkBackend({
+      binPath: resolve(FX, "yok-boyle-bir-ikili"),
+      fallback: slow,
+      maxQueue: 2,
+      queueTimeoutMs: 100,
+    });
+    try {
+      const out = await Promise.all([1, 2, 3].map(() => run(valid, { backend: nb })));
+      // kuyruğa ilk giren iş 200 ms sürer: biri 100 ms'lik bekleme sınırını aşar, biri tavana (2) takılır. Hangi işin önce
+      // girdiği eşzamanlı ön işleme bağlı (yük altında sıra değişebilir); bu yüzden sıra değil sayı denetlenir
+      expect(out.filter((r) => r.ok)).toHaveLength(1);
+      for (const r of out.filter((r) => !r.ok))
+        expect(r).toMatchObject({ ok: false, failedStep: "Z1", indeterminate: "SDK_VERSION_MISMATCH" });
+    } finally {
+      nb.close();
+    }
+  });
 });

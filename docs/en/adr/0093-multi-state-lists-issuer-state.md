@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-21
-last_updated: 2026-11-21
+last_updated: 2026-12-04
 summary: >
   Cross-border verification does not work today: the verifier and the wallet compute the issuer identity (issuerId) with their
   own state code, while SPEC-ID-0002 requires the issuer's state. Decision: the issuerId is derived from the certificate and the
@@ -19,6 +19,10 @@ translation_of: ADR-0093
 source_version: 1.0.0
 related: ["[[ADR-0009]]", "[[ADR-0035]]", "[[ADR-0036]]", "[[ADR-0038]]", "[[ADR-0070]]", "[[ADR-0026]]", "[[SPEC-ID-0002]]", "[[SPEC-API-0001]]", "[[SPEC-TRUST-0001]]"]
 ---
+
+> **Note (2026-12-04, [[ADR-0102]]):** the implementation-note rule "an optional list may carry relying parties only if its
+> registrar role in the LOTL is active" became a binding rule: it applies to every national list, regardless of how it is loaded;
+> a required list that breaks it stops the loading; the root CA binding check also runs on every list (LR1–LR4).
 
 # In short
 

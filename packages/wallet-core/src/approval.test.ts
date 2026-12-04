@@ -5,6 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { checkRp, respond, type Match, type RpRecord, type VpRequest } from "./oid4vp.js";
 import { epochMillis } from "@tamga-network/core/time";
+// ADR-0100 UR2: bu testler onay belgesinin bağını sınar; kayıt sertifikası denetimi açıkça atlanır ("none") — kapı registration-gate.test.ts'te
 
 const FP = "ab".repeat(32);
 const req = (o: Partial<VpRequest> = {}) =>
@@ -40,22 +41,26 @@ const respondWith = (request: VpRequest, approval: unknown) =>
 
 describe("checkRp onayı → respond (ADR-0056 K8)", () => {
   it("kayıtlı ACTIVE doğrulayıcı ve kayıtsız doğrulayıcı (PV2 uyarısı) onay alır", () => {
-    expect(checkRp(rp(), req(), match, NOW).approval).toBeTruthy();
-    expect(checkRp(null, req(), match, NOW).approval).toBeTruthy();
+    expect(checkRp(rp(), req(), match, NOW, undefined, "none").approval).toBeTruthy();
+    expect(checkRp(null, req(), match, NOW, undefined, "none").approval).toBeTruthy();
   });
   it("taklit, ACTIVE olmayan kayıt ve doğrulanmamış aracı onay almaz", () => {
-    expect(checkRp(rp({ access_cert_fingerprint_sha256: "cd".repeat(32) }), req(), match, NOW)).toMatchObject({
+    expect(
+      checkRp(rp({ access_cert_fingerprint_sha256: "cd".repeat(32) }), req(), match, NOW, undefined, "none"),
+    ).toMatchObject({
       impersonation: true,
     });
     expect(
-      checkRp(rp({ access_cert_fingerprint_sha256: "cd".repeat(32) }), req(), match, NOW).approval,
+      checkRp(rp({ access_cert_fingerprint_sha256: "cd".repeat(32) }), req(), match, NOW, undefined, "none").approval,
     ).toBeUndefined();
-    expect(checkRp(rp({ status: "SUSPENDED" } as never), req(), match, NOW).approval).toBeUndefined();
-    expect(checkRp(rp(), req({ onBehalfOf: "x509_hash:site" }), match, NOW, null).approval).toBeUndefined();
+    expect(
+      checkRp(rp({ status: "SUSPENDED" } as never), req(), match, NOW, undefined, "none").approval,
+    ).toBeUndefined();
+    expect(checkRp(rp(), req({ onBehalfOf: "x509_hash:site" }), match, NOW, null, "none").approval).toBeUndefined();
   });
   it("onaysız, elle kurulmuş ya da başka isteğe ait onayla sunum yapılmaz (ağa hiç gidilmez)", async () => {
     const a = req();
-    const approval = checkRp(rp(), a, match, NOW).approval;
+    const approval = checkRp(rp(), a, match, NOW, undefined, "none").approval;
     for (const bad of [undefined, {}, Object.freeze({})])
       await expect(respondWith(a, bad)).rejects.toMatchObject({ code: "trust_error" });
     await expect(respondWith(req({ nonce: "nonce-2" }), approval)).rejects.toMatchObject({ code: "trust_error" });
@@ -74,11 +79,11 @@ describe("checkRp onayı → respond (ADR-0056 K8)", () => {
   it("AU5 / AB #440: onay tek kullanımlık; checkRp'den sonra state ya da şifreleme anahtarı değişirse geçmez", async () => {
     const enc = { kty: "EC", crv: "P-256", x: "x1", y: "y1", kid: "k1" };
     const a = req({ state: "s-1", encJwk: enc } as never);
-    const once = checkRp(rp(), a, match, NOW).approval;
+    const once = checkRp(rp(), a, match, NOW, undefined, "none").approval;
     // ilk çağrı onayı geçer (bu testte şifreleme adımında durur) ve onayı tüketir
     await expect(respondWith(a, once)).rejects.not.toMatchObject({ code: "trust_error" });
     await expect(respondWith(a, once)).rejects.toMatchObject({ code: "trust_error" });
-    const b = checkRp(rp(), a, match, NOW).approval;
+    const b = checkRp(rp(), a, match, NOW, undefined, "none").approval;
     await expect(respondWith({ ...a, state: "s-2" } as VpRequest, b)).rejects.toMatchObject({ code: "trust_error" });
     await expect(respondWith({ ...a, encJwk: { ...enc, x: "x2" } } as VpRequest, b)).rejects.toMatchObject({
       code: "trust_error",

@@ -30,7 +30,9 @@ const NS = "tamga.id.1";
 const issuerSk = p256.utils.randomSecretKey();
 const issuerPub = p256.getPublicKey(issuerSk, false);
 
-async function walletWithIdentity(): Promise<{ state: WalletState; keys: SoftwareKeyProvider }> {
+async function walletWithIdentity(
+  t: { docType: string; vct: string; ns: string } = { docType: DOCTYPE, vct: DOCTYPE, ns: NS },
+): Promise<{ state: WalletState; keys: SoftwareKeyProvider }> {
   const keys = new SoftwareKeyProvider(new MemoryKeyStore());
   const now = Math.floor(Date.now() / 1000);
   const claims = { given_name: "Ayşe", family_name: "Yılmaz", age_over_18: true };
@@ -38,8 +40,8 @@ async function walletWithIdentity(): Promise<{ state: WalletState; keys: Softwar
   for (const ref of ["c1", "c2"]) {
     const jwk = await keys.generate(ref);
     const m = issueMdoc({
-      docType: DOCTYPE,
-      namespaces: { [NS]: claims },
+      docType: t.docType,
+      namespaces: { [t.ns]: claims },
       deviceKeyRaw: jwkToRaw(jwk),
       issuerSk,
       x5chain: [new Uint8Array([0x30, 1])],
@@ -52,7 +54,7 @@ async function walletWithIdentity(): Promise<{ state: WalletState; keys: Softwar
   }
   const cred = {
     id: "id-1",
-    vct: DOCTYPE,
+    vct: t.vct,
     typeName: "Kimlik",
     issuer: "https://id.tamga.network",
     issuerId: "0x1",
@@ -67,7 +69,7 @@ async function walletWithIdentity(): Promise<{ state: WalletState; keys: Softwar
 }
 
 /** Bellek içi BLE: cüzdan ↔ okuyucu. Okuyucu QR gelince isteği yollar, yanıtı toplar. */
-function bleLink(request: Record<string, boolean>) {
+function bleLink(request: Record<string, boolean>, docType = DOCTYPE, ns = NS) {
   let toWallet: ((c: Uint8Array) => void) | null = null;
   const fromWallet = new BleReassembler();
   let readerSession: ReturnType<typeof readerStart>["session"] | null = null;
@@ -90,7 +92,7 @@ function bleLink(request: Record<string, boolean>) {
     onMtu: (cb) => (cb(185), () => {}),
   };
   const onQr = (qr: string) => {
-    const { session, establishment } = readerStart(qr, [{ docType: DOCTYPE, nameSpaces: { [NS]: request } }]);
+    const { session, establishment } = readerStart(qr, [{ docType, nameSpaces: { [ns]: request } }]);
     readerSession = session;
     result.transcript = session.transcript;
     // okuyucu, cüzdan yayına başladıktan sonra yazar
@@ -100,6 +102,25 @@ function bleLink(request: Record<string, boolean>) {
 }
 
 describe("presentProximity", () => {
+  it("güvenlik incelemesi 2026-12-02: AB PID (vct urn:eudi:pid:1) okuyucunun istediği docType eu.europa.ec.eudi.pid.1 ile bulunur ve sunulur", async () => {
+    const PID = "eu.europa.ec.eudi.pid.1";
+    const { state, keys } = await walletWithIdentity({ docType: PID, vct: "urn:eudi:pid:1", ns: PID });
+    const link = bleLink({ given_name: false }, PID, PID);
+    const r = await presentProximity({
+      registrarKeys: false,
+      transport: link.transport,
+      state,
+      keys,
+      onQr: link.onQr,
+      approve: async (v) => (expect(v.missing).toEqual([]), ["given_name"]),
+    });
+    expect(r.outcome).toBe("sent");
+    const dr = parseDeviceResponse(link.result.response!);
+    const v = verifyIssuerSigned(dr.issuerSigned, { issuerPubRaw: issuerPub, expectedDocType: PID });
+    expect(v.valid).toBe(true);
+    expect(verifyDeviceAuth(dr.deviceSignature, link.result.transcript!, PID, v.deviceKeyRaw!)).toBe(true);
+  });
+
   it("onay: yalnız seçilen alan gider; okuyucu imzayı doğrular; kopya işaretlenir, günlük", async () => {
     const { state, keys } = await walletWithIdentity();
     const link = bleLink({ age_over_18: false, given_name: false });

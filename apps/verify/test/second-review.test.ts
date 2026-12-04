@@ -36,7 +36,9 @@ const PKI = resolve(ROOT, "ops/pki");
 const DIST = resolve(ROOT, "apps/trust-publisher/dist-test");
 const ready = existsSync(resolve(PKI, "rp-verify.pkcs8.pem")) && existsSync(resolve(DIST, "lotl.jws"));
 const BASE = "http://verify.local";
-const approvalFor = (req: VpRequest) => checkRp(null, req, { requested: [] } as unknown as Match).approval!;
+const approvalFor = (req: VpRequest) =>
+  checkRp(null, req, { requested: [] } as unknown as Match, undefined, undefined, "none")
+    .approval!; /* ADR-0100 UR2: test */
 
 describe("clientKeyOf (OWASP-3: vekil arkasında istemci anahtarı)", () => {
   const req = (ip: string, headers: Record<string, unknown> = {}) => ({ ip, headers });

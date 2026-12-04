@@ -19,6 +19,7 @@ import { b64Decode } from "./b64.js";
 import { decodeJwt, verifyJwt } from "./jws.js";
 import { certFingerprintHex, p256PointFromCertDer } from "./sdjwt.js";
 import { WalletError, type Http } from "./http.js";
+import type { ReaderRecord } from "./wrprc.js";
 
 /** Uygulamaya derleme zamanında gömülen güven çapası: LOTL imzacı sertifikalarının SHA-256 parmak izleri (hex). */
 export interface TrustPins {
@@ -130,6 +131,16 @@ export async function fetchVerifiedTrust(
   opts: { pins: TrustPins; stateCode?: string; now?: number; externalLists?: boolean },
 ): Promise<VerifiedTrust> {
   return (await fetchTrustSource(trustBase, http, opts)).lists;
+}
+
+/**
+ * ADR-0103 (YO1, YO2): yakın alan denetiminin (`presentProximity` `relyingParties`) okuyucu kaydını aradığı doğrulayıcı kayıtları —
+ * imzası doğrulanmış KENDİ ülke listesinden (`lists.tl.relying_parties`; ağ isteği yok). Yalnız kendi liste: okuyucunun güven
+ * çapaları (`root_cas`) da oradan gelir ve başka ülkenin listesi bayat olabilir. Kural (eşleştirme, ACTIVE) `readerRecordOf`'tadır.
+ */
+export function relyingPartiesOf(lists: Pick<VerifiedTrust, "tl">): ReaderRecord[] {
+  const rps = (lists.tl as { relying_parties?: unknown }).relying_parties;
+  return Array.isArray(rps) ? (rps as ReaderRecord[]) : [];
 }
 
 /** Test/yeniden kurulum için oturum içi sürüm belleğini sıfırlar. */

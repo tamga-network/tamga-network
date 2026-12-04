@@ -4,7 +4,7 @@ title: "Sandbox'ta kurum test hesapları"
 status: Active
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-10-04
+last_updated: 2026-12-04
 summary: >
   Bir kurum, sandbox sayfasından e-posta doğrulaması olmadan kendi test kurumunu açar ve passkey ile girdiği konsolda kendi
   uydurma kayıtlarını girer ya da CSV ile yükler. Test kurumunun belge imza sertifikaları sandbox'taki ayrı bir ara sertifika
@@ -14,6 +14,11 @@ summary: >
   K1 (sandbox'ta konsol yok) ve K7 (kendi kendine kayıt sonraki aşama) maddelerini kurumlar için değiştirir.
 domain: Services
 ---
+
+> **Not (2026-12-04, [[ADR-0105]]):** K7 değişti: ortak açılış kotası 10 dakikada 30; ortak kota harcayan herkese açık uçlarda
+> vekilde adres başına pay (ortak sınırın en çok üçte biri); 30 yer doluyken boş kurum yoksa son etkinliği 2 saatten eski en eski
+> test kurumu yer açmak için kaldırılır. TI6 uygulama katmanı içindir: vekil istemci adresini yalnız bellekteki sayaçta kullanır,
+> uygulamaya geçirmez ve hiçbir günlüğe yazmaz (SY1–SY4).
 
 # Kısaca
 
@@ -88,7 +93,7 @@ kaydı ([[ADR-0038]] K7'nin kalan kısmı) ayrı karar ister.
 | TI3 | Sandbox'ta Kurum Konsolu yalnız test kurumlarına hizmet verir; gerçek ağda deneme kayıt defteri kipi açılamaz. |
 | TI4 | Kimlik numarası sağlama kuralını geçen 11 haneli bir sayı taşıyan test kaydı reddedilir; her kayıt ekranı gerçek kişi verisi girilmemesi için uyarır. |
 | TI5 | Test kurumları ve onlara ait hesap, kayıt, belge kaydı ve sertifikalar gece sıfırlamasında silinir ve sandbox listesinden çıkar. |
-| TI6 | Test kurumu açma ve kullanma sınırları IP adresi kullanılmadan uygulanır. |
+| TI6 | Test kurumu açma ve kullanma sınırları IP adresi kullanılmadan uygulanır. 2026-12-04'ten ([[ADR-0105]] SY2): uygulama katmanında IP adresi kullanılmaz; vekil adresi yalnız bellekteki sayaçta kullanır. |
 
 # Gerekçe / alternatifler
 

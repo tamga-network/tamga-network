@@ -58,7 +58,8 @@ export interface Ts10Party {
   supplyPointURL?: string;
 }
 export interface Ts10Lookup {
-  relyingParty?: (clientId: string, vct: string) => Ts10Party | undefined;
+  /** `claims`: istenen alanlar — doğrulayıcının aynı türde birden çok kullanımı varsa amacı isteği karşılayan kullanımdan seçmek için */
+  relyingParty?: (clientId: string, vct: string, claims?: string[]) => Ts10Party | undefined;
   issuer?: (issuerId: string) => Ts10Party | undefined;
 }
 
@@ -99,7 +100,7 @@ function intermediaryOf(e: PresentationLogEntry, lookup: Ts10Lookup) {
 }
 
 function presentationTx(e: PresentationLogEntry, i: number, lookup: Ts10Lookup) {
-  const rp = lookup.relyingParty?.(e.clientId, e.vct);
+  const rp = lookup.relyingParty?.(e.clientId, e.vct, e.requested ?? e.disclosed);
   const presented = e.outcome === "sent" ? e.disclosed : [];
   return {
     presentation: {
@@ -141,7 +142,7 @@ function eventTx(e: WalletEvent, i: number, state: WalletState, lookup: Ts10Look
     };
   }
   if (e.kind === "deletion_request") {
-    const rp = e.clientId ? lookup.relyingParty?.(e.clientId, e.vct) : undefined;
+    const rp = e.clientId ? lookup.relyingParty?.(e.clientId, e.vct, e.claims) : undefined;
     return {
       ...base,
       transactionType: "DataDeletionRequest",
@@ -433,16 +434,34 @@ const contactOf = (r: Rec): string[] =>
     (x): x is string => typeof x === "string" && !!x,
   );
 
-/** İmzası doğrulanmış güven listesinden (TrustSource) TS10 doldurucu. `registrarURL` = ulusal listenin adresi. */
+/**
+ * İmzası doğrulanmış güven listesinden (TrustSource) TS10 doldurucu. `registrarURL` = ulusal listenin adresi.
+ * Günlükteki doğrulayıcı kimliği `VpRequest.rpKey`'dir: kayıtlı doğrulayıcıda `dns_name` (`:` yok), kayıtsızda client_id —
+ * `rpRecordOf` ile aynı ayrım (güvenlik incelemesi 2026-12-02). `relyingPartyByDnsName` verilmezse yalnız kayıt kimliğiyle aranır.
+ */
 export function ts10LookupFromTrust(
-  source: { relyingParty(clientId: string): unknown; issuer(issuerId: string): unknown },
+  source: {
+    relyingParty(clientId: string): unknown;
+    relyingPartyByDnsName?(dnsName: string): unknown;
+    issuer(issuerId: string): unknown;
+  },
   registrarURL: string,
 ): Ts10Lookup {
   return {
-    relyingParty(clientId, vct) {
-      const rp = source.relyingParty(clientId) as Rec | null;
+    relyingParty(clientId, vct, claims) {
+      const rp = (
+        !clientId.includes(":") && source.relyingPartyByDnsName
+          ? source.relyingPartyByDnsName(clientId)
+          : source.relyingParty(clientId)
+      ) as Rec | null;
       if (!rp) return undefined;
-      const scope = ((rp.scopes ?? []) as Rec[]).find((s) => s.vct === vct);
+      // amaç isteği karşılayan kullanımdan (onay ekranındaki `checkRp` kuralı; güvenlik incelemesi 2026-12-02): istenen alanların
+      // hepsini kapsayan, yoksa türdeki ilk kullanım
+      const ofType = ((rp.scopes ?? []) as Rec[]).filter((s) => s.vct === vct);
+      const scope =
+        (claims?.length
+          ? ofType.find((s) => claims.every((c) => ((s.claims ?? []) as string[]).includes(c)))
+          : undefined) ?? ofType[0];
       const sa = rp.supervisory_authority as Rec | undefined;
       return {
         identifier: ts10Identifier(rp.identifiers),

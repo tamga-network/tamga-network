@@ -398,6 +398,11 @@ export function receiveCredentials(
   }
   if (!first) throw new Error("no copies");
   const cfg = out.metadata.credential_configurations_supported[out.vct];
+  // Güvenlik incelemesi 2026-12-02: `out.vct` istenen yapılandırmanın kimliğidir; kurumun imzaladığı tür, yapılandırmanın ilan
+  // ettiği türle (`vct`; yoksa kimliğin kendisi — Tamga'da ikisi aynı) aynı olmalı. Belge İMZALI türle saklanır: C2 ve kopya
+  // denetimleri bu türle yapıldı; sorgu eşleşmesi de bu türle (AB PID: yapılandırma kimliği ≠ `urn:eudi:pid:1`)
+  if (first.vct !== (cfg?.vct ?? out.vct))
+    throw new Error("the credential type does not match the requested credential configuration");
   const displays = cfg?.credential_metadata?.display ?? cfg?.display; // OpenID4VCI 1.0: credential_metadata.display
   const display = displays?.find((d) => d.locale?.startsWith("tr")) ?? displays?.[0];
   // ADR-0046 K2 (EDP_10): politika belgeyle birlikte saklanır; sunumda kuruma ya da başka sunucuya sorulmaz
@@ -405,8 +410,8 @@ export function receiveCredentials(
   const reuse = reuseMethodOf(out.metadata, out.vct);
   const credential: StoredCredential = {
     id: `${first.issuerId.slice(2, 10)}-${first.iat.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    vct: out.vct,
-    typeName: opt.typeName ?? display?.name ?? out.vct,
+    vct: first.vct,
+    typeName: opt.typeName ?? display?.name ?? first.vct,
     issuer: out.credentialIssuer,
     issuerId: first.issuerId,
     leafFingerprint: first.leafFingerprint,

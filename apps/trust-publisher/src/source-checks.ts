@@ -11,6 +11,8 @@
  *  - SPEC-TRUST-0001 TL1: liste aşamasında liste işletmecisi `provisional`dır ve kimin adına çalıştığı (`on_behalf_of`) boş olmaz.
  *  - ADR-0070 OP2: geçici işletmeci değeri (`provisional-operator.json`) gerçek ağ kayıt defterinde zorunludur; sandbox istisnası
  *    açık koşula bağlıdır (`operatorConfigProblems`).
+ *  - ADR-0102 LR1/LR3: doğrulayıcı kaydı yalnız LOTL'daki kayıt makamı rolü ACTIVE ya da PROVISIONAL olan ülkenin listesine yazılır
+ *    (`registrarRoleProblems`; yükleyici aynı kuralı her listede uygular — yayıncı yükleyicinin reddedeceği listeyi yayımlamaz).
  */
 import { DNS_NAME_RE } from "@tamga-network/trust";
 
@@ -409,6 +411,22 @@ export function accessCertNameProblem(dns: string, legalName: unknown, subjectO:
     `${dns}: erişim sertifikasının konu alanındaki O (${subjectO.length ? subjectO.map((o) => `"${o}"`).join(", ") : "yok"}) ` +
     `kayıttaki legal_name ("${name}") ile aynı değil — AB cüzdanları adı sertifikadan okur; sertifikayı O = legal_name ile yeniden verin (AU23)`
   );
+}
+
+/**
+ * ADR-0102 LR1/LR3 — ülke listesi doğrulayıcı kaydı (ve ona bağlı kapı grupları) taşıyorsa o ülkenin LOTL kaynağındaki yerinde
+ * kayıt makamı rolü (`roles.registrar.status`) ACTIVE ya da PROVISIONAL olmalı. `roles` ya da rol yoksa etkin değildir; geriye
+ * uyum istisnası yok. Doğrulayıcı taşımayan liste rol istemez.
+ */
+export function registrarRoleProblems(lotlSrc: Rec, stateCode: string, relyingParties: unknown): string[] {
+  if (!Array.isArray(relyingParties) || relyingParties.length === 0) return [];
+  const slot = ((lotlSrc.national_lists ?? []) as Rec[]).find((n) => n.state_code === stateCode);
+  const status = isObj(slot?.roles) && isObj(slot.roles.registrar) ? slot.roles.registrar.status : undefined;
+  if (status === "ACTIVE" || status === "PROVISIONAL") return [];
+  return [
+    `${stateCode} listesi ${relyingParties.length} doğrulayıcı kaydı taşıyor ama LOTL'daki kayıt makamı rolü ` +
+      `${status === undefined ? "yok" : String(status)} — ACTIVE ya da PROVISIONAL olmalı`,
+  ];
 }
 
 /**

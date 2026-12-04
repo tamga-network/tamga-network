@@ -814,3 +814,64 @@ describe("D1: bozuk `status` girişi (denetim turu D1-1; mdoc ile aynı kural)",
     expect(r.ok).toBe(true);
   });
 });
+
+describe("sağlamlaştırma: x5c uzunluğu ve kuralsız belgenin sunumu", () => {
+  it("x5c sınırı aşan zincir sertifika okunmadan A3'te reddedilir (imza doğrulama işi sınırlı)", async () => {
+    const out = await issueDiploma();
+    const pres = await presentSdJwtVc({
+      combined: out.combined,
+      discloseClaims: ["is_graduate"],
+      holderKey: holder.priv,
+      aud: AUD,
+      nonce: NONCE,
+      iat: NOW,
+    });
+    const [jwt, ...rest] = pres.split("~");
+    const [h, p, s] = jwt.split(".");
+    const header = JSON.parse(b64uToUtf8(h)) as { x5c: string[] };
+    const long = b64u(JSON.stringify({ ...header, x5c: Array.from({ length: 40 }, () => header.x5c[0]) }));
+    const tampered = [`${long}.${p}.${s}`, ...rest].join("~");
+    for (const rootCertsDer of [[rootDer], "none" as const]) {
+      const r = await verifySdJwtVc(tampered, {
+        aud: AUD,
+        nonce: NONCE,
+        stateCode: "TR",
+        now: epochSeconds(NOW),
+        rootCertsDer,
+      });
+      expect(r).toMatchObject({ ok: false, failedStep: "A3", reason: expect.stringMatching(/x5c chain too long/) });
+    }
+  });
+
+  it("yapısı kurala uymayan belgede istenen ad yalnız kök `_sd`'deki disclosure'dan seçilir (iç içe/başıboş aynı adlı disclosure gitmez)", async () => {
+    const out = await issueDiploma();
+    // kök özetlerde olmayan, aynı adlı disclosure: çözümleyici "unmatched" hatası verir ve eski yol ada göre seçerdi
+    const stray = makeDisclosure("family_name", "Gizli");
+    const combined = out.combined.replace(/~$/, `~${stray.disclosure}~`);
+    const pres = await presentSdJwtVc({
+      combined,
+      discloseClaims: ["family_name"],
+      holderKey: holder.priv,
+      aud: AUD,
+      nonce: NONCE,
+      iat: NOW,
+    });
+    const sent = splitCombined(pres).disclosures;
+    expect(sent).not.toContain(stray.disclosure);
+    const root = new Set(out.payload._sd as string[]);
+    expect(sent.length).toBe(1);
+    expect(sent.every((d) => root.has(digestOf(d)))).toBe(true);
+    // kökte olmayan ad istenirse hata (kısmi açıklama yok)
+    const onlyStray = makeDisclosure("nickname", "x");
+    await expect(
+      presentSdJwtVc({
+        combined: out.combined.replace(/~$/, `~${onlyStray.disclosure}~`),
+        discloseClaims: ["nickname"],
+        holderKey: holder.priv,
+        aud: AUD,
+        nonce: NONCE,
+        iat: NOW,
+      }),
+    ).rejects.toThrow(/requested claim/);
+  });
+});

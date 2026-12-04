@@ -384,6 +384,58 @@ describe("parseVpUri / DCQL / RP", () => {
     expect(fake.impersonation).toBe(true);
     expect(fake.legalName).toBeUndefined();
   });
+  it("onay ekranına giden bağlantılar yalnız https: gizlilik politikası, destek ve veri koruma kurumu adresleri süzülür", () => {
+    const rp: RpRecord = {
+      client_id: `x509_hash:${"A".repeat(43)}`,
+      dns_name: "verify.tamga.network",
+      legal_name: "V",
+      status: "ACTIVE",
+      access_cert_fingerprint_sha256: "ab",
+      contact: { support_uri: "intent://evil#Intent;end", email: "a@b.example" },
+      supervisory_authority: {
+        name: "KVKK",
+        country: "TR",
+        form_uri: "openid-credential-offer://?credential_offer=x",
+        info_uri: "http://kvkk.example/info",
+      },
+      scopes: [
+        {
+          scope_id: "s",
+          purpose: "p",
+          vct: "urn:tamga:edu:DiplomaCredential:1",
+          claims: ["is_graduate"],
+          valid_from: "2026-01-01T00:00:00Z",
+          valid_until: null,
+          privacy_policy_uri: "javascript:alert(1)",
+        },
+      ],
+    };
+    const match = {
+      queryId: "d",
+      credential: cred("urn:tamga:edu:DiplomaCredential:1", { is_graduate: true }),
+      requested: ["is_graduate"],
+    };
+    const c = checkRp(rp, { leafFingerprint: "ab" } as never, match);
+    expect(c.registered).toBe(true);
+    expect(c.privacyPolicy).toBeUndefined();
+    expect(c.supportUri).toBeUndefined();
+    expect(c.contact).toEqual({ email: "a@b.example" });
+    expect(c.supervisoryAuthority).toEqual({ name: "KVKK", country: "TR" });
+    // https bağlantılar olduğu gibi kalır
+    const ok = checkRp(
+      {
+        ...rp,
+        contact: { support_uri: "https://v.example/help" },
+        supervisory_authority: { name: "KVKK", country: "TR", form_uri: "https://kvkk.example/form" },
+        scopes: [{ ...rp.scopes[0], privacy_policy_uri: "https://v.example/privacy" }],
+      },
+      { leafFingerprint: "ab" } as never,
+      match,
+    );
+    expect(ok.privacyPolicy).toBe("https://v.example/privacy");
+    expect(ok.supportUri).toBe("https://v.example/help");
+    expect(ok.supervisoryAuthority?.form_uri).toBe("https://kvkk.example/form");
+  });
   it("ADR-0017 K7: aracı ilişkisi iki kayıtta karşılıklı yazılı değilse asıl RP kabul edilmez (ad, kopya, takma ad)", () => {
     const SITE = `x509_hash:${"S".repeat(43)}`;
     const VCT = "urn:tamga:edu:DiplomaCredential:1";
@@ -477,6 +529,20 @@ describe.skipIf(!havePki)("İstek nesnesi (jose imzalı, rp-verify x5c) → cüz
     await expect(
       sign({ client_id: `x509_hash:${"A".repeat(43)}`, ...base }).then((j) => verifyRequestObject(j)),
     ).rejects.toThrow(/does not match/);
+  });
+  it("x509_hash yalnız kanonik yazımla kabul edilir: dolgu, +/ alfabesi ve son karakterin kullanılmayan bitleri reddedilir", async () => {
+    const value = CID.slice("x509_hash:".length);
+    const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const last = ALPHA.indexOf(value[42]);
+    // 43. karakterin alt 2 biti çözümde atılır: aynı özeti veren başka yazım
+    const sameBytes = value.slice(0, 42) + ALPHA[(last & ~3) | ((last + 1) & 3)];
+    const variants = [`${value}=`, value.replace(/-/g, "+").replace(/_/g, "/"), sameBytes].filter((v) => v !== value);
+    expect(variants.length).toBeGreaterThanOrEqual(2);
+    for (const v of variants)
+      await expect(sign({ client_id: `x509_hash:${v}`, ...base }).then((j) => verifyRequestObject(j))).rejects.toThrow(
+        /does not match/,
+      );
+    expect(verifyRequestObject(await sign({ client_id: CID, ...base })).clientId).toBe(CID);
   });
   it("Digital Credentials API: imzalı istek + çağıran köken expected_origins'te; imzasız protokol, yanlış mod ve QR yolu reddedilir", async () => {
     const { response_uri: _ru, ...noUri } = base;

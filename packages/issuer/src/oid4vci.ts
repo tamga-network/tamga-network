@@ -11,6 +11,9 @@ import {
   validateDisclosurePolicy,
   type EmbeddedDisclosurePolicy,
 } from "@tamga-network/schemas";
+import { KEY_STORAGE_RANK, type KeyStorage } from "@tamga-network/trust";
+import { epochSeconds, nowSeconds, type EpochSeconds } from "@tamga-network/core/time";
+import { ISO18045_TO_STORAGE } from "./key-attestation.js";
 
 /**
  * on-screen: masada QR + PIN (5 dk) · out-of-band: bağlantı + ayrı kanaldan PIN (72 sa) ·
@@ -219,11 +222,15 @@ export function checkedDisclosurePolicy(vct: string, policy: unknown): EmbeddedD
   return v.policy;
 }
 
-/** Tamga anahtar deposu alt sınırı → kabul edilen ISO 18045 seviyeleri (alt sınır ve üstü) */
-export function acceptedKeyStorageLevels(min: "software" | "tee" | "secure_enclave" | "strongbox" | "wscd"): string[] {
-  const all = ["iso_18045_basic", "iso_18045_enhanced-basic", "iso_18045_moderate", "iso_18045_high"];
-  const from = min === "software" ? 0 : min === "tee" ? 1 : min === "wscd" ? 3 : 2;
-  return all.slice(from);
+/**
+ * Tamga anahtar deposu alt sınırı → kabul edilen ISO 18045 seviyeleri (alt sınır ve üstü). Doğrulamadaki eşlemeden türetilir
+ * (`ISO18045_TO_STORAGE` + `KEY_STORAGE_RANK`): metadata'nın istediği seviyeler ile `verifyKeyAttestation`'ın kabul ettikleri aynı kalır.
+ */
+export function acceptedKeyStorageLevels(min: KeyStorage): string[] {
+  return Object.entries(ISO18045_TO_STORAGE)
+    .filter(([, storage]) => KEY_STORAGE_RANK[storage] >= KEY_STORAGE_RANK[min])
+    .sort(([, a], [, b]) => KEY_STORAGE_RANK[a] - KEY_STORAGE_RANK[b])
+    .map(([level]) => level);
 }
 
 /** Issuer metadata — /.well-known/openid-credential-issuer/{slug}. PR2: yalnız yetkili vct'ler. */
@@ -514,7 +521,8 @@ export function issuerInfoFrom(p: {
   record: Record<string, unknown>;
   registryUri: string;
   registrationCert?: string;
-  now?: number;
+  /** Unix saniyesi (ADR-0056 K12); verilmezse şimdi */
+  now?: EpochSeconds;
 }): Array<{ format: string; data: unknown }> {
   const r = p.record as {
     issuer_id?: string;
@@ -523,7 +531,7 @@ export function issuerInfoFrom(p: {
     service_description?: Record<string, string>;
     schema_authorizations?: Array<{ vct: string; allowed: boolean; valid_until: string | null }>;
   };
-  const now = p.now ?? Date.now();
+  const now = p.now === undefined ? nowSeconds() : epochSeconds(p.now);
   const ids = r.identifiers?.length
     ? r.identifiers.map((i) => ({
         type: i.scheme === "TR-VKN" ? "http://data.europa.eu/eudi/id/TIN" : `urn:tamga:id:${i.scheme}`,
@@ -532,7 +540,7 @@ export function issuerInfoFrom(p: {
     : [{ type: "urn:tamga:issuer_id", identifier: String(r.issuer_id) }];
   const desc = Object.entries(r.service_description ?? {}).map(([lang, value]) => ({ lang, value }));
   const vcts = (r.schema_authorizations ?? [])
-    .filter((a) => a.allowed && (!a.valid_until || new Date(a.valid_until).getTime() > now))
+    .filter((a) => a.allowed && (!a.valid_until || new Date(a.valid_until).getTime() / 1000 > now))
     .map((a) => a.vct);
   return [
     {

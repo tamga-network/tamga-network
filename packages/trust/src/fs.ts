@@ -1,8 +1,10 @@
 /** Node yardımcıları — trust-publisher dist dizininden (veya trust.tamga.network aynasından) TrustSource yükleme. */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadTrustSet } from "./jws.js";
+import { sha256Hex } from "@tamga-network/core";
+import { loadTrustSet, pemToDer } from "./jws.js";
 import type { ListVersionMemory } from "./loader.js";
+import { b64ToBytes } from "./lote-reader.js";
 import { ListTrustSource } from "./trust-source.js";
 
 /**
@@ -12,6 +14,28 @@ import { ListTrustSource } from "./trust-source.js";
  * `anchorMaxAgeMs: 365 * 86400_000`); o zaman çapa günlüğünün durması tazeliği bozmaz, tazelik listelerin `next_update`'inden gelir.
  */
 const DIR_ANCHOR_MAX_AGE_MS = 2 * 3600_000;
+
+/** Dış liste kopyası: LoTE `.jws`, ETSI TS 119 612 TL `.xml`. */
+const EXTERNAL_FILE = /^([a-z0-9-]{3,64})\.(jws|xml)$/;
+
+/**
+ * İmzası HENÜZ doğrulanmamış LOTL'dan dış listelerin biçimi (`list_id` → `format`) — yalnız hangi kopya dosyasının okunacağını
+ * seçmek için (http-source `activeStatesOf` ile aynı yaklaşım). Hangi listenin sayılacağına yükleyici imzalı LOTL'a göre karar
+ * verir; yanlış seçilen kopya imza denetiminden geçmez. Okunamazsa boş (o zaman `.jws` kopyaları okunur).
+ */
+function externalFormatsOf(lotlJws: string): Map<string, string> {
+  try {
+    const payload = JSON.parse(new TextDecoder().decode(b64ToBytes(lotlJws.trim().split(".")[1] ?? ""))) as {
+      external_lists?: Array<{ list_id?: unknown; format?: unknown }>;
+    };
+    const out = new Map<string, string>();
+    for (const p of payload.external_lists ?? [])
+      if (typeof p.list_id === "string" && typeof p.format === "string") out.set(p.list_id, p.format);
+    return out;
+  } catch {
+    return new Map();
+  }
+}
 
 export interface DistLoadOptions {
   /**
@@ -26,9 +50,17 @@ export interface DistLoadOptions {
   versionMemory?: ListVersionMemory | "none";
   /**
    * ADR-0093 UL2: zorunlu ülke listeleri (ör. `["TR"]`); ötekiler isteğe bağlıdır — eksik ya da bayat olan yalnız kendi ülkesinin
-   * kurumlarını UNKNOWN yapar. Verilmezse klasördeki her ETKİN liste zorunludur (önceki davranış).
+   * kurumlarını UNKNOWN yapar. Verilmezse klasördeki her ETKİN liste zorunludur (önceki davranış). ADR-0102: kayıt makamı rolü
+   * (LR1/LR3) ve kök CA bağı (LR4) her listede denetlenir; çiğneyen isteğe bağlı liste yüklenmez, zorunlu liste yüklemeyi durdurur.
    */
   requiredStates?: string[];
+  /**
+   * LOTL imzacısının sabitlenmiş kök parmak izleri (hex), dizinin DIŞINDAN (yapılandırma; `tamga.network/trust-anchor`). Verilirse
+   * TEK güven çapası budur; dizindeki `keys/root-fingerprints.json` okunmaz. Dizin bir aynadan (indirilmiş kopya) dolduruluyorsa
+   * mutlaka verin: aynı yerden gelen pin, listeyi değiştirebilen birinin kendi anahtarını sabitlemesine izin verir. Verilmezse
+   * (yerel yayıncının kendi çıktısı) dizindeki dosya kullanılır.
+   */
+  rootFingerprints?: string[];
 }
 
 /** `dist/` düzeni: lotl.jws, tl-<cc>.jws, anchors.jsonl, keys/root-fingerprints.json ({ lotl_signing_keys: [{fingerprint_sha256}] }). */
@@ -45,23 +77,35 @@ export async function loadTrustSourceFromDir(
     const m = /^tl-([a-z]{2})\.jws$/.exec(f);
     if (m) national[m[1].toUpperCase()] = readFileSync(resolve(dir, f), "utf8");
   }
-  const keys = JSON.parse(readFileSync(resolve(dir, "keys", "root-fingerprints.json"), "utf8")) as {
-    lotl_signing_keys: Array<{ fingerprint_sha256: string }>;
-  };
-  // ADR-0036: yayıncının dış liste kopyaları (dist/external/<list_id>.jws); imza LOTL'daki sabit imzacıya karşı doğrulanır
+  if (opt.rootFingerprints && !opt.rootFingerprints.length)
+    throw new RangeError("rootFingerprints must name at least one fingerprint");
+  const rootFingerprints =
+    opt.rootFingerprints?.map((f) => f.toLowerCase()) ??
+    (
+      JSON.parse(readFileSync(resolve(dir, "keys", "root-fingerprints.json"), "utf8")) as {
+        lotl_signing_keys: Array<{ fingerprint_sha256: string }>;
+      }
+    ).lotl_signing_keys.map((k) => k.fingerprint_sha256);
+  // ADR-0036: yayıncının dış liste kopyaları — LoTE `dist/external/<list_id>.jws`, ETSI TS 119 612 TL `<list_id>.xml` (HTTP
+  // kaynağıyla aynı düzen); imza LOTL'daki sabit imzacıya karşı doğrulanır. Hangi biçimin okunacağına LOTL'daki `format` karar verir.
   const external: Record<string, string> = {};
   const extDir = resolve(dir, "external");
-  if (existsSync(extDir))
+  if (existsSync(extDir)) {
+    const formats = externalFormatsOf(readFileSync(resolve(dir, "lotl.jws"), "utf8"));
     for (const f of readdirSync(extDir)) {
-      const m = /^([a-z0-9-]{3,64})\.jws$/.exec(f);
-      if (m) external[m[1]] = readFileSync(resolve(extDir, f), "utf8").trim();
+      const m = EXTERNAL_FILE.exec(f);
+      if (!m) continue;
+      // LOTL listeyi XML (etsi-tl-xml) diye işaretliyse .xml kopyası, öteki durumda .jws kopyası
+      const want = formats.get(m[1]) === "etsi-tl-xml" ? "xml" : "jws";
+      if (m[2] === want) external[m[1]] = readFileSync(resolve(extDir, f), "utf8").trim();
     }
+  }
   const anchorsPath = resolve(dir, "anchors.jsonl");
   const { store, report } = await loadTrustSet({
     lotlJws: readFileSync(resolve(dir, "lotl.jws"), "utf8"),
     nationalListJws: national,
     anchorsJsonl: existsSync(anchorsPath) ? readFileSync(anchorsPath, "utf8") : "",
-    rootFingerprints: keys.lotl_signing_keys.map((k) => k.fingerprint_sha256),
+    rootFingerprints,
     now: opt.now,
     anchorMaxAgeMs: opt.anchorMaxAgeMs ?? DIR_ANCHOR_MAX_AGE_MS,
     externalListJws: external,
@@ -69,12 +113,18 @@ export async function loadTrustSourceFromDir(
     versionMemory: opt.versionMemory,
     ...(opt.requiredStates ? { requiredStates: opt.requiredStates } : {}),
   });
+  // A3 zincirinin kökü: dizindeki imzasız PEM ancak imzalı listelerdeki bir kök CA'nın parmak iziyle aynıysa kullanılır (dizini
+  // değiştirebilen biri kendi kökünü zincire sokamasın); tutmazsa yükleme durur
   const rootPath = resolve(dir, "keys", "root-ca.cert.pem");
-  return {
-    trust: new ListTrustSource(store),
-    report,
-    rootCertPem: existsSync(rootPath) ? readFileSync(rootPath, "utf8") : null,
-  };
+  let rootCertPem: string | null = null;
+  // hiçbir ülke listesi yüklenmediyse (kaynak zaten sağlıksız) karşılaştırılacak kök yok: sertifika verilmez, yükleme durmaz
+  if (existsSync(rootPath) && store.root_cas.size > 0) {
+    rootCertPem = readFileSync(rootPath, "utf8");
+    const fp = sha256Hex(pemToDer(rootCertPem));
+    if (![...store.root_cas.values()].some((ca) => ca.cert_fingerprint_sha256?.toLowerCase() === fp))
+      throw new Error(`keys/root-ca.cert.pem (${fp}) is not a root CA of the signed lists`);
+  }
+  return { trust: new ListTrustSource(store), report, rootCertPem };
 }
 
 /**
@@ -88,7 +138,7 @@ export function trustDistStamp(dir: string): string {
   names.push("keys/root-fingerprints.json");
   // ADR-0036: dış liste kopyaları değişince de yeniden yükle
   const extDir = resolve(dir, "external");
-  if (existsSync(extDir)) for (const f of readdirSync(extDir)) if (f.endsWith(".jws")) names.push(`external/${f}`);
+  if (existsSync(extDir)) for (const f of readdirSync(extDir)) if (EXTERNAL_FILE.test(f)) names.push(`external/${f}`);
   return names
     .sort()
     .map((n) => {

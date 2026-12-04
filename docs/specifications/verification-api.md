@@ -4,7 +4,7 @@ title: "Doğrulama hattı ve API"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-21
+last_updated: 2026-12-04
 summary: >
   Doğrulamanın kanonik algoritmasını ve issuer/verifier servislerinin HTTP
   yüzeyini tanımlar. Merkezî katkı ADIM KODU KAYIT DEFTERİdir: A1…E4, dört
@@ -59,7 +59,7 @@ onun özet görünümüdür. Beş katmandan önce bir ön adım (`T0`, §1.0), b
 
 | Kod | Adım |
 |---|---|
-| `T0` | Belgeye bakılmadan önce çalışır. Politikanın tazelik sınırları (`max_trust_age_sec`, `max_status_token_age_sec`; verilmişse `max_clock_skew_sec` ≤ 600 ve `max_anchor_lag_sec`) eksik ya da geçersizse, güven bloğu (`require_recognition`, tanıma isteniyorsa iki harfli `state_code`, `min_issuer_assurance`, `allowed_categories`) ya da aralık kısıtları bozuksa, güven kaynağı sağlıksızsa (liste bayat ya da okunamıyor — [[ARCH-0003]]/CMP4) ya da yaşı politikanın `max_trust_age_sec`'ini aşıyorsa sonuç **her zaman** `INDETERMINATE`/`INDEXER_STALE`'dir; `T0` hiçbir zaman `REJECTED` vermez |
+| `T0` | Belgeye bakılmadan önce çalışır. Politikanın tazelik sınırları (`max_trust_age_sec`, `max_status_token_age_sec`; verilmişse `max_clock_skew_sec` ≤ 600 ve `max_anchor_lag_sec`) eksik ya da geçersizse, güven bloğu (`require_recognition`, tanıma isteniyorsa iki harfli `state_code`, `min_issuer_assurance`, `allowed_categories`) ya da aralık kısıtları bozuksa ya da kısıt `required_claims`'te olmayan bir alana konmuşsa (2026-12-02), güven kaynağı sağlıksızsa (liste bayat ya da okunamıyor — [[ARCH-0003]]/CMP4) ya da yaşı politikanın `max_trust_age_sec`'ini aşıyorsa sonuç **her zaman** `INDETERMINATE`/`INDEXER_STALE`'dir; `T0` hiçbir zaman `REJECTED` vermez |
 
 ## 1.A — Format katmanı → [[SPEC-CRED-0002]] §8
 
@@ -156,6 +156,11 @@ günkü durum belirleyicidir.
 ise belge verilme anından bağımsız reddedilir (`failed_reason: "issuer suspended"`; SI1). Askı geçicidir ve belgeleri iptal etmez:
 kurum yeniden etkinleşince askıdan önce verilmiş belgeler yeniden kabul edilir (SI2). İptal, emeklilik ve kayıt süresinin dolması
 verilme anı kuralıyla değerlendirilir (SI3). Bu, AB çerçevesinin (ARF 3.0 §4.6.5) askı kuralıdır.
+
+**Ele geçirilme (istisna, [[ADR-0099]], 2026-12-04).** Kurum kaydı ele geçirilme nedeniyle sert iptal edilmişse
+(`invalidates_from` yazılı `REVOKED`) `C1` o kaydın hiçbir belgesini kabul etmez; belgenin verilme anı sonucu değiştirmez (VT1).
+Verilme anı (`iat`, mdoc'ta `validityInfo.signed`) imzalayanın beyanıdır; öteki iptal, emeklilik, kayıt süresinin dolması, tür
+yetkisinin geri alınması ve sertifika süresinin dolmasında verilme anı kuralı kalıcı belgeler için bilerek sürer (VT2).
 
 **ZK sunumu (`mso_mdoc_zk`).** Sıfır bilgi ispatında belgenin imza anı açıklanmaz. Bu yolda `C1` ve `C2` ispatın zaman damgasıyla (sunum anı; doğrulayıcı saatine saat toleransı içinde yakın olmalıdır) sorulur: kurum ve tür yetkisi sunum anında geçerli olmalıdır. Kısa ömürlü ZK kopyası en çok 24 saat önce verildiğinden ([[ADR-0044]]) iki an arasındaki fark en çok bir gündür. Bu, AP11'in ZK sunumu için açık istisnasıdır ([[ADR-0032]] uygulama notu, 2026-11-12). İki sonucu vardır: kurum belgeyi verdikten sonra kapandıysa ZK sunumu reddedilir; kurum belgenin verildiği anda kabul edilebilir değildiyse ama sunum anında kabul edilebilirse sunum bu adımlardan geçer. İşaretsiz ZK sunumunda (yalnız `accept_unrevocable_zk: true` ile kabul edilir) bir günlük sınır yoktur.
 
@@ -403,7 +408,8 @@ Idempotency-Key: 3f9a1c...
 İstek gövdesinde yalnız iki alan okunur: `policy_id` (zorunlu) ve isteğe bağlı `dc_api_origin` (tarayıcının Digital Credentials
 API'si için sayfa kökeni; verilirse yanıtta `dc_api_request` / `dc_api_requests` da gelir). Başka alan yok sayılır: kullanım amacı
 politikadan ve kayıt sertifikasından gelir ([[SPEC-PROTO-0002]] §3), yanıt modu yoldan belirlenir (cihazlar arası
-`direct_post.jwt`, tarayıcıda `dc_api.jwt`), sunumun ömrü sabit 300 saniyedir (2026-11-19). `Accept: application/json`
+`direct_post.jwt`, tarayıcıda `dc_api.jwt`), sunumun ömrü sabit 300 saniyedir (2026-11-19). `dc_api_origin` ile açılan sunumda
+QR dalının reddi ya da deneme sınırı yalnız o dalı kapatır; sunum süresi bitene dek açık kalır ([[ADR-0101]] BD1, 2026-12-04). `Accept: application/json`
 gönderilmezse doğrulayıcı JSON yerine kendi bekleme sayfasına yönlendirir. `status_token` yalnız tarayıcıya verilir.
 
 `policy_id`, önceden tanımlı bir politikaya işaret eder (§4.4). DCQL sorgusu
@@ -662,7 +668,7 @@ paralel yaşar ([[ARCH-0005]] §5.3 ile aynı politika).
 | **AP6** | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. |
 | **AP7** | Hata `detail` alanı kişisel veri içermez. |
 | **AP8** | `C2` (şema yetkisi) hiçbir yapılandırmayla atlanamaz. |
-| **AP11** | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgenin imza anı ispatta gizlidir; `C1` ve `C2` ispatın zaman damgasını alır (§1.1, [[ADR-0032]]). |
+| **AP11** | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgenin imza anı ispatta gizlidir; `C1` ve `C2` ispatın zaman damgasını alır (§1.1, [[ADR-0032]]). Ele geçirilme nedeniyle sert iptal edilmiş kurumun belgesi `iat`'tan bağımsız reddedilir ([[ADR-0099]] VT1). |
 | **AP12** | `issuerId` `x5c` yaprak parmak izinden türetilir, `iss` claim'inden değil. |
 | **AP13** | Geçiş kartı jetonu doğrulaması ([[ADR-0012]] B): imza `pass_grant`'taki kopya anahtarıyla, `aud` = doğrulayıcının kalıcı kimliği (güven listesindeki kaydının `dns_name`'i; sertifika yenilense de değişmez, [[ADR-0034]]), ömür (`exp` − `iat`) ≤ 60 s, `iat` ≤ şimdi + 30 s, `exp` ≤ şimdi + 60 s + 30 s (saat kayması toleransı), `jti` tekrar listesi (terminal grubu içinde çevrim içi paylaşılır); jetondan kişisel veri çıkarılmaz ve loglanmaz. Kapı isteği terminal anahtarıyla gelir; anahtarsız istek jetona dokunmaz ([[ADR-0065]] TK1). |
 | **AP9** | `E4` (denetim kaydı) reddedilen doğrulamalarda da çalışır (denetim kaydı yeri olan doğrulayıcıda; barındırılan doğrulayıcıda her zaman). |
@@ -720,6 +726,11 @@ dışarı açılmamalıdır.
 # Durum
 
 **Yürürlükte** — sürüm 1.0.0 (2026-10-02).
+
+**Sürüm notu (2026-12-04; proje yönetimi onayıyla) — [[ADR-0099]], [[ADR-0101]].** §1.1 ve AP11: ele geçirilme nedeniyle
+sert iptal edilmiş kurumun hiçbir belgesi `C1`'de kabul edilmez, verilme anı sonucu değiştirmez (VT1); öteki durumlarda verilme
+anı kuralı sürer (VT2). §4.1: tarayıcı yolu (`dc_api_origin`) olan sunumda QR dalının reddi ve deneme sınırı yalnız o dalı
+kapatır (BD1). Kod: `@tamga-network/trust` ve `@tamga-network/verifier`'ın sonraki sürümü, referans doğrulayıcı.
 
 **Sürüm notu (2026-11-19, ikinci; denetim turu — sürüm 1.0 kalır).** Denetim turunda şartname metni referans uygulamaya ve
 OpenAPI belgesine göre düzeltildi, davranış değişmedi: ön adım `T0` (§1.0) ve takma ad adımı `P1` (§1.F) kayıt defterine girdi;

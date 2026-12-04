@@ -9,6 +9,9 @@
  * K10, 0.7.0: tarihe bağlı "uyarı + Paylaşma" geçişi kaldırıldı). Cüzdandan cüzdana gösterimde (karşı taraf bir kişi) bu denetim
  * yapılmaz.
  *
+ * ADR-0103: okuyucunun doğrulayıcı kaydı cüzdanın tuttuğu imzalı listeden (`relyingParties`) bulunur; kayıt yoksa ya da ACTIVE
+ * değilse (askıya alınmış, iptal edilmiş) istek kişiye sorulmadan reddedilir — uzaktan akıştaki denetimin aynısı, çevrimdışı da.
+ *
  * Kopya (WL5): okuyucunun kalıcı bir kimliği yoktur (oturum anahtarı her seferinde yenidir), bu yüzden her oturum YENİ bir kopya
  * harcar ve kullanılmamış mdoc kopyası kalmayınca oturum hatayla biter (sessiz yeniden kullanım yok). Kopya, yanıt gönderilmeden
  * önce "kullanıldı" sayılır: gönderim yarıda kalsa da dönen durumda işaretlidir (0.8.3).
@@ -44,9 +47,15 @@ import {
   type WalletState,
 } from "./store.js";
 import { offlineDisclosurePolicy, type DisclosurePolicyResult } from "./disclosure-policy.js";
-import { checkProximityRegistration, type ProximityRegistrationCheck, type ReaderTrust } from "./wrprc.js";
+import {
+  checkProximityRegistration,
+  type ProximityRegistrationCheck,
+  type ReaderRecord,
+  type ReaderTrust,
+} from "./wrprc.js";
 import type { RegistrationStatusLookup } from "./wrprc-status.js";
 import { isNotYetValid } from "./validity.js";
+import { mdocDocTypeFor } from "./mdoc.js";
 
 export interface ProximityTransport {
   start(serviceUuid: string): Promise<void>;
@@ -125,6 +134,13 @@ export async function presentProximity(p: {
    * `untrusted_reader_certificate` ile kişiye sorulmadan reddedilir (güvenli varsayılan). `registrarKeys: false` iken kullanılmaz.
    */
   readerTrust?: ReaderTrust;
+  /**
+   * ADR-0103 (YO1–YO3): cüzdanın son doğruladığı imzalı listenin doğrulayıcı kayıtları (`relyingPartiesOf(fetchTrustSource(…).lists)`;
+   * çevrimdışıysa önbellekteki doğrulanmış liste — ağ isteği yapılmaz). Okuyucunun kaydı bunlardan bulunur; kayıt yoksa
+   * (`untrusted_reader_certificate`) ya da ACTIVE değilse (`reader_registration_inactive`) istek kişiye sorulmadan reddedilir.
+   * Verilmezse kayıt sertifikalı her istek reddedilir (güvenli varsayılan). `registrarKeys: false` iken kullanılmaz.
+   */
+  relyingParties?: readonly ReaderRecord[];
   /**
    * ADR-0068 K5: kayıt sertifikalarının önceden çekilmiş durumları (`fetchRegistrationStatuses`; yakın alanda çoğu zaman
    * önbellekteki kopya, `offline: true`). Verilmezse durum "denetlenemedi" uyarısı (`registration_status_unknown`).
@@ -239,7 +255,7 @@ export async function presentProximity(p: {
     const cred =
       p.state.credentials.find(
         (c) =>
-          c.vct === item.docType &&
+          mdocDocTypeFor(c.vct) === item.docType && // AB PID: eu.europa.ec.eudi.pid.1 (güvenlik incelemesi 2026-12-02)
           !(c.exp !== undefined && c.exp <= nowSec) &&
           !isNotYetValid(c, nowSec) &&
           !c.revokedLocally &&
@@ -259,6 +275,7 @@ export async function presentProximity(p: {
             p.readerTrust ?? { trustAnchors: [] },
             epochMillis(p.now ?? Date.now()),
             p.registrationStatuses,
+            p.relyingParties,
           );
     const view: ProximityRequestView = {
       docType: item.docType,

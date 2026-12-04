@@ -31,8 +31,9 @@ export const StatusHistoryEntry = z
     status: Status,
     since: IsoDate, // ISO 8601
     reason: z.string().optional(),
-    /** REVOKED için: bu andan itibaren verilmiş belgeler düşer (ele geçirilme). Yoksa REVOKED
-     *  yumuşak iptaldir: `since` öncesi belgeler geçerli kalır (GV1 / D-BC-4). */
+    /** REVOKED için: ele geçirilme (sert iptal). ADR-0099 VT1: bu alan yazılıysa kaydın BÜTÜN belgeleri düşer, verilme anına
+     *  bakılmaz; tarih yalnız kayıt bilgisidir. Yoksa REVOKED yumuşak iptaldir: `since` öncesi belgeler geçerli kalır
+     *  (GV1 / D-BC-4; ADR-0099 VT2). */
     invalidates_from: IsoDate.optional(),
     /**
      * ADR-0075 RO1/RO5 (0.8.1): ülkeler arası DEVİR — `REVOKED` girdisinde kimliğin geçtiği yeni ülke listesinin kodu. Yükleyici aynı

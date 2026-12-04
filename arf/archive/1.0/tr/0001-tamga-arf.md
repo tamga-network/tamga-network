@@ -4,7 +4,7 @@ title: "Mimari ve Referans Çerçevesi"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   Tamga Network'ün mimari ve referans çerçevesinin ana belgesi. Avrupa Birliği'nin EUDI ARF'si ile aynı yapıyı izler:
   kullanım durumları, roller, mimari, veri modeli, güven modeli, güvenlik ve yönetişim. Bağlayıcı kurallar eklerdedir
@@ -286,11 +286,13 @@ kimliği ve verdiği belgeler değişmez.
 | Politika | Belge türü ve kurum sınıfı doğrulayıcının politikasına uyuyor mu, istenen alanlar kaydının kapsamında mı |
 
 "Şu an doğrulanamadı" sonucu hiçbir zaman "geçersiz" ile aynı gösterilmez. Kurumun belge verme yetkisi, belgenin verildiği
-tarihe göre değerlendirilir: kapanan bir kurumun daha önce verdiği belgeler geçerli kalır.
+tarihe göre değerlendirilir: kapanan bir kurumun daha önce verdiği belgeler geçerli kalır. İstisna, imza anahtarı ele geçirilen
+kurumdur: o kaydın hiçbir belgesi kabul edilmez, çünkü verilme tarihini belgeyi imzalayan yazar ([[ADR-0099]]).
 
 Kişi vermemeyi seçerse cüzdan doğrulayıcıya yalnız "vermedi" der; neden söylenmez. QR'daki istek adresi her açıldığında ayrı
 bir istek üretir: kişinin reddi yalnız kendi isteğini kapatır, QR'ı gören başka birinin sahte reddi gerçek kişinin işlemini bozamaz
-([[ADR-0067]]).
+([[ADR-0067]]). Sayfa tarayıcı yolunu (Digital Credentials API) da açtıysa QR'dan gelen ret yalnız QR tarafını kapatır; tarayıcıdaki
+gerçek yanıt geri çevrilmez ([[ADR-0101]]).
 
 ## 4.5 Yön kuralları
 

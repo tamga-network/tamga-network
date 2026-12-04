@@ -9,7 +9,13 @@ import { createHash, createSign, generateKeyPairSync, webcrypto, type KeyObject 
 import { SignedXml } from "xml-crypto";
 import { X509CertificateGenerator, cryptoProvider } from "@peculiar/x509";
 import { readTrustedListXml, parseTrustedListDom, tlServiceKind } from "./tl-reader.js";
-import { certPublicKey, verifyEnvelopedXmlSignature, XmlSignatureError } from "./xmldsig.js";
+import {
+  certPublicKey,
+  MAX_XML_REFERENCES,
+  MAX_XML_SIGNED_CHARS,
+  verifyEnvelopedXmlSignature,
+  XmlSignatureError,
+} from "./xmldsig.js";
 
 cryptoProvider.set(webcrypto as unknown as Crypto);
 
@@ -239,6 +245,19 @@ describe("ETSI TS 119 612 güven listesi okuyucusu (XMLDSig)", () => {
       signed.replace("Svcstatus/withdrawn", "Svcstatus/granted"),
     ])
       expect(() => verifyEnvelopedXmlSignature(bad)).toThrow(/digest mismatch/);
+  });
+
+  it("hizmet engelleme: imza değeri başvurulardan ÖNCE denetlenir; başvuru sayısı ve belge boyu sınırlı (güvenlik incelemesi 2026-12-02)", () => {
+    const signed = sign(tl({ serviceCert }), ec);
+    const ref = /<ds:Reference[\s\S]*?<\/ds:Reference>/.exec(signed)![0];
+    // sabitlenmiş imzacının (açık) sertifikası kopyalanmış, SignedInfo'ya çok sayıda başvuru eklenmiş sahte belge
+    const many = signed.replace(ref, ref.repeat(MAX_XML_REFERENCES + 1));
+    expect(() => readTrustedListXml(many, new Set([ec.fp]))).toThrow(/too many References/);
+    // sınır içinde ama SignedInfo değişmiş: özet hesabına girmeden imza hatası
+    const few = signed.replace(ref, ref.repeat(2));
+    const tampered = few.replace("<TSLSequenceNumber>7<", "<TSLSequenceNumber>8<");
+    expect(() => readTrustedListXml(tampered, new Set([ec.fp]))).toThrow(/signature value does not verify/);
+    expect(() => verifyEnvelopedXmlSignature(" ".repeat(MAX_XML_SIGNED_CHARS + 1))).toThrow(/too large/);
   });
 
   it("imza değeri bozulursa ya da başka anahtarın sertifikası konursa ret", () => {

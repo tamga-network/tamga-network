@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { webcrypto, createHash } from "node:crypto";
 import {
+  BasicConstraintsExtension,
   X509CertificateGenerator,
   cryptoProvider,
   KeyUsageFlags,
@@ -80,7 +81,7 @@ const wrprc = (payload: Record<string, unknown>) =>
     .setProtectedHeader({ alg: "ES256", typ: "rc-wrp+jwt", x5c: [registrar.b64], iat: nowSec } as never)
     .sign(registrar.key);
 
-async function request(certs: string[] = [], signer?: Party) {
+async function request(certs: string[] = [], signer?: Party, extra: Record<string, unknown> = {}) {
   const by = signer ?? hr;
   const enc = await generateKeyPair("ECDH-ES", { crv: "P-256", extractable: true });
   const jwk = { ...(await exportJWK(enc.publicKey)), use: "enc" } as JWK;
@@ -94,6 +95,7 @@ async function request(certs: string[] = [], signer?: Party) {
     client_metadata: { jwks: { keys: [jwk] } },
     exp: Math.floor(Date.now() / 1000) + 300,
     ...(certs.length ? { verifier_info: certs.map((data) => ({ format: "registration_cert", data })) } : {}),
+    ...extra,
   })
     .setProtectedHeader({ alg: "ES256", typ: "oauth-authz-req+jwt", x5c: [by.b64] })
     .sign(by.key);
@@ -133,14 +135,21 @@ describe("saklama (K2, EDP_10)", () => {
 
 describe("değerlendirme (K3, EDP_02/03/06)", () => {
   // varsayılan: doğrulayıcı imzalı listede kayıtlı, kaydındaki erişim sertifikası parmak izi isteği imzalayanınki (checkRp eşleşmesi)
-  const check = async (policy: Record<string, unknown> | null, certs: string[]) =>
+  const check = async (
+    policy: Record<string, unknown> | null,
+    certs: string[],
+    extra: Record<string, unknown> = {},
+    /** ADR-0104: aracılı istekte asıl doğrulayıcının kaydı */
+    onBehalf?: { client_id: string; dns_name: string; identifiers?: Array<{ scheme: string; value: string }> },
+  ) =>
     checkDisclosurePolicy(
-      await request(certs),
+      await request(certs, undefined, extra),
       [registrar.fp],
       { queryId: "diploma", credential: cred(policy ? stored(policy) : undefined) },
       epochMillis(NOW),
       [],
       [hr.fp],
+      onBehalf,
     );
 
   it("politika yok ya da none: geçer, kısıt yok", async () => {
@@ -189,12 +198,37 @@ describe("değerlendirme (K3, EDP_02/03/06)", () => {
       serviceIdentifier: "hiring",
       intermediary: { sub: "VATTR-1234567890" },
     });
+    // istek aracılanan doğrulayıcı adına (ADR-0017 K7 `tamga_on_behalf_of`)
+    const onBehalf = { tamga_on_behalf_of: `x509_hash:${"S".repeat(43)}` };
+    // ADR-0104: asıl doğrulayıcının güven listesi kaydı — kimlik numarasından türetilen kimlik sertifikanın `sub`'ı
+    const principal = {
+      client_id: `x509_hash:${"S".repeat(43)}`,
+      dns_name: "site.example",
+      identifiers: [{ scheme: "TR-VKN", value: "TR5555555555" }],
+    };
     const byDn = ARP({ subject_dns: ["CN=hr.example, O=HR Ltd, ORGID=VATTR-1234567890, C=TR"] });
-    expect(await check(byDn, [via])).toMatchObject({ outcome: "failed" });
+    expect(await check(byDn, [via], onBehalf, principal)).toMatchObject({ outcome: "failed" });
     const byRp = ARP({ relying_parties: [{ rp_id: "VATTR-5555555555", service_id: "hiring" }] });
-    expect(await check(byRp, [via])).toMatchObject({ outcome: "passed", matchedBy: "rp" });
+    expect(await check(byRp, [via], onBehalf, principal)).toMatchObject({ outcome: "passed", matchedBy: "rp" });
     const intermediary = ARP({ relying_parties: [{ rp_id: "VATTR-1234567890" }] });
-    expect(await check(intermediary, [via])).toMatchObject({ outcome: "failed" });
+    expect(await check(intermediary, [via], onBehalf, principal)).toMatchObject({ outcome: "failed" });
+    // ADR-0104 IB1/IB2: asıl doğrulayıcının kaydı verilmezse ya da kimlik numarası başkasınınsa izin "geçti" olamaz
+    expect((await check(byRp, [via], onBehalf)).outcome).toBe("not_evaluable");
+    const other = { ...principal, identifiers: [{ scheme: "TR-VKN", value: "TR9999999999" }] };
+    expect((await check(byRp, [via], onBehalf, other)).outcome).toBe("not_evaluable");
+  });
+
+  it("aracılı kayıt sertifikası, aracının KENDİ adına yaptığı istekte aracılanan doğrulayıcıya verilen izni taşımaz", async () => {
+    // aracı (hr) aracılanan doğrulayıcının herkese açık sertifikasını kendi isteğine (`tamga_on_behalf_of` yok) ekler
+    const via = await wrprc({
+      sub: "VATTR-5555555555",
+      serviceIdentifier: "hiring",
+      intermediary: { sub: "VATTR-1234567890" },
+    });
+    const byRp = ARP({ relying_parties: [{ rp_id: "VATTR-5555555555", service_id: "hiring" }] });
+    // ADR-0104 IB1: kimse adına olmayan istekte aracılı sertifika bu isteğe ait sayılmaz — kural değerlendirilemez, hiçbir zaman "geçti" değil
+    expect(await check(byRp, [via])).toMatchObject({ outcome: "not_evaluable", reason: "no_registration_certificate" });
+    expect(await check(ARP({ entitlements: [SP] }), [via])).toMatchObject({ outcome: "not_evaluable" });
   });
 
   it("(c) yetki türü (TS 119 475 entitlement)", async () => {
@@ -254,6 +288,7 @@ describe("güven kökü: imza zinciri doğrulanmış olmalı (EDP_03 atlatma gir
     roots_of_trust: [{ issuer_dn: "C=TR,O=Root Org,CN=Policy Root CA", serial_number: "5a" }],
   });
   const kp = () => crypto.subtle.generateKey(ALG, true, ["sign", "verify"]) as Promise<CryptoKeyPair>;
+  // kendi kendini veren (konu = veren) sertifika kök CA'dır: RFC 5280 CA uzantıları
   const cert = async (o: { subject: string; issuer: string; serial: string; pub: CryptoKey; signer: CryptoKey }) =>
     new Uint8Array(
       (
@@ -266,6 +301,14 @@ describe("güven kökü: imza zinciri doğrulanmış olmalı (EDP_03 atlatma gir
           signingAlgorithm: ALG,
           publicKey: o.pub,
           signingKey: o.signer,
+          ...(o.subject === o.issuer
+            ? {
+                extensions: [
+                  new BasicConstraintsExtension(true, undefined, true),
+                  new KeyUsagesExtension(KeyUsageFlags.keyCertSign, true),
+                ],
+              }
+            : {}),
         })
       ).rawData,
     );
@@ -461,6 +504,10 @@ describe("erişim sertifikası çapası: kopyalanmış kayıt sertifikası (0.5.
           notAfter: new Date("2099-01-01"),
           signingAlgorithm: ALG,
           keys: caKp,
+          extensions: [
+            new BasicConstraintsExtension(true, undefined, true),
+            new KeyUsagesExtension(KeyUsageFlags.keyCertSign, true),
+          ],
         })
       ).rawData,
     );
@@ -516,6 +563,10 @@ describe("erişim sertifikası çapası: kopyalanmış kayıt sertifikası (0.5.
           notAfter: new Date("2099-01-01"),
           signingAlgorithm: ALG,
           keys: otherKp,
+          extensions: [
+            new BasicConstraintsExtension(true, undefined, true),
+            new KeyUsagesExtension(KeyUsageFlags.keyCertSign, true),
+          ],
         })
       ).rawData,
     );

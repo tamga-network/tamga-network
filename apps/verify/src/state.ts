@@ -63,6 +63,8 @@ export interface Presentation {
    * sunucuda kalır; tarayıcıya yalnız `dcApiRequest` gider.
    */
   mdocDc?: import("@tamga-network/verifier").MdocDcApiRequest;
+  /** Bellek payı anahtarı: doğrulanmış RP (`rp:<client_id>`) ya da beyansız istemci (`anon:<istemci anahtarı>`) — iç durum. */
+  quotaKey: string;
 }
 
 /**
@@ -74,8 +76,17 @@ export const SHOW_TTL_MS = 5 * 60 * 1000;
 /** ADR-0017 K3 / HV3: okunmayan değerler sonuçtan en geç 5 dk sonra silinir. */
 export const CLAIMS_TTL_MS = 5 * 60 * 1000;
 const RETAIN_MS = 30 * 60 * 1000; // sonuçtan 30 dk sonra kayıt (ve claim değerleri) silinir
-/** Bellekteki sunum üst sınırı: dolunca önce en eski yanıtsız (bekleyen) sunum, yoksa en eski kayıt atılır (taşma koruması). */
+/**
+ * Bellekteki sunum üst sınırı (taşma koruması). Atma, çağıranın kendi payından başlar: önce payının en eski yanıtsız (bekleyen)
+ * sunumu, yoksa en eski kaydı. Böylece bir istemcinin seli (ucuzca yanıtlanmış kendi kayıtlarıyla) başka bir RP'nin bekleyen
+ * sunumunu attıramaz.
+ */
 export const MAX_PRESENTATIONS = 10_000;
+/**
+ * Bir payın (RP ya da beyansız istemci anahtarı) tutabileceği en çok sunum: genel tavanın beşte biri. Pay dolunca yeni sunum
+ * yalnız aynı payın eski kaydını atar. Genel tavan dolunca en çok kaydı olan paydan atılır.
+ */
+export const MAX_PRESENTATIONS_PER_KEY = 2_000;
 
 /** Sabit süreli karşılaştırma: uzunluk farklıysa eşit uzunlukta sahte karşılaştırma yapılır ve sonuç yanlış döner. */
 export function sameKey(given: string, expected: string): boolean {
@@ -90,11 +101,14 @@ export function sameKey(given: string, expected: string): boolean {
 
 export class PresentationStore {
   private map = new Map<string, Presentation>();
+  /** pay anahtarı → kayıt sayısı */
+  private counts = new Map<string, number>();
   /** ADR-0067: bütün sunumların çekim dalları — `state` özetinden dala arama ve ortak dal bütçesi (bellek tavanı). */
   readonly registry: BranchRegistry;
   constructor(
     private max = MAX_PRESENTATIONS,
     maxBranches?: number,
+    private perKeyMax = Math.min(MAX_PRESENTATIONS_PER_KEY, max),
   ) {
     this.registry = new BranchRegistry(maxBranches ? { maxBranches } : {});
   }
@@ -105,6 +119,8 @@ export class PresentationStore {
     firstTrace: TraceEntry,
     owner: string | undefined,
     branches: BranchSet,
+    /** bellek payı; verilmezse sahibi (RP) ya da ortak beyansız pay */
+    quotaKey: string = owner ? `rp:${owner}` : "anon",
   ): Presentation {
     const p: Presentation = {
       req,
@@ -115,10 +131,14 @@ export class PresentationStore {
       showKey: randomBytes(12).toString("base64url"),
       statusToken: randomBytes(16).toString("base64url"),
       ...(owner ? { owner } : {}),
+      quotaKey,
     };
     this.sweep();
-    while (this.map.size >= this.max) this.evictOne();
+    // her adım en az bir kayıt atmalı; atamazsa (tutarsız sayaç) döngü durur
+    while ((this.counts.get(quotaKey) ?? 0) >= this.perKeyMax && this.evictFrom(quotaKey));
+    while (this.map.size >= this.max && this.evictFrom(this.largestKey()));
     this.map.set(req.presentationId, p);
+    this.counts.set(quotaKey, (this.counts.get(quotaKey) ?? 0) + 1);
     return p;
   }
 
@@ -157,21 +177,44 @@ export class PresentationStore {
     return this.map.size;
   }
 
-  /** Map ekleme sırasını korur: ilk yanıtsız sunum en eskisidir; hepsi yanıtlıysa en eski kayıt. */
-  private evictOne() {
-    for (const [id, p] of this.map)
+  /** En çok kaydı olan pay (genel tavan dolunca atma oradan). */
+  private largestKey(): string {
+    let best = "";
+    let n = -1;
+    for (const [k, c] of this.counts)
+      if (c > n) {
+        best = k;
+        n = c;
+      }
+    return best;
+  }
+
+  /** Payın en eski yanıtsız sunumu, yoksa en eski kaydı atılır (Map ekleme sırasını korur). */
+  private evictFrom(key: string): boolean {
+    let oldest: [string, Presentation] | undefined;
+    for (const [id, p] of this.map) {
+      if (p.quotaKey !== key) continue;
       if (!p.result) {
         this.drop(id, p);
-        return;
+        return true;
       }
-    const first = this.map.entries().next();
-    if (!first.done) this.drop(first.value[0], first.value[1]);
+      oldest ??= [id, p];
+    }
+    if (oldest) {
+      this.drop(oldest[0], oldest[1]);
+      return true;
+    }
+    this.counts.delete(key);
+    return false;
   }
 
   /** Sunum bellekten çıkar; dalları ortak kayıttan da (bütçe ve `state` araması). */
   private drop(id: string, p: Presentation) {
     p.branches.dispose();
     this.map.delete(id);
+    const n = (this.counts.get(p.quotaKey) ?? 1) - 1;
+    if (n > 0) this.counts.set(p.quotaKey, n);
+    else this.counts.delete(p.quotaKey);
   }
 
   private sweep(now = Date.now()) {

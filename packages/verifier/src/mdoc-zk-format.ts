@@ -6,7 +6,7 @@
  * B–E ortak hatta. Durum listesi indeksi gelmez (ZK4) → D adımları "uygulanmaz": ispatın bağladığı tür ZK kopyasıysa (ADR-0044,
  * en çok 24 saat, iptal listesi yok) kısa ömür iptalin yerini tutar; işaretsiz ZK sunumu yalnız `accept_unrevocable_zk` ile (ZC4).
  */
-import { X509Certificate as NodeX509, webcrypto } from "node:crypto";
+import { webcrypto } from "node:crypto";
 import { X509Certificate, cryptoProvider } from "@peculiar/x509";
 import { b64uToBytes, certFingerprintSha256Hex, computeIssuerId } from "@tamga-network/core";
 import type { EpochSeconds } from "@tamga-network/core/time";
@@ -17,19 +17,18 @@ import {
   plainElementValue,
 } from "@tamga-network/mdoc";
 import type { TrustSource } from "@tamga-network/trust";
-import type { FormatResult } from "./mdoc-format.js";
+import { chainToRoots, pointOf, type FormatResult } from "./mdoc-format.js";
 import type { Step } from "./verify.js";
 import { ZK_CODES, defaultZkBackend, isZkUnavailable, type ZkBackend } from "./zk/backend.js";
 
 cryptoProvider.set(webcrypto as unknown as Crypto);
 const toAB = (u8: Uint8Array): ArrayBuffer => new Uint8Array(u8).buffer as ArrayBuffer;
 
-/** Yaprak sertifikadan "0x…" onaltılık P-256 koordinatları (Longfellow açık girdisi). */
+/** Yaprak sertifikadan "0x…" onaltılık P-256 koordinatları (Longfellow açık girdisi) — mdoc'un `pointOf`'undan (tek P-256 okuyucu). */
 function coords(leafDer: Uint8Array): { pkx: string; pky: string } {
-  const jwk = new NodeX509(leafDer).publicKey.export({ format: "jwk" }) as { x?: string; y?: string; crv?: string };
-  if (jwk.crv !== "P-256" || !jwk.x || !jwk.y) throw new Error("issuer key is not P-256");
-  const hex = (b64u: string) => "0x" + Buffer.from(b64uToBytes(b64u)).toString("hex");
-  return { pkx: hex(jwk.x), pky: hex(jwk.y) };
+  const pt = pointOf(leafDer);
+  const hex = (b: Uint8Array) => "0x" + Buffer.from(b).toString("hex");
+  return { pkx: hex(pt.subarray(1, 33)), pky: hex(pt.subarray(33, 65)) };
 }
 
 /** Longfellow zaman biçimi: "YYYY-MM-DDTHH:MM:SSZ" (20 karakter). */
@@ -75,26 +74,9 @@ export async function verifyMdocZkFormat(
   } catch {
     return fail("A2", "msoX5chain leaf unreadable");
   }
-  try {
-    let chained = false;
-    for (const rootDer of opt.rootCertsDer) {
-      const root = new X509Certificate(toAB(rootDer));
-      if (leaf.issuer !== root.subject) continue;
-      if (await leaf.verify({ publicKey: root.publicKey, signatureOnly: true })) {
-        chained = true;
-        break;
-      }
-    }
-    if (!chained) return fail("A3", "msoX5chain leaf does not chain to any of the given roots");
-  } catch (e) {
-    // yaprak okundu; buradaki hata çağıranın verdiği çapa sertifikasından ya da kütüphaneden: belgenin kusuru değil (AP2)
-    return {
-      ok: false,
-      failedStep: "A3",
-      reason: `chain could not be checked (${e instanceof Error ? e.name : typeof e})`,
-      indeterminate: "CHAIN_UNREACHABLE",
-    };
-  }
+  // mdoc ile aynı kural (`chainToRoots`: imzacının kendisi çapa olabilir; çapa parmak izi dış kurum çözümüne gider — ADR-0036)
+  const chain = await chainToRoots(leafDer, leaf, opt.rootCertsDer);
+  if (!chain.ok) return chain;
   // Belgenin imza anı gizli (ZK): sertifika ispat anında geçerli olmalı (kurum anahtarı o an kullanılabilir)
   if (opt.now * 1000 < leaf.notBefore.getTime() || opt.now * 1000 > leaf.notAfter.getTime())
     return fail("A3", "issuer certificate not valid at presentation time");
@@ -147,10 +129,14 @@ export async function verifyMdocZkFormat(
       return {
         ok: false,
         failedStep: "Z1",
-        reason: "ZK verifier unavailable (circuit file or WASM backend missing or not matching the manifest)",
+        // yalnız kendi sabit iletimiz (devre dosyası listedeki özetle tutmuyor — ZK2) nedene girer
+        reason:
+          e instanceof Error && /\(ZK\d\)$/.test(e.message)
+            ? `ZK verifier unavailable: ${e.message}`
+            : "ZK verifier unavailable (circuit file or WASM backend missing or not matching the manifest)",
         indeterminate: "SDK_VERSION_MISMATCH",
       };
-    // yalnız kendi sabit iletimiz (devre dosyası listedeki özetle tutmuyor — ZK2) nedene girer; kütüphane iletisi girmez (AP3)
+    // yalnız kendi sabit iletimiz nedene girer; kütüphane iletisi girmez (AP3)
     const own = e instanceof Error && /\(ZK\d\)$/.test(e.message) ? e.message : null;
     return fail("Z1", own ?? "ZK proof could not be processed");
   }
@@ -168,6 +154,7 @@ export async function verifyMdocZkFormat(
     format: "mso_mdoc_zk",
     issuerId,
     leafFingerprint: certFingerprintSha256Hex(leafDer),
+    anchorFingerprint: chain.anchorFingerprint,
     vct: z.docType,
     vctIntegrity: null,
     // İmza anı gizli: C1/C2 sunum anına göre (kurum ve şema yetkisi ŞİMDİ geçerli olmalı — iat'tan sıkı)

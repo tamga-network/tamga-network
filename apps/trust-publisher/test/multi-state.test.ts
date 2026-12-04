@@ -6,6 +6,7 @@
  *  K6  LOTL'da ETKİN ama kaynağı olmayan yer → yayın durur
  *  UL1 aynı kurum sertifikası iki ülkede → yayın durur
  *  UL3 gerçek ağda ikinci ülke listesi kaynağı → yayın durur; ülke listesi LOTL imzacısıyla imzalanamaz
+ *  ADR-0102 LR1 ana listenin kayıt makamı rolü etkin değilken doğrulayıcılı liste → yayın durur
  */
 import { describe, it, expect, afterAll } from "vitest";
 import { spawnSync } from "node:child_process";
@@ -94,6 +95,21 @@ describe.skipIf(!ready)("ADR-0093 liste yayıncısı — birden çok ülke liste
     if (r.kind !== "found") return;
     expect(trust.isCredentialAcceptable(r.issuerId, Math.floor(Date.now() / 1000))).toBe("YES");
     expect(trust.isRecognizedBy("TR", r.issuerId)).toBe("YES");
+  });
+
+  it("ADR-0102 LR1/LR3: ana listenin kayıt makamı rolü etkin değilse (RESERVED ya da `roles` yok) doğrulayıcılı liste yayımlanmaz", () => {
+    for (const roles of [{ registrar: { status: "RESERVED" } }, undefined]) {
+      const b = build((reg) => {
+        const l = readJ(join(reg, "lotl.source.json"));
+        const tr = l.national_lists.find((x: { state_code: string }) => x.state_code === "TR");
+        if (roles) tr.roles = { ...tr.roles, ...roles };
+        else delete tr.roles;
+        writeJ(join(reg, "lotl.source.json"), l);
+      });
+      expect(b.code, JSON.stringify(roles)).not.toBe(0);
+      expect(b.err).toMatch(/ADR-0102 LR1: TR listesi \d+ doğrulayıcı kaydı taşıyor/);
+      expect(existsSync(join(b.dist, "tl-tr.jws"))).toBe(false); // yarım yayın yok
+    }
   });
 
   it("K3: ülke listesi doğrulayıcı taşıyamaz; LOTL imzacısıyla imzalanamaz", () => {

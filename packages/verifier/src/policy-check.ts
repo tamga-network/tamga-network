@@ -41,22 +41,29 @@ function trustBlockProblems(p: unknown): string[] {
   return out;
 }
 
-/** Aralık kısıtları yalnız sayısal `min` / `max` (en az biri); `dcqlFromPolicy` (istek kurulurken) ve T0. */
+/**
+ * Aralık kısıtları yalnız sayısal `min` / `max` (en az biri); kısıt konan her alan `required_claims`'te olmalı (güvenlik incelemesi
+ * 2026-12-02: istenmeyen alanın kısıtı E2'de hiç denetlenmez, sessizce atlanırdı). `dcqlFromPolicy` (istek kurulurken) ve T0.
+ */
 export function constraintProblems(p: unknown): string[] {
   const out: string[] = [];
   const pol = p as { credentials?: unknown } | null;
   if (!Array.isArray(pol?.credentials)) out.push("credentials missing");
   else
-    for (const c of pol.credentials as Array<{ id?: unknown; constraints?: unknown }>) {
+    for (const c of pol.credentials as Array<{ id?: unknown; constraints?: unknown; required_claims?: unknown }>) {
       const cons = c?.constraints;
       if (cons === undefined) continue;
       if (!isRangeConstraint(cons)) {
         out.push(`${String(c?.id)}: constraints must be an object`);
         continue;
       }
-      for (const [name, v] of Object.entries(cons))
+      const required = new Set(Array.isArray(c.required_claims) ? c.required_claims : []);
+      for (const [name, v] of Object.entries(cons)) {
+        if (!required.has(name))
+          out.push(`${String(c?.id)}.${name}: constraint on a claim that is not in required_claims`);
         if (isRangeConstraint(v) && !validRangeConstraint(v))
           out.push(`${String(c?.id)}.${name}: range constraint must have only numeric min/max (at least one)`);
+      }
     }
   return out;
 }

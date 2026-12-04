@@ -41,11 +41,16 @@ export async function presentSdJwtVc(input: PresentInput): Promise<string> {
     chosen = selectDisclosuresForPaths(resolved, input.discloseClaims).map((d) => d.disclosure);
   } catch (e) {
     if (!(e instanceof SdStructureError) || /requested claim/.test(e.message)) throw e;
-    // Yapısı kurala uymayan belge: cüzdan denetlemez (karar doğrulayıcının, A5) — kök düzey ad eşleşmesiyle seçer
+    // Yapısı kurala uymayan belge: cüzdan denetlemez (karar doğrulayıcının, A5) — yalnız KÖK düzeydeki ad eşleşmesiyle seçer: özeti
+    // kök `_sd` dizisinde olan disclosure. İç içe ya da başıboş aynı adlı disclosure gönderilmez (istenen yolun kapsamı dışında).
+    const rootSd = new Set(
+      Array.isArray(payload._sd) ? (payload._sd as unknown[]).filter((x) => typeof x === "string") : [],
+    );
+    const rootLevel = decoded.filter((d) => d.name !== undefined && rootSd.has(d.digest));
     const want = new Set(input.discloseClaims);
-    const missing = [...want].filter((n) => !decoded.some((d) => d.name === n));
+    const missing = [...want].filter((n) => !rootLevel.some((d) => d.name === n));
     if (missing.length) throw new Error(`requested claim is not a disclosure in the credential: ${missing.join(",")}`);
-    chosen = decoded.filter((d) => d.name !== undefined && want.has(d.name)).map((d) => d.disclosure);
+    chosen = rootLevel.filter((d) => want.has(d.name!)).map((d) => d.disclosure);
   }
   const withoutKb = [jwt, ...chosen, ""].join("~");
   const sd_hash = sdHashOf(withoutKb);

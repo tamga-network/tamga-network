@@ -4,7 +4,7 @@ title: "Güven katmanı kontratları"
 status: Active
 version: 1.0.0
 created: 2026-08-05
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   Hyperledger Besu (EVM) üzerinde çalışan güven katmanı kontratlarının kanonik
   veri şeması, fonksiyon arayüzleri ve değişmezleri. Sürüm 2.0.0 üç yapısal
@@ -16,6 +16,12 @@ summary: >
   politikası ve doğrulama okuma seti normatifleştirildi. Egemenlik
   onlyOwnerState ile kodda; zincir kişisel veri tutmaz ([[PM-TRUST-0001]]).
 ---
+
+> **Sürüm notu 1.0.0 (2026-12-04) — [[ADR-0099]] ele geçirilmede zaman tabanı.** Liste kuralı değişti: ele geçirilme nedeniyle
+> sert iptal edilmiş (`invalidates_from` yazılı `REVOKED`) kurumun hiçbir belgesi kabul edilmez; verilme anı sonucu değiştirmez
+> (VT1). Kontrat (`isCredentialAcceptable`, §16.2'deki `invalidatesFrom` koşulu) ve indeksleyici bir proje kararıyla donduruldu;
+> aynı cevap (VT3) zincir açılınca uyarlanır. O güne kadar bu belgedeki kontrat davranışı aşağıda yazıldığı gibidir ve zincir
+> doğrulama kararı vermez ([[ADR-0084]]).
 
 > **Sürüm notu 1.0.0 (2026-11-16) — [[ADR-0088]] askıdaki kurumun belgeleri.** `isCredentialAcceptable` kurumun bugünkü durumu
 > `SUSPENDED` ise `false` döner (verilme anından bağımsız; SI1); askı kalkınca askıdan önceki belgeler yeniden kabul (SI2). GV1
@@ -1401,7 +1407,8 @@ function setIssuerInvalidatesFrom(bytes32 issuerId, uint64 invalidatesFrom) exte
 function invalidatesFromOf(bytes32 issuerId) external view returns (uint64);             // 0 = yok
 ```
 
-C1'e eklenen koşul: `invalidatesFrom == 0 || iat < invalidatesFrom` (liste: `invalidates_from ≤ iat` → NO). Göç kipi dışında
+C1'e eklenen koşul: `invalidatesFrom == 0 || iat < invalidatesFrom` (liste: `invalidates_from ≤ iat` → NO). **Not (2026-12-04,
+[[ADR-0099]]):** liste kuralı ele geçirilmede her `iat` için NO oldu (VT1); kontrat zincir açılınca uyarlanır (VT3). Göç kipi dışında
 geçmiş tarih yazılabilen tek alandır; kurumun kendi geçerlilik aralığıyla sınırlıdır. Kök CA iptali bugün de bütün altını
 düşürür (CA2), değişmedi.
 

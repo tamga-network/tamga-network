@@ -7,7 +7,8 @@
  *      ikinci koşu hiçbir şey yazmaz, yarıda kalan koşu kaldığı yerden sürer;
  *   3) olay tabanlı indeksleyici zinciri okur → `ChainTrustSource`;
  *   4) aynı sorular `TrustSource(list)`, `TrustSource(chain)` ve doğrudan kontrat okumasına (sabitlenmiş blok) sorulur:
- *      hiçbir soruda fark YOK (ADR-0075 devrinde eski listedeki kayıt REVOKED olduğundan bilinen fark da kalmadı).
+ *      tek fark ADR-0099 VT3: sert iptalde liste belge tarihine bakmaz, zincir tarafı zincir açılınca uyarlanır (adıyla ayrılır;
+ *      karar farkı sayılır, yani bu düzeltilmeden göç kapanmaz — CE6).
  * Zincir istemcisi (ethers) uygulamalardadır; saf TS paketlerine zincir bağımlılığı girmez (ADR-0015 K1).
  */
 import { expect } from "chai";
@@ -139,9 +140,12 @@ describe("ADR-0073 K6 — zincir–liste eşdeğerliği (yeniden oynatma + indek
       expect(report.answers[k].YES, k).to.be.greaterThan(0);
       expect(report.answers[k].NO, k).to.be.greaterThan(0);
     }
-    expect(report.decisionDifferences, JSON.stringify(report.differences)).to.equal(0);
+    // ADR-0099 VT3: zincir tarafı uyarlanana kadar yalnız adıyla bilinen sert iptal farkı kalır; başka hiçbir fark yok
+    const vt3 = report.differences.filter((x) => x.known?.startsWith("ADR-0099 VT3"));
+    expect(vt3.length, "sert iptal farkı görünmeli (fixture'da sert iptal var)").to.be.greaterThan(0);
+    expect(report.decisionDifferences, JSON.stringify(report.differences)).to.equal(vt3.length);
     expect(report.unexpected, JSON.stringify(report.differences)).to.equal(0);
-    expect(report.differences, JSON.stringify(report.differences)).to.deep.equal([]);
+    expect(report.differences.length, JSON.stringify(report.differences)).to.equal(vt3.length);
     // her soru türünden en az bir soru: geçmiş an (tarihli doğrulayıcı durumu), halef, ağ düzeyi kayıtların her türü
     for (const k of [
       "relying_party",

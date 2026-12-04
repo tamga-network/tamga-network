@@ -10,10 +10,23 @@
  * kaldırılır). Var olan dosyanın üzerine yazılmaz. Üretimde önerilen: anahtar HSM'de / uzaktan imza hizmetinde üretilir — o zaman
  * bu komut yerine `keys --inspect <csr>` dışarıda üretilen CSR'ı denetler.
  */
-import { createHash, createPrivateKey, createPublicKey, webcrypto } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, randomBytes, webcrypto } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, join, resolve, sep } from "node:path";
+import {
+  closeSync,
+  existsSync,
+  linkSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import * as x509 from "@peculiar/x509";
 import { within } from "./paths.js";
 import { CERT_NAME_RE, organizationIdentifier } from "./rules.js";
@@ -246,29 +259,46 @@ export function writeReport(path: string, report: unknown): void {
 }
 
 /**
- * Özel anahtar dosyasını yalnız sahibine okunur yazar; var olan dosyanın üzerine yazmaz. Windows'ta (O6) önce BOŞ dosya açılır,
- * izin icacls ile daraltılır (miras kaldırılır, yalnız geçerli kullanıcı), ancak ondan sonra içerik yazılır; icacls başarısızsa
- * dosya silinir ve hata verilir (anahtar hiçbir an geniş izinli dosyada durmaz).
+ * Özel anahtar dosyasını yalnız sahibine okunur yazar; var olan dosyanın üzerine yazmaz. Windows'ta (O6) erişim dosya AÇILIRKEN
+ * denetlenir: klasörün miras izniyle bir an bile var olan dosyaya o an açılmış bir tanıtıcı, içerik sonradan yazılınca da okuyabilir.
+ * Bu yüzden anahtar klasörün içinde, rastgele adlı geçici bir klasörde hazırlanır: (1) geçici klasörün mirası kaldırılır, yalnız
+ * geçerli kullanıcıya (alt öğelere de geçen) yetki verilir — içinde oluşan dosya baştan yalnız sahibine açıktır; (2) dosya oluşturulur
+ * ve taşınmadan önce kendi açık izni verilir (taşındıktan sonra miras yeniden yayılsa da kalır); (3) içerik aynı tanıtıcıdan yazılır;
+ * (4) dosya hedef ada sabit bağla konur (hedef varsa hata — üzerine yazmaz), geçici klasör silinir. icacls başarısızsa anahtar
+ * hiç yazılmaz. Kalan risk: hedef klasörün sahibi / yöneticisi dosyanın iznini sonradan değiştirebilir.
  */
 export function writePrivateKey(path: string, pem: string, o: { platform?: NodeJS.Platform } = {}): void {
   if ((o.platform ?? process.platform) !== "win32") {
     writeFileSync(path, pem, { mode: 0o600, flag: "wx" });
     return;
   }
-  writeFileSync(path, "", { flag: "wx" });
+  const user = process.env.USERNAME
+    ? `${process.env.USERDOMAIN ? process.env.USERDOMAIN + "\\" : ""}${process.env.USERNAME}`
+    : "";
+  if (existsSync(path)) throw new Error(`zaten var (üzerine yazılmaz): ${basename(path)}`);
+  const stage = join(dirname(path), `.tamga-key-${randomBytes(12).toString("hex")}`);
+  mkdirSync(stage); // rastgele ad; varsa hata (önceden hazırlanmış klasör kullanılmaz)
   try {
-    const user = process.env.USERNAME
-      ? `${process.env.USERDOMAIN ? process.env.USERDOMAIN + "\\" : ""}${process.env.USERNAME}`
-      : "";
-    if (!user) throw new Error("USERNAME yok");
-    execFileSync(icaclsPath(), [path, "/inheritance:r", "/grant:r", `${user}:F`], { stdio: "ignore" });
-  } catch (e) {
-    rmSync(path, { force: true });
-    throw new Error(
-      `Windows dosya izni daraltılamadı (icacls: ${(e as Error).message}) — anahtar yazılmadı; klasörü ve hesabı denetleyin`,
-    );
+    const staged = join(stage, "key");
+    try {
+      if (!user) throw new Error("USERNAME yok");
+      execFileSync(icaclsPath(), [stage, "/inheritance:r", "/grant:r", `${user}:(OI)(CI)F`], { stdio: "ignore" });
+      const fd = openSync(staged, "wx");
+      try {
+        execFileSync(icaclsPath(), [staged, "/inheritance:r", "/grant:r", `${user}:F`], { stdio: "ignore" });
+        writeSync(fd, pem);
+      } finally {
+        closeSync(fd);
+      }
+    } catch (e) {
+      throw new Error(
+        `Windows dosya izni daraltılamadı (icacls: ${(e as Error).message}) — anahtar yazılmadı; klasörü ve hesabı denetleyin`,
+      );
+    }
+    linkSync(staged, path); // hedef varsa EEXIST: üzerine yazılmaz
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
   }
-  writeFileSync(path, pem, { flag: "r+" });
 }
 
 /** Dosya izni yalnız sahibine mi (POSIX). Windows'ta bilinemez → `null`. */

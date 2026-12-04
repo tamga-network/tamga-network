@@ -104,6 +104,8 @@ async function request(verifierInfo?: unknown[]) {
     .sign(shop.key);
   return verifyRequestObject(jwt);
 }
+/** isteği imzalayan erişim sertifikası, RP kaydında sabitlenmiş parmak iziyle güvene bağlı (signerTrust) */
+const BOUND = () => ({ registeredFingerprints: [shop.fp] });
 const match = (requested: string[]): Match => ({
   queryId: "student",
   credential: { vct: "urn:tamga:edu:StudentCredential:1" } as StoredCredential,
@@ -113,7 +115,9 @@ const match = (requested: string[]): Match => ({
 describe("kayıt sertifikası doğrulaması (ADR-0026)", () => {
   it("yoksa (ADR-0056 K10): bugünden ret — present=false, valid=false, reason registration_missing", async () => {
     const req = await request();
-    expect(checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW))).toEqual({
+    expect(
+      checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW), undefined, BOUND()),
+    ).toEqual({
       present: false,
       valid: false,
       reason: "registration_missing",
@@ -126,7 +130,7 @@ describe("kayıt sertifikası doğrulaması (ADR-0026)", () => {
     const req = await request([
       { format: "registration_cert", data: await wrprc(registrar, basePayload), credential_ids: ["student"] },
     ]);
-    const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW));
+    const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW), undefined, BOUND());
     expect(r).toMatchObject({ present: true, valid: true, allowedClaims: ["is_enrolled"], tradeName: "Shop" });
     expect(r.privacyPolicy).toBe("https://shop.example/privacy");
     expect(r.purpose).toBeUndefined(); // sertifikada amaç yoksa alan da yok
@@ -136,14 +140,18 @@ describe("kayıt sertifikası doğrulaması (ADR-0026)", () => {
     const jwt = await wrprc(registrar, basePayload);
     const wrapped = Buffer.from(jwt, "utf8").toString("base64url");
     const req = await request([{ format: "registration_cert", data: wrapped }]);
-    expect(checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW))).toMatchObject({
+    expect(
+      checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW), undefined, BOUND()),
+    ).toMatchObject({
       present: true,
       valid: true,
       allowedClaims: ["is_enrolled"],
       tradeName: "Shop",
     });
     const junk = await request([{ format: "registration_cert", data: Buffer.from("not a jwt").toString("base64url") }]);
-    expect(checkRegistrationCerts(junk, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW)).valid).toBe(false);
+    expect(
+      checkRegistrationCerts(junk, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW), undefined, BOUND()).valid,
+    ).toBe(false);
   });
 
   it("amaç (ETSI TS 119 475 `purpose`) sertifikadan okunur: İngilizce kanonik + dil çevirileri (OpenID4VP'de istek `purpose`'u yok)", async () => {
@@ -159,28 +167,34 @@ describe("kayıt sertifikası doğrulaması (ADR-0026)", () => {
         }),
       },
     ]);
-    const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW));
+    const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW), undefined, BOUND());
     expect(r.purpose).toBe("Student check");
     expect(r.purposeLocalized).toEqual({ "tr-TR": "Öğrencilik doğrulaması", en: "Student check" });
   });
 
   it("kayıt kurumu listede değil → geçersiz (WRC4)", async () => {
     const req = await request([{ format: "registration_cert", data: await wrprc(other, basePayload) }]);
-    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW))).toMatchObject({ valid: false });
+    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW), undefined, BOUND())).toMatchObject({
+      valid: false,
+    });
   });
 
   it("süresi dolmuş → geçersiz", async () => {
     const req = await request([
       { format: "registration_cert", data: await wrprc(registrar, { ...basePayload, exp: nowSec - 1 }) },
     ]);
-    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW)).reason).toMatch(/expired/);
+    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW), undefined, BOUND()).reason).toMatch(
+      /expired/,
+    );
   });
 
   it("başka kurumun sertifikası (sub ≠ organizationIdentifier) → geçersiz", async () => {
     const req = await request([
       { format: "registration_cert", data: await wrprc(registrar, { ...basePayload, sub: "VATTR-9999999999" }) },
     ]);
-    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW)).reason).toMatch(/does not belong/);
+    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW), undefined, BOUND()).reason).toMatch(
+      /does not belong/,
+    );
   });
 
   it("imza bozuk → geçersiz", async () => {
@@ -188,14 +202,34 @@ describe("kayıt sertifikası doğrulaması (ADR-0026)", () => {
     const [h, , s] = good.split(".");
     const forged = `${h}.${Buffer.from(JSON.stringify({ ...basePayload, name: "Evil" })).toString("base64url")}.${s}`;
     const req = await request([{ format: "registration_cert", data: forged }]);
-    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW))).toMatchObject({ valid: false });
+    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW), undefined, BOUND())).toMatchObject({
+      valid: false,
+    });
+  });
+
+  it("gizlilik politikası bağlantısı yalnız https ise onay ekranına verilir", async () => {
+    for (const bad of ["intent://x#Intent;end", "http://shop.example/privacy", "openid-credential-offer://?x=1"]) {
+      const req = await request([
+        { format: "registration_cert", data: await wrprc(registrar, { ...basePayload, privacy_policy: bad }) },
+      ]);
+      const r = checkRegistrationCerts(
+        req,
+        [registrar.fp],
+        match(["is_enrolled"]),
+        epochMillis(NOW),
+        undefined,
+        BOUND(),
+      );
+      expect(r.valid).toBe(true);
+      expect(r.privacyPolicy).toBeUndefined();
+    }
   });
 
   it("başka sorguya bağlı sertifika bu belge için alan izni vermez", async () => {
     const req = await request([
       { format: "registration_cert", data: await wrprc(registrar, basePayload), credential_ids: ["diploma"] },
     ]);
-    const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW));
+    const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW), undefined, BOUND());
     expect(r.valid).toBe(true);
     expect(r.allowedClaims).toBeUndefined();
   });
@@ -305,24 +339,81 @@ describe("ikinci inceleme 0.8.3 — erişim sertifikası bağı ve süre (MR5 / 
     expect(r.flags ?? []).not.toContain("registration_binding_unverified");
   });
 
-  it("güven verilmezse (0.8.2 çağrısı) sonuç sessiz geçerli değildir: `signerTrusted: false` + `registration_binding_unverified`", async () => {
+  it('ADR-0056 MR1: güven verilmezse kayıt sertifikası geçersiz (kapalı güvenli); yalnız açık `"none"` eski sonucu verir', async () => {
     const req = await request([{ format: "registration_cert", data: await wrprc(registrar, basePayload) }]);
     const r = checkRegistrationCerts(req, [registrar.fp], match(["is_enrolled"]), epochMillis(NOW));
-    expect(r.valid).toBe(true);
-    expect(r.signerTrusted).toBe(false);
-    expect(r.flags).toContain("registration_binding_unverified");
+    expect(r).toMatchObject({ present: true, valid: false, reason: "untrusted_access_certificate" });
+    expect(r.tradeName).toBeUndefined();
+    const optOut = checkRegistrationCerts(
+      req,
+      [registrar.fp],
+      match(["is_enrolled"]),
+      epochMillis(NOW),
+      undefined,
+      "none",
+    );
+    expect(optOut.valid).toBe(true);
+    expect(optOut.signerTrusted).toBe(false);
+    expect(optOut.flags).toContain("registration_binding_unverified");
   });
 
   it("`exp` taşımayan kayıt sertifikası reddedilir (ADR-0026: iat ≤ şimdi < exp)", async () => {
     const { exp: _exp, ...noExp } = basePayload;
     const req = await request([{ format: "registration_cert", data: await wrprc(registrar, noExp) }]);
-    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW))).toMatchObject({
+    expect(checkRegistrationCerts(req, [registrar.fp], match([]), epochMillis(NOW), undefined, BOUND())).toMatchObject({
       valid: false,
       reason: /expired|exp/,
     });
     const strExp = await request([
       { format: "registration_cert", data: await wrprc(registrar, { ...noExp, exp: String(nowSec + 86400) }) },
     ]);
-    expect(checkRegistrationCerts(strExp, [registrar.fp], match([]), epochMillis(NOW)).valid).toBe(false);
+    expect(checkRegistrationCerts(strExp, [registrar.fp], match([]), epochMillis(NOW), undefined, BOUND()).valid).toBe(
+      false,
+    );
+  });
+});
+
+describe("güvenlik incelemesi 2026-12-02 — kayıt sertifikası sunulan temsilin türüyle", () => {
+  const ID = "urn:tamga:id:IdentityAttestation:1";
+  const ZK = "urn:tamga:id:ShortLivedIdentityAttestation:1";
+  const certFor = (format: string, doctype: string, ns: string, el: string) =>
+    wrprc(registrar, {
+      ...basePayload,
+      credentials: [{ format, meta: { doctype_value: doctype }, claim: [{ path: [ns, el] }] }],
+    });
+  it("ZK isteği: ZK kopyası türüyle (ShortLived…) yazılmış kayıt alanı kapsar; kimlik belgesinin türüyle yazılmış kayıt kapsamaz", async () => {
+    const m: Match = {
+      queryId: "student",
+      credential: { vct: ID, zk: { docType: ZK } } as StoredCredential,
+      requested: ["age_over_18"],
+      format: "mso_mdoc_zk",
+      namespace: "tamga.id.1",
+    };
+    const ok = await request([
+      { format: "registration_cert", data: await certFor("mso_mdoc_zk", ZK, "tamga.id.1", "age_over_18") },
+    ]);
+    expect(checkRegistrationCerts(ok, [registrar.fp], m, epochMillis(NOW), undefined, BOUND()).allowedClaims).toEqual([
+      "age_over_18",
+    ]);
+    const wrong = await request([
+      { format: "registration_cert", data: await certFor("mso_mdoc_zk", ID, "tamga.id.1", "age_over_18") },
+    ]);
+    expect(
+      checkRegistrationCerts(wrong, [registrar.fp], m, epochMillis(NOW), undefined, BOUND()).allowedClaims,
+    ).toEqual([]);
+  });
+  it("AB PID mdoc isteği: kayıt standart docType'la (eu.europa.ec.eudi.pid.1) yazılmışsa alan kapsanır", async () => {
+    const NS = "eu.europa.ec.eudi.pid.1";
+    const m: Match = {
+      queryId: "student",
+      credential: { vct: "urn:eudi:pid:1" } as StoredCredential,
+      requested: ["given_name"],
+      format: "mso_mdoc",
+      namespace: NS,
+    };
+    const req = await request([{ format: "registration_cert", data: await certFor("mso_mdoc", NS, NS, "given_name") }]);
+    expect(checkRegistrationCerts(req, [registrar.fp], m, epochMillis(NOW), undefined, BOUND()).allowedClaims).toEqual([
+      "given_name",
+    ]);
   });
 });

@@ -6,6 +6,9 @@
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import { webcrypto } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { X509CertificateGenerator, cryptoProvider, KeyUsageFlags, KeyUsagesExtension } from "@peculiar/x509";
 import { CompactSign, importPKCS8 } from "jose";
 import {
@@ -23,6 +26,7 @@ import {
   verifyJws,
   type NationalList,
 } from "./index.js";
+import { loadTrustSourceFromDir } from "./fs.js";
 
 cryptoProvider.set(webcrypto as unknown as Crypto);
 const crypto = webcrypto as unknown as Crypto;
@@ -116,7 +120,9 @@ function tl(cc: CC, o: { version?: number; next?: string; issuers?: unknown[]; s
     national_schemas: o.schemas ?? [],
   };
 }
-function lotl(version = 1) {
+/** LOTL'daki ülke rolleri (ADR-0102 LR3: `roles` yoksa kayıt makamı rolü etkin değil). */
+type Roles = Partial<Record<CC, { registrar?: { status: string } }>>;
+function lotl(version = 1, roles: Roles = {}) {
   return {
     list_format_version: "1.0",
     list_type: "lotl",
@@ -132,6 +138,7 @@ function lotl(version = 1) {
       list_url: `https://trust.example/tl-${cc.toLowerCase()}.jws`,
       signing_keys: [{ fingerprint_sha256: signer[cc].fp, status: "ACTIVE" }],
       recognition: { mode: "unilateral", recognizes: [...STATES] },
+      ...(roles[cc] ? { roles: roles[cc] } : {}),
     })),
     schemas: [
       {
@@ -161,10 +168,10 @@ async function lists(over: Partial<Record<CC, unknown>> = {}, signers: Partial<R
 }
 async function load(
   nationalListJws: Record<string, string>,
-  extra: { requiredStates?: string[]; now?: Date } = { requiredStates: ["TR"] },
+  extra: { requiredStates?: string[]; now?: Date; roles?: Roles } = { requiredStates: ["TR"] },
 ) {
   const { store, report } = await loadTrustSet({
-    lotlJws: await lotlSigner.sign(lotl()),
+    lotlJws: await lotlSigner.sign(lotl(1, extra.roles)),
     nationalListJws,
     anchorsJsonl: "",
     rootFingerprints: [lotlSigner.fp],
@@ -304,6 +311,20 @@ describe("ADR-0093 yalıtım — bir liste başka listenin kaydını ezemez", ()
     expect(ts.schemaContentHash(SCHEMA)).toBe("sha256-AAAA");
   });
 
+  it("isteğe bağlı iki liste çakışırsa LOTL'da önde olan kazanmaz: ikisi de uygulanmaz, kurum öteki ülkeye atfedilmez", async () => {
+    // AZ (LOTL'da KZ'den önce) KZ kurumunun sertifikasını kendi kimliğiyle yazıyor
+    const az = tl("AZ", {
+      issuers: [issuer("AZ", inst.AZ, root.AZ, "uni-az"), issuer("AZ", inst.KZ, root.AZ, "copy")],
+    });
+    const { ts, report } = await load(await lists({ AZ: az }));
+    expect(report.healthy).toBe(true);
+    expect(report.warnings.some((w) => /tl-az: .*also listed by KZ/.test(w))).toBe(true);
+    expect(report.warnings.some((w) => /tl-kz: .*also listed by AZ/.test(w))).toBe(true);
+    expect(ts.unavailableStates()).toEqual(["AZ", "KZ"]);
+    expect(ts.resolveIssuerId(inst.KZ.fp)).toEqual({ kind: "none", unavailableStates: ["AZ", "KZ"] });
+    expect(ts.isCredentialAcceptable(computeIssuerId("TR", inst.TR.der), IAT)).toBe("YES");
+  });
+
   it("depo düzeyi: aynı kurum, kök CA ya da doğrulayıcı istemci kimliği iki listede → ikinci liste uygulanmaz", () => {
     const base = { root_cas: [], issuers: [], relying_parties: [], national_schemas: [] };
     const store = new TrustStore();
@@ -419,5 +440,108 @@ describe("ADR-0093 inceleme düzeltmeleri — isteğe bağlı listenin sınırla
     const ids = ts.issuers().map((i) => i.issuer_id);
     expect(ids).toContain(computeIssuerId("TR", inst.TR.der));
     expect(ids).not.toContain(computeIssuerId("AZ", inst.AZ.der));
+  });
+});
+
+describe("ADR-0102 — kayıt makamı rolü ve kök CA bağı her ülke listesinde", () => {
+  const rp = {
+    rp_id: "rp-y",
+    client_id: "x509_hash:" + "B".repeat(43),
+    dns_name: "shop.example",
+    legal_name: "Uydurma Doğrulayıcı (TEST)",
+    access_cert_fingerprint_sha256: "b".repeat(64),
+    status: "ACTIVE",
+    registered_at: T0,
+    scopes: [],
+    status_history: [{ status: "ACTIVE", since: T0 }],
+    terminal_groups: [{ group_id: "kapi-1", valid_from: T0 }],
+  };
+  const withRp = (cc: CC) => ({ ...tl(cc), relying_parties: [rp] });
+  const TR_REGISTRAR: Roles = {
+    TR: { registrar: { status: "PROVISIONAL" } },
+    AZ: { registrar: { status: "RESERVED" } },
+  };
+
+  it("LR1/LR2: zorunlu listeler verilmeden (her liste zorunlu) rolü RESERVED olan ülkenin listesi doğrulayıcı taşırsa yükleme DURUR", async () => {
+    await expect(load(await lists({ AZ: withRp("AZ") }), { roles: TR_REGISTRAR })).rejects.toThrow(
+      /tl-AZ: .*registrar role.*ADR-0102/,
+    );
+  });
+
+  it("LR1/LR2: istemcinin kendi (zorunlu) listesi de denetlenir — rolü etkin değilse yükleme DURUR", async () => {
+    await expect(
+      load(await lists({ TR: withRp("TR") }), {
+        requiredStates: ["TR"],
+        roles: { TR: { registrar: { status: "RESERVED" } } },
+      }),
+    ).rejects.toThrow(/tl-TR: .*registrar role/);
+  });
+
+  it("LR3: LOTL kaydında `roles` yoksa kayıt makamı rolü etkin değildir — doğrulayıcı taşıyan zorunlu liste DURUR", async () => {
+    await expect(load(await lists({ TR: withRp("TR") }), { requiredStates: ["TR"] })).rejects.toThrow(
+      /tl-TR: .*registrar role/,
+    );
+  });
+
+  it("LR1: rolü PROVISIONAL ya da ACTIVE olan liste doğrulayıcı ve kapı grubu taşır (gerçek ağ ve sandbox kırılmaz)", async () => {
+    for (const status of ["PROVISIONAL", "ACTIVE"]) {
+      const { ts, report } = await load(await lists({ TR: withRp("TR") }), {
+        roles: { TR: { registrar: { status } } },
+      });
+      expect(report.healthy, status).toBe(true);
+      expect(ts.relyingPartyByDnsName("shop.example")?.legal_name, status).toBe(rp.legal_name);
+    }
+  });
+
+  it("LR2: isteğe bağlı listede bugünkü gibi — liste yüklenmez, o ülke UNKNOWN, kendi listesi etkilenmez", async () => {
+    const { ts, report } = await load(await lists({ AZ: withRp("AZ") }), {
+      requiredStates: ["TR"],
+      roles: TR_REGISTRAR,
+    });
+    expect(report.healthy).toBe(true);
+    expect(ts.unavailableStates()).toEqual(["AZ"]);
+    expect(ts.relyingPartyByDnsName("shop.example")).toBeNull();
+  });
+
+  it("LR4: zorunlu listedeki kurum başka listenin kök CA'sına bağlanamaz — yükleme DURUR", async () => {
+    const az = tl("AZ", { issuers: [issuer("AZ", inst.AZ, root.TR, "uni-az")] });
+    await expect(load(await lists({ AZ: az }), { requiredStates: ["TR", "AZ"] })).rejects.toThrow(
+      /tl-AZ: issuer uni-az parent CA .*ADR-0102/,
+    );
+  });
+
+  it("LR1: ek ülke listesi isteyen HTTP istemcisi (`additionalStates`) de denetlenir", async () => {
+    resetListMonotonicity();
+    const l = await lists({ AZ: withRp("AZ") });
+    const files: Record<string, string> = { "lotl.jws": await lotlSigner.sign(lotl(1, TR_REGISTRAR)) };
+    for (const [cc, jws] of Object.entries(l)) files[`tl-${cc.toLowerCase()}.jws`] = jws;
+    const http = async (url: string) => {
+      const body = files[url.replace("https://trust.example/", "")];
+      return { status: body === undefined ? 404 : 200, text: async () => body ?? "" };
+    };
+    await expect(
+      fetchListTrustSource("https://trust.example", http, {
+        rootFingerprints: [lotlSigner.fp],
+        verifyJws,
+        stateCode: "TR",
+        additionalStates: ["AZ"],
+        now: NOW,
+        versionMemory: "none",
+      }),
+    ).rejects.toThrow(/registrar role/);
+  });
+
+  it("LR1: klasördeki bütün listeleri okuyan yükleyici (`loadTrustSourceFromDir`) de denetlenir", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tamga-adr0102-"));
+    try {
+      writeFileSync(join(dir, "lotl.jws"), await lotlSigner.sign(lotl(1, TR_REGISTRAR)));
+      for (const [cc, jws] of Object.entries(await lists({ AZ: withRp("AZ") })))
+        writeFileSync(join(dir, `tl-${cc.toLowerCase()}.jws`), jws);
+      await expect(
+        loadTrustSourceFromDir(dir, { rootFingerprints: [lotlSigner.fp], now: NOW, versionMemory: "none" }),
+      ).rejects.toThrow(/registrar role/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

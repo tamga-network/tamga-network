@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-04
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   ADR-0009 K7, imzalı listelerden zincire geçişi liste geçmişinin kontratlara yeniden oynatılmasına ve eşdeğerlik testine bağlar.
   Bugünkü kontratlarla bu geçmiş birebir oynatılamaz: tarihler blok zamanından gelir, sert iptal yoktur, şemanın tek içerik özeti
@@ -18,6 +18,10 @@ summary: >
 domain: Trust
 related: ["[[ADR-0009]]", "[[ADR-0010]]", "[[ADR-0015]]", "[[ADR-0029]]", "[[ADR-0034]]", "[[ADR-0046]]", "[[ADR-0051]]", "[[ADR-0053]]", "[[ADR-0054]]", "[[ADR-0055]]", "[[ADR-0063]]", "[[ADR-0074]]", "[[SPEC-BC-0001]]", "[[SPEC-TRUST-0001]]"]
 ---
+
+> **Not (2026-12-04, [[ADR-0099]]):** CE2'nin ele geçirilme hükmü değişti: ele geçirilme nedeniyle sert iptal edilmiş kurumun
+> hiçbir belgesi, verilme anına bakılmadan reddedilir (VT1). Kontrat ve indeksleyici bir proje kararıyla donduruldu; zincir
+> açılınca bu kurala uyarlanır (VT3).
 
 # Kısaca
 
@@ -178,7 +182,7 @@ dağıtım geçersiz sayılır. Açık pencere, yürütücü anahtarının geçm
 | Kod | Kural |
 |---|---|
 | CE1 | Göç kipi her kayıt kontratında Governance önerisiyle bir kez açılır; pencere en çok 30 gündür ve süre dolunca kendiliğinden kapanır; kapanınca hiçbir yolla (yükseltme dahil) yeniden açılamaz. Kip açıkken geçmiş tarih yazılabilir ama hiçbir tarih blok zamanından ileri olamaz, kayıt başına sıra korunur ve günlük kotalar uygulanmaz; kip kapalıyken tarihler blok zamanıdır (CE2 hariç). |
-| CE2 | Sert iptal tarihi (`invalidatesFrom`) kurumun geçerlilik başlangıcı ile iptal anı arasındadır; yazıldıktan sonra silinmez, yalnız geriye çekilebilir; `iat` bu tarihe eşit ya da sonraysa belge kabul edilmez. |
+| CE2 | Sert iptal tarihi (`invalidatesFrom`) kurumun geçerlilik başlangıcı ile iptal anı arasındadır; yazıldıktan sonra silinmez, yalnız geriye çekilebilir; `iat` bu tarihe eşit ya da sonraysa belge kabul edilmez. Değişti (2026-12-04, [[ADR-0099]] VT1): ele geçirilmede `iat`'a bakılmaz, kaydın hiçbir belgesi kabul edilmez; kontrat zincir açılınca uyarlanır. |
 | CE3 | Şemanın `vctURI`'si ve yazılmış her içerik özeti değiştirilmez ve silinmez; yeni sürüm özeti yalnız eklenir. |
 | CE4 | Doğrulayıcının zincir ve liste kimliği `keccak256(dns_name)`'dir; erişim sertifikasının yenilenmesi kimliği değiştirmez. |
 | CE5 | Kontrat C1/C2/C3'ü belgenin `iat` anındaki duruma göre, yarı açık aralıklarla değerlendirir (askı kalkınca askıdan önceki belgeler geçerlidir; kurum askıdayken bütün belgeleri RED — [[ADR-0088]] SI1); liste durumları kontrata eşleme tablosuyla yazılır. |

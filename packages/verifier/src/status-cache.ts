@@ -94,14 +94,20 @@ export interface StatusCache {
   /**
    * Doğrulama başına çekim — YALNIZ çağıran açıkça etkinleştirdiğinde (SPEC-CRED-0003 §9.1 son paragraf, yayın kuralı T1;
    * `VerifyInput.statusFetchOnDemand`). Adres `want` ile aynı denetimlerden geçer (https, kurumun bildirdiği iptal sunucusu, genel
-   * IP ve bağlantı sabitleme); süre sınırlıdır. Çekilen liste önbelleğe yazılır ama ön çekim kümesine EKLENMEZ (tek seferlik).
-   * Dönüş: liste önbellekte mi.
+   * IP ve bağlantı sabitleme); süre sınırlıdır. Çekilen liste önbelleğe yazılır ama ön çekim kümesine EKLENMEZ: doğrulama
+   * adımı bu kipte her doğrulamada yeniden çağırır (önbellekteki kopya yalnız çekim başarısızsa kullanılır). Böyle çekilen listeler
+   * de kurum başına üst sınırlıdır (en eskisi önbellekten düşer). Ön çekimle gelen (çapa / öğrenilen) liste bu yoldan çekilmez ve
+   * düşürülmez — onu ön çekim turu tazeler. Dönüş: bu çekim yapıldı ve başarılı mı.
    */
   fetchNow?(uri: string, kind: StatusListKind, scope: StatusListScope, timeoutMs?: number): Promise<boolean>;
 }
 
 export class MemoryStatusCache implements StatusCache {
   private m = new Map<string, CachedToken>();
+  /** Önbellekten çıkarır (doğrulama başına çekilen listelerin kurum başı üst sınırı). */
+  protected drop(uri: string) {
+    this.m.delete(uri);
+  }
   set(uri: string, token: string, fetchedAt = Math.floor(Date.now() / 1000)) {
     this.m.set(uri, { token, fetchedAt });
   }
@@ -217,6 +223,13 @@ const hostInScope = (host: string, scope: StatusListScope) =>
 
 export class PrefetchStatusCache extends MemoryStatusCache {
   private learned = new Map<string, { kind: StatusListKind; scope: StatusListScope }>();
+  /**
+   * Son ön çekim turunda çapa günlüğünden (imzalı yayıncı kaydı) gelen düz adresler. Belgeden öğrenilen tür bu adreslere
+   * uygulanmaz: bir kurumun belgesi, aynı iptal sunucusunu paylaşan başka kurumun çapalı listesinin türünü değiştiremesin.
+   */
+  private anchored = new Set<string>();
+  /** Doğrulama başına çekilen (ön çekim kümesinde olmayan) adresler → kurum; ekleme sırası = en eskiden yeniye. */
+  private onDemand = new Map<string, string>();
   private pending = new Set<string>();
   private readonly maxPerIssuer: number;
   private readonly resolveHost: HostResolver;
@@ -256,7 +269,7 @@ export class PrefetchStatusCache extends MemoryStatusCache {
     return !local || !!scope.allowLocal;
   }
   want(uri: string, kind: StatusListKind, scope?: StatusListScope): void {
-    if (!scope || this.learned.has(uri) || this.pending.has(uri)) return;
+    if (!scope || this.learned.has(uri) || this.pending.has(uri) || this.anchored.has(uri)) return;
     if (!PrefetchStatusCache.acceptableUri(uri, scope)) return;
     let n = 0;
     for (const l of this.learned.values()) if (l.scope.issuer === scope.issuer) n++;
@@ -287,16 +300,34 @@ export class PrefetchStatusCache extends MemoryStatusCache {
     timeoutMs = FETCH_TIMEOUT_MS,
   ): Promise<boolean> {
     if (!PrefetchStatusCache.acceptableUri(uri, scope)) return false;
+    // ön çekim kümesindeki liste (önbellekte, ama bu yoldan çekilmemiş): yeniden çekilmez, kurum sınırına girmez
+    if (this.learned.has(uri) || (this.get(uri) && !this.onDemand.has(uri))) return false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<null>((r) => {
       timer = setTimeout(() => r(null), timeoutMs);
     });
     try {
       const t = await Promise.race([this.fetchChecked(uri, kind, scope), late]);
-      if (t) this.set(uri, t);
+      if (t) {
+        this.set(uri, t);
+        this.trackOnDemand(uri, scope.issuer);
+      }
       return !!t;
     } finally {
       clearTimeout(timer);
+    }
+  }
+  /**
+   * Güvenlik incelemesi 2026-12-02: doğrulama başına çekilen listeler de kurum başına `maxPerIssuer` ile sınırlı — en eski çekilen
+   * önbellekten düşer (bellek sınırsız büyümez).
+   */
+  private trackOnDemand(uri: string, issuer: string): void {
+    this.onDemand.delete(uri);
+    this.onDemand.set(uri, issuer);
+    const mine = [...this.onDemand].filter(([, i]) => i === issuer).map(([u]) => u);
+    for (const old of mine.slice(0, Math.max(0, mine.length - this.maxPerIssuer))) {
+      this.onDemand.delete(old);
+      this.drop(old);
     }
   }
   private async fetchChecked(
@@ -384,12 +415,17 @@ export class PrefetchStatusCache extends MemoryStatusCache {
    */
   async refresh(uris: Iterable<string | StatusListRef>): Promise<{ ok: number; failed: string[] }> {
     const refs = new Map<string, StatusListKind | undefined>();
+    const anchored = new Set<string>();
     for (const u of uris) {
       if (typeof u === "string") {
         if (!refs.has(u)) refs.set(u, undefined);
+        anchored.add(u);
       } else refs.set(u.uri, u.kind);
     }
-    for (const [uri, { kind }] of this.learned) if (!refs.has(uri) || refs.get(uri) === undefined) refs.set(uri, kind);
+    this.anchored = anchored;
+    // Çapalı adresle çakışan öğrenilmiş kayıt düşer (türü belgeden değil, çapadan ve gövdeden belirlenir)
+    for (const uri of anchored) this.learned.delete(uri);
+    for (const [uri, { kind }] of this.learned) if (!refs.has(uri)) refs.set(uri, kind);
     const list = [...refs];
     const results = await Promise.all(list.map(([u, k]) => this.fetchChecked(u, k)));
     const failed: string[] = [];
@@ -397,6 +433,7 @@ export class PrefetchStatusCache extends MemoryStatusCache {
     results.forEach((t, i) => {
       if (t) {
         this.set(list[i][0], t);
+        this.onDemand.delete(list[i][0]); // artık ön çekim turunda: kurum sınırıyla düşürülmez
         ok++;
       } else failed.push(list[i][0]);
     });

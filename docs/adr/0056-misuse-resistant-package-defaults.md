@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-19
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 summary: >
   `@tamga-network/*` paketlerinin 0.7.0 sürümünde güvenlik denetimini atlatan varsayılanlar kaldırılır: güven çapası, dönüş adresi
   izin listesi, iptal sorgusu ve doğrulayıcı kaydı zorunlu girdidir (bilerek atlamak için açık `"none"` değeri); DPoP token ve
@@ -18,6 +18,10 @@ summary: >
 domain: Trust
 related: ["[[ADR-0012]]", "[[ADR-0017]]", "[[ADR-0025]]", "[[ADR-0026]]", "[[ADR-0029]]", "[[ADR-0031]]", "[[ADR-0048]]", "[[SPEC-API-0001]]", "[[SPEC-CRED-0003]]", "[[SPEC-PROTO-0001]]", "[[SPEC-PROTO-0002]]", "[[SPEC-WALLET-0001]]"]
 ---
+
+> **Not (2026-12-04, [[ADR-0100]]):** K8 daraldı: uzaktan ve Ek C yollarında cüzdan çekirdeği (`checkRp` / `respond`), isteğe ait
+> geçerli bir kayıt sertifikası denetimi sonucu olmadan sunum onayı vermez; listede olmayan doğrulayıcıya uyarıyla paylaşım yalnız
+> geçerli kayıt sertifikası varsa (UR1–UR3). Denetimi atlamak yalnız açık bir değerle (MR1 kalıbı).
 
 # Kısaca
 
@@ -91,7 +95,8 @@ MSO `deviceKeyInfo.deviceKey` taşımayan belge `valid: false` ("deviceKey missi
 `checkRp`, engelleyici durum yoksa (taklit yok; kayıtlıysa ACTIVE; aracı istekte iki kayıt ve [[ADR-0017]] K7 ilişkisi) sonuca
 `approval: ApprovedRequest` koyar. `respond` bu onayı zorunlu alır; onay isteğin `client_id`, `nonce`, yanıt adresi/köken,
 imzalayan sertifika ve `onBehalfOf` alanlarına bağlıdır ve elle kurulamaz (süreç içi kayıt). Kayıtsız doğrulayıcıya uyarıyla
-paylaşım ([[SPEC-PROTO-0002]] PV2) onaylıdır; kayıt sertifikası kuralı K10'dadır.
+paylaşım ([[SPEC-PROTO-0002]] PV2) onaylıdır; kayıt sertifikası kuralı K10'dadır. **Değişti (2026-12-04, [[ADR-0100]]):** uyarıyla
+paylaşım yalnız geçerli kayıt sertifikası varsa; onay kapısı kayıt sertifikası denetiminin sonucunu ister.
 
 ## K9 — Geçiş kartı yalnız kabul çıktısından
 `PassRegistry.issue({ verified, … })` bu süreçte `verifyPresentation`'ın döndürdüğü, sonucu `ACCEPTED` olan çıktıyı alır; kart

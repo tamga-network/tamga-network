@@ -1,6 +1,7 @@
 /** ADR-0026: kayıt sertifikası içerikleri yalnız listedeki kayıttan; ≤ 12 ay; kimlik numarası yoksa üretilmez. */
 import { describe, it, expect } from "vitest";
 import { ENTITLEMENT_URI, buildWrprcPayloads, semanticIdentifier } from "../src/wrprc.js";
+import { assignWrprcStatus, emptyState } from "../src/wrprc-status.js";
 
 const now = new Date("2026-10-01T00:00:00Z");
 const nowSec = Math.floor(now.getTime() / 1000);
@@ -211,6 +212,7 @@ describe("kayıt sertifikası (ADR-0026)", () => {
       dns_name: "verify.example",
       trade_name: "Hub",
       identifiers: [{ scheme: "TR-VKN", value: "9" }],
+      served_relying_parties: ["shop.example"],
     };
     const { items } = buildWrprcPayloads(
       { relying_parties: [{ ...rp, uses_intermediaries: [hub.dns_name] }, hub], issuers: [] },
@@ -234,12 +236,55 @@ describe("kayıt sertifikası (ADR-0026)", () => {
   });
 
   it("K3 aracılı: bağ aracının erişim sertifikasıyla (intermediary.sub)", () => {
-    const hub = { ...rp, dns_name: "verify.example", identifiers: [{ scheme: "TR-VKN", value: "9" }], scopes: [] };
+    const hub = {
+      ...rp,
+      dns_name: "verify.example",
+      identifiers: [{ scheme: "TR-VKN", value: "9" }],
+      scopes: [],
+      served_relying_parties: ["shop.example"],
+    };
     const tl = { relying_parties: [{ ...rp, uses_intermediaries: [hub.dns_name] }, hub], issuers: [] };
     const ids: Record<string, string> = { "shop.example": "VATTR-1234567890", "verify.example": "VATTR-9" };
     expect(buildWrprcPayloads(tl, { now, registryUri: "u", orgIdOf: (d) => ids[d] }).items).toHaveLength(1);
     expect(
       buildWrprcPayloads(tl, { now, registryUri: "u", orgIdOf: (d) => (d === "shop.example" ? ids[d] : null) }).items,
     ).toEqual([]);
+  });
+});
+
+describe("ADR-0017 K7: aracı etkin ve ilişki iki kayıtta yazılı olmadan sertifika aracıyı adlandırmaz", () => {
+  const hub = {
+    ...rp,
+    rp_id: "0xhub",
+    client_id: `x509_hash:${"H".repeat(43)}`,
+    dns_name: "verify.example",
+    trade_name: "Hub",
+    identifiers: [{ scheme: "TR-VKN", value: "9" }],
+    scopes: [],
+    served_relying_parties: ["shop.example"],
+  };
+  const shop = { ...rp, uses_intermediaries: [hub.dns_name] };
+  const build = (h: Record<string, unknown>) =>
+    buildWrprcPayloads({ relying_parties: [shop, h], issuers: [] }, { now, registryUri: "u" });
+
+  it("aracı askıya alınınca (ya da iptal edilince) aracılı sertifika üretilmez, eski indeks iptal edilir", () => {
+    const ok = build(hub);
+    expect(ok.items).toHaveLength(1);
+    expect(ok.items[0].payload.intermediary).toEqual({ sub: "VATTR-9", sname: "Hub" });
+    const first = assignWrprcStatus(emptyState("https://t/status/wrprc/1"), ok.items, now);
+    for (const status of ["SUSPENDED", "REVOKED"]) {
+      const r = build({ ...hub, status });
+      expect(r.items).toEqual([]);
+      expect(r.skipped.join(" ")).toMatch(/verify\.example/);
+      const next = assignWrprcStatus(first.state, r.items, now);
+      expect(next.revoked.map((e) => [e.path, e.reason])).toEqual([[ok.items[0].path, "registration_ended"]]);
+    }
+  });
+
+  it("aracı asıl doğrulayıcıyı `served_relying_parties`'te listelemiyorsa üretilmez (tek taraflı beyan yetmez)", () => {
+    const r = build({ ...hub, served_relying_parties: ["other.example"] });
+    expect(r.items).toEqual([]);
+    expect(r.skipped[0]).toMatch(/served_relying_parties/);
+    expect(build({ ...hub, served_relying_parties: undefined }).items).toEqual([]);
   });
 });

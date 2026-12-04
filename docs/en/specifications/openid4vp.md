@@ -4,7 +4,7 @@ title: "OpenID4VP profile"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 summary: >
   Defines how a credential is presented from the wallet to the verifier. The Tamga profile on top of OpenID4VP 1.0 Final:
   DCQL queries (Presentation Exchange is NOT used), a signed request object, response encryption, the Digital Credentials API
@@ -173,7 +173,7 @@ Signed request object (JAR), `typ: oauth-authz-req+jwt`, `alg: ES256`, `x5c` cha
 | `request_uri_method` | The verifier may put `request_uri_method=post` in the link (the reference verifier does); the `request_uri` address serves both GET and POST. In that case the wallet core makes an HTTPS POST (`application/x-www-form-urlencoded`, `Accept: application/oauth-authz-req+jwt`), sends a fresh `wallet_nonce` (128 bits, base64url) in the body and rejects the request if the request object does not carry the same `wallet_nonce` (§5.10.1); no POST to an http address — the only exception is local development: when the caller asks for it explicitly (`allowLocalDevHost`), an http POST is made only to a local development address (localhost, `.localhost` / `.test` / `.local`, private IPv4 ranges); with `get` or no parameter, GET (RFC 9101). An unknown value is rejected in the link |
 | Request signature | **Mandatory** — an unsigned request is rejected |
 | `client_metadata.jwks` | Response encryption key; **mandatory** |
-| `verifier_info` | Optional ([[ADR-0026]]): `[{"format": "registration_cert", "data": "<rc-wrp+jwt>", "credential_ids": [...]}]` — the registration certificate of the use (ETSI TS 119 475 / 119 472-2). If present, the wallet verifies the registrar signature (LOTL `roles.registrar`), the validity period and that `sub` equals the `organizationIdentifier` in the access certificate; if they do not match, no data is sent (WRC4). A field not in the certificate counts as over-asking (§6). |
+| `verifier_info` | [[ADR-0026]] K4: `[{"format": "registration_cert", "data": "<rc-wrp+jwt>"}]` — the **single** registration certificate of the request's intended use (ETSI TS 119 475 / 119 472-2; no `credential_ids`, 2026-10-13). For a request without credentials (pseudonym only), that of one of the verifier's currently valid intended uses (2026-12-04). A request without one is rejected ([[ADR-0056]] K10). If present, the wallet verifies the registrar signature (LOTL `roles.registrar`), the validity period and that `sub` equals the `organizationIdentifier` in the access certificate; if they do not match, no data is sent (WRC4). A field not in the certificate counts as over-asking (§6). |
 | Purpose (`purpose`) | The request object has **no** separate purpose parameter (it is not defined in OpenID4VP 1.0 §5.1; 2026-10-27). The wallet reads the "what for" text of the consent screen from the `purpose` of the registration certificate in `verifier_info` (ETSI TS 119 475 intended use, per language); if the certificate has none, from the `purpose` of the registered use in the trust list. |
 
 **Invariant PV3:** unencrypted response modes (`direct_post`, `query`, `fragment`) are not used. A presentation carries personal
@@ -506,7 +506,11 @@ gives a second DC API request for the same presentation (when the policy asks fo
   non-zero status) makes the presentation REJECTED; its `redirect_uri` is the bare result page (`/p/{id}`) with no status token
   and no check view key ([[ADR-0067]] RQ3; the page already holds its token). The page kit chooses the protocol by browser (Apple WebKit gets only
   `org-iso-mdoc`) and forwards the response to the endpoint of its protocol. On desktop the DC API is the default path when
-  available; the QR code stays next to it as a fallback (ETSI TS 119 472-2 SUPPORT-03).
+  available; the QR code stays next to it as a fallback (ETSI TS 119 472-2 SUPPORT-03). If the presentation was also opened
+  with the DC API or Annex C, a decline or the attempt limit on a QR branch closes only that branch; the presentation stays open
+  until it expires and the first valid presentation wins; a decline on the branchless path itself makes the presentation REJECTED
+  ([[ADR-0101]] BD1, BD2, 2026-12-04). If the person declines on the phone after scanning the QR, the page does not see it at once;
+  the page kit shows a "cancel / try again" option.
 - **Code:** `@tamga-network/mdoc` (`createAnnexCRequest`, `parseAnnexCRequest`, `sealAnnexCResponse`, `openAnnexCResponse`,
   `hpkeSeal` / `hpkeOpen`), `@tamga-network/verifier` (`createMdocDcApiRequest`, `openMdocDcApiResponse`,
   `verifyPresentation({ sessionTranscript })`), `@tamga-network/verifier/web` (`chooseDcApiRequests`, `dcResponseTarget`).
@@ -517,7 +521,17 @@ gives a second DC API request for the same presentation (when the policy asks fo
   `reason: "registration_missing"` — the wallet rejects without asking the person. The "warning + Don't share, rejection after
   2028-08-11" transition of 2026-10-13 is removed.
 - **Approval ([[ADR-0056]] K8):** the wallet core's `respond` works only with `checkRp`'s approval bound to this request
-  (`approval`); impersonation, an inactive registration or an unverified intermediary produce no approval.
+  (`approval`); impersonation, an inactive registration or an unverified intermediary produce no approval. **From 2026-12-04
+  ([[ADR-0100]]):** on the remote and Annex C paths the approval also requires the result of a registration certificate check that
+  belongs to this request, is valid and is bound to the signing access certificate; without such a result, or if it is invalid,
+  there is no approval and a reason is returned (UR1). Skipping the check only with an explicit value, in local development and
+  tests (UR2). A request with no record in the list but with a valid registration certificate is asked to the person with a red
+  warning (UR3). The wallet integration guide shows this check as a mandatory step.
+- **Intermediated request ([[ADR-0104]], 2026-12-04):** an intermediated registration certificate (`intermediary.sub` is the
+  intermediary) belongs to this request only if its `sub` equals the organisation identifier derived, by the publisher's rule, from
+  the identification number (`identifiers[]`) in the trust list record of the relying party on whose behalf the request is made;
+  otherwise, or if that record has no identification number, the registration certificate check is invalid and the request is
+  rejected (IB1, IB2). The publisher and the wallet core share the derivation function.
 - **Proximity:** the reader sends the registration certificate in CBOR form (`rc-wrp+cwt`, ETSI TS 119 475 §5.2.3) in the
   ItemsRequest's `requestInfo.euWrprc` (ISO/IEC 18013-5-REQ-04…07) and signs the request with its reader certificate
   (`readerAuth`). The wallet applies steps 1–4 of the remote flow; the binding in step 3 is made with the `organizationIdentifier`
@@ -526,7 +540,12 @@ gives a second DC API request for the same presentation (when the policy asks fo
   certificate itself must be anchored: its chain verifies up to a `root_cas` certificate of the signed list, or its leaf is the
   fingerprint in that party's record (`readerTrust`, required). A reader that is not anchored (e.g. a self-signed certificate
   copying an organisation identifier) is invalid with `untrusted_reader_certificate`. Wallet-to-wallet has no reader
-  certificate; the check does not apply ("no registration"). The verifier's Annex C reader signature carries the leaf and the
+  certificate; the check does not apply ("no registration"). **From 2026-12-04 ([[ADR-0103]]):** anchoring the reader to a root is
+  not enough on its own; the wallet finds the verifier record the reader belongs to in the signed list it last verified (first the
+  access certificate fingerprint, otherwise the organisation identifier in the certificate; for a gate device the record of the gate
+  group; several matches = not found) and sends no data if there is no record or it is not ACTIVE; every certificate in the chain
+  must be within its validity (YO1–YO3). No network request is made and no CRL is fetched. The record of a verifier that uses a
+  reader must carry the organisation identifier (YO4). The verifier's Annex C reader signature carries the leaf and the
   intermediate certificates in x5chain (not the root). The list publisher also produces the CBOR form of every
   registration certificate (`wrprc/…/*.cwt`, `cwt_path` in the index).
 
@@ -623,7 +642,8 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
   `response_uri` (cross-device flow) posts the OpenID4VP 1.0 §8.4 error response to it: only `error=access_denied` and `state` (no
   personal data; no `error_description` — PV5). An unencrypted form and an encrypted JWE (§8.3.1) are handled the same. The refusal
   closes only the branch its `state` belongs to; the presentation as a whole becomes REJECTED **only if it has had exactly one fetch and
-  that branch is closed** (no reason stored). With several fetches the presentation stays open until it expires and the first valid
+  that branch is closed** (no reason stored); if the presentation was also opened with the DC API or Annex C, a decline on a QR
+  branch does not close it ([[ADR-0101]] BD1). With several fetches the presentation stays open until it expires and the first valid
   presentation wins; a presentation sent to a closed branch is not accepted. The response endpoint answers a refusal with 200 (§8.2);
   the refusal's `redirect_uri` carries no status token, check-view key or authorization code. In the browser (DC API) flow there is no
   response address; the refusal returns to the page through the DC API's own error path, and a refusal carrying the DC API object's
@@ -634,7 +654,7 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
   (revocation, scope). A response that fails before that does **not** close the presentation. A response that cannot be decrypted with
   any branch key (garbage body, no or unknown branch in `kid`) does not touch the presentation and is not counted; a decrypted but
   failing response (`state` mismatch, empty `vp_token`, A1–A6 rejection) gets 400 `invalid_request` and is an attempt on **its own
-  branch**: at **5** attempts per branch only that branch closes (in a single-branch presentation the presentation becomes REJECTED;
+  branch**: at **5** attempts per branch only that branch closes (in a single-branch presentation without a branchless path the presentation becomes REJECTED;
   on the DC API path the limit is per presentation). There is no fixed branch limit: past the soft limit (10) the oldest
   never-answered branch at least 120 s old is evicted, at the hard ceiling (32) regardless of age; a branch whose response is being
   processed is never evicted; a shared branch budget covers all presentations; the fetch rate limit is per client address
@@ -650,7 +670,8 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
   decline gets 400, the attempt limit closes only that branch (PV10, one-way state). Calling `BranchSet.consume()` on a completed
   presentation throws (`PresentationAlreadyConsumedError`): the old pattern with an `await` between the check and the consumption
   cannot silently accept a second response.
-- **Residual risk.** Someone who fetches the QR before the real wallet and declines at once can close a single-branch presentation —
+- **Residual risk.** Someone who fetches the QR before the real wallet and declines at once can close a single-branch presentation
+  opened only with a QR (for a presentation also opened with the DC API or Annex C this path is closed by [[ADR-0101]]) —
   a known limit of the cross-device flow, like the fact that whoever sees the QR can answer with their own credential (OpenID4VP 1.0
   §14); the RP opens a new presentation. The inline identity presentation at the institution issuer (SPEC-PROTO-0001 §11.2) applies
   the same rule; in a multi-branch presentation a refusal gets 200 with an empty body, in a single-branch one the wallet receives the
@@ -680,7 +701,7 @@ verifier could map which credentials the user holds by sending queries.
 | **PV12** | The wallet does not send a credential that lacks any requested claim (without `claim_sets` every claim, with `claim_sets` every claim of the chosen combination must be in the credential); an optional claim is requested with `claim_sets`. |
 | **PV13** | The wallet checks the signed request object's time and audience: `exp` is required and must not have passed, `iat` must not be more than 60 s in the future (clock-skew tolerance 60 s), and `aud`, if present, must be `https://self-issued.me/v2`; otherwise the request is refused. A `dc+sd-jwt` query must name the type with `meta.vct_values` (an untyped query is refused). |
 | **PV14** | An intermediary verifier ([[ADR-0017]] K7) may send a request on behalf of an RP only when the relationship is written in both records: the RP lists the intermediary in `uses_intermediaries` and the intermediary lists the RP in `served_relying_parties`; on a one-sided claim the wallet refuses the request. |
-| **PV15** | Every fetch of the `request_uri` is a separate request branch with a fresh `state` (≥ 128 bits, secret), a fresh `nonce` and a fresh ephemeral encryption key; a wallet error response closes only its own branch, and the presentation becomes REJECTED only if it has had a single fetch ([[ADR-0067]] RQ1–RQ6). |
+| **PV15** | Every fetch of the `request_uri` is a separate request branch with a fresh `state` (≥ 128 bits, secret), a fresh `nonce` and a fresh ephemeral encryption key; a wallet error response closes only its own branch, and the presentation becomes REJECTED only if it has had a single fetch and has no branchless path (DC API, Annex C) ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
 **Implementation note (2026-11-19; audit round).** The wallet enforces PV9 (§4.4): a signed request over the limit is rejected,
 and a pseudonym query counts; the reference verifier does not check the limit when it builds a request. The only exception to PV15
@@ -738,6 +759,13 @@ verifier — it would need the private key of the certificate.
 # Status
 
 **In force** — version 1.0.0 (2026-10-02).
+
+**Version note (2026-12-04; approved by project management) — [[ADR-0100]], [[ADR-0101]], [[ADR-0103]], [[ADR-0104]].** §7.5:
+the approval gate requires the result of the registration certificate check, skipping only with an explicit value (UR1–UR3); an
+intermediated registration certificate is bound to the listed identification number of the actual relying party (IB1, IB2); in
+proximity the reader's verifier record comes from the signed list, rejection if not ACTIVE (YO1–YO4). §7.4, §10.1 and PV15: in a
+presentation with a branchless path a decline or the attempt limit on a QR branch closes only that branch (BD1, BD2). Code: the
+next release of `@tamga-network/wallet-core` and `@tamga-network/verifier`, the reference verifier, the page kit.
 
 **Version note (2026-11-19, second; audit round — the version stays 1.0).** In the audit round the specification text was
 aligned with the code, with no change in behaviour: the local development http exception for `request_uri_method=post` (§3); the

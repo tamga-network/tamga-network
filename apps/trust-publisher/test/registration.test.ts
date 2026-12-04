@@ -1,6 +1,12 @@
 /** ADR-0024 K5: yeni kayıtta eksik zorunlu alan → hata; eski kayıtta uyarı; tam kayıt temiz. */
 import { describe, it, expect } from "vitest";
-import { checkRegistrations, issuerEntitlements, pseudonymErrors, rpGaps } from "../src/registration.js";
+import {
+  checkRegistrations,
+  issuerEntitlements,
+  proximityReaderIdProblems,
+  pseudonymErrors,
+  rpGaps,
+} from "../src/registration.js";
 
 const fullRp = {
   dns_name: "shop.example",
@@ -70,5 +76,35 @@ describe("gerçek ağ kayıt defteri: ağın kendi doğrulayıcısı (A41, ADR-0
     expect(verify.scopes.length).toBeGreaterThan(0);
     for (const s of verify.scopes) expect(s.privacy_policy_uri).toBe("https://tamga.network/privacy");
     expect(rpGaps(verify)).toEqual([]);
+  });
+});
+
+describe("ADR-0103 YO4: yakın alanda okuyucu kullanan doğrulayıcının kaydı okuyucu sertifikasındaki biçimde kurum kimliği taşır", () => {
+  const mdocScope = {
+    scope_id: "age-mdoc",
+    vct: "urn:tamga:id:IdentityAttestation:1",
+    format: "mso_mdoc",
+    mdoc_namespace: "tamga.id.1",
+    privacy_policy_uri: "https://shop.example/privacy",
+  };
+  const reader = { ...fullRp, scopes: [...fullRp.scopes, mdocScope] };
+  it("mdoc kullanımı olan kayıt: kimlik numarası EN 319 412-1 biçimine çevrilebiliyorsa temiz", () => {
+    expect(proximityReaderIdProblems(reader)).toEqual([]);
+    expect(checkRegistrations([reader], []).errors).toEqual([]);
+  });
+  it("kimlik numarası yok ya da semantik tanımlayıcıya çevrilemiyorsa yayın durur (eski kayıtta da)", () => {
+    for (const identifiers of [undefined, [], [{ scheme: "EUID", value: "DEK1101R.HRB116737" }]]) {
+      const bad = { ...reader, registered_at: "2026-09-24T00:00:00Z", identifiers };
+      expect(proximityReaderIdProblems(bad).join()).toMatch(/YO4/);
+      expect(checkRegistrations([bad], []).errors.join()).toMatch(/YO4/);
+    }
+  });
+  it("biçim: semantik tanımlayıcıda boşluk ya da izin verilmeyen karakter olamaz (okuyucu sertifikasındakiyle aynı yazılmalı)", () => {
+    const spaced = { ...reader, identifiers: [{ scheme: "TR-VKN", value: "TR12 3456" }] };
+    expect(proximityReaderIdProblems(spaced).join()).toMatch(/YO4/);
+  });
+  it("yalnız SD-JWT kullanımı olan ya da geri çekilmiş (REVOKED) kayıt bu kurala girmez", () => {
+    expect(proximityReaderIdProblems({ ...fullRp, identifiers: [] })).toEqual([]);
+    expect(proximityReaderIdProblems({ ...reader, identifiers: [], status: "REVOKED" })).toEqual([]);
   });
 });

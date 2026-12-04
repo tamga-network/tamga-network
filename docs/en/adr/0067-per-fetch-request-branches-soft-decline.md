@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-11-04
+last_updated: 2026-12-04
 summary: >
   In OpenID4VP 1.0 the wallet's error response (a decline) is not signed and may be sent unencrypted; the only thing that ties it
   to a presentation is `state`. In Tamga, `state` was in the request object, and anyone could fetch the request object from the
@@ -23,6 +23,11 @@ related: ["[[ADR-0017]]", "[[ADR-0034]]", "[[ADR-0012]]", "[[SPEC-PROTO-0002]]",
 translation_of: ADR-0067
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-04, [[ADR-0101]]):** the "REJECTED if there was a single fetch" outcome in RQ2 and RQ4 applies only if the
+> presentation has no branchless path (the browser's Digital Credentials API or ISO 18013-7 Annex C); while a branchless path
+> exists, a decline or the attempt limit on a QR branch closes only that branch, and a decline on the branchless path itself makes the
+> presentation REJECTED (BD1, BD2). The fake decline in "Residual risk" needed no race in this case; it is now closed.
 
 # In short
 
@@ -152,9 +157,9 @@ that branch while another response is being processed. The decision (K1–K6, RQ
 | Code | Rule |
 |---|---|
 | RQ1 | Every fetch of the `request_uri` (GET or POST) opens a new request branch: a newly signed request object with a fresh `state` (≥ 128 bits; not in the QR, nor in the `request_uri` or `response_uri` paths), a fresh `nonce` and a fresh ephemeral encryption key; the first object created when the presentation is opened is not served. With a POST fetch `wallet_nonce` is echoed; GET is supported. |
-| RQ2 | A wallet error response (unencrypted or encrypted) closes only the branch its `state` belongs to; the presentation becomes REJECTED only if it has had exactly one fetch and that branch is closed, otherwise it stays open until it expires and the first valid presentation wins. A presentation sent to a closed branch is not accepted. |
+| RQ2 | A wallet error response (unencrypted or encrypted) closes only the branch its `state` belongs to; the presentation becomes REJECTED only if it has had exactly one fetch and that branch is closed, otherwise it stays open until it expires and the first valid presentation wins. A presentation sent to a closed branch is not accepted. If the presentation has a branchless path (DC API, Annex C), a decline on a QR branch does not make it REJECTED (2026-12-04, [[ADR-0101]] BD1). |
 | RQ3 | The answer to a decline is 200 (OpenID4VP 1.0 §8.2); the decline's `redirect_uri` carries no status token, check-view key, authorization code or any other value that grants access to data. |
-| RQ4 | A response that cannot be decrypted with any branch key does not touch the presentation and does not count as an attempt; a decrypted response that does not reach proof of possession is an attempt on its own branch only (the branch closes at 5). |
+| RQ4 | A response that cannot be decrypted with any branch key does not touch the presentation and does not count as an attempt; a decrypted response that does not reach proof of possession is an attempt on its own branch only (the branch closes at 5). In a presentation with a branchless path the attempt limit closes only the branch (2026-12-04, [[ADR-0101]] BD1). |
 | RQ5 | A legitimate fetch is not refused with 429 by a fixed branch limit; memory is bounded: a branch does not keep the signed object, past the soft limit (10) first a closed branch, then the oldest never-answered branch at least 120 s old is evicted, at the hard ceiling (32) the age condition is dropped, a shared branch budget covers all presentations; a branch whose response is being processed is never evicted. The fetch rate limit is per client address, not per presentation. No branch is opened for a closed or expired presentation. (Amendment 2026-10-29) |
 | RQ6 | The request object of the Digital Credentials API path is not a branch: a decline with its `state` is not accepted, and the attempt limit on this path is per presentation. |
 

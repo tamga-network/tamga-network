@@ -547,21 +547,19 @@ export async function stepD(ctx: VerifyCtx): Promise<StepFail | undefined> {
   }
   ctx.done.push("D1");
   let cached = input.statusCache.get(a.status.status_list.uri);
-  if (!cached && issuerRec) {
+  // Güvenlik incelemesi 2026-12-02: doğrulama başına çekim kipinde liste önbellekte olsa da yeniden çekilir — ön çekim kümesinde
+  // olmadığından kimse tazelemez; ilk çekimden sonraki iptaller görülsün. Çekim başarısızsa önbellekteki kopya (azami yaş D4'te).
+  const onDemand = input.statusFetchOnDemand && input.statusCache.fetchNow ? input.statusFetchOnDemand : undefined;
+  if ((!cached || onDemand) && issuerRec) {
     // Kurumun imzalı listede bildirdiği iptal sunucuları (SSRF — status-cache.ts); dış kurumda (ADR-0036) externalStatusScope
     const scope: StatusListScope = {
       issuer: issuerRec.issuer_id,
       ...(ctx.ext ? externalStatusScope(ctx.ext, a.leafDnsNames) : { hosts: statusHostsOf(issuerRec) }),
       ...(input.allowLocalIssuerUrls ? { allowLocal: true } : {}),
     };
-    if (input.statusFetchOnDemand && input.statusCache.fetchNow) {
+    if (onDemand) {
       // SPEC-CRED-0003 §9.1 / T1: yalnız çağıran açıkça etkinleştirdiyse doğrulama sırasında çekilir (süre sınırlı)
-      await input.statusCache.fetchNow(
-        a.status.status_list.uri,
-        "status_list",
-        scope,
-        input.statusFetchOnDemand.timeoutMs,
-      );
+      await input.statusCache.fetchNow?.(a.status.status_list.uri, "status_list", scope, onDemand.timeoutMs);
       cached = input.statusCache.get(a.status.status_list.uri);
     } else if (ctx.ext) {
       // Dış kurumun Status List'i için çapa günlüğü yok (ADR-0036): adres tanımlayıcı listesi gibi ön çekim kümesine eklenir,
@@ -850,6 +848,9 @@ export function stepE(ctx: VerifyCtx): StepFail | undefined {
     return reject("E3", 'relying party registration not given (pass rp, null for an unregistered party, or "none")');
   // SPEC-API-0001 E3: kayıtsız RP (`null`) her zaman ret — açıklanan alan olmasa da (boş kapsamla "aşım yok" sayılmasın)
   if (input.rp === null) return reject("E3", "relying party not registered");
+  // güvenlik incelemesi 2026-12-02: askıya alınmış / iptal edilmiş kayıt kapsam taşısa da veri alamaz (kayıt okuyucusu durumu süzmez)
+  if (input.rp !== "none" && input.rp.status !== "ACTIVE")
+    return reject("E3", `relying party registration not active (${input.rp.status})`);
   if (input.rp !== "none") {
     const nowMs = now * 1000;
     const allowed = new Set(

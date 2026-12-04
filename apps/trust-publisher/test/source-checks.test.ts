@@ -19,6 +19,7 @@ import {
   lotlSourceFieldProblems,
   missingOperatorConfigProblems,
   normalizeDnsName,
+  registrarRoleProblems,
   relyingPartyNameProblems,
   resolveSigningKeyRefs,
   tlSourceFieldProblems,
@@ -280,5 +281,30 @@ describe("ADR-0024 K5 eki: kimlik numarası türleri ve gerçek ağ yetki kapıs
     expect(entitlementProblems("rp", ["service_provider", "non_q_eaa_provider"], "production")).toEqual([]);
     expect(entitlementProblems("rp", ["qcert_for_esig_provider", "pid_provider"], "production")).toHaveLength(2);
     expect(entitlementProblems("rp", ["qcert_for_esig_provider"], "sandbox")).toEqual([]);
+  });
+});
+
+describe("ADR-0102 LR1/LR3: doğrulayıcı yalnız kayıt makamı rolü etkin ülkenin listesine yazılır (yayından önce)", () => {
+  const slot = (roles?: Rec) => ({
+    national_lists: [{ state_code: "TR", status: "ACTIVE", ...(roles ? { roles } : {}) }],
+  });
+  const rp = [{ dns_name: "shop.example" }];
+  it("mevcut kayıt defterleri (gerçek, sandbox, test) geçer", () => {
+    for (const dir of REGISTRIES) {
+      const { tl, lotl } = read(dir);
+      expect(registrarRoleProblems(lotl, tl.state_code, tl.relying_parties), dir).toEqual([]);
+    }
+  });
+  it("rol PROVISIONAL ya da ACTIVE → sorun yok; RESERVED, rol yok ya da `roles` yok → yayın durur", () => {
+    for (const status of ["PROVISIONAL", "ACTIVE"])
+      expect(registrarRoleProblems(slot({ registrar: { status } }), "TR", rp), status).toEqual([]);
+    expect(registrarRoleProblems(slot({ registrar: { status: "RESERVED" } }), "TR", rp)[0]).toMatch(/TR.*RESERVED/);
+    expect(registrarRoleProblems(slot({ tlso: { status: "ACTIVE" } }), "TR", rp)).toHaveLength(1);
+    expect(registrarRoleProblems(slot(), "TR", rp)).toHaveLength(1);
+    expect(registrarRoleProblems({ national_lists: [] }, "TR", rp)).toHaveLength(1);
+  });
+  it("doğrulayıcı taşımayan liste rol istemez", () => {
+    expect(registrarRoleProblems(slot(), "TR", [])).toEqual([]);
+    expect(registrarRoleProblems(slot({ registrar: { status: "RESERVED" } }), "TR", undefined)).toEqual([]);
   });
 });

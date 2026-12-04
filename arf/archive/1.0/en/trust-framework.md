@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-TF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-11-25 · **Licence** CC BY 4.0
+**Document** FW-TF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -237,7 +237,8 @@ mapping" applies.
 - **Removal:** the institution is removed from the list (with a successor link where there is a successor); in the ETSI view
   it appears as "withdrawn"; history is never deleted; the successor may continue publishing the revocation list.
 - **Key or certificate renewal:** the new institution identifier is linked to the old one as its successor; earlier credentials
-  are verified against the old entry; the registrar is notified of a renewal at least 30 days ahead.
+  are verified against the old entry; the registrar is notified of a renewal at least 30 days ahead; the institution declares that
+  the old key has been destroyed ([[ADR-0099]]).
 - **Voluntary exit:** takes effect 90 days after notice; the revocation list is frozen at its last version by the successor or
   the list operator.
 - **States joining and leaving:** membership is by a two-thirds vote; leaving does not invalidate existing entries;
@@ -362,7 +363,7 @@ introduce them by its own decision.
 
 | Incident                                      | Severity         | Response                                                                                                                                           |
 | --------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An issuer's signing key was leaked            | Critical         | The issuer is suspended; its certificate is revoked; the affected credentials are revoked in the revocation list; a re-issuance plan; notification |
+| An issuer's signing key was leaked            | Critical         | The issuer is suspended; its certificate is revoked; the affected credentials are revoked in the revocation list; the record is hard revoked with the compromise date and no credential of that record is accepted ([[ADR-0099]]); legitimate credentials are reissued with a new key (a re-issuance plan); notification |
 | Suspected compromise of the list signing key  | Critical         | Switch to the second rolling certificate; root fingerprint page and transparency notice                                                            |
 | A flaw in a wallet solution                   | Critical or high | Graduated: revoking wallet attestations by version, or revoking a single wallet unit; issuers refuse new issuance                                  |
 | Revocation list publication missed two cycles | High             | Verifiers return "cannot be verified"; the operator intervenes                                                                                     |

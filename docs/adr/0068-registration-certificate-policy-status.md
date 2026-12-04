@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-11-04
+last_updated: 2026-12-04
 summary: >
   Kayıt sertifikaları (WRPRC, ETSI TS 119 475) üç alanı taşır: `policy_id` (Tamga'nın kendi politika OID'i; ETSI'nin AB OID'i
   kullanılmaz), `certificate_policy` (politika belgesinin adresi) ve `status` (kayıt kurumunun durum listesindeki girdi). Kayıt
@@ -134,6 +134,10 @@ kimliğini ve adresini taşır, kayıt kurumu da bir iptal listesi yayımlar. C�
 | Denetlenemeyen durumda ret | ret (bugün) | Çevrimdışı ve yakın alanda gereksiz ret; ARF uyarı ister. İptal kesin ret olarak kalır |
 | Doğrulayıcı isteğine `registrar_dataset` | ret | AB Uygulama Tüzüğü 2026/1731 RO-02…RO-12'yi kaldırdı; [[ADR-0026]] 2026-10-13 değişikliği "kullanılmaz" der |
 | **Kendi OID + politika belgesi + kayıt kurumu anahtarıyla 1 bitlik durum listesi** | **seçildi** | Standardın üç alanı, ek anahtar yok, cüzdanda iptal kesin ret |
+
+> **Not (2026-12-04, [[ADR-0103]]):** "Denetlenemeyen durumda ret" seçeneği yine seçilmedi; WRS4'ün uyarı kuralı aynen geçerlidir.
+> Yakın alanda askıdaki ya da iptal edilmiş doğrulayıcı artık durum listesinin tazeliğine bağlı kalmadan, cüzdanın tuttuğu imzalı
+> güven listesindeki doğrulayıcı kaydına bakılarak reddedilir (YO1, YO2).
 
 # Değişmezler
 

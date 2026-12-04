@@ -221,7 +221,9 @@ describe("GUIDE-0018 yol C — test/staging kurulumu (anahtar haritası, Governa
     console.log(
       `      yol C eşdeğerliği: ${report.total} soru; karar farkı ${report.decisionDifferences}, beklenmeyen ${report.unexpected}; plan ${plan.ops.length} işlem`,
     );
-    expect(report.decisionDifferences, JSON.stringify(report.differences)).to.equal(0);
+    // ADR-0099 VT3: zincir tarafı uyarlanana kadar yalnız adıyla bilinen sert iptal farkı kalır
+    const vt3 = report.differences.filter((x) => x.known?.startsWith("ADR-0099 VT3")).length;
+    expect(report.decisionDifferences, JSON.stringify(report.differences)).to.equal(vt3);
     expect(report.unexpected, JSON.stringify(report.differences)).to.equal(0);
 
     // liste çapası kaydının yöneticisi Governance: eşik yalnız oyla değişir (ADR-0055 K3)

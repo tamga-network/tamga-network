@@ -180,6 +180,19 @@ export class PassRegistry {
       replay: [...this.seenJti].map(([jti, exp]) => ({ jti, exp })),
     });
   }
+  /**
+   * Güvenlik incelemesi 2026-12-02: bellek ile disk ayrışmasın — değişiklik uygulanır, yazılamazsa geri alınır ve hata atılır
+   * (ör. tek kullanımlık bilet bellekte "kullanıldı", diskte kullanılmamış kalmaz; kayıt bellekte var, diskte yok olmaz).
+   */
+  private commit(apply: () => void, undo: () => void) {
+    apply();
+    try {
+      this.persist();
+    } catch (e) {
+      undo();
+      throw e;
+    }
+  }
 
   /**
    * Kabul edilen sunumdan geçiş kartı verir. `verified` bu süreçte `verifyPresentation`'ın döndürdüğü, sonucu `ACCEPTED` olan
@@ -197,6 +210,9 @@ export class PassRegistry {
   }): Promise<{ record: PassRecord; jws: string }> {
     const accepted = acceptedPresentationOf(input.verified);
     if (!accepted) throw new Error("pass: only an ACCEPTED result of verifyPresentation can be turned into a pass");
+    // Güvenlik incelemesi 2026-12-02: `cnf` yalnız SD-JWT sunumunda okunur — mdoc / ZK sunumunda kart anahtarı kanıtı şart
+    if (!input.passKey && accepted.format !== undefined && accepted.format !== "dc+sd-jwt")
+      throw new Error(`pass: a ${accepted.format} presentation needs a pass key proof (passKey) to bind the pass`);
     // WL13: cüzdanın atacağı izni üretme — yapılandırma hatası sunumdan önce, açıkça görünsün
     const days = input.policy.valid_days;
     if (!(typeof days === "number" && days > 0) || (!input.policy.single_use && days > PASS_MAX_VALID_DAYS))
@@ -236,15 +252,21 @@ export class PassRegistry {
       ...(input.policy.single_use ? { singleUse: true } : {}),
       ...(input.policy.policy_id ? { policyId: input.policy.policy_id } : {}),
     };
-    this.grants.set(passId, record);
-    this.persist();
+    this.commit(
+      () => this.grants.set(passId, record),
+      () => this.grants.delete(passId),
+    );
     return { record, jws };
   }
 
   revoke(passId: string) {
-    const ok = this.grants.delete(passId);
-    if (ok) this.persist();
-    return ok;
+    const rec = this.grants.get(passId);
+    if (!rec) return false;
+    this.commit(
+      () => this.grants.delete(passId),
+      () => this.grants.set(passId, rec),
+    );
+    return true;
   }
   list() {
     return [...this.grants.values()];
@@ -313,9 +335,17 @@ export class PassRegistry {
     if (rec.consumedAt) return { ok: false, reason: "ticket already used (single entry)", passId: rec.passId };
     for (const [j, e] of this.seenJti) if (e < now) this.seenJti.delete(j);
     if (this.seenJti.has(payload.jti)) return { ok: false, reason: "replay (jti already used)" };
-    this.seenJti.set(payload.jti, payload.exp);
-    if (rec.singleUse) rec.consumedAt = now; // K4: ilk GEÇ kartı tüketir; kapılar arası ortak (aynı kayıt)
-    this.persist();
+    const { jti, exp } = payload;
+    this.commit(
+      () => {
+        this.seenJti.set(jti, exp);
+        if (rec.singleUse) rec.consumedAt = now; // K4: ilk GEÇ kartı tüketir; kapılar arası ortak (aynı kayıt)
+      },
+      () => {
+        this.seenJti.delete(jti);
+        if (rec.singleUse) delete rec.consumedAt;
+      },
+    );
     return {
       ok: true,
       passId: rec.passId,

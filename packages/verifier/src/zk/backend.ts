@@ -118,7 +118,9 @@ class CircuitStore {
       // Listede olan devrenin dosyası bu doğrulayıcıda yok (paket eski/eksik): sunumun suçu değil
       throw unavailable(`circuit file missing (${(e as { code?: string }).code ?? "unreadable"})`);
     }
-    if (sha256(bytes) !== sha) throw new Error("circuit file does not match the trusted list (ZK2)");
+    // güvenlik incelemesi 2026-12-02: bozuk / farklı devre dosyası da doğrulayıcı tarafının sorunu — RED değil DOĞRULANAMADI (AP2);
+    // devre yine kullanılmaz (ZK2)
+    if (sha256(bytes) !== sha) throw unavailable("circuit file does not match the trusted list (ZK2)");
     this.circuits.set(id, bytes);
     return bytes;
   }
@@ -168,6 +170,14 @@ interface Pending {
 }
 
 /**
+ * Bekleyen (kuyrukta ya da çalışan) ZK işi üst sınırı. Bir doğrulama tek çekirdekte birkaç saniye sürer; sınırsız kuyruk kimlik
+ * doğrulamasız istemcilerin işleri yığmasına ve bellek tüketmesine yol açardı. Dolu kuyrukta yeni iş beklemez: DOĞRULANAMADI.
+ */
+export const ZK_MAX_QUEUE = 8;
+/** Bir ZK işinin kuyrukta bekleme dahil süre sınırı (sn başına ~3 sn × tavan + pay); aşılınca iş DOĞRULANAMADI. */
+export const ZK_JOB_TIMEOUT_MS = 30_000;
+
+/**
  * Paketle gelen WASM doğrulayıcısı. `circuitDir` verilmezse paketteki `zk/circuits/`. Varsayılan: işçi iş parçacığında
  * (olay döngüsü kilitlenmez); `inThread: true` aynı iş parçacığında çalıştırır (işçi kurulamayan ortamlar, kısa betikler).
  */
@@ -184,6 +194,10 @@ export class WasmZkBackend implements ZkBackend {
       circuitDir?: string;
       expectedWasmSha256?: string | null;
       inThread?: boolean;
+      /** bekleyen iş tavanı (varsayılan `ZK_MAX_QUEUE`) */
+      maxQueue?: number;
+      /** kuyrukta bekleme dahil iş süre sınırı (varsayılan `ZK_JOB_TIMEOUT_MS`); aşılınca işçi yeniden kurulur */
+      timeoutMs?: number;
     } = {},
   ) {
     this.circuits = new CircuitStore(opts.circuitDir);
@@ -258,10 +272,31 @@ export class WasmZkBackend implements ZkBackend {
   async verify(a: ZkVerifyArgs): Promise<number> {
     const input = encodeInput(a, this.circuits.get(a.circuitId, a.circuitSha256));
     if (this.opts.inThread) return this.verifyInThread(input);
-    const { w, pending } = this.ensureWorker();
+    const slot = this.ensureWorker();
+    const { w, pending } = slot;
+    if (pending.size >= (this.opts.maxQueue ?? ZK_MAX_QUEUE)) throw unavailable("ZK verifier busy");
     const id = ++this.seq;
     return new Promise<number>((resolve, reject) => {
-      pending.set(id, { resolve, reject });
+      // Süre sınırı kuyrukta beklemeyi de kapsar. Aşılınca işçi kapatılır (takılı iş durur); bekleyen öteki işler de
+      // DOĞRULANAMADI döner, sonraki çağrı işçiyi yeniden kurar.
+      const timer = setTimeout(() => {
+        if (!pending.has(id)) return;
+        pending.delete(id);
+        reject(unavailable("ZK verification timed out"));
+        if (this.worker === slot) this.worker = null;
+        void w.terminate();
+      }, this.opts.timeoutMs ?? ZK_JOB_TIMEOUT_MS);
+      timer.unref?.();
+      pending.set(id, {
+        resolve: (c) => {
+          clearTimeout(timer);
+          resolve(c);
+        },
+        reject: (e) => {
+          clearTimeout(timer);
+          reject(e);
+        },
+      });
       w.ref(); // yanıt gelene kadar süreç kapanmasın
       w.postMessage({ id, input });
     });
@@ -302,6 +337,8 @@ export const defaultZkBackend = (): ZkBackend => (shared ??= new WasmZkBackend()
 export class NativeZkBackend implements ZkBackend {
   private child: ChildProcessWithoutNullStreams | null = null;
   private queue: Promise<unknown> = Promise.resolve();
+  /** kuyrukta bekleyen ya da çalışan iş sayısı */
+  private inFlight = 0;
   private disabledUntil = 0;
   private circuits: CircuitStore;
   private readonly fallback: ZkBackend;
@@ -318,6 +355,10 @@ export class NativeZkBackend implements ZkBackend {
       timeoutMs?: number;
       cooldownMs?: number;
       onWarn?: (msg: string) => void;
+      /** bekleyen iş tavanı (varsayılan `ZK_MAX_QUEUE`) */
+      maxQueue?: number;
+      /** kuyrukta bekleme süre sınırı (varsayılan `ZK_JOB_TIMEOUT_MS`); aşan iş çalıştırılmaz, DOĞRULANAMADI */
+      queueTimeoutMs?: number;
     },
   ) {
     this.circuits = new CircuitStore(opts.circuitDir);
@@ -327,8 +368,18 @@ export class NativeZkBackend implements ZkBackend {
   }
 
   verify(a: ZkVerifyArgs): Promise<number> {
-    // Alt süreç istekleri tek tek işler; yanıtlar istek sırasıyla eşleşsin diye kuyruk.
-    const run = this.queue.then(() => this.verifyOne(a));
+    // Kuyruk tavanı: dolu kuyrukta yeni iş beklemez (kimlik doğrulamasız istemciler işleri yığamasın) — DOĞRULANAMADI
+    if (this.inFlight >= (this.opts.maxQueue ?? ZK_MAX_QUEUE)) return Promise.reject(unavailable("ZK verifier busy"));
+    this.inFlight++;
+    const deadline = Date.now() + (this.opts.queueTimeoutMs ?? ZK_JOB_TIMEOUT_MS);
+    // Alt süreç istekleri tek tek işler; yanıtlar istek sırasıyla eşleşsin diye kuyruk. Sırası gelene dek süresi geçen iş
+    // çalıştırılmaz (ne yerel ikiliye ne WASM'a gider).
+    const run = this.queue
+      .then(() => {
+        if (Date.now() > deadline) throw unavailable("ZK verification timed out in queue");
+        return this.verifyOne(a);
+      })
+      .finally(() => this.inFlight--);
     this.queue = run.catch(() => undefined);
     return run;
   }

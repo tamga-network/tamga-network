@@ -4,7 +4,7 @@ title: "Verification pipeline and API"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-21
+last_updated: 2026-12-04
 summary: >
   Defines the canonical verification algorithm and the HTTP surface of the issuer/verifier services. Its central contribution
   is the STEP CODE REGISTRY: A1…E4, the single normative list of the verification steps spread across four specifications.
@@ -156,6 +156,12 @@ at verification time, the credential is rejected regardless of when it was issue
 Suspension is temporary and does not revoke credentials: once the issuer is active again, credentials issued before the suspension
 are accepted again (SI2). Revocation, retirement and expiry of the registration are evaluated by the issuance-time rule (SI3).
 This is the suspension rule of the EU framework (ARF 3.0 §4.6.5).
+
+**Compromise (exception, [[ADR-0099]], 2026-12-04).** If an issuer record was hard revoked because of compromise (`REVOKED`
+with `invalidates_from` written), `C1` accepts no credential of that record; the credential's issuance time does not change the
+result (VT1). The issuance time (`iat`, in mdoc `validityInfo.signed`) is the signer's claim; on other revocations, retirement,
+expiry of the registration, withdrawal of a type authorisation and expiry of the certificate the issuance-time rule deliberately
+continues for permanent credentials (VT2).
 
 **ZK presentation (`mso_mdoc_zk`).** A zero-knowledge proof does not reveal when the credential was signed. On this path `C1` and `C2` are asked with the proof timestamp (the presentation time; it must be close to the verifier clock, within the clock tolerance): the institution and its authorisation for the type must be valid at presentation time. Because a short-lived ZK copy was issued at most 24 hours earlier ([[ADR-0044]]), the two moments differ by at most one day. This is the explicit exception to AP11 for ZK presentations ([[ADR-0032]] implementation note, 2026-11-12). It has two consequences: if the institution was closed after it issued the credential, the ZK presentation is rejected; if the institution was not acceptable when the credential was issued but is acceptable at presentation time, the presentation passes these steps. For an unmarked ZK presentation (accepted only with `accept_unrevocable_zk: true`) the one-day bound does not exist.
 
@@ -402,7 +408,8 @@ Only two fields of the request body are read: `policy_id` (required) and the opt
 browser's Digital Credentials API; when given, the answer also carries `dc_api_request` / `dc_api_requests`). Any other field is
 ignored: the purpose comes from the policy and the registration certificate ([[SPEC-PROTO-0002]] §3), the response mode follows
 the path (`direct_post.jwt` cross-device, `dc_api.jwt` in the browser), and the presentation lifetime is a fixed 300 seconds
-(2026-11-19). Without `Accept: application/json` the verifier redirects to its own waiting page instead of answering with JSON.
+(2026-11-19). In a presentation opened with `dc_api_origin`, a decline or the attempt limit on a QR branch closes only that
+branch; the presentation stays open until it expires ([[ADR-0101]] BD1, 2026-12-04). Without `Accept: application/json` the verifier redirects to its own waiting page instead of answering with JSON.
 Give `status_token` only to the browser.
 
 `policy_id` points to a predefined policy (§4.4). The DCQL query is **not written by hand** in the request body — it is
@@ -656,7 +663,7 @@ The sample site's start endpoint (`/sample-site/start`, sandbox only) is limited
 | **AP6** | A policy's `required_claims` cannot exceed the scope of the RP's trust list record. |
 | **AP7** | The error `detail` field contains no personal data. |
 | **AP8** | `C2` (schema authorisation) cannot be skipped by any configuration. |
-| **AP11** | `C1` and `C2` take the credential's `iat`; issuance-time queries are not used in verification. Exception: in a ZK presentation (`mso_mdoc_zk`) the signing time of the credential is hidden in the proof; `C1` and `C2` take the proof timestamp (§1.1, [[ADR-0032]]). |
+| **AP11** | `C1` and `C2` take the credential's `iat`; issuance-time queries are not used in verification. Exception: in a ZK presentation (`mso_mdoc_zk`) the signing time of the credential is hidden in the proof; `C1` and `C2` take the proof timestamp (§1.1, [[ADR-0032]]). A credential of an issuer hard revoked because of compromise is rejected regardless of its `iat` ([[ADR-0099]] VT1). |
 | **AP12** | `issuerId` is derived from the `x5c` leaf fingerprint, not from the `iss` claim. |
 | **AP13** | Pass token verification ([[ADR-0012]] B): signature with the copy key in `pass_grant`, `aud` = the verifier's persistent identity (the `dns_name` of its trust list record; unchanged when the certificate is renewed, [[ADR-0034]]), lifetime (`exp` − `iat`) ≤ 60 s, `iat` ≤ now + 30 s, `exp` ≤ now + 60 s + 30 s (clock-skew tolerance), a `jti` replay list (shared online within the terminal group); no personal data is extracted from the token or logged. The gate's request carries a terminal key; a request without one does not touch the token ([[ADR-0065]] TK1). |
 | **AP9** | `E4` (audit record) also runs for rejected verifications (in a verifier with an audit sink; always in the hosted verifier). |
@@ -710,6 +717,12 @@ student exist". It is an internal endpoint of the institution; it must not be ex
 # Status
 
 **In force** — version 1.0.0 (2026-10-02).
+
+**Version note (2026-12-04; approved by project management) — [[ADR-0099]], [[ADR-0101]].** §1.1 and AP11: no credential of an
+issuer hard revoked because of compromise is accepted in `C1`, and the issuance time does not change the result (VT1); in the other
+cases the issuance-time rule continues (VT2). §4.1: in a presentation with a browser path (`dc_api_origin`) a decline or the
+attempt limit on a QR branch closes only that branch (BD1). Code: the next release of `@tamga-network/trust` and
+`@tamga-network/verifier`, the reference verifier.
 
 **Version note (2026-11-19, second; audit round — the version stays 1.0).** In the audit round the specification text was
 aligned with the reference implementation and the OpenAPI document, with no change in behaviour: the preliminary step `T0`

@@ -177,6 +177,14 @@ export class TrustStore {
   external_lists = new Map<string, ExternalListState>();
   external_anchors = new Map<string, ExternalEntity>(); // sertifika parmak izi → pid/eaa/access_ca hizmeti
   external_wallet_keys = new Map<string, ExternalEntity>(); // sertifika parmak izi → dış cüzdan sağlayıcısı
+  /**
+   * ADR-0036 K3 (dış listeler birbirinden bağımsız): aynı sertifika birden çok dış listede (farklı `list_id`) belge verme hizmeti
+   * olarak görünürse parmak izi → bütün kayıtlar (yüklenme sırasıyla). Sonra gelen liste öncekinin kaydını EZMEZ; soruyu kapsamı
+   * o belge türünü kapsayan TEK kayıt cevaplar, değilse cevap UNKNOWN'dır (`externalIssuerByAnchor`).
+   */
+  external_anchor_claims = new Map<string, ExternalEntity[]>();
+  /** Birden çok dış listede cüzdan sağlayıcısı olarak görünen anahtarlar: hangi listenin kefil olduğu belirsiz → UNKNOWN. */
+  external_wallet_conflicts = new Set<string>();
   recognition = new Map<string, Set<string>>(); // state → recognized states
   /**
    * ADR-0093 UL2: isteğe bağlı (yükleyicinin `requiredStates`'i dışındaki) ülke listeleri — ülke → `next_update`. Bu listeler genel
@@ -339,9 +347,34 @@ export class TrustStore {
             status_hosts: statusHosts,
           };
           if (svc.kind === "wallet_provider") {
-            this.external_wallet_keys.set(fp, ent);
-            this.wallet_provider_keys.add(fp);
-          } else this.external_anchors.set(fp, ent);
+            // Tamga LOTL'unun kendi sağlayıcı anahtarı: dış liste onun kaydını (sağlayıcı kimliği, kurallar) değiştiremez
+            if (this.wallet_provider_keys.has(fp) && !this.external_wallet_keys.has(fp)) {
+              warnings.push(
+                `${ptr.list_id}: wallet provider key ${fp} is listed in the Tamga list — external entry ignored`,
+              );
+              continue;
+            }
+            const prev = this.external_wallet_keys.get(fp);
+            if (prev && prev.list_id !== ptr.list_id) {
+              this.external_wallet_conflicts.add(fp);
+              warnings.push(
+                `${ptr.list_id}: wallet provider key ${fp} also listed by ${prev.list_id} — answers UNKNOWN`,
+              );
+            } else {
+              this.external_wallet_keys.set(fp, ent);
+              this.wallet_provider_keys.add(fp);
+            }
+          } else {
+            const prev = this.external_anchors.get(fp);
+            if (prev && prev.list_id !== ptr.list_id) {
+              const claims = this.external_anchor_claims.get(fp) ?? [prev];
+              claims.push(ent);
+              this.external_anchor_claims.set(fp, claims);
+              warnings.push(
+                `${ptr.list_id}: certificate ${fp} also listed by ${prev.list_id} — not overridden (ADR-0036)`,
+              );
+            } else this.external_anchors.set(fp, ent);
+          }
           n++;
         }
       }

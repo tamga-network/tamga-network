@@ -34,14 +34,18 @@ import {
   MDOC_ZK_FORMAT,
   buildMdocPresentation,
   mdocElementValues,
+  mdocDocTypeFor,
   mdocIssuerKeys,
   presentMdoc,
 } from "./mdoc.js";
+import { presentedTypeOf } from "./match-type.js";
 import { selectZkCopy } from "./zk-copies.js";
 import { NON_PRESENTABLE_VCTS, PSEUDONYM_FORMAT } from "./pseudonym.js";
 import { DC_API_MDOC_PROTOCOL, parseDcApiMdocRequest, sealDcApiMdocResponse, type AnnexCSession } from "./dc-mdoc.js";
 import { isAllowedWebAddress, isLocalDevHost } from "./web-address.js";
 import { isNotYetValid } from "./validity.js";
+import { registrationProblem } from "./registration-gate.js";
+import type { RegistrationCertCheck } from "./wrprc.js";
 
 export const REQUEST_TYP = "oauth-authz-req+jwt";
 
@@ -307,9 +311,12 @@ export function verifyRequestObject(
   if (prefix !== "x509_hash")
     throw new WalletError("unsupported", `unsupported client_id prefix: ${prefix} (x509_hash required)`);
   const leafFingerprint = certFingerprintHex(leafDer);
-  // OpenID4VP 1.0 §5.9.3: değer, yaprak sertifikanın DER kodlamasının SHA-256 özeti (base64url)
-  const want = Array.from(b64Decode(value), (x) => x.toString(16).padStart(2, "0")).join("");
-  if (want !== leafFingerprint) throw new WalletError("unsupported", "x509_hash does not match the leaf certificate");
+  // OpenID4VP 1.0 §5.9.3: değer, yaprak sertifikanın DER kodlamasının SHA-256 özeti (base64url, dolgusuz). Yalnız kanonik yazım
+  // kabul edilir: aynı baytlara çözülen başka yazım (dolgu, +/ alfabesi, son karakterin kullanılmayan bitleri) güven listesindeki
+  // `client_id` aramasını ıskalar ve askıdaki bir doğrulayıcıyı "kayıtsız" gösterirdi.
+  const hexBytes = leafFingerprint.match(/../g) ?? [];
+  const canonical = b64u(Uint8Array.from(hexBytes, (h) => parseInt(h, 16)));
+  if (value !== canonical) throw new WalletError("unsupported", "x509_hash does not match the leaf certificate");
   if (p.presentation_definition) throw new WalletError("unsupported", "presentation_definition reddedilir (PV1)");
   if (p.response_type !== "vp_token") throw new WalletError("unsupported", "response_type is not vp_token");
   // Digital Credentials API (OpenID4VP 1.0 Ek A): yanıt şifreli olarak sayfaya döner; istek, çağıran kökenin imzalı
@@ -431,6 +438,8 @@ export interface RpScope {
   valid_until: string | null;
   /** ADR-0024: bu kullanımın gizlilik politikası (ARF RPA_10) */
   privacy_policy_uri?: string;
+  /** 0.7.4: kullanımın sunum biçimi (yoksa `dc+sd-jwt`); mdoc biçimlerinde `vct` docType'tır */
+  format?: "dc+sd-jwt" | "mso_mdoc" | "mso_mdoc_zk";
 }
 export interface RpRecord {
   /** ADR-0034: `x509_hash:<b64u(SHA-256(erişim sertifikası))>` */
@@ -450,6 +459,11 @@ export interface RpRecord {
   uses_intermediaries?: string[];
   /** ADR-0017 K7 / TS6 14–16: aracının hizmet verdiği RP'ler (`dns_name`) */
   served_relying_parties?: string[];
+  /**
+   * ADR-0024: kayıt verisindeki kimlik numaraları (`{ scheme, value }`; TR-VKN, TR-MERSIS, VATIN, LEI …). ADR-0104 IB1: aracılı
+   * istekte kayıt sertifikasının beklenen `sub`'ı asıl doğrulayıcının bu alanından türetilir (`semanticIdentifier`).
+   */
+  identifiers?: Array<{ scheme: string; value: string }>;
 }
 
 /**
@@ -878,7 +892,9 @@ export function matchDcql(
           : isZk
             ? c.zk?.docType === docType // ADR-0044 ZC1: ZK yalnız ZK kopyasıyla (ana belgenin mdoc'u ZK'da kullanılmaz)
             : isMdoc
-              ? c.vct === docType && c.copies.some((k) => !!k.mdoc) // D-CRED-5: yalnızca mdoc'u olan belge
+              ? // D-CRED-5: yalnızca mdoc'u olan belge; tür mdoc docType'ıyla (AB PID: eu.europa.ec.eudi.pid.1 — güvenlik
+                // incelemesi 2026-12-02)
+                mdocDocTypeFor(c.vct) === docType && c.copies.some((k) => !!k.mdoc)
               : q.format === "dc+sd-jwt" && (vcts.length === 0 || vcts.includes(c.vct)),
       )
       .flatMap((c) => {
@@ -1013,10 +1029,19 @@ export interface RpCheck {
   certClaims?: string[];
   /**
    * ADR-0056 K8: `respond`'un istediği onay belgesi — yalnız `checkRp` engelleyici bir durum bulmadığında üretir (taklit yok;
-   * kayıtlıysa ACTIVE; aracı istekte iki kayıt ve K7 ilişkisi var). Kayıtsız (aracısız) doğrulayıcıda da üretilir: kişi uyarıyla
-   * yine paylaşabilir (PV2). Elle kurulamaz.
+   * kayıtlıysa ACTIVE; aracı istekte iki kayıt ve K7 ilişkisi var) VE (ADR-0100 UR1) bu isteğin kayıt sertifikası denetimi geçerli
+   * ve isteği imzalayan erişim sertifikasına bağlıysa. Güven listesinde kaydı olmayan ama geçerli kayıt sertifikalı doğrulayıcıda
+   * da üretilir: kişi kırmızı uyarıyla yine paylaşabilir (UR3, PV2). Elle kurulamaz.
    */
   approval?: ApprovedRequest;
+  /**
+   * ADR-0100 UR1: onay kayıt sertifikası yüzünden verilmediyse nedeni — `registration_not_checked` (denetim sonucu verilmedi),
+   * denetimin kendi nedeni (`registration_missing`, `untrusted_access_certificate`, `registration certificate revoked` …),
+   * `registration_binding_unverified` ya da `registration_not_for_this_request`. Cüzdan isteği kişiye sormadan reddeder.
+   */
+  registrationReason?: string;
+  /** ADR-0100 UR2: kayıt sertifikası denetimi açık `"none"` ile atlandı (yalnız yerel geliştirme ve testler). */
+  registrationSkipped?: true;
 }
 
 declare const approvedBrand: unique symbol;
@@ -1070,6 +1095,12 @@ function approvedFor(approval: unknown, req: VpRequest): boolean {
   return (Object.keys(b) as Array<keyof ApprovalBinding>).every((k) => b[k] === now[k]);
 }
 /**
+ * ADR-0100 UR1: `registration` bu isteğin `checkRegistrationCerts` sonucudur (aracılı istekte asıl doğrulayıcının kaydıyla,
+ * ADR-0104). Onay yalnız sonuç geçerli, isteği imzalayan erişim sertifikasına bağlı (`signerTrusted`) ve bu isteğe aitse verilir;
+ * verilmezse onay yoktur (`registrationReason`). Ad, kapsam ve fazla istek yine hesaplanır (onay ekranı ve aday karşılaştırması
+ * için). UR2: açık `"none"` denetimi atlar — yalnız yerel geliştirme ve testler; yayımlanan cüzdanda kullanılmaz.
+ * Cüzdandan cüzdana yakın alan bu kapıdan geçmez (`presentProximity`, `registrarKeys: false`).
+ *
  * `rp`: isteği imzalayanın (client_id) kaydı. Aracı istekte (`req.onBehalfOf`) `onBehalf` asıl RP'nin kaydıdır: ad ve kapsam ondan,
  * sertifika eşleşmesi imzalayandan denetlenir (HV6). Asıl RP kayıtsızsa ya da aracı ilişkisi iki kayıtta karşılıklı yazılı
  * değilse (ADR-0017 K7: `uses_intermediaries` ↔ `served_relying_parties`) `registered: false` — cüzdan isteği reddeder.
@@ -1081,14 +1112,18 @@ export function checkRp(
   match: Match,
   nowMs?: EpochMillis,
   onBehalf?: RpRecord | null,
+  registration?: RegistrationCertCheck | "none",
 ): RpCheck {
   const r = checkRpRecord(rp, req, match, millisOrNow(nowMs), onBehalf, false);
   // engelleyici durum: taklit, kayıtlı ama ACTIVE değil, aracı istekte doğrulanmamış ilişki (kayıtsız)
   const blocked = r.impersonation || (r.registered && !r.active) || (!!req.onBehalfOf && !r.registered);
   if (blocked) return r;
+  // ADR-0100 UR1: geçerli, imzalayana bağlı ve bu isteğe ait kayıt sertifikası denetimi olmadan onay yok (UR2: açık "none")
+  const problem = registration === "none" ? null : registrationProblem(registration, req);
+  if (problem) return { ...r, registrationReason: problem };
   const approval = Object.freeze({}) as ApprovedRequest;
   approvals.set(approval, bindingOf(req));
-  return { ...r, approval };
+  return { ...r, approval, ...(registration === "none" ? { registrationSkipped: true as const } : {}) };
 }
 
 function checkRpRecord(
@@ -1124,29 +1159,47 @@ function checkRpRecord(
   }
   if (!rp) return { registered: false, active: false, scopeClaims: [], overAsk: match.requested };
   if (!skipCert && rp.access_cert_fingerprint_sha256 !== req.leafFingerprint) return impostor();
+  // kayıttaki kullanımın türü sunulan temsilin türüdür (ZK kopyası, AB PID mdoc docType'ı — güvenlik incelemesi 2026-12-02)
+  const type = presentedTypeOf(match);
   const scopes = rp.scopes.filter(
     (s) =>
-      s.vct === match.credential.vct &&
+      s.vct === type &&
       new Date(s.valid_from).getTime() <= now &&
       (!s.valid_until || now < new Date(s.valid_until).getTime()),
   );
   const scopeClaims = [...new Set(scopes.flatMap((s) => s.claims))];
+  // onay ekranındaki amaç ve gizlilik politikası isteği karşılayan kullanımdan: istenen alanların hepsini kapsayan (önce biçimi de
+  // tutan) kullanım; yoksa ilk kullanım (güvenlik incelemesi 2026-12-02 — aynı türde birden çok kullanımı olan doğrulayıcı)
+  const wanted = match.requested.map((c) => scopeName(match, c));
+  const covers = (s: (typeof scopes)[number]) => wanted.every((c) => s.claims.includes(c));
+  const fmt = match.format ?? "dc+sd-jwt";
+  const scope = scopes.find((s) => (s.format ?? "dc+sd-jwt") === fmt && covers(s)) ?? scopes.find(covers) ?? scopes[0];
   return {
     registered: true,
     active: rp.status === "ACTIVE",
     legalName: rp.legal_name,
     tradeName: rp.trade_name,
-    purpose: scopes[0]?.purpose,
-    purposeLocalized: scopes[0]?.purpose_localized,
-    privacyPolicy: scopes[0]?.privacy_policy_uri,
-    supportUri: rp.contact?.support_uri,
-    contact: rp.contact,
-    supervisoryAuthority: rp.supervisory_authority,
+    purpose: scope?.purpose,
+    purposeLocalized: scope?.purpose_localized,
+    // onay ekranının açtığı bağlantılar yalnız https (imzalı listede olsa da cüzdan başka şemayı açmaz)
+    privacyPolicy: webLink(scope?.privacy_policy_uri),
+    supportUri: webLink(rp.contact?.support_uri),
+    contact: rp.contact && withWebLinks(rp.contact, ["support_uri"]),
+    supervisoryAuthority: rp.supervisory_authority && withWebLinks(rp.supervisory_authority, ["form_uri", "info_uri"]),
     scopeClaims,
     // kapsam adları SD-JWT adlarıdır; Tamga türünün mdoc öğesi AB PID tablosuyla çevrilir (ADR-0045)
     overAsk: match.requested.filter((c) => !scopeClaims.includes(scopeName(match, c))),
     certMatches: true,
   };
+}
+
+/** Onay ekranına verilen bağlantı: yalnız https; değilse alan yok. */
+const webLink = (u: unknown): string | undefined => (isAllowedWebAddress(u) ? u : undefined);
+/** Nesnenin adı verilen bağlantı alanlarından https olmayanları çıkarır (diğer alanlar olduğu gibi). */
+function withWebLinks<T extends object>(o: T, keys: Array<keyof T>): T {
+  const out = { ...o };
+  for (const k of keys) if (out[k] !== undefined && !webLink(out[k])) delete out[k];
+  return out;
 }
 
 /**
@@ -1263,7 +1316,7 @@ export async function respond(p: RespondInput): Promise<RespondOutput> {
       vpToken[m.match.queryId] = [
         await presentMdoc({
           mdocB64u: copy.mdoc,
-          docType: m.match.credential.vct,
+          docType: presentedTypeOf(m.match), // MSO'daki docType (AB PID eşlemesi)
           namespace: m.match.namespace ?? "",
           disclose: m.disclose,
           clientId: p.request.clientId,
@@ -1336,10 +1389,14 @@ export async function respond(p: RespondInput): Promise<RespondOutput> {
  * eşleşmediği SÖYLENMEZ. Doğrulayıcı sunumu kapatır; aynı isteğe bir daha yanıt verilemez. Tarayıcı (DC API) akışında yanıt adresi
  * yoktur: çağıran reddi DC API'nin kendi yoluyla bildirir (burada POST yok, `status: 0`). Ağ hatası fırlatılmaz: red zaten yerel
  * karardır, doğrulayıcıya ulaşmaması kişiyi etkilemez.
+ * Doğrulayıcının döndürdüğü `redirect_uri` `respond`'daki kuralla döner (güvenlik incelemesi 2026-12-02): yalnız `https`
+ * (`opts.allowLocalDevHost` ile yerel geliştirme adresine `http`) ya da cüzdanın kendi geri dönüş adresi (`opts.callbackUri`);
+ * başka şema ve dizgi olmayan değer yok sayılır.
  */
 export async function declineRequest(
   request: Pick<VpRequest, "responseUri" | "state" | "origin">,
   http: Http,
+  opts: Pick<RespondInput, "allowLocalDevHost" | "callbackUri"> = {},
 ): Promise<{ status: number; redirectUri?: string }> {
   if (request.origin || !request.responseUri) return { status: 0 };
   const body = `error=access_denied${request.state ? `&state=${encodeURIComponent(request.state)}` : ""}`;
@@ -1351,7 +1408,9 @@ export async function declineRequest(
     });
     let redirectUri: string | undefined;
     try {
-      redirectUri = ((await readJson(r, "verifier")) as { redirect_uri?: string }).redirect_uri;
+      const u = ((await readJson(r, "verifier")) as { redirect_uri?: unknown } | null)?.redirect_uri;
+      if (isAllowedWebAddress(u, opts.allowLocalDevHost) || isOwnCallback(u, opts.callbackUri))
+        redirectUri = u as string;
     } catch {
       /* boş gövde olabilir */
     }
@@ -1370,7 +1429,7 @@ async function respondAnnexC(p: RespondInput, s: AnnexCSession): Promise<Respond
     throw new WalletError("unsupported", "org-iso-mdoc carries no pseudonym or access pass");
   if (p.matches.length !== 1) throw new WalletError("unsupported", "org-iso-mdoc answers exactly one document");
   const m = p.matches[0];
-  if (m.match.format !== MDOC_FORMAT || m.match.credential.vct !== s.docType)
+  if (m.match.format !== MDOC_FORMAT || presentedTypeOf(m.match) !== s.docType)
     throw new WalletError("unsupported", "org-iso-mdoc answers only with the requested mdoc");
   const copy = m.match.credential.copies.find((k) => k.keyRef === m.keyRef);
   if (!copy?.mdoc) throw new WalletError("issuer_error", "this copy has no mdoc representation");

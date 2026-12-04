@@ -4,6 +4,7 @@
  * Alan adları standardın normatif tablolarındaki gibidir (`claim` tekil dahil — bilinen yazım hatası, birlikte çalışma için aynen).
  */
 
+import { semanticIdentifier } from "@tamga-network/core";
 import { pidMdocName } from "@tamga-network/core/pid";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,28 +29,11 @@ export const ENTITLEMENT_URI: Record<string, string> = {
 };
 
 /**
- * ETSI EN 319 412-1 semantik tanımlayıcı (tüzel kişi, Tablo 2): TR-VKN → VATTR-…, TR-MERSIS → NTRTR-…, VATIN (ülke önekli) →
- * VAT<ÜLKE>-…, LEI → LEIXG-…. EUID, EORI-No, TIN ve Excise'ın EN 319 412-1'de kodu yok: yalnız onları taşıyan kayda kayıt
- * sertifikası üretilmez, yayın aracı "kimlik numarası yok" diye bildirir (ADR-0024 K5 eki).
+ * ETSI EN 319 412-1 semantik tanımlayıcı (TR-VKN → VATTR-…, TR-MERSIS → NTRTR-…, VATIN → VAT<ÜLKE>-…, LEI → LEIXG-…). ADR-0104 K3:
+ * türetme kuralı ortak çekirdekte (`@tamga-network/core`) — cüzdan çekirdeği aracılı istekte beklenen kimliği aynı işlevle türetir.
+ * Yayıncının diğer modülleri buradan almaya devam eder.
  */
-export function semanticIdentifier(identifiers: Rec[] | undefined): string | null {
-  const map: Record<string, string> = { "TR-VKN": "VAT", "TR-MERSIS": "NTR", LEI: "LEI" };
-  const vatin = identifiers?.find((i) => i.scheme === "VATIN");
-  const vm = /^([A-Z]{2})\s*([A-Z0-9]+)$/i.exec(String(vatin?.value ?? "").trim());
-  for (const scheme of ["TR-VKN", "TR-MERSIS", "VATIN", "LEI"]) {
-    if (scheme === "VATIN") {
-      if (vm && !identifiers?.some((i) => i.scheme === "TR-VKN" || i.scheme === "TR-MERSIS"))
-        return `VAT${vm[1]!.toUpperCase()}-${vm[2]}`;
-      continue;
-    }
-    const id = identifiers?.find((i) => i.scheme === scheme);
-    if (!id?.value) continue;
-    const digits = String(id.value).replace(/^TR/i, "").trim();
-    if (!digits) continue;
-    return scheme === "LEI" ? `LEIXG-${digits}` : `${map[scheme]}TR-${digits}`;
-  }
-  return null;
-}
+export { semanticIdentifier };
 
 const toSec = (iso: string | null | undefined) => (iso ? Math.floor(new Date(iso).getTime() / 1000) : Infinity);
 const langs = (m: Record<string, string> | undefined, fallback?: string) => {
@@ -126,6 +110,11 @@ export interface WrprcItem {
  * imzalayan sertifikanın (aracılıda aracının) kimlik numarası sertifikanın `sub`'ıyla (aracılıda `intermediary.sub`) aynı değilse
  * sertifika üretilmez. Üretilseydi cüzdan bağı kuramaz ve isteği bütünüyle reddederdi (2026-10-09 sandbox: erişim sertifikasında
  * organizationIdentifier yoktu, bütün doğrulama senaryoları düştü).
+ *
+ * ADR-0017 K7: aracı kullanan doğrulayıcının (`uses_intermediaries`) sertifikası yalnız ETKİN ve asıl doğrulayıcıyı
+ * `served_relying_parties`'te listeleyen bir aracıyı adlandırır (cüzdandaki iki taraflı kuralın aynısı). Böyle bir aracı yoksa
+ * (askıya alınmış, iptal edilmiş, ilişkiyi yazmamış) sertifika üretilmez — önceki yayının indeksi `registration_ended` ile iptal
+ * edilir; askıdaki aracı, temsil ettiği doğrulayıcının geçerli sertifikasıyla iş görmeyi sürdüremez.
  */
 export function buildWrprcPayloads(
   tl: { relying_parties: Rec[]; issuers: Rec[] },
@@ -160,8 +149,22 @@ export function buildWrprcPayloads(
         serviceIdentifier: s.service_id ?? s.scope_id,
         exp: expOf(now, until),
       };
-      // ADR-0017: aracı doğrulayıcı (bu RP'nin kullandığı ilk aracı)
-      const via = (rp.uses_intermediaries as string[] | undefined)?.map((d) => byDns.get(d)).find(Boolean);
+      // ADR-0017: aracı doğrulayıcı (bu RP'nin kullandığı, etkin ve ilişkiyi karşılıklı yazmış ilk aracı)
+      const declared = (rp.uses_intermediaries as string[] | undefined) ?? [];
+      const via = declared
+        .map((d) => byDns.get(d))
+        .find(
+          (r) =>
+            !!r &&
+            r.status === "ACTIVE" &&
+            ((r.served_relying_parties as string[] | undefined) ?? []).includes(rp.dns_name),
+        );
+      if (declared.length && !via) {
+        skipped.push(
+          `relying_party ${rp.dns_name} / ${s.scope_id}: aracı (${declared.join(", ")}) etkin değil ya da bu doğrulayıcıyı served_relying_parties'te listelemiyor (ADR-0017 K7)`,
+        );
+        continue;
+      }
       const viaSub = via ? semanticIdentifier(via.identifiers) : null;
       if (via && viaSub) payload.intermediary = { sub: viaSub, sname: via.trade_name ?? via.legal_name };
       if (opts.orgIdOf) {

@@ -16,7 +16,6 @@ import {
   openMdocDcApiResponse,
   dcqlFromPolicy,
   policyScopeViolations,
-  registrationScopesFor,
   SDK_VERSION,
   SPEC_VERSION,
   PSEUDONYM_QUERY_ID,
@@ -29,10 +28,16 @@ import {
 import type { VerifyContext } from "../app.js";
 import { MAX_RESPONSE_ATTEMPTS, type Branch, type Presentation } from "../state.js";
 import { findPolicy, statusFetchOnDemandFor } from "../policies.js";
-import { registrationCertFor, registrationCwtFor } from "../wrprc.js";
+import { registrationCertFor, registrationCwtFor, registrationPicksFor } from "../wrprc.js";
 import { clientKeyOf, rateLimited } from "../rate-limit.js";
 import { nowSeconds } from "@tamga-network/core/time";
 import { checkPage, expiredPage, langOf, notFoundPage, pendingPage, resultPage, statusOnlyPage } from "../html.js";
+
+/**
+ * Ek C yanıt gövdesi üst sınırı: tek mdoc belgeli şifreli DeviceResponse birkaç KB'tır (sertifika zinciri dahil); 256 KiB bol
+ * pay bırakır. Fastify'ın varsayılanı (1 MiB) eşzamanlı çözme işini gereksiz büyütürdü.
+ */
+export const DC_MDOC_BODY_LIMIT = 256 * 1024;
 
 export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyContext) {
   const { cfg, presentations } = ctx;
@@ -59,6 +64,12 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
       .header("retry-after", "60")
       .send({ error: "temporarily_unavailable", error_description: "trusted list stale or unreachable" });
     return true;
+  };
+  /** Köken RP'nin kayıtlı alan adında mı (güven listesindeki `dns_name`); doğrulayıcının kendisi için kendi yayın kökeni de. */
+  const rpOwnsOrigin = (who: string, origin: string): boolean => {
+    if (who === cfg.clientId && origin === new URL(cfg.publicBase).origin) return true;
+    const dns = ctx.trust().relyingParty(who)?.dns_name?.toLowerCase();
+    return !!dns && new URL(origin).hostname === dns;
   };
   const callerOf = async (authorization: string | undefined, reply: FastifyReply): Promise<string | null | false> => {
     if (!authorization) return null;
@@ -117,6 +128,8 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
     // Hız sınırı kovası: doğrulanmış RP'nin kendi kovası; beyansız istekler istemci anahtarıyla — vekil arkasında adres gelmez,
     // vekil istemci anahtarı başlığı yazmıyorsa hepsi tek ortak kovadır (`clientKeyOf`). Tek bir istemcinin beyansız seli RP'lerin
     // sunum açmasını durduramaz (güvenlik turu 2026-10-19).
+    // Bellek payı da aynı ayrımla: beyansız bir istemcinin seli RP'lerin bekleyen sunumlarını attıramaz (PresentationStore)
+    const quotaKey = who ? `rp:${who}` : `anon:${clientKeyOf(req, cfg.clientKeyHeader)}`;
     if (rateLimited(ctx.limits.presentations, who ? `rp:${who}` : clientKeyOf(req, cfg.clientKeyHeader), reply))
       return reply;
     // Beyansız istek: sıkı kipte sunum doğrulayıcının KENDİ RP kaydına bağlanır (K5 örüntüsü, /sample-site/start gibi) — ana
@@ -135,7 +148,15 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
         error: "invalid_request",
         error_description: "dc_api_origin requires an RP assertion unless it is this verifier's own origin",
       });
-    const made = await createPresentation(ctx, policy, owner, dcApiOrigin);
+    // Beyanlı RP: imzalı istekteki köken (expected_origins / Ek C dökümü) RP'nin güven listesindeki kayıtlı alan adında olmalı
+    // (doğrulayıcının kendisi için kendi yayın kökeni de) — yoksa başka bir sayfa RP adına imzalı isteği kendi kökeninde kullanır
+    // (tarayıcının köken bağlaması anlamını yitirir). Örnek site ve deneme sayfası kendi kökenlerini ayrıca denetler.
+    if (dcApiOrigin && who && !rpOwnsOrigin(who, dcApiOrigin))
+      return reply.code(400).send({
+        error: "invalid_request",
+        error_description: "dc_api_origin must be on the relying party's registered domain",
+      });
+    const made = await createPresentation(ctx, policy, owner, dcApiOrigin, quotaKey);
     if ("error" in made) return reply.code(400).send(made);
     const p = made.p;
     if (String(req.headers.accept ?? "").includes("application/json")) return startedJson(p, cfg.publicBase);
@@ -188,7 +209,8 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
 
   /**
    * Sahiplik kanıtına (A6 / Z1; yalnız takma adlı sunumda P1) ULAŞMADAN başarısız olan (çözülmüş) yanıt: sunum tüketilmez, deneme
-   * sayılır. Çekim dalında sınır dolunca YALNIZ o dal kapanır; sunum tek çekimliyse REJECTED olur (ADR-0067 RQ4). DC API yolunda
+   * sayılır. Çekim dalında sınır dolunca YALNIZ o dal kapanır; sunum tek çekimliyse ve tarayıcı yolu yoksa REJECTED olur (ADR-0067
+   * RQ4, ADR-0101 BD1). DC API yolunda
    * (dal yok) sınır sunum başınadır. Sayım ve kapanma `BranchSet.failedAttempt`. Yanıt 400 `invalid_request` (AP5: doğrulama
    * sonucu değil, istek hatası). `ind`: deneme reddedilmedi, DOĞRULANAMADI (doğrulayıcının eksiği — bayat liste, kök yok, ZK
    * bileşeni yok): sınır yine sayılır (taşma koruması) ama sunum bu yüzden kapanırsa sonucu REJECTED değil INDETERMINATE'tir ve
@@ -236,8 +258,9 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
 
   /**
    * ADR-0067 K2 (yumuşak ret): cüzdanın hata yanıtı (OpenID4VP 1.0 §8.4; şifresiz ya da şifreli, §8.3.1) YALNIZ kendi çekim dalını
-   * kapatır (`BranchSet.decline`). Sunum bütünüyle ancak tek çekimi varsa REJECTED olur; birden çok çekim varsa (biri sahte
-   * olabilir) sunum süresi bitene dek açık kalır ve ilk geçerli sunum kazanır. Neden saklanmaz (PV5); `error_description` okunmaz.
+   * kapatır (`BranchSet.decline`). Sunum bütünüyle ancak tek çekimi varsa ve tarayıcı yolu (DC API / Ek C) yoksa REJECTED olur
+   * (ADR-0101 BD1); birden çok çekim varsa (biri sahte olabilir) ya da sunum tarayıcı yoluyla da açıldıysa sunum süresi bitene
+   * dek açık kalır ve ilk geçerli sunum kazanır. Neden saklanmaz (PV5); `error_description` okunmaz.
    * Yanıt 200 (§8.2); `redirect_uri` durum jetonu TAŞIMAZ (ret yanıtı veriye ya da sonuca erişim vermez, RQ3).
    */
   const declineBranch = (p: Presentation, pid: string, branch: Branch, error: string) => {
@@ -636,7 +659,7 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
 
   // ISO/IEC 18013-7 Ek C (`org-iso-mdoc`): sayfanın ilettiği HPKE şifreli DeviceResponse → doğrulama (sunum kimliği adreste;
   // şifreli yanıtta kimlik yok). Açılamayan yanıt sunumu tüketmez (/vp/response ile aynı kural).
-  app.post("/vp/dc-mdoc/:id", async (req, reply) => {
+  app.post("/vp/dc-mdoc/:id", { bodyLimit: DC_MDOC_BODY_LIMIT }, async (req, reply) => {
     const pid = (req.params as { id: string }).id;
     const p = presentations.get(pid);
     if (!p || !p.mdocDc)
@@ -645,6 +668,9 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
       return reply.code(400).send({ error: "invalid_request", error_description: "nonce already used (PV10)" });
     if (p.req.expiresAt < nowSec())
       return reply.code(400).send({ error: "invalid_request", error_description: "request expired" });
+    // Çözme (base64, CBOR, HPKE) eşzamanlı ve kimlik doğrulamasız: istemci başına kova çözmeden ÖNCE (sunum başına kova
+    // aşağıda, yalnız çözülen yanıt için — çöp gövde gerçek sayfanın kovasını doldurmasın)
+    if (rateLimited(ctx.limits.dcMdocOpen, clientKeyOf(req, cfg.clientKeyHeader), reply)) return reply;
     const response = (req.body as { response?: unknown } | undefined)?.response;
     let opened: ReturnType<typeof openMdocDcApiResponse>;
     try {
@@ -805,6 +831,8 @@ export async function createPresentation(
   policy: Policy,
   owner?: string,
   dcApiOrigin?: string,
+  /** bellek payı (`PresentationStore`): verilmezse sahibin payı */
+  quotaKey?: string,
 ): Promise<{ p: Presentation } | { error: string; detail?: unknown }> {
   const { cfg } = ctx;
   const rpRec = ctx.trust().relyingParty(owner ?? cfg.clientId);
@@ -817,8 +845,9 @@ export async function createPresentation(
     responseUri: `${cfg.publicBase}/vp/response`,
     onBehalfOf: owner,
     passGrantOffered: !!policy.proximity, // a3/WL13: cüzdan geçiş kartı için ayrı anahtar hazırlar
-    // ADR-0026 K4: isteğin kullanımının kayıt sertifikası (varsa; istek başına tek — RPRC_19) verifier_info ile
-    registrationCert: registrationCertFor(cfg.trustDist, owner ?? cfg.clientId, registrationScopesFor(policy, rpRec)),
+    // ADR-0026 K4: isteğin kullanımının kayıt sertifikası (varsa; istek başına tek — RPRC_19) verifier_info ile; belge istemeyen
+    // (yalnız takma ad) istekte kaydın geçerli kullanımlarından birininki (2026-12-04)
+    registrationCert: registrationCertFor(cfg.trustDist, owner ?? cfg.clientId, registrationPicksFor(policy, rpRec)),
     // 0.8.9: istekteki adresler https; yerel / özel ağ yayın adresinde (geliştirme, LAN sahneleri) http. Gerçek ağda TAMGA_LIVE=1
     // kilidi yayın adresini zaten https'e zorlar — bu izin orada hiçbir adresi açmaz.
     allowLocalDevHost: true,
@@ -847,7 +876,11 @@ export async function createPresentation(
       presentationId: pr.presentationId,
       expiresAt: pr.expiresAt,
       content,
+      // ADR-0101 BD1: sayfaya giden dalsız istek (DC API; Ek C isteği de yalnız bu durumda üretilir) gerçekten üretildiyse QR
+      // dalının reddi ya da deneme sınırı yalnız o dalı kapatır — QR'ı gören biri tarayıcıdan yürüyen sunumu bozamaz
+      branchlessPath: !!pr.dcApiRequest,
     }),
+    quotaKey,
   );
   if (dcApiOrigin) {
     p.dcApiOrigin = dcApiOrigin;
@@ -862,7 +895,7 @@ export async function createPresentation(
         policy,
         origin: dcApiOrigin,
         readerAuth: ctx.readerAuth,
-        registrationCwt: registrationCwtFor(cfg.trustDist, owner ?? cfg.clientId, registrationScopesFor(policy, rpRec)),
+        registrationCwt: registrationCwtFor(cfg.trustDist, owner ?? cfg.clientId, registrationPicksFor(policy, rpRec)),
       });
       if (mdocDc) p.mdocDc = mdocDc;
     }

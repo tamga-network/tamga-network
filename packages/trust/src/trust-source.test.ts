@@ -29,6 +29,7 @@ import {
   resetDefaultListVersionMemory,
   resetListMonotonicity,
   type JwsVerifier,
+  type ListMark,
   type TrustSetInput,
 } from "./index.js";
 
@@ -404,17 +405,25 @@ describe("TrustSource(list) taahhüt testleri", () => {
   });
   it("TL2: son görülen sürüm belleği — eski sürüm, aynı sürüm farklı içerik ve uymayan previous_version_hash DURUR", async () => {
     const mem = new MemoryListVersionMemory();
+    // her set çapa günlüğünü yeniden imzalar (gerçek günlük yalnız büyür): bu test yalnız lotl/tl belleğine bakar
+    const listsOnly = {
+      get: (k: string) => (k === "anchors" ? null : mem.get(k)),
+      set: (k: string, m: ListMark) => (k === "anchors" ? undefined : mem.set(k, m)),
+    };
     const v2 = await makeSet({ lotlVersion: 2, tlVersion: 2 });
-    await v2.load(undefined, { versionMemory: mem });
-    expect(mem.get("lotl")).toEqual({ version: 2, hash: sha256Tag(utf8(v2.lotlJws)) });
+    await v2.load(undefined, { versionMemory: listsOnly });
+    // kayıt alınan JWS'in özetini (yayıncının biçimi) ve imzanın kanonik yazılışlarının özetlerini taşır
+    expect(mem.get("lotl")).toMatchObject({ version: 2, hash: sha256Tag(utf8(v2.lotlJws)) });
     expect(mem.get("tl-TR")?.version).toBe(2);
     // aynı liste yeniden: kabul
-    await expect(v2.load(undefined, { versionMemory: mem })).resolves.toBeTruthy();
+    await expect(v2.load(undefined, { versionMemory: listsOnly })).resolves.toBeTruthy();
     // eski sürüm (geri sarma)
-    await expect((await makeSet()).load(undefined, { versionMemory: mem })).rejects.toThrow(/TL2: lotl.*rollback/);
+    await expect((await makeSet()).load(undefined, { versionMemory: listsOnly })).rejects.toThrow(
+      /TL2: lotl.*rollback/,
+    );
     // aynı sürüm, farklı içerik
     await expect(
-      (await makeSet({ lotlVersion: 2, tlVersion: 2 })).load(undefined, { versionMemory: mem }),
+      (await makeSet({ lotlVersion: 2, tlVersion: 2 })).load(undefined, { versionMemory: listsOnly }),
     ).rejects.toThrow(/different content/);
     // bir sonraki sürüm, yanlış zincir özeti
     const badChain = await makeSet({
@@ -423,7 +432,7 @@ describe("TrustSource(list) taahhüt testleri", () => {
       prevLotlHash: "sha256:00",
       prevTlHash: "sha256:00",
     });
-    await expect(badChain.load(undefined, { versionMemory: mem })).rejects.toThrow(/previous_version_hash/);
+    await expect(badChain.load(undefined, { versionMemory: listsOnly })).rejects.toThrow(/previous_version_hash/);
     // doğru zincir: kabul, bellek ilerler; tl eski sürümle gelirse DUR
     const v3 = await makeSet({
       lotlVersion: 3,
@@ -431,10 +440,10 @@ describe("TrustSource(list) taahhüt testleri", () => {
       prevLotlHash: sha256Tag(utf8(v2.lotlJws)),
       prevTlHash: sha256Tag(utf8(v2.tlJws)),
     });
-    await v3.load(undefined, { versionMemory: mem });
+    await v3.load(undefined, { versionMemory: listsOnly });
     expect(mem.get("lotl")?.version).toBe(3);
     const oldTl = await makeSet({ lotlVersion: 5, tlVersion: 1 }); // lotl sürüm boşluğu (zincir doğrulanamaz) kabul; tl eski
-    await expect(oldTl.load(undefined, { versionMemory: mem })).rejects.toThrow(/TL2: tl-TR.*rollback/);
+    await expect(oldTl.load(undefined, { versionMemory: listsOnly })).rejects.toThrow(/TL2: tl-TR.*rollback/);
     expect(mem.get("lotl")?.version).toBe(3); // başarısız yükleme belleği ilerletmez
     // 0.8.3: sürüm atlıyor (3 → 5) ama öncülü olarak son görüleni (v3) gösteriyor — sürüm ile özet zinciri çelişir, DUR
     const jump = await makeSet({
@@ -443,7 +452,7 @@ describe("TrustSource(list) taahhüt testleri", () => {
       prevLotlHash: sha256Tag(utf8(v3.lotlJws)),
       prevTlHash: sha256Tag(utf8(v2.tlJws)),
     });
-    await expect(jump.load(undefined, { versionMemory: mem })).rejects.toThrow(/TL2: lotl version jumps 3 → 5/);
+    await expect(jump.load(undefined, { versionMemory: listsOnly })).rejects.toThrow(/TL2: lotl version jumps 3 → 5/);
     // başka kökle imzalı set (farklı imzacı) varsayılan bellekte ayrı tutulur
     await expect((await makeSet()).load()).resolves.toBeTruthy();
   });

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-04
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   ADR-0009 K7 ties the move from signed lists to the chain to a replay of the list history into the contracts and an equivalence
   test. With today's contracts that history cannot be replayed faithfully: dates come from block time, there is no hard
@@ -21,6 +21,10 @@ related: ["[[ADR-0009]]", "[[ADR-0010]]", "[[ADR-0015]]", "[[ADR-0029]]", "[[ADR
 translation_of: ADR-0073
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-04, [[ADR-0099]]):** the compromise provision of CE2 changed: no credential of an issuer hard revoked because
+> of compromise is accepted, regardless of its issuance time (VT1). The contract and the indexer are frozen by a project decision;
+> they are adapted to this rule when the chain is enabled (VT3).
 
 # In short
 
@@ -189,7 +193,7 @@ void. An open window is the time during which the executor key can write dated h
 | Code | Rule |
 |---|---|
 | CE1 | The migration mode is opened once in every registry contract by a Governance proposal; the window is at most 30 days and closes by itself when the time runs out; once closed it cannot be reopened by any path (including upgrade). While it is open past dates may be written, but no date may be later than block time, the order per record is kept and the daily quotas are not applied; while it is not open, dates are block time (except CE2). |
-| CE2 | The hard revocation date (`invalidatesFrom`) lies between the issuer's start of validity and the revocation moment; once written it is not removed and can only be moved earlier; a credential whose `iat` is equal to or later than this date is not accepted. |
+| CE2 | The hard revocation date (`invalidatesFrom`) lies between the issuer's start of validity and the revocation moment; once written it is not removed and can only be moved earlier; a credential whose `iat` is equal to or later than this date is not accepted. Changed (2026-12-04, [[ADR-0099]] VT1): on compromise the `iat` is not looked at and no credential of the record is accepted; the contract is adapted when the chain is enabled. |
 | CE3 | A schema's `vctURI` and every written content digest are never changed or removed; a new version digest is only appended. |
 | CE4 | A relying party's chain and list identity is `keccak256(dns_name)`; renewing the access certificate does not change the identity. |
 | CE5 | The contract evaluates C1/C2/C3 by the status at the credential's `iat`, with half-open intervals (once the suspension is lifted, credentials issued before it are valid; while the issuer is suspended all its credentials are REJECTED — [[ADR-0088]] SI1); list statuses are written to the contract by the mapping table. |

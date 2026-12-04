@@ -4,7 +4,7 @@ title: "Ek A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 summary: >
   Tamga ekosisteminin yönetişim çerçevesi. World Bank "Digital Wallets: Trust Frameworks" beş katmanlı modeliyle
   yapılandırılmıştır: strateji (vizyon, ilkeler, hukuki bağlam, risk, yönetişim organları), teknoloji (ana belgeye işaret),
@@ -221,7 +221,7 @@ tablosu (ör. ISCED-F) tutulur ve "eşlemede karşılığı olmayan veri için b
 - **Çıkarma:** kurum listeden çıkarılır (halefi varsa halef bağlantısıyla); ETSI görünümünde "geri çekildi" olarak yer alır;
   geçmiş silinmez; halef iptal listesini yayınlamayı sürdürebilir.
 - **Anahtar ya da sertifika yenileme:** yeni kurum kimliği eskisine halef olarak bağlanır; eski belgeler eski kayıtla
-  doğrulanır; yenileme en az 30 gün önce kayıt kurumuna bildirilir.
+  doğrulanır; yenileme en az 30 gün önce kayıt kurumuna bildirilir; kurum eski anahtarın imha edildiğini beyan eder ([[ADR-0099]]).
 - **Gönüllü çıkış:** bildirimden 90 gün sonra gerçekleşir; iptal listesi halef ya da liste işletmecisi tarafından son
   sürümünde dondurulur.
 - **Devlet katılımı ve çıkışı:** üyelik üçte iki oyla olur; çıkış mevcut kayıtları geçersiz kılmaz; yeniden kabul mümkündür.
@@ -341,7 +341,7 @@ belirlenmezse iptal listesi dondurulur. Bu çerçevede para cezası yoktur; kons
 
 | Olay | Önem | Tepki |
 |---|---|---|
-| Belge verenin imza anahtarı sızdı | Kritik | Belge veren askıya alınır; sertifika iptal edilir; etkilenen belgeler iptal listesinde iptal edilir; yeniden belge verme planı; bildirim |
+| Belge verenin imza anahtarı sızdı | Kritik | Belge veren askıya alınır; sertifika iptal edilir; etkilenen belgeler iptal listesinde iptal edilir; kayıt ele geçirilme tarihiyle sert iptal edilir ve o kaydın hiçbir belgesi kabul edilmez ([[ADR-0099]]); meşru belgeler yeni anahtarla yeniden verilir (yeniden belge verme planı); bildirim |
 | Liste imza anahtarından şüphe | Kritik | Kaydırmalı ikinci sertifikaya geçiş; kök parmak izi sayfası ve şeffaflık duyurusu |
 | Cüzdan çözümünde açık | Kritik ya da yüksek | Kademeli: sürüme göre cüzdan kanıtlarının iptali ya da tek bir cüzdan biriminin iptali; belge verenler yeni belgede reddeder |
 | İptal listesi yayını iki döngü kaçtı | Yüksek | Doğrulayıcılar "doğrulanamadı" sonucunu verir; işletmeci müdahale eder |

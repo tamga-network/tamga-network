@@ -30,13 +30,16 @@ const env = {
   CARGO_TARGET_DIR: TARGET_DIR,
   // Derleyen makinenin yolları (kullanıcı adı dahil) wasm'a gömülmez: hata konumu dizgeleri nötr önekle yazılır. Yollarda boşluk
   // olabildiği için RUSTFLAGS yerine \x1f ayraçlı CARGO_ENCODED_RUSTFLAGS. Çıktı makineden bağımsız → --check her makinede tutar.
+  // rustc eşleşen önekleri SONDAN uygular (son eşleşen kazanır): genel ev dizini önce, özel dizinler (cargo, rustup, derleme
+  // klasörü, crate) sonra — yoksa ev dizini altındaki ~/.cargo da /home/... diye yazılır ve çıktı makineye göre değişir.
   CARGO_ENCODED_RUSTFLAGS: [
     "--cfg",
     'getrandom_backend="custom"',
+    `--remap-path-prefix=${homedir()}=/home`,
     `--remap-path-prefix=${process.env.CARGO_HOME ?? join(homedir(), ".cargo")}=/cargo`,
     `--remap-path-prefix=${process.env.RUSTUP_HOME ?? join(homedir(), ".rustup")}=/rustup`,
+    `--remap-path-prefix=${TARGET_DIR}=/target`,
     `--remap-path-prefix=${CRATE}=/crate`,
-    `--remap-path-prefix=${homedir()}=/home`,
   ].join("\x1f"),
 };
 execFileSync("cargo", ["build", "--release", "--locked", "--target", "wasm32-unknown-unknown"], {

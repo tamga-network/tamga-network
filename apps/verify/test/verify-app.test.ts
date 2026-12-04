@@ -59,7 +59,9 @@ import { jsLit } from "../src/html.js";
 import type { VerifyConfig } from "../src/config.js";
 import { epochMillis } from "@tamga-network/core";
 import {
+  checkRegistrationCerts as checkRegistrationCertsForTest,
   checkRp as checkRpForTest,
+  registrarKeysOf as registrarKeysOfForTest,
   type Match as MatchForTest,
   type VpRequest as VpRequestForTest,
 } from "@tamga-network/wallet-core";
@@ -70,7 +72,8 @@ vi.hoisted(() => {
 });
 /** ADR-0056 K8: testte `respond` için `checkRp` onayı (kayıtsız doğrulayıcı: engelleyici durum yok). */
 const testApproval = (req: VpRequestForTest) =>
-  checkRpForTest(null, req, { requested: [] } as unknown as MatchForTest).approval!;
+  checkRpForTest(null, req, { requested: [] } as unknown as MatchForTest, undefined, undefined, "none")
+    .approval!; /* ADR-0100 UR2: test */
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const PKI = resolve(ROOT, "ops/pki");
@@ -202,6 +205,22 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
     const chk = checkRp(rpRec, req, matches[0]);
     expect(chk.registered && chk.active && chk.certMatches).toBe(true);
     expect(chk.overAsk).toEqual([]);
+    // ADR-0100 UR1: test listesi (dist-test) kayıt sertifikası yayımlamaz → istek sertifikasız gider ve kapı onay vermez
+    // (gerçek kapıdan geçen doğrudan istek: pid-presentation.test.ts, sandbox listesi)
+    const reg = checkRegistrationCertsForTest(
+      req,
+      registrarKeysOfForTest({ lotl: JSON.parse(readFileSync(resolve(DIST, "lotl.json"), "utf8")) }),
+      matches[0],
+      epochMillis(Date.now()),
+      undefined,
+      { registeredFingerprints: [rpRec.access_cert_fingerprint_sha256] },
+    );
+    expect(reg).toMatchObject({ present: false, valid: false });
+    expect(checkRp(rpRec, req, matches[0], epochMillis(Date.now()), undefined, reg)).toMatchObject({
+      registrationReason: reg.reason,
+    });
+    expect(checkRp(rpRec, req, matches[0], epochMillis(Date.now()), undefined, reg).approval).toBeUndefined();
+    expect(checkRp(rpRec, req, matches[0]).registrationReason).toBe("registration_not_checked");
     // sunum → JWE → POST
     const copy = matches[0].credential.copies[0];
     let responseBody = "";
@@ -974,7 +993,7 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
       (await app.inject({ method: "GET", url: `/presentations/${id}` })).json() as Record<string, unknown>;
     // 1) wallet-core declineRequest → doğrulayıcı sunumu kapatır; sonuç REJECTED, adım yok, cüzdanın açıklaması yok
     const d = await open();
-    const dec = await declineRequest(d.req, http);
+    const dec = await declineRequest(d.req, http, { allowLocalDevHost: true }); // test sunucusu yerel http (`.local`)
     expect(dec.status).toBe(200);
     expect(dec.redirectUri).toContain(`/p/${d.id}`);
     const rd = await status(d.id);
@@ -1564,6 +1583,25 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
     expect(refused.json().redirect_uri).toBe(`${BASE}/p/${c2.presentation_id}`);
     expect(refused.json().redirect_uri).not.toMatch(/[?&](st|show)=/);
     expect((await result(c2.presentation_id)).outcome).toBe("REJECTED");
+    // ADR-0101 BD1/BD2: QR'ı gören birinin tek çekimdeki reddi sunumu kapatmaz; dalsız yolun (Ek C) kendi reddi kapatır
+    const cBd = await openMdocDc();
+    const qrJwt = (await app3.inject({ method: "GET", url: `/vp/req/${cBd.presentation_id}` })).body;
+    const qrState = (JSON.parse(Buffer.from(qrJwt.split(".")[1], "base64url").toString("utf8")) as { state: string })
+      .state;
+    const bystander = await app3.inject({
+      method: "POST",
+      url: "/vp/response",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      payload: `error=access_denied&state=${encodeURIComponent(qrState)}`,
+    });
+    expect(bystander.statusCode).toBe(200);
+    expect(((await result(cBd.presentation_id)) as unknown as { state?: string }).state).toBe("PENDING"); // BD1
+    const ownDecline = await postMdoc(
+      cBd.presentation_id,
+      sealAnnexCResponse(buildDeviceResponseStatus(10), parseAnnexCRequest(cBd.dc_api_requests[1].data, SITE)).response,
+    );
+    expect(ownDecline.statusCode).toBe(200);
+    expect((await result(cBd.presentation_id)).outcome).toBe("REJECTED"); // BD2
     // 7) wallet-core Ek C (0.7.1): aynı onay yolu — parseDcApiRequest (okuyucu imzası bu dökümle) → matchDcql → checkRp → respond
     // (HPKE şifreli DeviceResponse; POST yok) → sayfa yanıtı doğrulayıcıya iletir → ACCEPTED
     const c3 = await openMdocDc();
@@ -1800,7 +1838,14 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
         payload: { policy_id: "age-over-18-mdoc", dc_api_origin: origin },
       });
     expect((await dcOpen("https://evil.example")).statusCode).toBe(400);
-    expect((await dcOpen("https://shop.example", { ...json, authorization: await bearer() })).statusCode).toBe(200);
+    // beyanlı RP de yalnız kendi kayıtlı alan adının kökenine (güven listesindeki `dns_name`) imzalı DC API isteği alır: başka
+    // bir sayfa RP adına imzalı isteği kendi kökeninde kullanamaz
+    const signed = await dcOpen("https://shop.example", { ...json, authorization: await bearer() });
+    expect(signed.statusCode).toBe(400);
+    expect(signed.json().error_description).toMatch(/registered/);
+    expect((await dcOpen("https://verify.tamga.network", { ...json, authorization: await bearer() })).statusCode).toBe(
+      200,
+    );
     // beyanla 200 + status_token; aynı beyan tekrar 401 (jti)
     const auth = await bearer();
     const made = await open({ ...json, authorization: auth });

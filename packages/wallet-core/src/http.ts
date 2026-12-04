@@ -16,6 +16,11 @@ export type Http = (
      * Expo/React Native fetch'i `cache` seçeneğini uygulamadığından GET adresine `_=<ms>` sorgusu da eklenir.
      */
     fresh?: boolean;
+    /**
+     * Gövdenin en çok boyu (bayt): aşılırsa okuma durur ve hata atılır — güvenilmeyen sunucu (ör. güven listesi aynası) cüzdanı
+     * belleksiz bırakamasın. Verilmezse sınır yok.
+     */
+    maxBytes?: number;
   },
 ) => Promise<HttpResponse>;
 /** `fresh` GET isteğinin adresi: önbellek anahtarı her seferinde farklı olsun diye `_=<ms>` (whatwg-fetch ile aynı ad). */
@@ -38,7 +43,7 @@ export const fetchHttp: Http = async (url, init) => {
       signal: ctl.signal,
       ...(fresh ? { cache: "no-store" as const } : {}),
     });
-    const body = await r.text();
+    const body = init?.maxBytes === undefined ? await r.text() : await readTextCapped(r, init.maxBytes);
     const headers: Record<string, string> = {};
     r.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
     return { status: r.status, text: async () => body, headers };
@@ -49,6 +54,44 @@ export const fetchHttp: Http = async (url, init) => {
     clearTimeout(timer);
   }
 };
+
+/**
+ * Gövdeyi en çok `maxBytes` bayt okur: önce Content-Length, sonra akış sayacı; akış yoksa (bazı React Native sürümleri) metin
+ * okunduktan sonra boyuna bakılır.
+ */
+async function readTextCapped(r: Response, maxBytes: number): Promise<string> {
+  const tooLarge = () => new WalletError("network", `The server response is too large (over ${maxBytes} bytes).`);
+  const declared = Number(r.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await r.body?.cancel().catch(() => {});
+    throw tooLarge();
+  }
+  const reader = r.body?.getReader?.();
+  if (!reader) {
+    const t = await r.text();
+    if (new TextEncoder().encode(t).length > maxBytes) throw tooLarge();
+    return t;
+  }
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    all.set(c, off);
+    off += c.length;
+  }
+  return new TextDecoder().decode(all);
+}
 
 /** Yanıt gövdesini JSON olarak okur; gövde JSON değilse (ör. vekil sunucunun HTML hata sayfası) anlaşılır bir WalletError. */
 export async function readJson<T>(r: HttpResponse, what: string): Promise<T> {

@@ -4,7 +4,7 @@ title: Bağlayıcı kurallar
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 summary: >
   Tüm spesifikasyon ve mimari dokümanlarındaki değişmezlerin (invariant) tek
   indeksi. ÜRETİLEN DOSYADIR — kaynak, her dokümanın kendi "Değişmezler"
@@ -32,7 +32,7 @@ da değişmez değildir; kaynak koda atıf verirler (D-GOV-6).
 **Bu dosya üretilir.** Bir değişmezi değiştirmek için kaynak dokümanı
 değiştir, sonra `node scripts/sync-invariants.mjs` ile bu indeksi yeniden üret. Elle düzenleme yapılmaz.
 
-**Toplam: 538 kodlanmış değişmez, 99 dokümanda.** Ayrıca bir Draft spec
+**Toplam: 560 kodlanmış değişmez, 106 dokümanda.** Ayrıca bir Draft spec
 (SPEC-ID-0001) doküman-kapsamlı **kısa kod atanmamış** numaralı değişmez listesi
 taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 "Kodlanmamış Değişmez Listeleri" altında not olarak izlenir (sayıya dahil değil).
@@ -375,7 +375,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `ADR-0041/TI3` | Sandbox'ta Kurum Konsolu yalnız test kurumlarına hizmet verir; gerçek ağda deneme kayıt defteri kipi açılamaz. |
 | `ADR-0041/TI4` | Kimlik numarası sağlama kuralını geçen 11 haneli bir sayı taşıyan test kaydı reddedilir; her kayıt ekranı gerçek kişi verisi girilmemesi için uyarır. |
 | `ADR-0041/TI5` | Test kurumları ve onlara ait hesap, kayıt, belge kaydı ve sertifikalar gece sıfırlamasında silinir ve sandbox listesinden çıkar. |
-| `ADR-0041/TI6` | Test kurumu açma ve kullanma sınırları IP adresi kullanılmadan uygulanır. |
+| `ADR-0041/TI6` | Test kurumu açma ve kullanma sınırları IP adresi kullanılmadan uygulanır. 2026-12-04'ten ([[ADR-0105]] SY2): uygulama katmanında IP adresi kullanılmaz; vekil adresi yalnız bellekteki sayaçta kullanır. |
 
 
 ## ADR-0042
@@ -673,9 +673,9 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | Kod | Açıklama |
 |---|---|
 | `ADR-0067/RQ1` | `request_uri`'nin her çekimi (GET ya da POST) yeni bir çekim dalı açar: taze `state` (≥ 128 bit; QR'da, `request_uri` ve `response_uri` yolunda yok), taze `nonce` ve taze efemer şifreleme anahtarıyla yeni imzalı istek nesnesi; sunum açılırken üretilen ilk nesne verilmez. POST çekimde `wallet_nonce` geri yazılır; GET desteklenir. |
-| `ADR-0067/RQ2` | Cüzdanın hata yanıtı (şifresiz ya da şifreli) yalnız `state`'inin ait olduğu dalı kapatır; sunum yalnız tek çekimi varsa ve o dal kapandıysa REJECTED olur, yoksa süresi bitene dek açık kalır ve ilk geçerli sunum kazanır. Kapanmış dala gelen sunum kabul edilmez. |
+| `ADR-0067/RQ2` | Cüzdanın hata yanıtı (şifresiz ya da şifreli) yalnız `state`'inin ait olduğu dalı kapatır; sunum yalnız tek çekimi varsa ve o dal kapandıysa REJECTED olur, yoksa süresi bitene dek açık kalır ve ilk geçerli sunum kazanır. Kapanmış dala gelen sunum kabul edilmez. Sunumun dalsız yolu (DC API, Ek C) varsa QR dalının reddi sunumu REJECTED yapmaz (2026-12-04, [[ADR-0101]] BD1). |
 | `ADR-0067/RQ3` | Ret yanıtı 200'dür (OpenID4VP 1.0 §8.2); retin `redirect_uri`'si durum jetonu, kontrol görünümü anahtarı, yetki kodu ya da veriye erişim veren başka bir değer taşımaz. |
-| `ADR-0067/RQ4` | Hiçbir dalın anahtarıyla çözülemeyen yanıt sunuma dokunmaz ve deneme sayılmaz; çözülmüş ama sahiplik kanıtına ulaşmayan yanıt yalnız kendi dalının denemesidir (5'te dal kapanır). |
+| `ADR-0067/RQ4` | Hiçbir dalın anahtarıyla çözülemeyen yanıt sunuma dokunmaz ve deneme sayılmaz; çözülmüş ama sahiplik kanıtına ulaşmayan yanıt yalnız kendi dalının denemesidir (5'te dal kapanır). Dalsız yolu olan sunumda deneme sınırı yalnız dalı kapatır (2026-12-04, [[ADR-0101]] BD1). |
 | `ADR-0067/RQ5` | Meşru çekime sabit dal sınırıyla 429 verilmez; bellek sınırlıdır: dal imzalı nesneyi tutmaz, yumuşak sınırda (10) önce kapanmış, sonra hiç yanıt almamış ve yaşlı (≥ 120 sn) en eski dal atılır, sert tavanda (32) yaş koşulu düşer, ortak dal bütçesi bütün sunumları kapsar; yanıtı işlenmekte olan dal atılmaz. Çekim hız sınırı istemci adresi başınadır, sunum başına değil. Kapanmış ya da süresi geçmiş sunumda dal açılmaz. (Değişiklik notu 2026-10-29) |
 | `ADR-0067/RQ6` | Digital Credentials API yolunun istek nesnesi bir dal değildir: `state`'iyle ret kabul edilmez, deneme sınırı bu yolda sunum başınadır. |
 
@@ -740,7 +740,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | Kod | Açıklama |
 |---|---|
 | `ADR-0073/CE1` | Göç kipi her kayıt kontratında Governance önerisiyle bir kez açılır; pencere en çok 30 gündür ve süre dolunca kendiliğinden kapanır; kapanınca hiçbir yolla (yükseltme dahil) yeniden açılamaz. Kip açıkken geçmiş tarih yazılabilir ama hiçbir tarih blok zamanından ileri olamaz, kayıt başına sıra korunur ve günlük kotalar uygulanmaz; kip kapalıyken tarihler blok zamanıdır (CE2 hariç). |
-| `ADR-0073/CE2` | Sert iptal tarihi (`invalidatesFrom`) kurumun geçerlilik başlangıcı ile iptal anı arasındadır; yazıldıktan sonra silinmez, yalnız geriye çekilebilir; `iat` bu tarihe eşit ya da sonraysa belge kabul edilmez. |
+| `ADR-0073/CE2` | Sert iptal tarihi (`invalidatesFrom`) kurumun geçerlilik başlangıcı ile iptal anı arasındadır; yazıldıktan sonra silinmez, yalnız geriye çekilebilir; `iat` bu tarihe eşit ya da sonraysa belge kabul edilmez. Değişti (2026-12-04, [[ADR-0099]] VT1): ele geçirilmede `iat`'a bakılmaz, kaydın hiçbir belgesi kabul edilmez; kontrat zincir açılınca uyarlanır. |
 | `ADR-0073/CE3` | Şemanın `vctURI`'si ve yazılmış her içerik özeti değiştirilmez ve silinmez; yeni sürüm özeti yalnız eklenir. |
 | `ADR-0073/CE4` | Doğrulayıcının zincir ve liste kimliği `keccak256(dns_name)`'dir; erişim sertifikasının yenilenmesi kimliği değiştirmez. |
 | `ADR-0073/CE5` | Kontrat C1/C2/C3'ü belgenin `iat` anındaki duruma göre, yarı açık aralıklarla değerlendirir (askı kalkınca askıdan önceki belgeler geçerlidir; kurum askıdayken bütün belgeleri RED — [[ADR-0088]] SI1); liste durumları kontrata eşleme tablosuyla yazılır. |
@@ -921,7 +921,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 |---|---|
 | `ADR-0088/SI1` | Belge veren kurum doğrulama anında güven listesinde `SUSPENDED` ise o kurumun verdiği hiçbir belge kabul edilmez (C1 `NO`; doğrulayıcı sonucu `REJECTED`, neden "issuer suspended"); belgenin verilme anı sonucu değiştirmez. |
 | `ADR-0088/SI2` | Askı belgeleri iptal etmez: kurum yeniden `ACTIVE` olunca askıdan önce verilmiş belgeler yeniden kabul edilir; askı süresinde verilmiş belge hiçbir zaman kabul edilmez. |
-| `ADR-0088/SI3` | İptal edilmiş (`REVOKED`), emekli (`RETIRED`) ve kayıt süresi dolmuş kurum için verilme anı kuralı sürer: önceden verilmiş belgeler kabul edilir, ele geçirilmede `invalidates_from`'dan itibaren verilmiş belgeler reddedilir. |
+| `ADR-0088/SI3` | İptal edilmiş (`REVOKED`), emekli (`RETIRED`) ve kayıt süresi dolmuş kurum için verilme anı kuralı sürer: önceden verilmiş belgeler kabul edilir, ele geçirilmede `invalidates_from`'dan itibaren verilmiş belgeler reddedilir. Değişti (2026-12-04, [[ADR-0099]] VT1): ele geçirilmede kaydın hiçbir belgesi kabul edilmez. |
 | `ADR-0088/SI4` | Liste kaynağı, zincir kontratı ve zincir güven kaynağı askıda aynı cevabı verir. |
 
 
@@ -1030,6 +1030,84 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `ADR-0098/IDR4` | Çip yolu, hukuki görüş ve seçilmiş bir yüz eşleştirme yöntemi olmadan açılmaz. |
 
 
+## ADR-0099
+
+*"Güven kararlarının zaman tabanı: belgenin kendi tarihi ve ele geçirilmiş anahtar"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0099/VT1` | Ele geçirilme nedeniyle sert iptal edilmiş (`invalidates_from` yazılı `REVOKED`) kurum kaydının hiçbir belgesi kabul edilmez; belgenin verilme anı sonucu değiştirmez. |
+| `ADR-0099/VT2` | Yumuşak iptal, emeklilik, kayıt süresinin dolması, tür yetkisinin geri alınması ve sertifika süresinin dolmasında verilme anı kuralı sürer; bu durumda verilme anının imzalayanın beyanı olduğu belgelerde yazılıdır. |
+| `ADR-0099/VT3` | Liste kaynağı, zincir kontratı ve zincir güven kaynağı VT1'de aynı cevabı verir. |
+
+
+## ADR-0100
+
+*"Kayıt sertifikası olmayan doğrulayıcı: ret cüzdan çekirdeğinin onay kapısında"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0100/UR1` | Cüzdan çekirdeği uzaktan ve Ek C yollarında, isteğe ait geçerli bir kayıt sertifikası denetimi sonucu olmadan sunum onayı vermez (cüzdandan cüzdana yakın alan hariç). |
+| `ADR-0100/UR2` | Kayıt sertifikası denetimini atlamak yalnız açık bir değerle mümkündür; bu değer yayımlanan cüzdan sürümlerinde kullanılmaz. |
+| `ADR-0100/UR3` | Güven listesinde kaydı olmayan ama geçerli kayıt sertifikası taşıyan istek kırmızı uyarıyla kişiye sorulur. |
+
+
+## ADR-0101
+
+*"Tarayıcıdan (DC API) yürüyen sunumu QR'ı gören biri reddettiremez"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0101/BD1` | Dalsız bir yanıt yolu (DC API, Ek C) da olan sunumda bir QR dalının reddi ya da deneme sınırı yalnız o dalı kapatır; sunumu REJECTED yapmaz. |
+| `ADR-0101/BD2` | Dalsız yolun kendi reddi sunumu REJECTED yapar. |
+
+
+## ADR-0102
+
+*"Kayıt makamı rolü denetimi her ülke listesinde"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0102/LR1` | Bir ülke listesi doğrulayıcı kaydı ya da kapı grubu taşıyorsa o ülkenin LOTL'daki kayıt makamı rolü ACTIVE ya da PROVISIONAL'dır; bu, listenin nasıl yüklendiğinden bağımsız denetlenir. |
+| `ADR-0102/LR2` | Kuralı çiğneyen isteğe bağlı liste yüklenmez (o ülke UNKNOWN); zorunlu liste yüklemeyi durdurur. |
+| `ADR-0102/LR3` | LOTL kaydında `roles` yoksa kayıt makamı rolü etkin değildir. |
+| `ADR-0102/LR4` | Ülke listesindeki kurum yalnız o listenin kendi kök CA'sına bağlanır; her listede denetlenir. |
+
+
+## ADR-0103
+
+*"Yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden: askıdaki doğrulayıcı çevrimdışı da reddedilir"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0103/YO1` | Yakın alanda cüzdan okuyucunun ait olduğu doğrulayıcı kaydını imzalı listeden bulur; kayıt yoksa ya da ACTIVE değilse veri göndermez. |
+| `ADR-0103/YO2` | Bu denetim ağ isteği yapmaz; cüzdanın son doğruladığı imzalı liste kullanılır. |
+| `ADR-0103/YO3` | Okuyucu sertifikasının listedeki bir köke bağlanması tek başına kayıtlı sayılmak için yetmez; okuyucunun ACTIVE bir doğrulayıcı kaydı olmalı ve zincirdeki her sertifika süresi içinde olmalıdır. |
+| `ADR-0103/YO4` | Yakın alanda kendi okuyucu sertifikasını kullanan doğrulayıcının kaydı, okuyucu sertifikasındaki biçimle aynı kurum kimliğini taşır. |
+
+
+## ADR-0104
+
+*"Aracılı istekte kayıt sertifikasının asıl doğrulayıcıya bağlanması"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0104/IB1` | Aracılı kayıt sertifikası yalnız `sub`'ı isteğin adına yapıldığı doğrulayıcının güven listesindeki kimlik numarasından türetilen kimliğe eşitse o isteğe ait sayılır. |
+| `ADR-0104/IB2` | Kimlik numarası olmayan doğrulayıcı adına yapılan aracılı istekte kayıt sertifikası geçersizdir. |
+
+
+## ADR-0105
+
+*"Sandbox'ta adil pay: test kurumu yerleri, teklif ve örnek doğrulama sayfaları"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0105/SY1` | Sandbox'ta ortak kota harcayan herkese açık her uçta adres başına sınır ortak sınırın en çok üçte biridir. |
+| `ADR-0105/SY2` | İstemci adresi yalnız vekilin belleğindeki sayaçta kullanılır; uygulamaya geçmez ve hiçbir günlüğe (reddedilen istek satırları dahil) yazılmaz. |
+| `ADR-0105/SY3` | 30 yer doluyken en eski boş test kurumu, yoksa 2 saattir etkinliği olmayan en eski test kurumu yer açmak için kaldırılır. |
+| `ADR-0105/SY4` | Sandbox portalı bekleyen teklif ve sunum sayısını sınırlar; durum sorgusu üst üste binmez. |
+
+
 ## ARCH-0003
 
 *"Bileşen mimarisi"*
@@ -1082,7 +1160,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `SPEC-API-0001/AP6` | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. |
 | `SPEC-API-0001/AP7` | Hata `detail` alanı kişisel veri içermez. |
 | `SPEC-API-0001/AP8` | `C2` (şema yetkisi) hiçbir yapılandırmayla atlanamaz. |
-| `SPEC-API-0001/AP11` | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgenin imza anı ispatta gizlidir; `C1` ve `C2` ispatın zaman damgasını alır (§1.1, [[ADR-0032]]). |
+| `SPEC-API-0001/AP11` | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgenin imza anı ispatta gizlidir; `C1` ve `C2` ispatın zaman damgasını alır (§1.1, [[ADR-0032]]). Ele geçirilme nedeniyle sert iptal edilmiş kurumun belgesi `iat`'tan bağımsız reddedilir ([[ADR-0099]] VT1). |
 | `SPEC-API-0001/AP12` | `issuerId` `x5c` yaprak parmak izinden türetilir, `iss` claim'inden değil. |
 | `SPEC-API-0001/AP13` | Geçiş kartı jetonu doğrulaması ([[ADR-0012]] B): imza `pass_grant`'taki kopya anahtarıyla, `aud` = doğrulayıcının kalıcı kimliği (güven listesindeki kaydının `dns_name`'i; sertifika yenilense de değişmez, [[ADR-0034]]), ömür (`exp` − `iat`) ≤ 60 s, `iat` ≤ şimdi + 30 s, `exp` ≤ şimdi + 60 s + 30 s (saat kayması toleransı), `jti` tekrar listesi (terminal grubu içinde çevrim içi paylaşılır); jetondan kişisel veri çıkarılmaz ve loglanmaz. Kapı isteği terminal anahtarıyla gelir; anahtarsız istek jetona dokunmaz ([[ADR-0065]] TK1). |
 | `SPEC-API-0001/AP9` | `E4` (denetim kaydı) reddedilen doğrulamalarda da çalışır (denetim kaydı yeri olan doğrulayıcıda; barındırılan doğrulayıcıda her zaman). |
@@ -1264,7 +1342,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `SPEC-PROTO-0002/PV12` | Cüzdan, istenen alanlardan birini taşımayan belgeyi göndermez (`claim_sets` yoksa bütün alanlar, varsa seçilen kombinasyonun bütün alanları belgede olmalıdır); isteğe bağlı alan `claim_sets` ile istenir. |
 | `SPEC-PROTO-0002/PV13` | Cüzdan imzalı istek nesnesini zamanla ve hedefle denetler: `exp` zorunludur ve geçmiş olamaz, `iat` 60 sn'den fazla ileri tarihli olamaz (saat kayması toleransı 60 sn), `aud` verilmişse `https://self-issued.me/v2` olmalıdır; aksi hâlde istek reddedilir. `dc+sd-jwt` sorgusu türü `meta.vct_values` ile belirtmelidir (türsüz sorgu reddedilir). |
 | `SPEC-PROTO-0002/PV14` | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. |
-| `SPEC-PROTO-0002/PV15` | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa REJECTED olur ([[ADR-0067]] RQ1–RQ6). |
+| `SPEC-PROTO-0002/PV15` | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa ve dalsız yolu (DC API, Ek C) yoksa REJECTED olur ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
 
 ## SPEC-SCHEMA-0001
@@ -1382,12 +1460,12 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 
 # Kod Çakışmaları
 
-Şu an **çakışma yok**. 538 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
+Şu an **çakışma yok**. 560 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
 (üretici aynı dokümanda aynı kodu iki kez kabul etmez). Prefix uzayı (doküman kapsamlı):
-AC, AG, AP, AR, AS, AT, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IC, IDC, IDP, IDR, IR, IS, K, KC, KG, L, LI, LP, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RI, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, TG, TI, TK, TL, TS, TX, UL, VL, W, WIA, WL, WR, WRC, WRS, XC, YE, YS, ZC, ZK, ZS.
+AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IR, IS, K, KC, KG, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RI, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
 
 ---
 
 # Durum
 
-**Üretilen dosya** — 2026-11-25 (`scripts/sync-invariants.mjs`). Toplam 538 kodlanmış değişmez, 99 dokümanda.
+**Üretilen dosya** — 2026-12-04 (`scripts/sync-invariants.mjs`). Toplam 560 kodlanmış değişmez, 106 dokümanda.

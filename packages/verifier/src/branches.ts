@@ -7,6 +7,10 @@
  *    (SHA-256), `nonce`'u, özel anahtarı, `kid`'i ve zamanları tutar (bellek, Değişiklik notu 2026-10-29).
  *  - RQ2: ret yalnız kendi dalını kapatır (`decline`); sunum yalnız tek çekimi varsa REJECTED olur.
  *  - RQ4: denemeler dal başına (`failedAttempt`); dalsız yol (DC API) için sunum başına.
+ *  - ADR-0101 BD1/BD2: sunumun dalsız bir yanıt yolu da varsa (DC API, ISO/IEC 18013-7 Ek C; `branchlessPath`) bir QR dalının
+ *    reddi ya da deneme sınırı yalnız o dalı kapatır — çekim sayısından bağımsız olarak sunum süresi bitene dek açık kalır (gerçek
+ *    kişi QR'ı hiç çekmediği için ekranı gören birinin tek çekimi her zaman "tek çekim"dir). Dalsız yolun kendi reddi ve deneme
+ *    sınırı sunumu bugünkü gibi kapatır (BD2). Yalnız QR ile açılan sunumda ADR-0067 aynen kalır (K4).
  *  - RQ5 (Değişiklik notu 2026-10-29): sabit 429 yok. Dal sayısı yumuşak sınırı (`softCap`) aşınca HİÇ YANIT ALMAMIŞ ve en az
  *    `minAgeSec` yaşındaki en eski dal (önce kapanmış dallar) atılır; yanıtı işlenmekte olan dal ASLA atılmaz. Sert sınırda
  *    (`hardCap`) yaş koşulu düşer. Bütün sunumlar için ortak bir dal bütçesi (`BranchRegistry`) belleği sınırlar.
@@ -181,6 +185,11 @@ export interface BranchSetOptions {
   expiresAt: number;
   /** İstek nesnesinin sunum boyunca aynı kalan içeriği (imzacı, DCQL, `response_uri`, kayıt sertifikası …). */
   content: RequestContent;
+  /**
+   * ADR-0101 BD1: sunum dalsız bir yanıt yoluyla da açıldı (sayfaya giden DC API isteği ya da ISO/IEC 18013-7 Ek C isteği). `true`
+   * ise QR dalının reddi ve deneme sınırı yalnız o dalı kapatır, sunumu REJECTED yapmaz. Varsayılan `false` (yalnız QR; ADR-0067).
+   */
+  branchlessPath?: boolean;
   limits?: Partial<BranchLimits>;
   /** Saat (sn); test için. */
   clock?: () => number;
@@ -206,6 +215,8 @@ export class BranchSet {
   readonly presentationId: string;
   readonly expiresAt: number;
   readonly limits: BranchLimits;
+  /** ADR-0101: sunumun dalsız yanıt yolu (DC API, Ek C) var mı. */
+  readonly branchlessPath: boolean;
   private live = new Map<string, MutableBranch>(); // ekleme sırası = yaş
   private minted = 0;
   private minting = 0;
@@ -225,6 +236,7 @@ export class BranchSet {
     this.presentationId = o.presentationId;
     this.expiresAt = o.expiresAt;
     this.limits = { ...BRANCH_LIMITS, ...o.limits };
+    this.branchlessPath = o.branchlessPath === true;
     if (!(this.limits.softCap >= 1 && this.limits.hardCap >= this.limits.softCap && this.limits.maxAttempts >= 1))
       throw new Error("branch limits: 1 ≤ softCap ≤ hardCap, maxAttempts ≥ 1");
     this.clock = o.clock ?? nowSec;
@@ -271,9 +283,12 @@ export class BranchSet {
     return this.live.get(branchId);
   }
 
-  /** Sunum birden çok çekim gördü mü (imzalanmakta olanlar dahil) — ret ve deneme sınırı sunumu kapatmaz (RQ2). */
+  /**
+   * Bir dalın reddi ya da deneme sınırı yalnız o dalı mı kapatır: sunum birden çok çekim gördüyse (imzalanmakta olanlar dahil; RQ2)
+   * ya da sunumun dalsız yanıt yolu varsa (ADR-0101 BD1 — çekim sayısından bağımsız).
+   */
   private multi() {
-    return this.minted + this.minting > 1;
+    return this.branchlessPath || this.minted + this.minting > 1;
   }
 
   /**
@@ -413,7 +428,8 @@ export class BranchSet {
   }
 
   /**
-   * RQ2: ret yalnız bu dalı kapatır. Sunum yalnız tek çekimi varsa REJECTED olur (`presentationRejected`; sunum tamamlanır).
+   * RQ2: ret yalnız bu dalı kapatır. Sunum yalnız tek çekimi varsa ve dalsız yanıt yolu yoksa (ADR-0101 BD1) REJECTED olur
+   * (`presentationRejected`; sunum tamamlanır).
    * Kapalı dala ikinci ret bir şey değiştirmez (`alreadyClosed`).
    */
   decline(b: Branch): { presentationRejected: boolean; alreadyClosed: boolean } {
@@ -426,9 +442,9 @@ export class BranchSet {
   }
 
   /**
-   * RQ4: çözülmüş ama sahiplik kanıtına ulaşmayan yanıt. Dalda `maxAttempts`'te yalnız o dal kapanır (sunum tek çekimliyse
-   * REJECTED); dalsız yolda (DC API) sınır sunum başınadır. Başka bir yanıt işlenirken (başka dalın kilidi ya da dalsız yolun
-   * kilidi) sınır sunumu REJECTED yapmaz — doğrulanmakta olan yanıtı ret çeviremez (PV10, `declineBlocked` ile aynı kural,
+   * RQ4: çözülmüş ama sahiplik kanıtına ulaşmayan yanıt. Dalda `maxAttempts`'te yalnız o dal kapanır (sunum tek çekimliyse ve
+   * dalsız yanıt yolu yoksa REJECTED — ADR-0101 BD1); dalsız yolda (DC API) sınır sunum başınadır (BD2: sunumu kapatır).
+   * Başka bir yanıt işlenirken (başka dalın kilidi ya da dalsız yolun kilidi) sınır sunumu REJECTED yapmaz — doğrulanmakta olan yanıtı ret çeviremez (PV10, `declineBlocked` ile aynı kural,
    * 2026-11-04): dalda yalnız o dal kapanır; dalsız yolda sayaç sınırda kalır ve işlenen yanıt bitince gelen ilk başarısız yanıt
    * sunumu kapatır.
    */

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-19
-last_updated: 2026-11-12
+last_updated: 2026-12-04
 summary: >
   Version 0.7.0 of the `@tamga-network/*` packages removes the defaults that let a security check be skipped: the trust anchors,
   the redirect address allowlist, the status check and the relying party registration are required inputs (an explicit `"none"`
@@ -20,6 +20,11 @@ related: ["[[ADR-0012]]", "[[ADR-0017]]", "[[ADR-0025]]", "[[ADR-0026]]", "[[ADR
 translation_of: ADR-0056
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-04, [[ADR-0100]]):** K8 narrowed: on the remote and Annex C paths the wallet core (`checkRp` / `respond`) gives
+> no presentation approval without the result of a valid registration certificate check belonging to the request; sharing with a
+> verifier not in the list after a warning only if there is a valid registration certificate (UR1–UR3). Skipping the check only
+> with an explicit value (the MR1 pattern).
 
 # In short
 
@@ -82,7 +87,8 @@ When there is no blocking condition (no impersonation; ACTIVE if registered; for
 [[ADR-0017]] K7 relationship), `checkRp` puts `approval: ApprovedRequest` into its result. `respond` requires that approval; it is
 bound to the request's `client_id`, `nonce`, response address/origin, signing certificate and `onBehalfOf`, and cannot be constructed by
 hand (in-process registry). Sharing with an unregistered verifier after a warning ([[SPEC-PROTO-0002]] PV2) is approved; the
-registration certificate rule is K10.
+registration certificate rule is K10. **Changed (2026-12-04, [[ADR-0100]]):** sharing after a warning only if there is a valid
+registration certificate; the approval gate requires the result of the registration certificate check.
 
 ## K9 — Access passes only from an accepted result
 `PassRegistry.issue({ verified, … })` takes the output that `verifyPresentation` returned in this process with outcome `ACCEPTED`; the

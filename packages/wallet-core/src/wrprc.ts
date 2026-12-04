@@ -13,21 +13,35 @@
  *
  * 0.8.3 (ikinci inceleme; ADR-0056 MR5 / ADR-0026 WRC4): aynı kural uzak akışta ve Ek C'de — `checkRegistrationCerts` /
  * `relevantRegistrationCerts` isteği imzalayan erişim sertifikasının güvenini (`signerTrust`: RP kaydındaki parmak izi ve/veya
- * `root_cas`) alır; verilmişse yaprak ona bağlanmadan sonuç geçerli olmaz (`untrusted_access_certificate`). Verilmemişse sonuç
- * `signerTrusted: false` ve `registration_binding_unverified` işaretini taşır: 3. adım yalnız metin eşitliğidir, bağ doğrulanmış
- * DEĞİLDİR. Ayrıca `exp` taşımayan sertifika reddedilir (ADR-0026 K4: `iat` ≤ şimdi < `exp`).
+ * `root_cas`) alır; yaprak ona bağlanmadan sonuç geçerli olmaz (`untrusted_access_certificate`). ADR-0056 MR1: `signerTrust`
+ * verilmezse de sonuç geçersizdir (kapalı güvenli); denetimi atlamak yalnız açık `"none"` değeriyle olur — o zaman sonuç
+ * `signerTrusted: false` ve `registration_binding_unverified` işaretini taşır (3. adım yalnız metin eşitliğidir, bağ doğrulanmış
+ * DEĞİLDİR). Ayrıca `exp` taşımayan sertifika reddedilir (ADR-0026 K4: `iat` ≤ şimdi < `exp`). Güvene bağlanan zincirdeki
+ * (yaprak dahil) her sertifika geçerlilik süresi içinde olmalıdır. Onay ekranına giden gizlilik politikası bağlantısı yalnız
+ * https ise verilir (cüzdan başka şemayı açmaz).
+ *
+ * ADR-0104 (IB1, IB2): aracılı istekte (`tamga_on_behalf_of`) kayıt sertifikasının `sub`'ı, isteğin adına yapıldığı doğrulayıcının
+ * güven listesindeki kimlik numarasından (`identifiers[]`) yayıncının kuralıyla (`semanticIdentifier`, ortak çekirdek) türetilen
+ * kimliğe eşit olmalıdır; kimlik numarası yoksa sertifika geçersizdir. Aracılı sertifika (`intermediary` taşıyan) kimse adına
+ * olmayan istekte bu isteğe ait sayılmaz. ADR-0100: geçerli ve imzalayana bağlı sonuç `checkRp`'nin onay koşuludur.
+ * ADR-0103 (YO1–YO3): yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden bulunur (`readerRecordOf`); kayıt yoksa ya da
+ * ACTIVE değilse istek geçersizdir. Ağ isteği yapılmaz.
  */
 import { parseWrprcCwt, verifyReaderAuth, type DecodedItemsRequest } from "@tamga-network/mdoc";
 import { b64Decode } from "./b64.js";
 import { decodeJwt, verifyJwt } from "./jws.js";
 import { certFingerprintHex, p256PointFromCertDer } from "./sdjwt.js";
-import { certOrganizationIdentifier } from "./asn1.js";
+import { certOrganizationIdentifier, certValidity } from "./asn1.js";
 import { registrarSigned } from "./registrar-trust.js";
 import { chainAnchored, type TrustAnchor } from "./anchors.js";
 import { fetchTrustSource, type TrustPins, type VerifiedTrust } from "./trustlist.js";
 import type { Http } from "./http.js";
-import type { Match, TrustFetchOptions, VpRequest } from "./oid4vp.js";
+import type { Match, RpRecord, TrustFetchOptions, VpRequest } from "./oid4vp.js";
+import { presentedTypeOf } from "./match-type.js";
+import { isAllowedWebAddress } from "./web-address.js";
 import { millisOrNow, type EpochMillis } from "@tamga-network/core/time";
+import { semanticIdentifier } from "@tamga-network/core";
+import { markRegistrationChecked } from "./registration-gate.js";
 import {
   hasMalformedStatus,
   wrprcStatusRef,
@@ -39,6 +53,25 @@ import {
 export { registrarSigned };
 export const WRPRC_TYP = "rc-wrp+jwt";
 const SKEW_SEC = 60;
+
+/** Onay ekranına verilen bağlantı: yalnız https (imzalı sertifikada olsa da cüzdan başka şemayı açmaz). */
+const webLink = (u: unknown): string | undefined => (isAllowedWebAddress(u) ? u : undefined);
+
+/**
+ * Zincirdeki her sertifika (yaprak ilk) `nowMs` anında geçerlilik süresi içinde mi (saat kayması payıyla). Tarihi okunamayan
+ * sertifika geçersiz sayılır. Güvene bağlama (`chainAnchored`) yalnız imza ve çapaya bakar; süre burada denetlenir.
+ */
+function chainCurrent(chain: readonly Uint8Array[], nowMs: number): boolean {
+  const nowSec = Math.floor(nowMs / 1000);
+  try {
+    return chain.every((der) => {
+      const v = certValidity(der);
+      return v.notBefore <= nowSec + SKEW_SEC && nowSec < v.notAfter;
+    });
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Onay ekranının işaretleri. `registration_missing`: istek kayıt sertifikası taşımıyor (ret nedeni).
@@ -312,6 +345,26 @@ export function issuerRegistrationStatusRefs(
   return out;
 }
 
+/** ADR-0104: aracılı istekte asıl doğrulayıcının kaydından gereken alanlar (`rpRecordOf(source, req.onBehalfOf)`). */
+export type OnBehalfRecord = Pick<RpRecord, "client_id" | "dns_name" | "identifiers">;
+
+/**
+ * ADR-0104 IB1/IB2: sertifika, isteğin adına yapıldığı doğrulayıcıya mı ait — sorun yoksa `null`, varsa neden. Aracılı istekte
+ * `sub` asıl doğrulayıcının (kaydı bu isteğin `onBehalfOf`'una ait olmalı) kimlik numarasından türetilen kimliğe eşit olmalı;
+ * kimlik numarası ya da kayıt yoksa geçersiz. Kimse adına olmayan istekte aracılı sertifika sayılmaz.
+ */
+function principalProblem(req: VpRequest, payload: Wrprc, onBehalf: OnBehalfRecord | null | undefined): string | null {
+  if (!req.onBehalfOf)
+    return payload.intermediary
+      ? "intermediated registration certificate in a request that is not made on behalf of a relying party"
+      : null;
+  const forThis = !!onBehalf && (onBehalf.client_id === req.onBehalfOf || onBehalf.dns_name === req.onBehalfOf);
+  const want = forThis ? semanticIdentifier(onBehalf.identifiers) : null;
+  return want && payload.sub === want
+    ? null
+    : "registration certificate does not belong to the relying party the request is made for";
+}
+
 /** Bu belge sorgusunu kapsayan, doğrulanmış kayıt sertifikası (yük + imza zinciri). */
 export interface RelevantRegistrationCert {
   payload: Wrprc;
@@ -326,8 +379,13 @@ export interface RelevantRegistrationCert {
  *
  * `signerTrust` (0.8.3; MR5 / WRC4): isteği imzalayan erişim sertifikasının (Ek C'de okuyucu sertifikasının) güveni — güven
  * listesindeki RP kaydının erişim sertifikası parmak izi (`registeredFingerprints`) ve/veya imzalı listenin `root_cas`'ı
- * (`trustAnchors`). Verilmişse yaprak bunlardan birine bağlanmadan sonuç geçerli olmaz (`untrusted_access_certificate`; boş
- * nesne = kayıt yok → geçersiz). Verilmemişse `signerTrusted: false` döner: bağ yalnız metin eşitliğidir, doğrulanmamıştır.
+ * (`trustAnchors`). Yaprak bunlardan birine bağlanmadan (ve zincir süresi içinde olmadan) sonuç geçerli olmaz
+ * (`untrusted_access_certificate`; boş nesne = kayıt yok → geçersiz). ADR-0056 MR1: verilmezse de geçersiz. Açık `"none"`:
+ * denetim atlanır, `signerTrusted: false` döner — bağ yalnız metin eşitliğidir, doğrulanmamıştır (bağı kendisi denetleyen
+ * çağıran için; ör. `disclosurePolicyContext`).
+ *
+ * `onBehalf` (ADR-0104): aracılı istekte (`req.onBehalfOf`) asıl doğrulayıcının güven listesi kaydı; verilmezse ya da kimlik
+ * numarası taşımıyorsa sonuç geçersizdir (IB2, ADR-0056 MR1).
  */
 export function relevantRegistrationCerts(
   req: VpRequest,
@@ -336,23 +394,27 @@ export function relevantRegistrationCerts(
   nowMs?: EpochMillis,
   /** ADR-0068 K5: `fetchRegistrationStatuses` sonucu; iptal → geçersiz, denetlenemedi → `statusUnknown` */
   statuses?: RegistrationStatusLookup,
-  signerTrust?: Partial<ReaderTrust>,
+  signerTrust?: Partial<ReaderTrust> | "none",
+  onBehalf?: OnBehalfRecord | null,
 ): {
   present: boolean;
   valid: boolean;
   reason?: string;
   certs: RelevantRegistrationCert[];
   statusUnknown?: boolean;
-  /** yalnız `valid: true` iken: erişim sertifikası güvene bağlandı mı (`signerTrust` verilmediyse `false`) */
+  /** yalnız `valid: true` iken: erişim sertifikası güvene bağlandı mı (`signerTrust: "none"` ise `false`) */
   signerTrusted?: boolean;
 } {
   const now = millisOrNow(nowMs);
   // kayıt sertifikası herkese açıktır: kendinden imzalı, kurum kimliği kopyalanmış bir erişim sertifikası 3. adımın metin
   // eşitliğini sağlar — yaprak güvene bağlanmadan sertifika bu isteğe "ait" sayılmaz (yakın alandaki kuralın aynısı)
-  const signerTrusted = signerTrust
-    ? chainAnchored(req.chainDer?.length ? req.chainDer : [req.leafDer], signerTrust)
-    : false;
-  const untrusted = !!signerTrust && !signerTrusted;
+  const signerChain = req.chainDer?.length ? req.chainDer : [req.leafDer];
+  const signerTrusted =
+    signerTrust !== undefined && signerTrust !== "none"
+      ? chainAnchored(signerChain, signerTrust) && chainCurrent(signerChain, now)
+      : false;
+  // ADR-0056 MR1: güven girdisi verilmezse kapalı güvenli; yalnız açık "none" denetimi atlar
+  const untrusted = signerTrust !== "none" && !signerTrusted;
   // ISO/IEC 18013-7 Ek C: kayıt sertifikası DeviceRequest'te (`requestInfo.euWrprc`, CBOR); bağ okuyucu imzasının yaprağıyla
   // (`req.leafDer` — `parseDcApiMdocRequest` bu oturumun dökümüyle doğruladı). İstek başına tek sertifika, isteğin bütününe ait.
   if (req.annexC) {
@@ -374,6 +436,8 @@ export function relevantRegistrationCerts(
         reason: "registration certificate does not belong to the reader's certificate",
         certs: [],
       };
+    const principal = principalProblem(req, v.payload, onBehalf);
+    if (principal) return { present: true, valid: false, reason: principal, certs: [] };
     if (untrusted) return { present: true, valid: false, reason: "untrusted_access_certificate", certs: [] };
     const st = registrationStatusOf(v.payload, statuses);
     if (st === "revoked") return { present: true, valid: false, reason: "registration certificate revoked", certs: [] };
@@ -408,6 +472,8 @@ export function relevantRegistrationCerts(
     const expectedSub = payload.intermediary?.sub ?? payload.sub;
     if (!orgId || !expectedSub || orgId !== expectedSub)
       return fail("registration certificate does not belong to the certificate that signed the request");
+    const principal = principalProblem(req, payload, onBehalf);
+    if (principal) return fail(principal);
     if (untrusted) return fail("untrusted_access_certificate");
     // ADR-0068 K5: iptal edilmiş sertifika isteği bütünüyle geçersiz kılar (WRC4)
     const st = registrationStatusOf(payload, statuses);
@@ -432,9 +498,13 @@ export function hasRegistrationCert(req: VpRequest): boolean {
 /**
  * Uzak akışın (OpenID4VP `verifier_info`) ve Ek C'nin (`requestInfo.euWrprc`) kayıt sertifikası denetimi: K5 1–3 + izinli alanlar.
  * `signerTrust` (0.8.3) VERİLMELİDİR: güven listesindeki RP kaydının erişim sertifikası parmak izi
- * (`{ registeredFingerprints: [rp.access_cert_fingerprint_sha256] }`; kayıt yoksa `{}`) ve/veya `root_cas` çapaları. Verilirse
- * yaprak ona bağlanmadan `valid: true` dönmez. Verilmezse (0.8.2 çağrı biçimi) sonuç `signerTrusted: false` ve
- * `registration_binding_unverified` işaretini taşır — çağıran bunu "geçerli" saymamalıdır (WRC4).
+ * (`{ registeredFingerprints: [rp.access_cert_fingerprint_sha256] }`; kayıt yoksa `{}`) ve/veya `root_cas` çapaları. Yaprak ona
+ * bağlanmadan `valid: true` dönmez. Verilmezse (0.8.2 çağrı biçimi) sonuç `untrusted_access_certificate` ile geçersizdir
+ * (ADR-0056 MR1). Açık `"none"`: sonuç `signerTrusted: false` ve `registration_binding_unverified` işaretini taşır — çağıran bunu
+ * "geçerli" saymamalıdır (WRC4).
+ *
+ * `onBehalf` (ADR-0104): aracılı istekte asıl doğrulayıcının kaydı (`checkRp`'ye verilenle aynı). ADR-0100: dönen nesne
+ * `checkRp`'nin onay koşuludur — geçerli ve imzalayana bağlı sonuç yalnız bu istek için onay açar (kopyası ya da elle kurulmuşu açmaz).
  */
 export function checkRegistrationCerts(
   req: VpRequest,
@@ -443,21 +513,25 @@ export function checkRegistrationCerts(
   nowMs?: EpochMillis,
   /** ADR-0068 K5: `fetchRegistrationStatuses(registrationStatusRefs(req, …), …)` sonucu */
   statuses?: RegistrationStatusLookup,
-  signerTrust?: Partial<ReaderTrust>,
+  signerTrust?: Partial<ReaderTrust> | "none",
+  onBehalf?: OnBehalfRecord | null,
 ): RegistrationCertCheck {
   const now = millisOrNow(nowMs);
-  const r = relevantRegistrationCerts(req, registrarKeys, match, now, statuses, signerTrust);
+  const r = relevantRegistrationCerts(req, registrarKeys, match, now, statuses, signerTrust, onBehalf);
   if (!r.present) return missingRegistrationPolicy();
   if (!r.valid) return { present: true, valid: false, reason: r.reason };
   const relevant = r.certs.map((c) => c.payload);
   const allowed = new Set<string>();
+  // kaydın türü sunulan temsilin türüyle karşılaştırılır: ZK kopyası (ZK_COPY_VCT), AB PID mdoc docType'ı (güvenlik incelemesi
+  // 2026-12-02); SD-JWT kaydı belgenin vct'siyle
+  const presented = presentedTypeOf(match);
   for (const p of relevant)
     for (const c of p.credentials ?? []) {
       // mdoc kaydı (`doctype_value`, yol [ad alanı, öğe]) ya da SD-JWT kaydı (`vct_values`, yol [ad, …])
       const docType = (c.meta as { doctype_value?: string } | undefined)?.doctype_value;
       const mdoc = c.format === "mso_mdoc" || docType !== undefined;
       const applies = mdoc
-        ? docType === undefined || docType === match.credential.vct
+        ? docType === undefined || docType === presented
         : !c.meta?.vct_values || c.meta.vct_values.includes(match.credential.vct);
       if (!applies) continue;
       // mdoc: ad alanı + öğe ÇİFTİ karşılaştırılır (güvenlik #8, 2026-11-04): sertifika `[ns1, family_name]` izni verdiyse
@@ -470,16 +544,18 @@ export function checkRegistrationCerts(
     ...(r.statusUnknown ? (["registration_status_unknown"] as const) : []),
     ...(r.signerTrusted ? [] : (["registration_binding_unverified"] as const)),
   ];
-  return {
+  const out: RegistrationCertCheck = {
     present: true,
     valid: true,
     signerTrusted: r.signerTrusted === true,
     ...(flags.length ? { flags } : {}),
     ...(relevant.length ? { allowedClaims: [...allowed] } : {}),
     tradeName: relevant[0]?.name,
-    privacyPolicy: relevant[0]?.privacy_policy,
+    privacyPolicy: webLink(relevant[0]?.privacy_policy),
     ...purposeOf(relevant[0]),
   };
+  markRegistrationChecked(out, req); // ADR-0100: yalnız geçerli ve imzalayana bağlı sonuç bu istek için kaydedilir
+  return out;
 }
 
 // ------------------------------------------------------------------ yakın alan (ISO/IEC 18013-5) — ADR-0026 K5, 0.6.0
@@ -528,6 +604,65 @@ export interface ProximityRegistrationCheck extends RegistrationCertCheck {
   readerCertFingerprint?: string;
   /** okuyucu sertifikası güvene bağlı mı (`ReaderTrust`); `readerAuth` yoksa alan yok */
   readerTrusted?: boolean;
+  /** ADR-0103: okuyucunun imzalı listedeki ACTIVE doğrulayıcı kaydı (yalnız `valid: true` iken; onay ekranındaki ad için) */
+  readerRecord?: ReaderRecord;
+}
+
+/**
+ * ADR-0103: yakın alan denetiminin okuduğu doğrulayıcı kaydı alanları — imzalı ulusal listenin `relying_parties[]` kayıtları
+ * (`relyingPartiesOf(lists)`). Kapı grupları ADR-0069'daki gibi (`cert_fingerprints`: sertifikalı kapı).
+ */
+export interface ReaderRecord {
+  dns_name: string;
+  status: string;
+  access_cert_fingerprint_sha256: string;
+  legal_name?: string;
+  trade_name?: string;
+  identifiers?: ReadonlyArray<{ scheme: string; value: string }>;
+  terminal_groups?: ReadonlyArray<{
+    group_id?: string;
+    cert_fingerprints?: readonly string[];
+    valid_from: string;
+    valid_until?: string | null;
+  }>;
+}
+
+/**
+ * ADR-0103 K1 (YO1, YO2): okuyucu sertifikasının (yaprak) ait olduğu doğrulayıcı kaydı — ağ isteği yok, cüzdanın son doğruladığı
+ * imzalı listenin kayıtlarından. Sıra: (1) parmak izi — kaydın erişim sertifikası ya da geçerlilik aralığındaki bir kapı grubunun
+ * `cert_fingerprints`'i (kapı aygıtı, ADR-0069: grubun bağlı olduğu kayıt); (2) parmak izi hiçbir kayıtta yoksa sertifikadaki
+ * kurum kimliği (organizationIdentifier) kaydın `identifiers[]`'ından türetilen kimlikle (`semanticIdentifier`). Birden çok kayıt
+ * eşleşirse kayıt bulunmamış sayılır (`null`). Durum (ACTIVE) çağıranın kararıdır.
+ */
+export function readerRecordOf(
+  records: readonly ReaderRecord[],
+  readerLeafDer: Uint8Array,
+  nowMs?: EpochMillis,
+): ReaderRecord | null {
+  const now = millisOrNow(nowMs);
+  const fp = certFingerprintHex(readerLeafDer).toLowerCase();
+  const one = (hits: ReaderRecord[]) => {
+    const u = [...new Set(hits)];
+    return u.length === 1 ? u[0] : null;
+  };
+  const groupCurrent = (g: NonNullable<ReaderRecord["terminal_groups"]>[number]) =>
+    Date.parse(g.valid_from) <= now && (!g.valid_until || now < Date.parse(g.valid_until));
+  const byFingerprint = records.filter(
+    (r) =>
+      String(r.access_cert_fingerprint_sha256 ?? "").toLowerCase() === fp ||
+      (r.terminal_groups ?? []).some(
+        (g) => groupCurrent(g) && (g.cert_fingerprints ?? []).some((f) => String(f).toLowerCase() === fp),
+      ),
+  );
+  if (byFingerprint.length) return one(byFingerprint);
+  let org: string | null;
+  try {
+    org = certOrganizationIdentifier(readerLeafDer);
+  } catch {
+    org = null;
+  }
+  if (!org) return null;
+  return one(records.filter((r) => semanticIdentifier(r.identifiers) === org));
 }
 
 /**
@@ -550,6 +685,12 @@ export interface ReaderTrust {
  * `readerTrust` (zorunlu): okuyucu sertifikası bunlardan birine bağlanmadan geçerli sonuç dönmez (`untrusted_reader_certificate`).
  * Cüzdandan cüzdana (TS9) bu işlev çağrılmaz: karşı tarafın okuyucu sertifikası yoktur (STS9_30 bekliyor) — `presentProximity`
  * `registrarKeys: false` ile denetimi atlar ("kayıt yok").
+ *
+ * ADR-0103 (YO1–YO3) `relyingParties` (zorunlu): cüzdanın son doğruladığı imzalı listenin doğrulayıcı kayıtları
+ * (`relyingPartiesOf(lists)`; ağ isteği yok). Okuyucu sertifikasının köke bağlanması tek başına yetmez: okuyucunun kaydı
+ * (`readerRecordOf`) bulunmazsa `untrusted_reader_certificate`, kayıt ACTIVE değilse `reader_registration_inactive` ile
+ * geçersizdir. Verilmezse (JS çağıranı) de geçersizdir. Kayıt sertifikası durum listesi denetlenemezse uyarı kuralı aynı kalır
+ * (ADR-0068 WRS4); iptal kesin ret.
  */
 export function checkProximityRegistration(
   item: DecodedItemsRequest,
@@ -559,12 +700,17 @@ export function checkProximityRegistration(
   nowMs?: EpochMillis,
   /** ADR-0068 K5: önceden çekilmiş (çevrimdışıysa önbellekteki) durumlar */
   statuses?: RegistrationStatusLookup,
+  /** ADR-0103: imzalı listenin doğrulayıcı kayıtları (`relyingPartiesOf`); verilmezse kayıt sertifikalı istek geçersiz */
+  relyingParties?: readonly ReaderRecord[],
 ): ProximityRegistrationCheck {
   const now = millisOrNow(nowMs);
   const reader = item.readerAuth
     ? verifyReaderAuth(item.readerAuth, transcript, item.itemsRequestBytes, p256PointFromCertDer)
     : null;
-  const readerTrusted = reader ? chainAnchored(reader.chainDer, readerTrust) : false;
+  // okuyucu zinciri güvene bağlı VE süresi içinde (süresi dolmuş ya da henüz geçerli olmayan sertifika güven vermez)
+  const readerTrusted = reader
+    ? chainAnchored(reader.chainDer, readerTrust) && chainCurrent(reader.chainDer, now)
+    : false;
   const readerInfo = reader
     ? { readerChainDer: reader.chainDer, readerCertFingerprint: certFingerprintHex(reader.chainDer[0]), readerTrusted }
     : {};
@@ -586,6 +732,10 @@ export function checkProximityRegistration(
   // okuyucu sertifikasının kendisi güvene bağlı olmalı: aksi hâlde kayıtlı bir kurumun kimliğini taşıyan kendinden imzalı sertifika
   // + o kurumun herkese açık kayıt sertifikası "doğrulanmış ticari ad" gösterirdi
   if (!readerTrusted) return fail("untrusted_reader_certificate");
+  // ADR-0103 YO1/YO3: köke bağlanmak yetmez — okuyucunun imzalı listedeki doğrulayıcı kaydı bulunmalı ve ACTIVE olmalı
+  const readerRecord = Array.isArray(relyingParties) ? readerRecordOf(relyingParties, reader.chainDer[0], now) : null;
+  if (!readerRecord) return fail("untrusted_reader_certificate");
+  if (readerRecord.status !== "ACTIVE") return fail("reader_registration_inactive");
   const st = registrationStatusOf(v.payload, statuses);
   if (st === "revoked") return fail("registration certificate revoked");
   // izin verilen öğeler isteğin ad alanında (kişiye gösterilen ve açıklanan ilk ad alanı, `presentProximity`): ad alanı + öğe
@@ -606,9 +756,10 @@ export function checkProximityRegistration(
     ...(st === "unknown" ? { flags: ["registration_status_unknown"] as RegistrationFlag[] } : {}),
     allowedClaims: [...allowed],
     tradeName: v.payload.name,
-    privacyPolicy: v.payload.privacy_policy,
+    privacyPolicy: webLink(v.payload.privacy_policy),
     ...purposeOf(v.payload),
     ...readerInfo,
+    readerRecord,
   };
 }
 /** Sertifikanın `purpose` dizisi → `{ purpose, purposeLocalized }` (İngilizce ya da ilk metin kanonik). Yoksa boş. */

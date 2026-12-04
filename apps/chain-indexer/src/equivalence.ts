@@ -166,6 +166,15 @@ export async function compareSources(
     const other = [...store.schemas.keys()].find((x) => !schemaIds.has(x));
     if (other) schemaIds.add(other);
     const iats = [...ts].filter((t) => t > 0 && !inLag(t)).sort((a, b) => a - b);
+    // ADR-0099 VT1/VT3: sert iptalde liste, belgenin kendi tarihine bakmadan NO der; kontrat ve indeksleyici zincir açılınca
+    // uyarlanır (bugün dondurulmuş). O güne kadar bu fark adıyla ayrılır; karar farkı olarak sayılmaya devam eder (CE6: göç kapanmaz).
+    const hardFrom = i.status_history
+      .filter((h) => h.status === "REVOKED" && h.invalidates_from)
+      .map((h) => sec(h.invalidates_from!));
+    const vt3 = (l: string, c: string, iat: number) =>
+      l === "NO" && c === "YES" && hardFrom.some((t) => iat < t)
+        ? { known: "ADR-0099 VT3: sert iptal belge tarihine bakmaz; zincir tarafı zincir açılınca uyarlanır" }
+        : {};
 
     for (const iat of iats) {
       q.C1++;
@@ -174,7 +183,7 @@ export async function compareSources(
       const c = chain.isCredentialAcceptable(i.issuer_id, iat);
       const k = ct ? ((await ct.IssuerRegistry.isCredentialAcceptable(i.issuer_id, iat, o)) ? "YES" : "NO") : undefined;
       if (l !== c || (k !== undefined && k !== l))
-        add({ category: "C1", question: `${i.slug} iat=${iat}`, list: l, chain: c, contract: k });
+        add({ category: "C1", question: `${i.slug} iat=${iat}`, list: l, chain: c, contract: k, ...vt3(l, c, iat) });
       for (const sid of schemaIds) {
         q.C2++;
         const l2 = list.isCredentialSchemaAcceptable(i.issuer_id, sid, iat);
@@ -192,6 +201,7 @@ export async function compareSources(
             list: l2,
             chain: c2,
             contract: k2,
+            ...vt3(l2, c2, iat),
           });
       }
     }

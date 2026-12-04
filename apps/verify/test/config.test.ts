@@ -17,6 +17,7 @@ const KEYS = [
   "TAMGA_VERIFY_TERMINAL_KEYS",
   "TAMGA_VERIFY_ANCHOR_MAX_AGE_SEC",
   "TAMGA_ADMIN_TOKEN",
+  "TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS",
 ];
 const load = (env: Record<string, string | undefined>) => {
   for (const k of KEYS) vi.stubEnv(k, env[k] ?? "");
@@ -122,6 +123,20 @@ describe("verify config — çapa günlüğü tazelik sınırı (TAMGA_VERIFY_AN
     }
     expect(warn).toHaveBeenCalledTimes(8);
     warn.mockRestore();
+  });
+});
+
+describe("verify config — güven listesi kök pini dizinin dışından", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("ayar verilirse pin oradan okunur (küçük harfe çevrilir); yoksa tanımsız; bozuk değerle servis başlamaz", () => {
+    const a = "A".repeat(64);
+    const b = "b".repeat(64);
+    expect(load({ TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS: `${a}, ${b}` }).trustRootFingerprints).toEqual([
+      a.toLowerCase(),
+      b,
+    ]);
+    expect(load({}).trustRootFingerprints).toBeUndefined();
+    expect(() => load({ TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS: "abc" })).toThrow(/64 hex/);
   });
 });
 

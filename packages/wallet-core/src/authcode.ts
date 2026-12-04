@@ -10,6 +10,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { epochMillis } from "@tamga-network/core/time";
 import { b64u, utf8 } from "./b64.js";
 import { WalletError, type Http, readJson } from "./http.js";
+import { checkAuthServerEndpoint, checkAuthServerIssuer, pickAuthServer } from "./auth-server.js";
 import type { KeyProvider } from "./keys.js";
 import { clientAttestationPop, type WuaRecord } from "./wua.js";
 import { issuerAttestationPrefs, wuaForIssuer } from "./attestation-prefs.js";
@@ -183,14 +184,23 @@ export async function startAuthorized(p: StartInput): Promise<AuthStart> {
     now: Math.floor(nowMs / 1000),
     renew: p.renewWua,
   });
-  const as = await fetchAuthServerMetadata(p.issuer, p.http);
+  // OpenID4VCI 1.0 §12.2.4: kurum yetkiyi ayrı bir sunucuya devretmiş olabilir — ilk `authorization_servers`, yoksa kurumun
+  // kendisi (ön yetkili akışla aynı keşif, `auth-server.ts`). Güvenlik incelemesi 2026-12-02: sunucunun `issuer`'ı sorulan sunucu
+  // olmalı (RFC 8414 §3.3; RFC 9207 `iss` denetimi buna dayanır) ve PAR / yetki / belirteç uçları https (kurum http ise yerel http)
+  const asUrl = pickAuthServer(p.issuer, md.authorization_servers);
+  const as = await fetchAuthServerMetadata(asUrl, p.http);
+  checkAuthServerIssuer(as, asUrl, true);
   if (!as.pushed_authorization_request_endpoint || !as.authorization_endpoint)
     throw new WalletError("unsupported", "issuer does not support wallet-initiated issuance (PAR)");
+  checkAuthServerEndpoint(as.pushed_authorization_request_endpoint, "pushed_authorization_request_endpoint", p.issuer);
+  checkAuthServerEndpoint(as.authorization_endpoint, "authorization_endpoint", p.issuer);
+  checkAuthServerEndpoint(as.token_endpoint, "token_endpoint", p.issuer);
   const pk = pkce(p.randomBytes);
   const state = b64u(p.randomBytes(16));
   const headers = {
     "content-type": "application/x-www-form-urlencoded",
-    ...(await wuaHeaders({ keys: p.keys, wua, aud: p.issuer, now: p.now, randomBytes: p.randomBytes })),
+    // istemci kanıtının PoP'u yetkilendirme sunucusuna (Tamga'da kurumun kendisi)
+    ...(await wuaHeaders({ keys: p.keys, wua, aud: as.issuer, now: p.now, randomBytes: p.randomBytes })),
   };
   const r = await p.http(as.pushed_authorization_request_endpoint, {
     method: "POST",
@@ -357,7 +367,8 @@ export async function completeAuthorized(p: CompleteInput): Promise<RedeemOutput
     );
   if (!cb.code) throw new WalletError("issuer_error", "no code in the callback");
   if (cb.state !== p.start.state) throw new WalletError("issuer_error", "state mismatch (CSRF)");
-  const now = p.now ?? Math.floor(Date.now() / 1000);
+  const clock = () => p.now ?? Math.floor(Date.now() / 1000);
+  let now = clock();
   const wua = p.start.wua ?? p.wua; // PAR'daki WIA (yenilendiyse o)
   // DPoP (RFC 9449): belirteç bu işlemin anahtarına bağlanır; sunucu nonce isterse bir kez yeniden denenir
   const dpop = await newDpopSigner(p.keys, `dpop.${now.toString(36)}${Math.random().toString(36).slice(2, 8)}`);
@@ -369,7 +380,7 @@ export async function completeAuthorized(p: CompleteInput): Promise<RedeemOutput
       method: "POST",
       headers: async () => ({
         "content-type": "application/x-www-form-urlencoded",
-        ...(await wuaHeaders({ keys: p.keys, wua, aud: p.start.issuer, now, randomBytes: p.randomBytes })),
+        ...(await wuaHeaders({ keys: p.keys, wua, aud: p.start.as.issuer, now, randomBytes: p.randomBytes })),
       }),
       body: form({
         grant_type: AUTH_CODE_GRANT,
@@ -402,6 +413,9 @@ export async function completeAuthorized(p: CompleteInput): Promise<RedeemOutput
       await p.keys.delete(dpop.ref).catch(() => {});
       throw e;
     });
+    // güvenlik incelemesi 2026-12-02: kişi onay ekranında dakikalarca kalmış olabilir — bundan sonraki DPoP, istemci kanıtı ve
+    // anahtar kanıtları yeni zamanla imzalanır (kurum eski `iat`'ı 5 dakikadan sonra reddeder; kod ve belirteç harcanmış olur)
+    now = clock();
     const accessToken = tok.access_token;
     const cr = await dpopRequest(
       p.http,
@@ -412,7 +426,7 @@ export async function completeAuthorized(p: CompleteInput): Promise<RedeemOutput
         headers: async () => ({
           authorization: `DPoP ${accessToken}`,
           "content-type": "application/json",
-          ...(await wuaHeaders({ keys: p.keys, wua, aud: p.start.issuer, now, randomBytes: p.randomBytes })),
+          ...(await wuaHeaders({ keys: p.keys, wua, aud: p.start.as.issuer, now, randomBytes: p.randomBytes })),
         }),
         body: JSON.stringify({ token: offer.token, decision: confirmed ? "confirm" : "reject" }),
       },

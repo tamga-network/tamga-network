@@ -27,8 +27,17 @@ export function realResolve(p: string): string {
   return join(realpathSync.native(cur), ...rest);
 }
 
-/** `p` (bağlar çözüldükten sonra) `base`'in içinde mi (ya da kendisi mi). */
+/** `rel` (path.relative çıktısı) kökün içini mi gösteriyor. */
+const relInside = (rel: string) => rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+
+/**
+ * `p` (bağlar çözüldükten sonra) `base`'in içinde mi (ya da kendisi mi). Önce SÖZCÜKSEL denetlenir, dosya sistemine dokunmadan:
+ * kök dışındaki yol (Windows UNC `\\sunucu\paylaşım`, `\\?\` / `\\.\` aygıt yolu, başka sürücü) `lstat`/`realpath` edilmeden
+ * reddedilir — UNC yolunu sorgulamak Windows'ta o sunucuya SMB bağlantısı açar ve oturumdaki kullanıcının kimlik bilgisini gönderir.
+ * Bağlar ancak sözcüksel olarak kök içindeki yolda çözülür.
+ */
 export function isInside(base: string, p: string): boolean {
+  if (!relInside(relative(resolve(base), resolve(p)))) return false;
   let b: string;
   let a: string;
   try {
@@ -37,8 +46,7 @@ export function isInside(base: string, p: string): boolean {
   } catch {
     return false;
   }
-  const rel = relative(b, a);
-  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+  return relInside(relative(b, a));
 }
 
 export class PathError extends Error {

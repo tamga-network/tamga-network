@@ -18,6 +18,7 @@ import {
   concat,
   computeIssuerId,
   computeIdFromFingerprintHex,
+  semanticIdentifier,
   computeSchemaId,
   certFingerprintSha256Hex,
   x509HashClientId,
@@ -100,5 +101,17 @@ describe("kimlik türetimleri", () => {
     expect(() => computeIdFromFingerprintHex("TR", "zz" + fp.slice(2))).toThrow(/64 hex/);
     expect(() => x509HashClientIdFromFingerprintHex(fp + "00")).toThrow(/64 hex/);
     expect(() => x509HashClientIdFromFingerprintHex("g".repeat(64))).toThrow(/64 hex/);
+  });
+});
+
+describe("semanticIdentifier (ADR-0104 K3: yayıncı ve cüzdan çekirdeği aynı türetme işlevini kullanır)", () => {
+  it("EN 319 412-1 semantik tanımlayıcı: VKN → VATTR-, MERSİS → NTRTR-, VATIN → VAT<ÜLKE>-, LEI → LEIXG-; yoksa null", () => {
+    expect(semanticIdentifier([{ scheme: "TR-VKN", value: "TR1234567890" }])).toBe("VATTR-1234567890");
+    expect(semanticIdentifier([{ scheme: "TR-MERSIS", value: "0123" }])).toBe("NTRTR-0123");
+    expect(semanticIdentifier([{ scheme: "VATIN", value: "DE123456789" }])).toBe("VATDE-123456789");
+    expect(semanticIdentifier([{ scheme: "LEI", value: "529900T8BM49AURSDO55" }])).toBe("LEIXG-529900T8BM49AURSDO55");
+    expect(semanticIdentifier([{ scheme: "EUID", value: "DEK1101R.HRB116737" }])).toBeNull();
+    expect(semanticIdentifier([])).toBeNull();
+    expect(semanticIdentifier(undefined)).toBeNull();
   });
 });

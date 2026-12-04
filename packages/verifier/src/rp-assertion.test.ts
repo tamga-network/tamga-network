@@ -5,7 +5,9 @@ import { resolve } from "node:path";
 import { certFingerprintSha256Hex, pemToDer, x509HashClientId } from "@tamga-network/core";
 import type { RelyingParty } from "@tamga-network/trust";
 import { pemRpSigner } from "./request.js";
-import { createRpAssertion, makeJtiCache, verifyRpAssertion } from "./rp-assertion.js";
+import { SignJWT } from "jose";
+import { derToB64 } from "@tamga-network/core";
+import { RP_ASSERTION_TYP, createRpAssertion, makeJtiCache, verifyRpAssertion } from "./rp-assertion.js";
 
 const PKI = resolve(import.meta.dirname, "../../../ops/pki");
 const ready = existsSync(resolve(PKI, "rp-verify.pkcs8.pem")) && existsSync(resolve(PKI, "issuer-bilgi.cert.pem"));
@@ -65,5 +67,31 @@ describe.skipIf(!ready)("RP beyanı (ADR-0017)", () => {
     await expect(
       verify(`Bearer ${await tok()}`, { rec: rp({ access_cert_fingerprint_sha256: other }) }),
     ).rejects.toThrow(/does not match/);
+  });
+
+  it("jti dize olmalı ve uzunluğu sınırlı: nesne jti tekrar listesinde hiç eşleşmezdi, uzun jti belleği şişirirdi", async () => {
+    const sg = await signer();
+    const now = Math.floor(Date.now() / 1000);
+    const mk = (jti: unknown) =>
+      new SignJWT({ iss: sg.clientId, aud: AUD, iat: now, exp: now + 30, jti } as Record<string, unknown>)
+        .setProtectedHeader({ alg: "ES256", typ: RP_ASSERTION_TYP, x5c: [derToB64(sg.leafDer)] })
+        .sign(sg.key);
+    const jti = makeJtiCache();
+    const objTok = await mk({ a: 1 });
+    await expect(verify(`Bearer ${objTok}`, { jti })).rejects.toThrow(/jti/);
+    await expect(verify(`Bearer ${await mk("x".repeat(4096))}`, { jti })).rejects.toThrow(/jti/);
+  });
+});
+
+describe("jti tekrar listesi sınırı", () => {
+  it("üst sınırda yeni jti kabul edilmez (tekrara açık kapı bırakılmaz); süresi geçenler önden düşer", () => {
+    const c = makeJtiCache({ maxEntries: 3 });
+    expect(c.add("a", 100, 0)).toBe(true);
+    expect(c.add("b", 100, 0)).toBe(true);
+    expect(c.add("c", 100, 0)).toBe(true);
+    expect(c.add("d", 100, 0)).toBe(false); // dolu: eski bir kaydı atıp tekrara izin vermek yerine reddeder
+    expect(c.add("a", 100, 50)).toBe(false); // hâlâ tekrar
+    expect(c.add("e", 200, 101)).toBe(true); // süresi geçenler temizlendi
+    expect(c.size()).toBe(1);
   });
 });

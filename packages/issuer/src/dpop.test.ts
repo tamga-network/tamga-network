@@ -1,7 +1,7 @@
 /** RFC 9449 DPoP doğrulaması: geçerli kanıt, tekrar, yanlış adres/yöntem, belirteç özeti, başka anahtar, eski kanıt. */
 import { describe, it, expect } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
-import { SignJWT, exportJWK, generateKeyPair } from "jose";
+import { CompactSign, SignJWT, exportJWK, generateKeyPair } from "jose";
 import {
   DpopReplayCache,
   clientInstanceJkt,
@@ -82,6 +82,19 @@ describe("DPoP (RFC 9449)", () => {
       }),
     ).rejects.toThrow(/seconds/);
   });
+  it("yük JSON nesnesi değilse (null, dizi, sayı) ret döner — hata fırlatmaz (500 değil)", async () => {
+    const k = await key();
+    for (const body of ["null", "[]", "42", '"x"']) {
+      const p = await new CompactSign(new TextEncoder().encode(body))
+        .setProtectedHeader({ alg: "ES256", typ: "dpop+jwt", jwk: k.jwk })
+        .sign(k.privateKey);
+      const base = { htm: "POST", htu: HTU, now, replay: new DpopReplayCache() };
+      await expect(verifyTokenDpop(p, base)).resolves.toMatchObject({ ok: false });
+      await expect(verifyResourceDpop(p, { ...base, accessToken: "at-1", jkt: "x".repeat(43) })).resolves.toMatchObject(
+        { ok: false },
+      );
+    }
+  });
   it("geçerli kanıt kabul edilir, aynı kanıt ikinci kez reddedilir", async () => {
     const k = await key();
     const replay = new DpopReplayCache();
@@ -125,12 +138,34 @@ describe("DPoP (RFC 9449)", () => {
     expect(parseAuthorization("Bearer abc")).toEqual({ scheme: "Bearer", token: "abc" });
     expect(parseAuthorization(undefined).scheme).toBeNull();
   });
-  it("tekrar önbelleği kesin üst sınırlı: dolunca en eski atılır, boyut sınırı aşılmaz", () => {
+  it("tekrar önbelleği kesin üst sınırlı: doluyken süresi geçmemiş kayıt atılmaz; yeni kanıt geri çevrilir ama tekrar sayılmaz", () => {
     const c = new DpopReplayCache(3);
-    for (const j of ["a", "b", "c", "d", "e"]) expect(c.claim(j, 2000, 1000)).toBe(true);
+    for (const j of ["a", "b", "c"]) expect(c.tryClaim(j, 2000, 1000)).toBe("claimed");
+    // dolu: yeni kanıtlar kaydedilmez (sel, yakalanmış bir kanıtın kaydını itip tekrarını açamaz) — sonuç "dolu", "tekrar" değil
+    expect(c.tryClaim("d", 2000, 1000)).toBe("full");
+    expect(c.claim("e", 2000, 1000)).toBe(false);
     expect(c.size).toBe(3);
-    expect(c.claim("e", 2000, 1000)).toBe(false); // yeni kayıt korunur
-    expect(c.claim("a", 2000, 1000)).toBe(true); // en eski atılmıştı
-    expect(c.size).toBe(3);
+    expect(c.tryClaim("a", 2000, 1000)).toBe("replayed"); // ilk kayıt hâlâ tekrar sayılır
+    // süresi geçen kayıtlar atılınca yer açılır
+    expect(c.claim("f", 3000, 2001)).toBe(true);
+    expect(c.size).toBe(1);
+  });
+  it("önbellek doluyken (sel) yakalanmış kanıt yeniden oynatılamaz", async () => {
+    const k = await key();
+    const replay = new DpopReplayCache(4);
+    const victim = await proof(k);
+    expect((await verifyTokenDpop(victim, { htm: "POST", htu: HTU, now, replay })).ok).toBe(true);
+    const attacker = await key();
+    for (let i = 0; i < 6; i++) await verifyTokenDpop(await proof(attacker), { htm: "POST", htu: HTU, now, replay });
+    expect(replay.size).toBeLessThanOrEqual(4);
+    expect(await verifyTokenDpop(victim, { htm: "POST", htu: HTU, now, replay })).toEqual({
+      ok: false,
+      reason: "DPoP proof replayed",
+    });
+    // sel sürerken yeni (geçerli) kanıt: yalnız bu istek geri çevrilir, geçici hata olarak işaretlenir (tekrar değil)
+    expect(await verifyTokenDpop(await proof(k), { htm: "POST", htu: HTU, now, replay })).toMatchObject({
+      ok: false,
+      retryable: true,
+    });
   });
 });

@@ -4,7 +4,7 @@ title: "Registration certificates"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-19
+last_updated: 2026-12-04
 summary: >
   As provisional registrar, Tamga produces an ETSI TS 119 475 registration certificate (WRPRC, `rc-wrp+jwt`) for every verifier
   use and every issuer; the content comes only from the record in the signed trust list and is signed with a separate registrar
@@ -163,6 +163,22 @@ The transition in the 2026-10-13 change to K5 is removed: a request without a re
 Wallet-to-wallet proximity does not change. Precondition: the registrations of the live verifiers carry their identification numbers
 and the publisher issues a registration certificate for every intended use (K4).
 
+# Change — 2026-12-04 (request without credentials)
+
+A request that asks only for the site-specific pseudonym and no credential ([[ADR-0031]]; e.g. "Sign in with Tamga") maps to no
+intended use; under the original K4 text it went without a certificate and, since the 2026-10-19 change, the wallet rejected it.
+Added to K4:
+
+- For a request without credentials the verifier sends, provided its record (in an intermediated request, the actual relying
+  party's record) is **ACTIVE**, the registration certificate of **one of its currently valid intended uses** (registry order, first
+  use that has a certificate). The request asks for no field; every intended use covers it. The certificate proves that the verifier
+  is registered; the wallet applies K5 steps 1–3 unchanged.
+- A request that asks for credentials but maps to no intended use is not covered; it still goes without a certificate (the wallet
+  rejects it).
+- On this path the wallet does not show the certificate's purpose text on the consent screen (the certificate belongs to another use).
+- A verifier with no intended use at all (registered only for pseudonym sign-in) has no certificate; such a registration type needs
+  a separate decision.
+
 # Status
 
 **Accepted — 2026-09-29.** Approved by project management (H1 plan, P2). DECISIONS: D-REG-2.
@@ -173,3 +189,7 @@ and the publisher issues a registration certificate for every intended use (K4).
 
 > **Change (2026-10-19):** the warning transition of K5 until 2028-08-11 is removed; a request without a registration certificate is
 > rejected from today ([[ADR-0056]] K10, D-API-3). Approved by project management (security review of 2026-10-19).
+
+> **Change (2026-12-04):** a request without credentials (pseudonym only) carries the registration certificate of one of the
+> verifier's currently valid intended uses (addition to K4; "Change — 2026-12-04" above). Approved by project management (security
+> fix round of 2026-12-04).

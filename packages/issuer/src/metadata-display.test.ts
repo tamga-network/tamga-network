@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { credentialDisplay, issuerDisplayFrom, issuerMetadata } from "./oid4vci.js";
+import {
+  acceptedKeyStorageLevels,
+  credentialDisplay,
+  issuerDisplayFrom,
+  issuerInfoFrom,
+  issuerMetadata,
+} from "./oid4vci.js";
+import { epochSeconds } from "@tamga-network/core/time";
 
 // OpenID4VCI 1.0 §12.2.4 (OpenID uyum öz-testi CheckForUnexpectedParametersInCredentialIssuerMetadata): görünüm yalnız
 // credential_metadata altında, `locale` ile
@@ -76,5 +83,40 @@ describe("görünüm locale'leri (BCP 47, OpenID4VCI 1.0 §12.2.4)", () => {
       issuerDisplay: [{ name: "A" }, { name: "B", locale: "en-gb" }, { name: "C", locale: "en-GB" }],
     }) as unknown as { display: unknown[] };
     expect(md.display).toEqual([{ name: "A" }, { name: "B", locale: "en-GB" }]);
+  });
+});
+
+describe("güvenlik incelemesi 2026-12-02 — küçük düzeltmeler", () => {
+  it("acceptedKeyStorageLevels doğrulamadaki eşlemeden türer (alt sınır ve üstü)", () => {
+    expect(acceptedKeyStorageLevels("software")).toEqual([
+      "iso_18045_basic",
+      "iso_18045_enhanced-basic",
+      "iso_18045_moderate",
+      "iso_18045_high",
+    ]);
+    expect(acceptedKeyStorageLevels("tee")).toEqual([
+      "iso_18045_enhanced-basic",
+      "iso_18045_moderate",
+      "iso_18045_high",
+    ]);
+    expect(acceptedKeyStorageLevels("secure_enclave")).toEqual(["iso_18045_moderate", "iso_18045_high"]);
+    expect(acceptedKeyStorageLevels("strongbox")).toEqual(["iso_18045_moderate", "iso_18045_high"]);
+    expect(acceptedKeyStorageLevels("wscd")).toEqual(["iso_18045_high"]);
+  });
+  it("issuerInfoFrom: `now` Unix saniyesi — süresi geçmiş yetki ilan edilmez; milisaniye reddedilir", () => {
+    const record = {
+      issuer_id: "0x01",
+      schema_authorizations: [
+        { vct: "urn:tamga:edu:Old:1", allowed: true, valid_until: "2020-01-01T00:00:00Z" },
+        { vct: "urn:tamga:edu:Live:1", allowed: true, valid_until: null },
+      ],
+    };
+    const now = epochSeconds(Math.floor(Date.parse("2026-12-01T00:00:00Z") / 1000));
+    const ds = issuerInfoFrom({ record, registryUri: "https://trust.example/tl", now })[0].data as {
+      providesAttestations?: Array<{ format?: string; meta?: { vct_values?: string[] } }>;
+    };
+    expect(JSON.stringify(ds)).toContain("urn:tamga:edu:Live:1");
+    expect(JSON.stringify(ds)).not.toContain("urn:tamga:edu:Old:1");
+    expect(() => issuerInfoFrom({ record, registryUri: "x", now: Date.now() as never })).toThrow();
   });
 });

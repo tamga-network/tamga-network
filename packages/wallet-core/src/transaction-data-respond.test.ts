@@ -69,7 +69,14 @@ const kbHashes = (pres: string) => {
 describe("işlem verisi → respond bağlaması (ADR-0091 K4)", () => {
   it("çok kimlikli öğe credential_ids sırasındaki ilk seçilen sunuma bağlanır (seçim sırası fark etmez)", async () => {
     const { td, keys, request, sel } = await setup([{ type: "t1", credential_ids: ["b", "a"] }]);
-    const approval = checkRp(rp, request, anyMatch, epochMillis(Date.now())).approval!;
+    const approval = checkRp(
+      rp,
+      request,
+      anyMatch,
+      epochMillis(Date.now()),
+      undefined,
+      "none",
+    ).approval!; /* ADR-0100 UR2: test */
     confirmTransactionData(approval, td);
     const out = await respond({ request, approval, matches: [sel("a"), sel("b")], keys, http: (() => 0) as never });
     expect(kbHashes(out.vpToken.b[0])).toEqual([transactionDataHash(td[0].raw)]);
@@ -83,14 +90,14 @@ describe("işlem verisi → respond bağlaması (ADR-0091 K4)", () => {
   it("onaydan sonra istekte işlem verisi silinir ya da değiştirilirse sunum yapılmaz (onay bağı)", async () => {
     const { td, keys, request, sel } = await setup([{ type: "t1", credential_ids: ["a"], amount: "10" }]);
     const now = epochMillis(Date.now());
-    const a1 = checkRp(rp, request, anyMatch, now).approval!;
+    const a1 = checkRp(rp, request, anyMatch, now, undefined, "none").approval!;
     confirmTransactionData(a1, td);
     const stripped = { ...request, transactionData: undefined } as VpRequest;
     await expect(
       respond({ request: stripped, approval: a1, matches: [sel("a")], keys, http: (() => 0) as never }),
     ).rejects.toMatchObject({ code: "trust_error" });
     const other = parseTransactionData([enc({ type: "t1", credential_ids: ["a"], amount: "9999" })], creds, ["t1"])!;
-    const a2 = checkRp(rp, request, anyMatch, now).approval!;
+    const a2 = checkRp(rp, request, anyMatch, now, undefined, "none").approval!;
     const swapped = { ...request, transactionData: other } as VpRequest;
     confirmTransactionData(a2, other);
     await expect(

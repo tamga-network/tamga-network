@@ -38,6 +38,7 @@ import { findPolicy } from "../policies.js";
 import { createPresentation, startedJson, webOrigin } from "./presentations.js";
 import { clientKeyOf, rateLimited } from "../rate-limit.js";
 import { sandboxSampleSiteUrl } from "../config.js";
+import { ChallengeStore, SiteSessionStore } from "../site-store.js";
 
 interface Account {
   /** Site-anahtarlı özet: HMAC(siteSırrı, takma ad) — ham değer saklanmaz. */
@@ -66,29 +67,22 @@ const ACCOUNT_KEY_CLAIM = "pseudonym";
 
 export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
   const accounts = new Map<string, Account>(); // demo: bellekte
-  const sessions = new Map<string, { key: string; exp: number }>(); // sessionId → hesap + sunucu tarafı son geçerlilik
+  // sessionId → hesap + sunucu tarafı son geçerlilik; dolunca başkasının canlı oturumu atılmaz (hesap başına sınır)
+  const sessions = new SiteSessionStore(MAX_PENDING, SESSION_TTL_MS);
   // Site sırrı: gerçek sitede kalıcı gizli anahtar (KMS); demo bellekte, süreç başına
   const siteSecret = process.env.TAMGA_DEMO_SITE_SECRET ?? randomBytes(32).toString("base64url");
   const accountKeyOf = (raw: string) => createHmac("sha256", siteSecret).update(raw).digest("base64url");
-  const challenges = new Map<string, { challenge: string; exp: number; account?: string }>();
-  const putChallenge = (id: string, c: { challenge: string; exp: number; account?: string }) => {
-    if (challenges.size >= MAX_PENDING) {
-      const now = Date.now();
-      for (const [k, v] of challenges) if (v.exp <= now) challenges.delete(k); // süresi dolanları süpür
-      if (challenges.size >= MAX_PENDING) challenges.delete(challenges.keys().next().value!); // hâlâ doluysa en eskisi
-    }
-    challenges.set(id, c);
-  };
+  // Passkey istekleri: kayıt (oturuma bağlı) ve giriş (oturumsuz) AYRI depolarda — oturumsuz giriş seli kayıt isteklerine
+  // dokunamaz. Dolu depoda canlı istek atılmaz, yeni istek 503 alır.
+  const regChallenges = new ChallengeStore<{ challenge: string; exp: number; account?: string }>(MAX_PENDING);
+  const authChallenges = new ChallengeStore<{ challenge: string; exp: number }>(MAX_PENDING);
+  const busy = { ok: false, reason: "çok fazla bekleyen istek — biraz sonra tekrar deneyin" };
   // HTTPS'te Secure bayrağı (demo LAN http'de çerez yine çalışsın)
   const secure = ctx.cfg.publicBase.startsWith("https://") ? "; Secure" : "";
+  /** Oturum çerezi; depo canlı oturumlarla doluysa `null` (çağıran 503 döner; başkasının oturumu atılmaz). */
   const newSession = (key: string) => {
     const sid = randomBytes(18).toString("base64url");
-    if (sessions.size >= MAX_PENDING) {
-      const now = Date.now();
-      for (const [k, v] of sessions) if (v.exp <= now) sessions.delete(k); // süresi dolan oturumları süpür (Y3)
-      if (sessions.size >= MAX_PENDING) sessions.delete(sessions.keys().next().value!);
-    }
-    sessions.set(sid, { key, exp: Date.now() + SESSION_TTL_MS });
+    if (!sessions.open(sid, key)) return null;
     return `${SESSION_COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600${secure}`;
   };
   // Akışlar: çerez değeri → bu tarayıcının başlattığı sunum kimlikleri (en yenisi sonda) + son geçerlilik
@@ -138,11 +132,6 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
   };
   /** Bu sitenin kökeni: yayın adresi (istemcinin gönderdiği Origin/Host başlıklarına dayanmaz). */
   const siteOrigin = () => new URL(ctx.cfg.publicBase).origin;
-  const takeChallenge = (id: string) => {
-    const c = challenges.get(id);
-    challenges.delete(id);
-    return c && c.exp > Date.now() ? c : undefined;
-  };
   // Kit tek kaynaktan: `@tamga-network/verifier/web` → IIFE (window.TamgaVerifier). İlk istekte paketlenir, sonra önbellekte.
   let kit: Promise<string> | null = null;
   const kitJs = () =>
@@ -247,7 +236,14 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
       if (!dcApiOrigin || dcApiOrigin !== siteOrigin())
         return reply.code(400).send({ ok: false, reason: "dc_api_origin bu sitenin kökeni olmalı" });
     }
-    const made = await createPresentation(ctx, policy, ctx.cfg.clientId, dcApiOrigin);
+    // bellek payı başlatan istemcinin: örnek sitenin seli RP'lerin bekleyen sunumlarını attıramaz
+    const made = await createPresentation(
+      ctx,
+      policy,
+      ctx.cfg.clientId,
+      dcApiOrigin,
+      `site:${clientKeyOf(req, ctx.cfg.clientKeyHeader)}`,
+    );
     if ("error" in made) return reply.code(400).send(made);
     // Sunum, başlatan tarayıcının akışına bağlanır: `/session` yalnız bu çerezle gelen isteğe oturum açar
     reply.header("set-cookie", bindFlow(req as never, made.p.req.presentationId));
@@ -301,8 +297,10 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
       accounts.set(key, acc);
     }
     acc.logins += 1;
+    const cookie = newSession(key);
+    if (!cookie) return reply.code(503).header("retry-after", "60").send(busy);
     ctx.audit({ event: isNew ? "site.signup" : "site.login", policy: p.policy.policy_id }); // kişisel veri yok
-    reply.header("set-cookie", newSession(key));
+    reply.header("set-cookie", cookie);
     return { ok: true, new: isNew, name: `${acc.givenName} ${acc.familyName}`.trim(), passkeys: acc.passkeys.length };
   });
 
@@ -327,6 +325,8 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
   app.post("/sample-site/passkey/register/options", async (req, reply) => {
     if (!sameSiteJson(req as never))
       return reply.code(403).send({ ok: false, reason: "istek bu siteden gelmeli (JSON)" });
+    // her çağrı bellekte bir kayıt açar ya da imza denetler: istemci başına sınır (vekil istemci anahtarı vermiyorsa uç için genel tavan)
+    if (rateLimited(ctx.limits.sitePasskey, clientKeyOf(req, ctx.cfg.clientKeyHeader), reply)) return reply;
     const sid = cookieOf(req as never);
     const acc = currentAccount(req as never);
     if (!sid || !acc) return reply.code(401).send({ ok: false, reason: "önce Tamga ile kaydolun ya da giriş yapın" });
@@ -341,23 +341,22 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
       excludeCredentials: acc.passkeys.map((c) => ({ id: c.id, transports: c.transports })),
       authenticatorSelection: { residentKey: "required", userVerification: "required" },
     });
-    putChallenge("reg:" + sid, {
-      challenge: options.challenge,
-      exp: Date.now() + CHALLENGE_TTL_MS,
-      account: acc.key,
-    });
+    if (!regChallenges.put(sid, { challenge: options.challenge, exp: Date.now() + CHALLENGE_TTL_MS, account: acc.key }))
+      return reply.code(503).header("retry-after", "60").send(busy);
     return options;
   });
 
   app.post("/sample-site/passkey/register/verify", async (req, reply) => {
     if (!sameSiteJson(req as never))
       return reply.code(403).send({ ok: false, reason: "istek bu siteden gelmeli (JSON)" });
+    // her çağrı bellekte bir kayıt açar ya da imza denetler: istemci başına sınır (vekil istemci anahtarı vermiyorsa uç için genel tavan)
+    if (rateLimited(ctx.limits.sitePasskey, clientKeyOf(req, ctx.cfg.clientKeyHeader), reply)) return reply;
     const sid = cookieOf(req as never);
     const acc = currentAccount(req as never);
     const rp = rpOf(req as never);
     if (!sid || !acc) return reply.code(401).send({ ok: false, reason: "oturum yok" });
     if (!rp) return reply.code(400).send(noRp);
-    const ch = takeChallenge("reg:" + sid);
+    const ch = regChallenges.take(sid);
     if (!ch || ch.account !== acc.key)
       return reply.code(400).send({ ok: false, reason: "süresi dolmuş istek — tekrar deneyin" });
     try {
@@ -382,22 +381,27 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
   app.post("/sample-site/passkey/login/options", async (req, reply) => {
     if (!sameSiteJson(req as never))
       return reply.code(403).send({ ok: false, reason: "istek bu siteden gelmeli (JSON)" });
+    // her çağrı bellekte bir kayıt açar ya da imza denetler: istemci başına sınır (vekil istemci anahtarı vermiyorsa uç için genel tavan)
+    if (rateLimited(ctx.limits.sitePasskey, clientKeyOf(req, ctx.cfg.clientKeyHeader), reply)) return reply;
     const rp = rpOf(req as never);
     if (!rp) return reply.code(400).send(noRp);
     // allowCredentials boş: keşfedilebilir passkey — site kullanıcıyı sormadan önce tanımaz
     const options = await generateAuthenticationOptions({ rpID: rp.rpID, userVerification: "required" });
     const flow = randomBytes(16).toString("base64url");
-    putChallenge("auth:" + flow, { challenge: options.challenge, exp: Date.now() + CHALLENGE_TTL_MS });
+    if (!authChallenges.put(flow, { challenge: options.challenge, exp: Date.now() + CHALLENGE_TTL_MS }))
+      return reply.code(503).header("retry-after", "60").send(busy);
     return { flow, options };
   });
 
   app.post("/sample-site/passkey/login/verify", async (req, reply) => {
     if (!sameSiteJson(req as never))
       return reply.code(403).send({ ok: false, reason: "istek bu siteden gelmeli (JSON)" });
+    // her çağrı bellekte bir kayıt açar ya da imza denetler: istemci başına sınır (vekil istemci anahtarı vermiyorsa uç için genel tavan)
+    if (rateLimited(ctx.limits.sitePasskey, clientKeyOf(req, ctx.cfg.clientKeyHeader), reply)) return reply;
     const rp = rpOf(req as never);
     if (!rp) return reply.code(400).send(noRp);
     const { flow, response } = req.body as { flow?: string; response?: AuthenticationResponseJSON };
-    const ch = flow ? takeChallenge("auth:" + flow) : undefined;
+    const ch = flow ? authChallenges.take(flow) : undefined;
     if (!ch || !response) return reply.code(400).send({ ok: false, reason: "süresi dolmuş istek — tekrar deneyin" });
     let acc: Account | undefined;
     let cred: WebAuthnCredential | undefined;
@@ -424,9 +428,11 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
       req.log.warn({ err: (e as Error).name }, "passkey girişi doğrulanamadı"); // kişisel veri yok
       return reply.code(401).send({ ok: false, reason: "passkey doğrulanamadı" });
     }
+    const cookie = newSession(acc.key);
+    if (!cookie) return reply.code(503).header("retry-after", "60").send(busy);
     acc.logins += 1;
     ctx.audit({ event: "site.login", method: "passkey" }); // kişisel veri yok
-    reply.header("set-cookie", newSession(acc.key));
+    reply.header("set-cookie", cookie);
     return { ok: true, new: false, name: `${acc.givenName} ${acc.familyName}`.trim() };
   });
 

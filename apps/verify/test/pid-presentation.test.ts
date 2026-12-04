@@ -19,8 +19,10 @@ import {
   StatusValue,
 } from "@tamga-network/sd-jwt";
 import {
+  checkRegistrationCerts,
   checkRp,
   matchDcql,
+  registrarKeysOf,
   newState,
   parseVpUri,
   receiveCredentials,
@@ -99,9 +101,9 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
     return { status: r.statusCode, text: async () => r.body };
   };
 
-  async function walletWithPid(statusUri: string) {
+  async function walletWithPid(statusUri: string, ref = `pid-${statusUri.slice(-3)}`) {
     const now = Math.floor(Date.now() / 1000);
-    const cnf = await keys.generate(`pid-${statusUri.slice(-3)}`);
+    const cnf = await keys.generate(ref);
     const issued = await issueSdJwtVc({
       signer: await pemIssuerSigner(key("pid-tr-issuer"), cert("pid-tr-issuer")),
       iss: ISS,
@@ -138,7 +140,7 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
         credentialIssuer: ISS,
         vct: VCT,
         issuedAt: now,
-        copies: [{ combined: issued.combined, keyRef: `pid-${statusUri.slice(-3)}`, cnf }],
+        copies: [{ combined: issued.combined, keyRef: ref, cnf }],
         metadata: { credential_issuer: ISS, credential_configurations_supported: {} } as never,
       },
       { trust: app.trust() },
@@ -163,13 +165,35 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
     const { matches } = matchDcql(req.dcql, r.state.credentials);
     expect(matches.length).toBe(1);
     expect(matches[0].credential.vct).toBe(VCT);
-    const chk = checkRp(
-      rpRecordOf(app.trust(), req.clientId) as RpRecord,
+    const signerRec = rpRecordOf(app.trust(), req.clientId) as RpRecord;
+    const ownerRec = rpRecordOf(app.trust(), req.onBehalfOf!) as RpRecord;
+    // ADR-0100 UR1 + ADR-0104 IB1: aracılı istekte yayıncının ürettiği kayıt sertifikası, asıl doğrulayıcının kaydından türetilen
+    // kimlikle eşleşir; onay yalnız bu denetimin sonucuyla verilir
+    const registrarKeys = registrarKeysOf({ lotl: JSON.parse(readFileSync(resolve(DIST, "lotl.json"), "utf8")) });
+    const reg = checkRegistrationCerts(
       req,
+      registrarKeys,
       matches[0],
       epochMillis(Date.now()),
-      rpRecordOf(app.trust(), req.onBehalfOf!) as RpRecord,
+      undefined,
+      { registeredFingerprints: [signerRec.access_cert_fingerprint_sha256] },
+      ownerRec,
     );
+    expect(reg).toMatchObject({ present: true, valid: true, signerTrusted: true });
+    // başka bir doğrulayıcı adına (kimlik numarası farklı) aynı sertifika bu isteğe ait sayılmaz
+    expect(
+      checkRegistrationCerts(
+        req,
+        registrarKeys,
+        matches[0],
+        epochMillis(Date.now()),
+        undefined,
+        { registeredFingerprints: [signerRec.access_cert_fingerprint_sha256] },
+        { ...ownerRec, identifiers: [{ scheme: "TR-VKN", value: "TR9999999999" }] },
+      ).valid,
+    ).toBe(false);
+    const chk = checkRp(signerRec, req, matches[0], epochMillis(Date.now()), ownerRec, reg);
+    expect(chk.approval).toBeTruthy();
     expect(chk.registered && chk.active && chk.certMatches).toBe(true);
     expect(chk.legalName).toBe("Sikke Bank (TEST)");
     expect(chk.overAsk).toEqual([]);
@@ -210,6 +234,41 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
       ]),
     );
     expect(res.disclosed_claims).not.toContain("address");
+  });
+
+  it("ADR-0100 UR1: doğrulayıcının KENDİ adına doğrudan isteği kayıt sertifikası kapısından gerçekten geçer", async () => {
+    const r = await walletWithPid(statusUris.ok, "pid-direct");
+    const self = await pemRpSigner(key("rp-verify"), cert("rp-verify"));
+    const made = await app.inject({
+      method: "POST",
+      url: "/presentations",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        authorization: `Bearer ${await createRpAssertion(self, BASE)}`,
+      },
+      payload: { policy_id: "oidf-selftest-eu-pid" },
+    });
+    expect(made.statusCode, made.body).toBe(200);
+    const uri = parseVpUri((made.json() as { qr_payload: string }).qr_payload, LOCAL);
+    const fetched = await app.inject({ method: "GET", url: new URL(uri.requestUri).pathname });
+    const req = verifyRequestObject(fetched.body.trim(), uri.clientId, LOCAL);
+    expect(req.onBehalfOf).toBeUndefined();
+    const { matches } = matchDcql(req.dcql, r.state.credentials);
+    expect(matches.length).toBe(1);
+    const rec = rpRecordOf(app.trust(), req.clientId) as RpRecord;
+    const reg = checkRegistrationCerts(
+      req,
+      registrarKeysOf({ lotl: JSON.parse(readFileSync(resolve(DIST, "lotl.json"), "utf8")) }),
+      matches[0],
+      epochMillis(Date.now()),
+      undefined,
+      { registeredFingerprints: [rec.access_cert_fingerprint_sha256] },
+    );
+    expect(reg).toMatchObject({ present: true, valid: true, signerTrusted: true });
+    expect(checkRp(rec, req, matches[0], epochMillis(Date.now()), undefined, reg).approval).toBeTruthy();
+    // denetim sonucu verilmezse onay yok (ADR-0056 MR1 kalıbı)
+    expect(checkRp(rec, req, matches[0], epochMillis(Date.now())).registrationReason).toBe("registration_not_checked");
   });
 
   it("iptal edilmiş PID REJECTED (D)", async () => {

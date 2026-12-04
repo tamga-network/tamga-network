@@ -34,6 +34,19 @@ export const CHAIN_SANDBOX_REASON = "sandbox listeleri zincire yazılmaz (ADR-00
  */
 export const CHAIN_UNREACHABLE_REASON = "zincir erişilemedi";
 export const CHAIN_MISCONFIGURED_REASON = "zincir ayarı eksik";
+/**
+ * Liste başına herkese açık gerekçeler: denetimin sabit metinleri (kapalı küme). Bunların dışındaki her metin (RPC istemcisinin
+ * hata iletisi — adres, kimlik bilgili URL, yanıt gövdesi, dosya yolu taşıyabilir) `/healthz`e `CHAIN_UNREACHABLE_REASON` olarak
+ * girer, ayrıntı günlüğe gider.
+ */
+const PUBLIC_LIST_REASONS = new Set([
+  "çapa günlüğünde bu dosya ve özet için satır yok (ADR-0074 K4)",
+  CHAIN_DISABLED_REASON,
+  "zincirde bu sürüm için çapa yok",
+  "çapa var ama onay eşiği dolmadı",
+  "onaylı çapa aynı özet",
+  "onaylı çapa FARKLI özet — çift konuşma işareti; imzalı liste geçerli (CH1)",
+]);
 const logDetail = (what: string, e: unknown) =>
   console.error(`[verify] ${what}: ${(e as Error)?.message ?? String(e)}`);
 
@@ -77,7 +90,11 @@ export class ChainHealthMonitor {
   async refresh(): Promise<ChainHealth> {
     if (!this.checker) return this.state;
     try {
-      const lists = await this.checker();
+      const lists = (await this.checker()).map((l) => {
+        if (PUBLIC_LIST_REASONS.has(l.reason)) return l;
+        this.onError(new Error(`${l.file}: ${l.reason}`));
+        return { ...l, reason: CHAIN_UNREACHABLE_REASON };
+      });
       this.state = { enabled: true, ...summarizeChain(lists), checked_at: this.now().toISOString(), lists };
     } catch (e) {
       // erişilemeyen zincir → UNKNOWN (kötüleştirmez); ayrıntı günlüğe, herkese açık cevaba sabit metin

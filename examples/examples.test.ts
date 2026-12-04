@@ -35,7 +35,8 @@ import {
 } from "@tamga-network/wallet-core";
 /** ADR-0056 K8: testte `respond` için `checkRp` onayı (kayıtsız doğrulayıcı: engelleyici durum yok). */
 const testApproval = (req: VpRequestForTest) =>
-  checkRpForTest(null, req, { requested: [] } as unknown as MatchForTest).approval!;
+  checkRpForTest(null, req, { requested: [] } as unknown as MatchForTest, undefined, undefined, "none")
+    .approval!; /* ADR-0100 UR2: test */
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PKI = resolve(ROOT, "ops/pki");
@@ -271,10 +272,17 @@ describe.skipIf(!ready)("examples", () => {
       return new Response(r.body, { status: r.statusCode });
     }) as typeof fetch;
     const site = tamgaSignIn({ verifier: "http://verify.local", rp: await rpSigner(), siteSecret: "s", fetch: inject });
-    const started = await site.start("site-signup");
+    const session: { tamgaPresentationId?: string } = {};
+    const started = await site.start(session, "site-signup");
     expect(started.qr_payload).toContain("request_uri=");
     expect(started.status_token.length).toBeGreaterThan(16);
-    expect(await site.finish(started.presentation_id)).toEqual({ ok: false, outcome: "PENDING" });
+    // the id stays in the session of the browser that opened it; it is never taken from the request
+    expect(session.tamgaPresentationId).toBe(started.presentation_id);
+    expect(await site.finish(session)).toEqual({ ok: false, outcome: "PENDING" });
+    expect(session.tamgaPresentationId).toBe(started.presentation_id); // still pending: kept
+    // another browser (a bystander who read the id from the QR code) has no presentation in its session
+    expect(await site.finish({})).toEqual({ ok: false, outcome: "REJECTED" });
+    expect(site.finish.length).toBe(1);
   });
 
   it("03 — hosted issuing: scoped API key on /{slug}/api/v1; the PIN is not inside the link", async () => {
@@ -435,3 +443,55 @@ describe.skipIf(!ready || !existsSync(resolve(PKI, "rp-issuer-bilgi.pkcs8.pem"))
     });
   },
 );
+
+describe("05 — institution lookup endpoint: malformed requests", () => {
+  const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const opts = () => ({
+    url: "https://sis.example.edu/tamga",
+    trust: () => {
+      throw new Error("trust list unavailable");
+    },
+    callers: ["issuer.tamga.network"],
+    store: { byMatch: async () => null, byId: async () => null },
+  });
+
+  it("a header or payload that is not an object, or an x5c that is not a list of strings, is refused (never thrown)", async () => {
+    const { institutionSource } = await import("./05-institution-source/source.js");
+    const answer = institutionSource(opts());
+    const good = { alg: "ES256", typ: "tamga-source-request+jwt" };
+    for (const request of [
+      "bnVsbA.e30.x", // header: null
+      `${b64(good)}.bnVsbA.x`, // payload: null
+      `${b64([1])}.e30.x`,
+      `${b64({ ...good, x5c: [0] })}.e30.x`,
+      `${b64({ ...good, x5c: "AAAA" })}.e30.x`,
+      `${b64({ ...good, x5c: [{}] })}.e30.x`,
+    ]) {
+      const a = await answer({ request });
+      expect(a.status, request).toBeGreaterThanOrEqual(400);
+      expect(a.status, request).toBeLessThan(500);
+    }
+  });
+
+  it("the Node handler answers 500 instead of leaving a failure unhandled", async () => {
+    const { nodeHandler } = await import("./05-institution-source/source.js");
+    const { createServer } = await import("node:http");
+    const server = createServer(nodeHandler(opts()));
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    try {
+      const { port } = server.address() as { port: number };
+      const header = Buffer.from(
+        JSON.stringify({ alg: "ES256", typ: "tamga-source-request+jwt", x5c: ["AAAA"] }),
+      ).toString("base64url");
+      const r = await fetch(`http://127.0.0.1:${port}/`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ request: `${header}.e30.x` }),
+      });
+      expect(r.status).toBe(500); // the trust list failed: no detail leaves the process
+      expect(await r.json()).toEqual({ error: "server_error" });
+    } finally {
+      server.close();
+    }
+  });
+});

@@ -3,6 +3,7 @@
  * zorunlu alan varsa yayını durdurur; daha eski kayıtlar için uyarı basar (pilot öncesi tamamlanır).
  */
 export const REGISTRATION_ENFORCED_FROM = "2026-09-30T00:00:00Z";
+import { semanticIdentifier } from "@tamga-network/core";
 import { NON_PRESENTABLE_VCTS } from "@tamga-network/schemas";
 import { contactProblems } from "./source-checks.js";
 
@@ -40,6 +41,28 @@ export function pseudonymErrors(rp: Rec): string[] {
   return e;
 }
 
+/** EN 319 412-1 semantik tanımlayıcının sertifikadaki yazımı: üç harf tür + iki harf ülke + "-" + boşluksuz kimlik. */
+const SEMANTIC_ID_RE = /^(VAT|NTR|LEI)[A-Z]{2}-[A-Za-z0-9]+$/;
+
+/**
+ * ADR-0103 YO4 / K2a: yakın alanda okuyucu kullanan doğrulayıcının kaydı, okuyucu sertifikasındaki (organizationIdentifier,
+ * 2.5.4.97) biçimle aynı kurum kimliğini taşır — cüzdan, okuyucu sertifikasının parmak izi kayıtta yoksa okuyucunun kaydını bu
+ * kimlikle bulur. Kayıtta okuyucu sertifikası alanı olmadığından yakın alan kullanımı mdoc biçimli kullanımdan anlaşılır
+ * (`scopes[].format` = `mso_mdoc`; ISO/IEC 18013-5 yalnız mdoc taşır). Geri çekilmiş (REVOKED) kayıt denetlenmez.
+ */
+export function proximityReaderIdProblems(rp: Rec): string[] {
+  if (rp.status === "REVOKED") return [];
+  if (!((rp.scopes ?? []) as Rec[]).some((s) => s.format === "mso_mdoc")) return [];
+  const id = semanticIdentifier(rp.identifiers as Rec[] | undefined);
+  if (!id)
+    return [
+      "mdoc (yakın alan) kullanımı var ama kimlik numarası okuyucu sertifikasındaki kurum kimliğine çevrilemiyor (identifiers: TR-VKN, TR-MERSIS, VATIN ya da LEI; ADR-0103 YO4)",
+    ];
+  if (!SEMANTIC_ID_RE.test(id))
+    return [`kurum kimliği okuyucu sertifikasındaki biçimde değil: ${id} (ör. VATTR-1234567890; ADR-0103 YO4)`];
+  return [];
+}
+
 /** Belge veren kaydının eksik zorunlu alanları (ADR-0024 K2). */
 export function issuerGaps(i: Rec): string[] {
   const g: string[] = [];
@@ -69,6 +92,8 @@ export function checkRegistrations(rps: Rec[], issuers: Rec[]): { errors: string
   for (const r of rps.filter(live)) put(r.registered_at, `relying_party ${r.dns_name}`, rpGaps(r));
   // ADR-0031 PS3: sunulamayan tür (takma ad tohumu) hiçbir kapsamda yer alamaz — tarihe bakılmaz, yayın durur
   for (const r of rps) errors.push(...pseudonymErrors(r).map((e) => `relying_party ${r.dns_name}: ${e}`));
+  // ADR-0103 YO4: yakın alanda okuyucu kullanan doğrulayıcının kurum kimliği — tarihe bakılmaz, yayın durur
+  for (const r of rps) errors.push(...proximityReaderIdProblems(r).map((e) => `relying_party ${r.dns_name}: ${e}`));
   for (const i of issuers.filter(live)) put(i.valid_from, `issuer ${i.slug}`, issuerGaps(i));
   // TL11 / ADR-0024: iletişim alanı herkese açık ve kalıcı listeye girer — biçimi her kayıtta denetlenir (tarihe bakılmaz): https
   // adresi, e-posta adresi, uluslararası telefon. Kişiye ait olup olmadığı makinece denetlenemez; yalnız biçim.

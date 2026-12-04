@@ -16,6 +16,29 @@ npm install @tamga-network/wallet-core
   is unchanged.
 - `checkRp`, the registration certificate checks and the disclosure policy take `now` as `EpochMillis` (`@tamga-network/core/time`).
 
+## Next release (breaking)
+
+- **Approval needs a registration certificate check** (ADR-0100): `checkRp(rp, req, match, now, onBehalf, registration)` gives
+  an `approval` only when `registration` is this request's `checkRegistrationCerts` result, valid and bound to the signing access
+  certificate (`signerTrusted`). Without it there is no approval and `registrationReason` says why (`registration_not_checked`,
+  `registration_missing`, `untrusted_access_certificate`, `registration_binding_unverified`,
+  `registration_not_for_this_request`, …). A result built by hand or taken from another request does not count. `"none"` skips
+  the check (`registrationSkipped: true`) — local development and tests only, never in a released wallet. A verifier that is not
+  on the trusted list but carries a valid registration certificate still gets an approval (`registered: false`, red warning).
+  Wallet flow: `checkRegistrationCerts` first, then `checkRp` with its result.
+- **Intermediated requests** (ADR-0104): `checkRegistrationCerts`, `relevantRegistrationCerts`, `disclosurePolicyContext` and
+  `checkDisclosurePolicy` take the principal relying party's record (`rpRecordOf(source, req.onBehalfOf)`) as the last
+  argument. The certificate's `sub` must equal the identifier derived from that record's `identifiers` with
+  `semanticIdentifier` (`@tamga-network/core`, the same function the list publisher uses); otherwise, or without the record or
+  its identifiers, the certificate is invalid. An intermediated certificate in a request that is not made on behalf of anyone
+  is invalid. `RpRecord.identifiers` is new.
+- **Proximity reader standing from the signed list** (ADR-0103): `presentProximity({ relyingParties })` /
+  `checkProximityRegistration(…, statuses, relyingParties)` find the reader's relying party record offline
+  (`readerRecordOf`: access certificate or terminal group fingerprint first, then the certificate's organization identifier).
+  No record (or more than one) → `untrusted_reader_certificate`; a record that is not `ACTIVE` →
+  `reader_registration_inactive`. Pass `relyingPartiesOf(fetchTrustSource(…).lists)`; without it every request that carries a
+  registration certificate is refused. A valid result carries `readerRecord`. Wallet-to-wallet is unchanged.
+
 ## New in 0.8.8
 
 - **Wallet store encryption `tws2`** (ADR-0091 K2): each write uses its own HKDF-SHA-256 subkey; `tws1` records are still read

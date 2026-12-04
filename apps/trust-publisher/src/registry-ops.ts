@@ -168,9 +168,17 @@ export function addRelyingParty(src: Rec, app: Rec, env: RegistryEnv, opts: { ap
   else if (!env.certExists(app.access_cert)) p.push(`sertifika bulunamadı: ${app.access_cert}`);
   else if (rps.some((r) => r.access_cert === app.access_cert && !(reRegister && r === prev)))
     p.push(`sertifika başka bir doğrulayıcıda kullanılıyor: ${app.access_cert}`);
-  // aracı kullanan doğrulayıcının kayıt sertifikası aracının numarasıyla imzalanır (wrprc.ts) — kendi sertifikası burada denetlenmez
-  else if (!(app.uses_intermediaries as unknown[] | undefined)?.length)
-    p.push(...certOrgIdProblems(app.access_cert, app.identifiers, env));
+  // Başvurudaki kimlik numarası başvuranın KENDİ erişim sertifikasına bağlanır (ADR-0026 K3: erişim sertifikası kurum numarasını
+  // taşır). Aracı kullanan doğrulayıcıda da denetlenir: kayıt sertifikası aracının sertifikasıyla bağlansa da `sub` ve ad
+  // başvurudan gelir; bağsız bırakılırsa başka bir kurumun kimliği iddia edilebilirdi.
+  else p.push(...certOrgIdProblems(app.access_cert, app.identifiers, env));
+  // ADR-0017 K7: adı verilen aracı kayıtlı ve etkin bir doğrulayıcı olmalı (karşılıklı ilişki yayında, wrprc.ts, ayrıca aranır)
+  for (const d of (app.uses_intermediaries as unknown[] | undefined) ?? []) {
+    const via = rps.find((r) => normalizeDnsName(r.dns_name) === normalizeDnsName(d));
+    if (!via || via.status !== "ACTIVE")
+      p.push(`uses_intermediaries: ${String(d)} kayıtlı ve etkin bir doğrulayıcı değil (ADR-0017 K7)`);
+  }
+  p.push(...webLinkProblems(app));
   const scopes = (app.scopes ?? []) as Rec[];
   if (!scopes.length) p.push("scopes: en az bir kullanım");
   p.push(...scopeProblems(scopes, env));
@@ -278,6 +286,8 @@ function scopeProblems(scopes: Rec[], env: RegistryEnv): string[] {
     if (!env.knownVcts.has(s.vct)) p.push(`scopes[${id}].vct katalogda yok: ${s.vct}`);
     if (!Array.isArray(s.claims)) p.push(`scopes[${id}].claims (dizi; boş dizi = yalnız sahiplik)`);
     if (!s.privacy_policy_uri) p.push(`scopes[${id}].privacy_policy_uri`);
+    else if (!HTTPS_URI.test(String(s.privacy_policy_uri)))
+      p.push(`scopes[${id}].privacy_policy_uri https adresi olmalı (cüzdan başka şemayı açmaz)`);
   }
   return p;
 }
@@ -289,6 +299,19 @@ function withScopeDates(s: Rec, now: Date): Rec {
     valid_from: s.valid_from ?? iso(now),
     valid_until: s.valid_until ?? iso(plusYears(now, Number(valid_years ?? 1))),
   };
+}
+
+/** Cüzdanın onay ekranında açtığı bağlantı: yalnız https şeması (başka şema — uygulama bağlantısı, http — açılmaz). */
+const HTTPS_URI = /^https:\/\/[^\s/?#]+([/?#]\S*)?$/;
+
+/** Veri koruma kurumu bağlantıları (`supervisory_authority.form_uri` / `info_uri`) https olmalı. */
+function webLinkProblems(app: Rec): string[] {
+  const sa = app.supervisory_authority as Rec | undefined;
+  const out: string[] = [];
+  for (const k of ["form_uri", "info_uri"])
+    if (sa?.[k] !== undefined && !HTTPS_URI.test(String(sa[k])))
+      out.push(`supervisory_authority.${k} https adresi olmalı (cüzdan başka şemayı açmaz)`);
+  return out;
 }
 
 export const STATUSES = ["ACTIVE", "SUSPENDED", "REVOKED", "RETIRED"];
@@ -315,8 +338,9 @@ export function transitionProblems(id: string, from: string, to: string, opts: {
 
 /**
  * Kurum durumunu değiştirir (SPEC-TRUST-0001 TL2: kayıt silinmez, değişiklik `status_history`'ye eklenir). `invalidatesFrom`
- * yalnız REVOKED ile: o andan sonra verilmiş belgeler düşer (ele geçirilme ya da hiç geçerli olmaması gereken kayıt; tarih
- * `valid_from` verilirse kurumun bütün belgeleri). REVOKED/RETIRED'da açık şema yetkileri de kapanır (bitiş tarihi).
+ * yalnız REVOKED ile: sert iptal (ele geçirilme ya da hiç geçerli olmaması gereken kayıt). ADR-0099 VT1: doğrulayıcı bu kaydın
+ * BÜTÜN belgelerini verilme anına bakılmadan reddeder; tarih yalnız kayıt bilgisidir, meşru belgeler yeni kayıtla yeniden verilir.
+ * REVOKED/RETIRED'da açık şema yetkileri de kapanır (bitiş tarihi).
  */
 export function setIssuerStatus(
   src: Rec,

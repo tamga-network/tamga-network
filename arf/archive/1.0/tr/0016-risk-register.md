@@ -4,7 +4,7 @@ title: "Risk kaydı"
 status: Active
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 summary: >
   Tamga Network'ün risk kaydı: AB'nin cüzdanlar için ortak risk kaydının (Uygulama Tüzüğü (AB) 2024/2981 Ek I; AB ARF Ek 6)
   14 üst düzey riski, 3 sistem riski, 5 teknik tehdit ailesi ve 133 tehdit senaryosu için Tamga'da kimin sorumlu olduğunu,
@@ -133,7 +133,7 @@ Teknik tehditler tek bir riske bağlı değildir; birçok saldırının aracıd�
 | TR20 | Cüzdanın PID ile kendisine verilmemesi gereken bir (Q)EAA arasındaki kriptografik bağlama mekanizmasına saldırmak. | R3 | Belge veren, Doğrulayıcı | Kurum belgesi kimliğe bağlı teklifle ([[ADR-0020]]/AS2) ya da kimlik belgesi sunumuyla ([[SPEC-PROTO-0001]]/PR14) verilir; ama verilen belge kimlik belgesinin anahtarına kriptografik olarak bağlanmaz (her kopya kendi anahtarında, PR6). Bir sunumdaki belgelerin aynı cüzdandan geldiği doğrulayıcının aynı yanıt denetimine dayanır (bkz. TR86). | Kısmen |
 | TR21 | Fiziksel karşılığı süresi dolmuş ya da geçersiz olan (Q)EAA'yı cüzdanda kullanmak. | R3 | Belge veren | Belgede `exp`, kurumun iptal listesi ([[SPEC-CRED-0003]]); yenilemede veriler yetkili kaynaktan yeniden okunur ([[ADR-0023]]/AR3); iptal koşulları politikada ([[FW-POL-0001]]). Kaynakta değişikliğin iptale dönüşmesi kurumun işleyişine bağlı. | Kısmen |
 | TR22 | (Q)EAA sağlayıcısının cüzdanın kişinin denetiminde olduğu denetimini atlatıp ele geçirilmiş cüzdana (Q)EAA aldırmak. | R3 | Belge veren, Cüzdan sağlayıcısı | Belge veren WIA ve anahtar kanıtını belge vermeden önce denetler (RB-AP-10, [[SPEC-PROTO-0001]]/PR19); W2'de cihaz kanıtı isteğe bağlı. | Kısmen |
-| TR23 | Elektronik öznitelik belgelerinde sahtecilik yapmak. | R3 | Doğrulayıcı | Yalnız ES256 imza ([[SPEC-CRED-0002]]/C1), zincir güven listesindeki köke bağlanır, kurum `iat` anında kabul edilebilir olmalı ve tür yetkisi atlanamaz ([[SPEC-API-0001]]/AP8). | Karşılandı |
+| TR23 | Elektronik öznitelik belgelerinde sahtecilik yapmak. | R3 | Doğrulayıcı | Yalnız ES256 imza ([[SPEC-CRED-0002]]/C1), zincir güven listesindeki köke bağlanır, kurum `iat` anında kabul edilebilir olmalı ve tür yetkisi atlanamaz ([[SPEC-API-0001]]/AP8); imza anahtarı ele geçirilen kurumun hiçbir belgesi kabul edilmez, eski anahtarla geriye tarihli belge riski kalan risk olarak yazılıdır ([[ADR-0099]]). | Karşılandı |
 | TR24 | Sahte öznitelik belgelerini cüzdana enjekte etmek. | R3 | Cüzdan sağlayıcısı | Tamga cüzdan çekirdeği belgeyi alırken imzayı, kurumun listede olduğunu ve tür özetini denetler (RB-GEN-02); sahte belge doğrulayıcıda yine reddedilir. Başka cüzdanların alma denetimi sağlayıcının işidir. | Kısmen |
 | TR25 | Cüzdanın öznitelikleri kişinin onayı olmadan doğrulayıcıya sunabilmesi. | R6 | Cüzdan sağlayıcısı | Her gösterim kullanıcı doğrulaması ve alan alan onay ister ([[SPEC-WALLET-0001]]/WL11, RB-WP-03, RB-H-02); cihaz üzerindeki doğrulama sürüyor. | Kısmen |
 | TR26 | PID, (Q)EAA ya da takma adların yanlış doğrulayıcıya sunulması. | R6 | Doğrulayıcı, Cüzdan sağlayıcısı | İstemci kimliği erişim sertifikasından ([[ADR-0034]]/CI1, CI2); kayıt sertifikasız istek reddedilir ([[ADR-0056]]/MR5); KB-JWT `aud` istemci kimliğinin tamamı ([[SPEC-PROTO-0002]]/PV7); takma ad site başına ([[ADR-0031]]/PS1). | Karşılandı |

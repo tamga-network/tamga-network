@@ -13,6 +13,12 @@ export interface VerifyConfig {
   network?: "production" | "sandbox";
   pkiDir: string; // rp-verify.cert.pem / rp-verify.pkcs8.pem (demo)
   trustDist: string; // trust-publisher dist (veya trust.tamga.network aynası)
+  /**
+   * LOTL imzacısının sabitlenmiş kök parmak izleri (`TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS`, virgülle; 64 hex). Verilirse güven
+   * kaynağının TEK çapasıdır ve `trustDist`'teki `keys/root-fingerprints.json` okunmaz — `trustDist` bir aynadan dolduruluyorsa
+   * zorunlu sayın (pin listelerle aynı yerden gelmemeli). Verilmezse dizindeki dosya (yerel yayıncının kendi çıktısı).
+   */
+  trustRootFingerprints?: string[];
   stateCode: string;
   trustReloadSec: number;
   /**
@@ -55,6 +61,19 @@ export const MIN_ADMIN_TOKEN_LENGTH = 24;
 
 /** HTTPS yayın adresinde çapa günlüğü tazelik sınırının varsayılanı: 3 saat (saatlik heartbeat'in üç turu). */
 export const DEFAULT_ANCHOR_MAX_AGE_SEC = 3 * 3600;
+
+/** `TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS`: boşsa yok; her öğe 64 hex olmalı (yanlış yazılmış pin sessizce yok sayılmaz). */
+function trustRootFingerprintsOf(raw: string | undefined): string[] | undefined {
+  const fps = (raw ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (!fps.length) return undefined;
+  const bad = fps.filter((f) => !/^[0-9a-f]{64}$/.test(f));
+  if (bad.length)
+    throw new Error("[verify] TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS: each entry must be 64 hex characters");
+  return fps;
+}
 
 /** `TAMGA_VERIFY_ANCHOR_MAX_AGE_SEC`: pozitif sayı ise o; değilse HTTPS'te varsayılan, yerelde tanımsız (gevşek). */
 function anchorMaxAgeSecOf(raw: string | undefined, https: boolean): number | undefined {
@@ -118,6 +137,7 @@ export function loadVerifyConfig(root = resolve(import.meta.dirname, "../../..")
     throw new Error(
       `[verify] TAMGA_ADMIN_TOKEN is too short for the production network (at least ${MIN_ADMIN_TOKEN_LENGTH} characters)`,
     );
+  const trustRootFingerprints = trustRootFingerprintsOf(e.TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS);
   return {
     network,
     publicBase,
@@ -125,6 +145,7 @@ export function loadVerifyConfig(root = resolve(import.meta.dirname, "../../..")
     clientId: "", // app.ts: imzacının sertifikasından (x509_hash)
     pkiDir: resolve(root, e.TAMGA_PKI_DIR ?? "ops/pki"),
     trustDist: resolve(root, e.TAMGA_TRUST_DIST ?? "apps/trust-publisher/dist"),
+    ...(trustRootFingerprints ? { trustRootFingerprints } : {}),
     stateCode: e.TAMGA_STATE_CODE ?? "TR",
     trustReloadSec: Number(e.TAMGA_VERIFY_TRUST_RELOAD_SEC ?? 60),
     anchorMaxAgeSec: anchorMaxAgeSecOf(e.TAMGA_VERIFY_ANCHOR_MAX_AGE_SEC, https),

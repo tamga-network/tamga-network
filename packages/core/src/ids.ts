@@ -45,3 +45,32 @@ export const x509HashClientId = (leafCertDer: Uint8Array): string =>
 /** Aynısı, listedeki SHA-256 parmak izinden (hex). */
 export const x509HashClientIdFromFingerprintHex = (fingerprintHex: string): string =>
   X509_HASH_PREFIX + Buffer.from(fingerprintBytes(fingerprintHex)).toString("base64url");
+
+/**
+ * ETSI EN 319 412-1 semantik tanımlayıcı (tüzel kişi, Tablo 2) — kayıt verisindeki kimlik numaralarından (`identifiers[]`,
+ * ADR-0024) kurum kimliği: TR-VKN → `VATTR-…`, TR-MERSIS → `NTRTR-…`, VATIN (ülke önekli) → `VAT<ÜLKE>-…`, LEI → `LEIXG-…`.
+ * Kayıt sertifikasının `sub`'ı (ADR-0026) ve erişim / okuyucu sertifikasının organizationIdentifier'ı (2.5.4.97) bu biçimdedir.
+ * EUID, EORI-No, TIN ve Excise'ın EN 319 412-1'de kodu yok: yalnız onları taşıyan kayıtta `null` (ADR-0024 K5 eki).
+ * ADR-0104 K3: türetme kuralı tek yerde — liste yayıncısı (sertifika üretirken) ve cüzdan çekirdeği (aracılı istekte beklenen
+ * kimliği ve yakın alanda okuyucunun kaydını bulurken, ADR-0103) bu işlevi kullanır.
+ */
+export function semanticIdentifier(
+  identifiers: ReadonlyArray<{ scheme?: unknown; value?: unknown }> | null | undefined,
+): string | null {
+  const map: Record<string, string> = { "TR-VKN": "VAT", "TR-MERSIS": "NTR", LEI: "LEI" };
+  const vatin = identifiers?.find((i) => i.scheme === "VATIN");
+  const vm = /^([A-Z]{2})\s*([A-Z0-9]+)$/i.exec(String(vatin?.value ?? "").trim());
+  for (const scheme of ["TR-VKN", "TR-MERSIS", "VATIN", "LEI"]) {
+    if (scheme === "VATIN") {
+      if (vm && !identifiers?.some((i) => i.scheme === "TR-VKN" || i.scheme === "TR-MERSIS"))
+        return `VAT${vm[1]!.toUpperCase()}-${vm[2]}`;
+      continue;
+    }
+    const id = identifiers?.find((i) => i.scheme === scheme);
+    if (!id?.value) continue;
+    const digits = String(id.value).replace(/^TR/i, "").trim();
+    if (!digits) continue;
+    return scheme === "LEI" ? `LEIXG-${digits}` : `${map[scheme]}TR-${digits}`;
+  }
+  return null;
+}

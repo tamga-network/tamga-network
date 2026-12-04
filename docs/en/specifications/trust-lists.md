@@ -4,7 +4,7 @@ title: "Trust lists"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-21
+last_updated: 2026-12-04
 summary: >
   The normative format of the signed, versioned and hash-chained trust lists (lotl.jws, tl-{cc}.jws) that are the trust anchor
   of today's (chainless) stage, and of the hourly anchor log (anchors.jsonl): publication cadence, key discipline, TDT-first
@@ -131,7 +131,8 @@ CHANGELOG.md                  public change log
 Status vocabulary: `ACTIVE | SUSPENDED | REVOKED | RETIRED` (+ root: `ROLLING_OVER`). History is never deleted; verification
 looks at `status_history` with the credential's `iat` (D-BC-3, [[SPEC-BC-0001]]/I2–I3). The list of a `REVOKED` institution
 may be published by its successor (`successor_id`) (I4). Operator tool: `trust-publisher status <slug> <STATUS> --reason r`
-(`REVOKED --invalidates-from <date>`: credentials issued from that moment fail; `valid_from` = all of the institution's credentials),
+(`REVOKED --invalidates-from <date>`: compromise; with [[ADR-0099]] VT1 no credential of that record is accepted, the issuance time
+is not looked at and the date stays as record information; `valid_from` = all of the institution's credentials),
 `rp-status <dns_name> <STATUS>` for a relying party, `end-use <dns_name> <id>` for a single use or gate group (end date).
 The start of a use or a gate group does not change; its end changes only by closing an open period, and the new end cannot be
 earlier than the start of the row or than the publication time of the previous signed list (a period the previous list stated as
@@ -225,8 +226,11 @@ required list is not loaded, the source is unhealthy. Isolation between lists: e
 derived from the list's own state code ([[SPEC-ID-0002]]); a list cannot carry another list's institution (identifier or
 certificate), root, relying party client identifier or schema record (network schemas included) — such a list is not loaded (if
 required, loading stops). A cross-state relying party handover ([[ADR-0075]]) therefore uses an access certificate of the new state
-(a new client identifier). An optional list may carry relying parties only if its registrar role in the LOTL is active; its
-institutions chain only to its own root CAs. The issuer identifier is resolved from the certificate with the state code of the list
+(a new client identifier). Every national list (required, optional or the client's own list; however it is loaded: an extra
+national list, reading a folder, calling the loader directly) may carry relying parties and gate groups only if its registrar role
+in the LOTL is ACTIVE or PROVISIONAL; if the LOTL record has no `roles`, the role is not active; its institutions chain only to its
+own root CAs. An optional list that breaks the rule is not loaded (that state is UNKNOWN), a required list stops the loading; the
+list publisher applies the same rule before publishing ([[ADR-0102]] LR1–LR4, 2026-12-04). The issuer identifier is resolved from the certificate with the state code of the list
 it is registered in (`resolveIssuerId`).
 
 ---
@@ -368,3 +372,11 @@ file is served over `http` and `https` without redirection, and the `/crl/` path
 still `crl/<authority>.crl` in the publication folder. The `uri` setting is the CRL's `http` address; the distribution point in
 certificates is a single point with two names (first `http`, then the `https` address of the same path; EN 319 412-2
 GEN-4.3.11-4).
+
+**Version note (2026-12-04; approved by project management) — [[ADR-0099]], [[ADR-0102]].** §4: no credential of an issuer record
+hard revoked because of compromise (`REVOKED` with `invalidates_from` written) is accepted; `invalidates_from` stays as record
+information, and legitimate credentials are reissued with a new key. In the other cases `status_history` is looked up with the
+credential's `iat`; the issuance time is the signer's claim, and that whoever holds an old key can issue backdated credentials is a
+known, written risk (VT2). The chain contract and the indexer are adapted to the same answer when the chain is enabled (VT3). §6:
+the registrar role and root CA binding checks run on every national list, regardless of how it is loaded (LR1–LR4). Code: the next
+release of `@tamga-network/trust` and the list publisher.

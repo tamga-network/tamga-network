@@ -4,7 +4,7 @@ title: "Ek E — Kaynaklar"
 status: Active
 version: 1.0.0
 created: 2026-10-01
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   Tamga ARF'nin dayandığı standartlar ve düzenlemeler, Tamga karar kayıtları ve şartnameleri ve eklerdeki her bağlayıcı
   kuralın kaynağı.
@@ -106,7 +106,7 @@ bağlar (`BELGE/KOD` biçimi). "Proje yönetimi kararı", ağın geçici işletm
 | RB-REG-04 | [[SPEC-BC-0001]]/I1, I3 |
 | RB-REG-05 | [[ADR-0010]] K5 |
 | RB-REG-06 | [[SPEC-ID-0002]]/XC2, [[SPEC-BC-0001]]/CA1 |
-| RB-REG-07 | [[SPEC-BC-0001]]/GV1, I4; [[ADR-0088]]/SI1, SI2 |
+| RB-REG-07 | [[SPEC-BC-0001]]/GV1, I4; [[ADR-0088]]/SI1, SI2; [[ADR-0099]]/VT1 |
 | RB-REG-08 | [[SPEC-API-0001]]/AP6 |
 | RB-REG-09 | [[FW-TF-0001]] §5.2 |
 | RB-AP-01 | [[SPEC-ID-0002]]/XC1, [[SPEC-CRED-0002]]/C15 |
@@ -166,16 +166,16 @@ bağlar (`BELGE/KOD` biçimi). "Proje yönetimi kararı", ağın geçici işletm
 | RB-WP-10 | [[ADR-0049]] |
 | RB-WP-11 | [[FW-TF-0001]] §4.6 |
 | RB-WP-12 | [[SPEC-CRED-0003]]/S14 |
-| RB-WP-13 | [[ADR-0017]] HV6; [[SPEC-WALLET-0001]]/WL5 |
+| RB-WP-13 | [[ADR-0017]] HV6; [[SPEC-WALLET-0001]]/WL5; [[ADR-0104]]/IB1, IB2 |
 | RB-WP-14 | [[ADR-0046]] EP2, EP3 |
 | RB-WP-15 | [[ADR-0047]] K3, WR3; AB ARF WURevocation_10, WIAM_06 |
 | RB-WP-16 | [[ADR-0047]] K4, WR4; AB ARF WURevocation_14, WURevocation_16 |
 | RB-WP-17 | [[ADR-0047]] K5, WR5; AB ARF WIAM_04, WIAM_08 |
 | RB-WP-18 | [[ADR-0049]] K1–K3, LI1–LI3 |
-| RB-WP-19 | [[ADR-0026]] K5 (2026-10-13 değişikliği); [[ADR-0056]] K10; Uygulama Tüzüğü (AB) 2026/1731 |
+| RB-WP-19 | [[ADR-0026]] K5 (2026-10-13 değişikliği); [[ADR-0056]] K10; [[ADR-0100]]/UR1–UR3; [[ADR-0103]]/YO1–YO4; Uygulama Tüzüğü (AB) 2026/1731 |
 | RB-RP-01 | [[SPEC-API-0001]]/AP6, [[SPEC-PROTO-0002]] |
 | RB-RP-02 | [[SPEC-PROTO-0002]]/PV1, PV3, PV6, PV9, PV10 |
-| RB-RP-03 | [[SPEC-API-0001]]/AP8, AP11 |
+| RB-RP-03 | [[SPEC-API-0001]]/AP8, AP11; [[ADR-0099]]/VT1 |
 | RB-RP-04 | [[SPEC-API-0001]]/AP12, [[SPEC-CRED-0002]]/C15 |
 | RB-RP-05 | [[SPEC-API-0001]]/AP2, [[ARCH-0005]]/P5 |
 | RB-RP-06 | [[SPEC-CRED-0003]]/S12, S13 |
@@ -186,7 +186,7 @@ bağlar (`BELGE/KOD` biçimi). "Proje yönetimi kararı", ağın geçici işletm
 | RB-RP-11 | proje yönetimi kararı |
 | RB-RP-12 | [[ADR-0017]] HV1, HV4 |
 | RB-RP-13 | [[ADR-0031]] PS4, PS5; [[SPEC-API-0001]] |
-| RB-RP-14 | [[ADR-0026]] K4 (2026-10-13 değişikliği); ETSI TS 119 472-2 RO-13…RO-16 (Uygulama Tüzüğü (AB) 2026/1731) |
+| RB-RP-14 | [[ADR-0026]] K4 (2026-10-13 ve 2026-12-04 değişiklikleri); ETSI TS 119 472-2 RO-13…RO-16 (Uygulama Tüzüğü (AB) 2026/1731) |
 | RB-RP-ID-01 | [[SPEC-PROTO-0001]]/PR14 |
 | RB-H-01 | proje yönetimi kararı |
 | RB-H-02 | [[SPEC-WALLET-0001]]/WL8 |

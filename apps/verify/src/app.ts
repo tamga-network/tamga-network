@@ -43,6 +43,7 @@ import { installErrorHandler } from "./errors.js";
 import { DEFAULT_RATE_RULES, TokenBucketLimiter, type RateRules } from "./rate-limit.js";
 import { registerAssetRoutes, sandboxBar } from "./brand.js";
 import { ChainHealthMonitor, type ChainHealth } from "./chain-health.js";
+import { fetchWalletStatusToken } from "./wallet-status-fetch.js";
 import type { Policy } from "@tamga-network/verifier";
 
 export { POLICIES, policiesFor } from "./policies.js";
@@ -153,11 +154,9 @@ export async function buildVerifyApp(
   // ADR-0031 PS5 (güvenlik turu 2026-10-19): takma adla giriş iptal edilmiş cüzdandan gelemez — WIA iptal listesi denetlenir.
   // Liste adresi sağlayıcı imzalı WIA'dan gelir (imza önce doğrulanır); imzacı güven listesindeki sağlayıcı anahtarı olmalı.
   const walletStatus = new WalletStatusChecker(
-    opts.fetchText ??
-      (async (uri) => {
-        const r = await fetch(uri, { signal: AbortSignal.timeout(5000) });
-        return r.ok ? await r.text() : null;
-      }),
+    // Adres sağlayıcı imzalı kanıttan gelir: belge verenin listeleri gibi denetimli çekim (https, iç ağ yok, boyut sınırı);
+    // yerel http yalnız yerel geliştirmede (yayın adresi https değilken — belge verenin yerel adres istisnasıyla aynı kural)
+    opts.fetchText ?? ((uri) => fetchWalletStatusToken(uri, { allowLocal: !cfg.publicBase.startsWith("https://") })),
     // ADR-0056 K6a: liste imzacısı WIA'yı imzalayanla aynı sağlayıcı kaydında (güncel güven kaynağına yönlendirilir)
     {
       isWalletProviderKey: (fp) => trust.isWalletProviderKey(fp),
@@ -175,6 +174,8 @@ export async function buildVerifyApp(
       anchorMaxAgeMs: cfg.anchorMaxAgeSec === undefined ? LOCAL_DEV_ANCHOR_MAX_AGE_MS : cfg.anchorMaxAgeSec * 1000,
       // ADR-0093 K2: bütün etkin ülke listeleri; kendi ülkesininki zorunlu, başka ülkenin bozuk listesi yalnız o ülkeyi etkiler
       requiredStates: [cfg.stateCode],
+      // kök pin yapılandırmadan (dizinin dışından) verildiyse tek çapa odur; dizindeki pin dosyası okunmaz
+      ...(cfg.trustRootFingerprints ? { rootFingerprints: cfg.trustRootFingerprints } : {}),
     });
     trust = t;
     rootDer = rootCertPem ? [pemToDer(rootCertPem)] : [];

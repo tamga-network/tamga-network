@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   Belge veren kurum güven listesinde askıdayken o kurumun verdiği belgeler, verilme anından bağımsız olarak doğrulamada kabul
   edilmez (C1 RED, neden "issuer suspended"); askı kalkınca askıdan önce verilmiş belgeler yeniden kabul edilir, askı süresinde
@@ -16,6 +16,10 @@ summary: >
 domain: Trust
 related: ["[[ADR-0002]]", "[[ADR-0009]]", "[[ADR-0014]]", "[[ADR-0048]]", "[[ADR-0073]]", "[[ADR-0084]]", "[[SPEC-API-0001]]", "[[SPEC-BC-0001]]", "[[SPEC-TRUST-0001]]", "[[FW-TF-0001]]", "[[FW-RB-0001]]", "[[FW-POL-0001]]"]
 ---
+
+> **Not (2026-12-04, [[ADR-0099]]):** SI3'ün ele geçirilme hükmü değişti: `invalidates_from` yazılı `REVOKED` kurumun hiçbir
+> belgesi kabul edilmez; verilme anı kuralı yalnız öteki iptal, emeklilik, kayıt süresinin dolması, tür yetkisinin geri
+> alınması ve sertifika süresinin dolmasında sürer (VT1, VT2).
 
 # Kısaca
 
@@ -105,7 +109,7 @@ kararı yine yalnız listeden verilir ([[ADR-0084]]). Dış listelerdeki kurumla
 |---|---|
 | SI1 | Belge veren kurum doğrulama anında güven listesinde `SUSPENDED` ise o kurumun verdiği hiçbir belge kabul edilmez (C1 `NO`; doğrulayıcı sonucu `REJECTED`, neden "issuer suspended"); belgenin verilme anı sonucu değiştirmez. |
 | SI2 | Askı belgeleri iptal etmez: kurum yeniden `ACTIVE` olunca askıdan önce verilmiş belgeler yeniden kabul edilir; askı süresinde verilmiş belge hiçbir zaman kabul edilmez. |
-| SI3 | İptal edilmiş (`REVOKED`), emekli (`RETIRED`) ve kayıt süresi dolmuş kurum için verilme anı kuralı sürer: önceden verilmiş belgeler kabul edilir, ele geçirilmede `invalidates_from`'dan itibaren verilmiş belgeler reddedilir. |
+| SI3 | İptal edilmiş (`REVOKED`), emekli (`RETIRED`) ve kayıt süresi dolmuş kurum için verilme anı kuralı sürer: önceden verilmiş belgeler kabul edilir, ele geçirilmede `invalidates_from`'dan itibaren verilmiş belgeler reddedilir. Değişti (2026-12-04, [[ADR-0099]] VT1): ele geçirilmede kaydın hiçbir belgesi kabul edilmez. |
 | SI4 | Liste kaynağı, zincir kontratı ve zincir güven kaynağı askıda aynı cevabı verir. |
 
 # Sonuçlar

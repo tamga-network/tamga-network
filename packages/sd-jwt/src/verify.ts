@@ -61,6 +61,11 @@ export type FormatStep = "A1" | "A2" | "A3" | "A4" | "A5" | "A6" | "A7";
 
 /** Belgenin `iat`'ı doğrulayıcı saatinden en fazla bu kadar ileride olabilir (saat kayması; KB-JWT penceresiyle aynı). */
 export const IAT_FUTURE_SKEW_SEC = 300;
+/**
+ * x5c'deki en çok sertifika (yaprak + ara CA'lar; kök x5c'ye girmez, C7). Sınır sertifikalar okunmadan uygulanır: kimliği
+ * doğrulanmamış girdide her halka bir imza doğrulaması demektir.
+ */
+const MAX_X5C_CERTS = 5;
 
 /** RFC 5280 §4.2.1.9 / §4.2.1.3: ara halka CA olmalı (basicConstraints cA=true), sertifika imzalayabilmeli (KeyUsage uzantısı
  *  VAR ve keyCertSign taşıyor — uzantının yokluğu serbestlik sayılmaz; RFC 5280 uyumlu CA sertifikası bu uzantıyı taşır) ve
@@ -214,6 +219,7 @@ export async function verifySdJwtVc(combined: string, opt: VerifyOptions): Promi
   let leaf: X509Certificate;
   let anchorFingerprint: string | null = null;
   let chain: X509Certificate[] = [];
+  if (header.x5c.length > MAX_X5C_CERTS) return fail("A3", "x5c chain too long");
   // Belgeden gelen sertifikalar okunamıyorsa belge bozuktur (RED). Okunduktan sonraki beklenmeyen hata (çağıranın verdiği çapa
   // sertifikası bozuk, kütüphane hatası) belgenin kusuru değildir: `internal` (doğrulayıcıda DOĞRULANAMADI).
   try {

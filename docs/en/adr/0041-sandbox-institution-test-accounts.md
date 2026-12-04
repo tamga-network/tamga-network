@@ -4,7 +4,7 @@ title: "Institution test accounts in the sandbox"
 status: Active
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-10-04
+last_updated: 2026-12-04
 summary: >
   An institution opens its own test institution from the sandbox page without email verification and, in the console it signs
   in to with a passkey, enters its own made-up records or uploads them as CSV. The test institution's signing certificates are
@@ -17,6 +17,12 @@ domain: Services
 translation_of: ADR-0041
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-04, [[ADR-0105]]):** K7 changed: the shared opening quota is 30 per 10 minutes; on public endpoints that spend a
+> shared quota the proxy applies a per-address share (at most one third of the shared limit); when the 30 slots are full and no
+> empty institution exists, the oldest test institution whose last activity is older than 2 hours is removed to free a slot. TI6
+> is for the application layer: the proxy uses the client address only in an in-memory counter, does not pass it to the application
+> and writes it to no log (SY1–SY4).
 
 # In brief
 
@@ -96,7 +102,7 @@ verifiers and wallet providers (the rest of [[ADR-0038]] K7) needs a separate de
 | TI3 | In the sandbox the Institution Console serves only test institutions; the trial registry mode cannot be opened on the real network. |
 | TI4 | A test record carrying an 11-digit number that passes the identity number checksum is rejected; every record screen warns not to enter real personal data. |
 | TI5 | Test institutions and their accounts, records, credential records and certificates are deleted at the nightly reset and leave the sandbox list. |
-| TI6 | Limits on opening and using test institutions are applied without using IP addresses. |
+| TI6 | Limits on opening and using test institutions are applied without using IP addresses. From 2026-12-04 ([[ADR-0105]] SY2): no IP address is used in the application layer; the proxy uses the address only in an in-memory counter. |
 
 # Rationale / alternatives
 

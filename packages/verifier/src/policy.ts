@@ -191,6 +191,8 @@ export function scopeCovers(allowed: Set<string>, claim: string): boolean {
 export function policyScopeViolations(p: Policy, rp: RelyingParty | null, nowMs?: EpochMillis): string[] {
   const now = millisOrNow(nowMs);
   if (!rp) return ["relying party not registered"];
+  // güvenlik incelemesi 2026-12-02: yalnız etkin kayıt (E3 ile aynı kural)
+  if (rp.status !== "ACTIVE") return [`relying party registration not active (${rp.status})`];
   const out: string[] = [];
   // ADR-0031 K4: birden çok takma ad yalnız kaydında izin olan sitede
   if (p.pseudonym?.mode === "multiple" && (rp as { pseudonyms?: string }).pseudonyms !== "multiple")
@@ -223,7 +225,7 @@ export function registrationScopesFor(
   nowMs?: EpochMillis,
 ): Array<{ queryId: string; scopeId: string }> {
   const now = millisOrNow(nowMs);
-  if (!rp) return [];
+  if (!rp || rp.status !== "ACTIVE") return [];
   const out: Array<{ queryId: string; scopeId: string }> = [];
   for (const c of p.credentials) {
     const s = rp.scopes.find(
@@ -234,7 +236,8 @@ export function registrationScopesFor(
         ((x as { format?: string }).format ?? "dc+sd-jwt") === (c.format ?? "dc+sd-jwt") &&
         new Date(x.valid_from).getTime() <= now &&
         (!x.valid_until || now < new Date(x.valid_until).getTime()) &&
-        c.required_claims.every((cl) => x.claims.includes(scopeClaimName(x.vct, c.format, cl))),
+        // güvenlik incelemesi 2026-12-02: AP6/E3 ile aynı ata kuralı (kapsam `address` → istenen `address.country`)
+        c.required_claims.every((cl) => scopeCovers(new Set(x.claims), scopeClaimName(x.vct, c.format, cl))),
     );
     if (s) out.push({ queryId: c.id, scopeId: s.scope_id });
   }

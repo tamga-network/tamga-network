@@ -143,7 +143,8 @@ export interface VerifyInput {
   /**
    * Doğrulama başına iptal listesi çekimi — varsayılan KAPALI (SPEC-CRED-0003 §9.1, S12; yayın kuralı T1: "açıkça
    * etkinleştirilmeli"). Açıkken önbellekte olmayan Status List, kurumun imzalı listede bildirdiği iptal sunucusundaysa bu doğrulama
-   * sırasında çekilir (`StatusCache.fetchNow`, en çok `timeoutMs`; varsayılan 3 sn). Çekim, liste sağlayıcısına doğrulama anını
+   * sırasında çekilir (`StatusCache.fetchNow`, en çok `timeoutMs`; varsayılan 3 sn). Önbellekteki liste de her doğrulamada yeniden
+   * çekilir (ön çekim kümesinde olmadığından kimse tazelemez); çekim başarısızsa önbellekteki kopya. Çekim, liste sağlayıcısına doğrulama anını
    * gösterir — gerçek doğrulayıcıda açılmaz; Tamga doğrulama servisi yalnız sandbox'taki OpenID uyum öz-testi politikasında açar.
    */
   statusFetchOnDemand?: { timeoutMs?: number };

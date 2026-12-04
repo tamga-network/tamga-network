@@ -220,7 +220,7 @@ describe("respond — teslim sözleşmesi (WL5) ve redirect_uri", () => {
   const send = (r: VpRequest, http: never, extra: Record<string, unknown> = {}) =>
     respond({
       request: r,
-      approval: checkRp(rpRec, r, match, epochMillis(Date.now())).approval!,
+      approval: checkRp(rpRec, r, match, epochMillis(Date.now()), undefined, "none").approval! /* ADR-0100 UR2: test */,
       matches: [],
       keys: {} as never,
       http,

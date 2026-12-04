@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   While an issuer is suspended in the trust list, the credentials it issued are not accepted in verification, regardless of when
   they were issued (C1 REJECTED, reason "issuer suspended"); when the suspension is lifted, credentials issued before it are
@@ -19,6 +19,10 @@ related: ["[[ADR-0002]]", "[[ADR-0009]]", "[[ADR-0014]]", "[[ADR-0048]]", "[[ADR
 translation_of: ADR-0088
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-04, [[ADR-0099]]):** the compromise provision of SI3 changed: no credential of a `REVOKED` issuer with
+> `invalidates_from` written is accepted; the issuance-time rule continues only for other revocations, retirement, expiry of the
+> registration, withdrawal of a type authorisation and expiry of the certificate (VT1, VT2).
 
 # In short
 
@@ -112,7 +116,7 @@ scope of this decision (unchanged).
 |---|---|
 | SI1 | If the issuer is `SUSPENDED` in the trust list at verification time, none of the credentials it issued is accepted (C1 `NO`; verifier result `REJECTED`, reason "issuer suspended"); the credential's issuance time does not change the result. |
 | SI2 | Suspension does not revoke credentials: when the issuer is `ACTIVE` again, credentials issued before the suspension are accepted again; a credential issued during the suspension is never accepted. |
-| SI3 | For a revoked (`REVOKED`), retired (`RETIRED`) or expired issuer the issuance-time rule remains: earlier credentials are accepted; on compromise, credentials issued from `invalidates_from` are rejected. |
+| SI3 | For a revoked (`REVOKED`), retired (`RETIRED`) or expired issuer the issuance-time rule remains: earlier credentials are accepted; on compromise, credentials issued from `invalidates_from` are rejected. Changed (2026-12-04, [[ADR-0099]] VT1): on compromise no credential of the record is accepted. |
 | SI4 | The list source, the chain contract and the chain trust source give the same answer on suspension. |
 
 # Consequences

@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-POL-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-10-16 · **Licence** CC BY 4.0
+**Document** FW-POL-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -55,7 +55,7 @@ The rulebook of a new credential type adds to this table whether the type is rev
 | The person objects to the "your credential was added to a wallet" notice | The issuer revokes the credential and re-issues it if needed | RB-AP-15, RB-H-05 |
 | The credential was issued in error | It is revoked and the correct one is issued again | The rulebooks of the types |
 | A new set of copies of the same type is issued to the same person | The old set is revoked (one active set per person) | RB-AP-ID-05, [[FW-RB-0002]] §4.3 |
-| The issuer's signing key is compromised | The issuer is suspended, its certificate is revoked and the affected credentials are revoked in the status list | Annex A §4.6 |
+| The issuer's signing key is compromised | The issuer is suspended, its certificate is revoked and the affected credentials are revoked in the status list; its record is hard revoked with the compromise date (`invalidates_from`) and no credential of that record is accepted in verification, regardless of its issuance time; legitimate credentials are reissued with the issuer's new key (a new issuer record) | Annex A §4.6, [[ADR-0099]] VT1 |
 | The embedded disclosure policy of an institution's credential is added, changed or removed | Valid credentials issued with that configuration are revoked | RB-AP-26, [[ADR-0046]] EP4 |
 
 ### 3.2 Type-specific conditions
@@ -103,11 +103,15 @@ prevails.
 ### 3.5 Not reasons for revocation
 
 - **Removal of the issuer** does not invalidate earlier credentials; only new issuance stops. The check is made against the time
-  the credential was issued (`iat`) (RB-REG-07, RB-ENF-02, RB-RP-03).
+  the credential was issued (`iat`) (RB-REG-07, RB-ENF-02, RB-RP-03). The issuance time is written by whoever signs the
+  credential; that whoever holds an old key can issue backdated credentials is a known risk ([[ADR-0099]] VT2). The issuer
+  therefore declares on exit and when its registration ends that the old key has been destroyed. The exception is compromise
+  (§3.1): no credential of that record is accepted.
 - **Suspension of the issuer** does not revoke credentials: their status in the status list does not change. But while the
   suspension lasts, the issuer's credentials are not accepted in verification; once it is lifted, credentials issued before the
   suspension are accepted again ([[ADR-0088]]).
 - **Renewal of the issuer's certificate** does not affect earlier credentials; they are verified with the old `issuer_id` entry.
+  The issuer declares that the old key has been destroyed ([[ADR-0099]] K3).
 - **A credential type becoming `DEPRECATED`** does not revoke credentials; the type remains verifiable (RB-SCH-06).
 
 ## 4. Who asks for revocation and how

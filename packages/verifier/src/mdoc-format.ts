@@ -79,6 +79,38 @@ export function pointOf(leafDer: Uint8Array): Uint8Array {
   return out;
 }
 
+/**
+ * A3 — mdoc belge imzacısı (x5chain yaprağı) verilen çapalardan birine bağlı mı; bağlandığı çapanın parmak izi. mdoc ve ZK mdoc
+ * aynı kuralı kullanır (güvenlik incelemesi 2026-12-02: iki kopya ayrışmıştı). Ara sertifika YOK (bilinçli): ISO/IEC 18013-5 Ek B
+ * belge imzacısı sertifikasını doğrudan IACA'dan verir (yol uzunluğu 0); dış listelerde (ADR-0036) çapa IACA ya da doğrudan
+ * imzacının kendisidir (ETSI LoTE hizmet sertifikası). Çapa okunamazsa / kütüphane hatası: DOĞRULANAMADI (belgenin kusuru değil, AP2).
+ */
+export async function chainToRoots(
+  leafDer: Uint8Array,
+  leaf: X509Certificate,
+  rootCertsDer: Uint8Array[],
+): Promise<{ ok: true; anchorFingerprint: string } | FormatFail> {
+  try {
+    const leafFp = certFingerprintSha256Hex(leafDer);
+    for (const rootDer of rootCertsDer) {
+      const rootFp = certFingerprintSha256Hex(rootDer);
+      if (rootFp === leafFp) return { ok: true, anchorFingerprint: rootFp };
+      const root = new X509Certificate(toAB(rootDer));
+      if (leaf.issuer !== root.subject) continue;
+      if (await leaf.verify({ publicKey: root.publicKey, signatureOnly: true }))
+        return { ok: true, anchorFingerprint: rootFp };
+    }
+    return { ok: false, failedStep: "A3", reason: "x5chain leaf does not chain to any of the given roots" };
+  } catch (e) {
+    return {
+      ok: false,
+      failedStep: "A3",
+      reason: `chain could not be checked (${e instanceof Error ? e.name : typeof e})`,
+      indeterminate: "CHAIN_UNREACHABLE",
+    };
+  }
+}
+
 export async function verifyMdocFormat(
   presentation: string,
   opt: {
@@ -121,9 +153,7 @@ export async function verifyMdocFormat(
   } catch {
     return fail("A2", "issuerAuth unreadable");
   }
-  // A3 — yaprak, verilen köklerden birine zincirlenmeli (SD-JWT A3 ile aynı kural). Ara sertifika YOK (bilinçli): ISO/IEC
-  // 18013-5 Ek B belge imzacısı sertifikasını doğrudan IACA'dan verir (yol uzunluğu 0); AB PID/EAA mdoc profilleri de aynı zinciri
-  // kullanır, dış listelerde (ADR-0036) çapa IACA ya da doğrudan imzacıdır. SPEC-API-0001 §1.A A3 (mdoc notu).
+  // A3 — yaprak, verilen köklerden birine zincirlenmeli (SD-JWT A3 ile aynı kural; `chainToRoots`). SPEC-API-0001 §1.A A3 (mdoc notu).
   let leaf: X509Certificate;
   try {
     leaf = new X509Certificate(toAB(leafDer));
@@ -132,32 +162,9 @@ export async function verifyMdocFormat(
   }
   let anchorFingerprint: string | null = null;
   if (opt.rootCertsDer.length) {
-    try {
-      const leafFp = certFingerprintSha256Hex(leafDer);
-      for (const rootDer of opt.rootCertsDer) {
-        const rootFp = certFingerprintSha256Hex(rootDer);
-        // ADR-0036: dış listede imzacının kendisi çapa olabilir (ETSI LoTE hizmet sertifikası)
-        if (rootFp === leafFp) {
-          anchorFingerprint = rootFp;
-          break;
-        }
-        const root = new X509Certificate(toAB(rootDer));
-        if (leaf.issuer !== root.subject) continue;
-        if (await leaf.verify({ publicKey: root.publicKey, signatureOnly: true })) {
-          anchorFingerprint = rootFp;
-          break;
-        }
-      }
-      if (!anchorFingerprint) return fail("A3", "x5chain leaf does not chain to any of the given roots");
-    } catch (e) {
-      // yaprak okundu; buradaki hata çağıranın verdiği çapa sertifikasından ya da kütüphaneden: belgenin kusuru değil (AP2)
-      return {
-        ok: false,
-        failedStep: "A3",
-        reason: `chain could not be checked (${e instanceof Error ? e.name : typeof e})`,
-        indeterminate: "CHAIN_UNREACHABLE",
-      };
-    }
+    const ch = await chainToRoots(leafDer, leaf, opt.rootCertsDer);
+    if (!ch.ok) return ch;
+    anchorFingerprint = ch.anchorFingerprint;
   }
   const issuerId = computeIssuerId(opt.stateCode, leafDer); // A3b
   // A4/A5/A7 — issuerAuth imzası + digest bütünlüğü + geçerlilik penceresi

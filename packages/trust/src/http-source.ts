@@ -8,15 +8,43 @@ import {
   applyExternalListsWith,
   loadTrustSetWith,
   resetDefaultListVersionMemory,
+  resolveListVersionMemory,
   type JwsVerifier,
   type ListVersionMemory,
   type LoadReport,
 } from "./loader.js";
 import { b64ToBytes } from "./lote-reader.js";
+import { MAX_XML_SIGNED_CHARS } from "./xmldsig.js";
 import type { TrustStore } from "./store.js";
 import { ListTrustSource } from "./trust-source.js";
 
-export type HttpGet = (url: string) => Promise<{ status: number; text(): Promise<string> }>;
+/**
+ * Liste taşıyıcısı. `opts.maxBytes`: yanıt gövdesinin en çok boyu — taşıyıcı akışı okurken bu sınırı aşınca durmalı (gövdeyi
+ * belleğe tümüyle almadan); uygulamayan taşıyıcıda da sınır okunan metne uygulanır (çökme yerine `TrustListError`).
+ */
+export type HttpGet = (
+  url: string,
+  opts?: { maxBytes?: number },
+) => Promise<{ status: number; text(): Promise<string> }>;
+
+/**
+ * Gövde boyu sınırları — liste sunucusuna ve dış liste sunucusuna güvenilmez (yalnız imzalara); aşırı büyük bir gövde süreci
+ * belleksiz bırakmasın. Bugünkü dosyalar bunların çok altında: lotl/tl-* ~20 KB, çapa günlüğü ~400 KB (kontrol noktasıyla
+ * arşivlenir, TL12).
+ */
+export const MAX_LIST_BYTES = 8 * 1024 * 1024;
+export const MAX_ANCHORS_BYTES = 64 * 1024 * 1024;
+/** Dış liste (LoTE JWS ya da ETSI XML): XML okuyucunun imzalı belge sınırıyla aynı. */
+export const MAX_EXTERNAL_LIST_BYTES = MAX_XML_SIGNED_CHARS;
+
+/** Gövdeyi sınırla okur: taşıyıcıya sınırı iletir, yine de aşan metni reddeder (UTF-8'de karakter sayısı bayt sayısını geçmez). */
+async function readCapped(http: HttpGet, url: string, maxBytes: number): Promise<{ status: number; body: string }> {
+  const r = await http(url, { maxBytes });
+  if (r.status !== 200) return { status: r.status, body: "" };
+  const body = await r.text();
+  if (body.length > maxBytes) throw new TrustListError(`response too large: ${url} (over ${maxBytes} bytes)`);
+  return { status: r.status, body: body.trim() };
+}
 
 export class TrustListError extends Error {
   constructor(message: string) {
@@ -25,7 +53,7 @@ export class TrustListError extends Error {
   }
 }
 
-const seen = new Map<string, { lotl: number; tl: number }>(); // taban|devlet → görülen en yüksek sürümler
+const seen = new Map<string, { lotl: number; tl: number; anchors?: number }>(); // taban|devlet → görülen en yüksek sürümler (çapa: son seq)
 
 /** Test/yeniden kurulum için oturum içi sürüm belleğini sıfırlar (yükleyicinin varsayılan TL2 belleği dahil — ADR-0056). */
 export function resetListMonotonicity() {
@@ -53,7 +81,9 @@ export async function fetchListTrustSource(
      * iki listede görünmesi — ADR-0075) yalnız yüklü listeler arasında görülür; verilmezse TEK liste yüklenir ve bu kurallar
      * devreye giremez. Listelenen her ülkenin LOTL'da ACTIVE bir listesi olmalı ve hepsi doğrulanmalıdır; biri eksikse yükleme
      * `TrustListError` ile reddedilir: kod iki harfli değilse, ülke LOTL'da yoksa ya da listesi ACTIVE değilse (askıda), liste
-     * alınamıyorsa. Sessizce daha az listeyle dönülmez — çağıran, kuralın işlediğini sanmasın.
+     * alınamıyorsa. Sessizce daha az listeyle dönülmez — çağıran, kuralın işlediğini sanmasın. ADR-0102: ek listeler de zorunludur
+     * ve öteki listeler gibi denetlenir — doğrulayıcı kaydı taşıyan bir listenin ülkesinin LOTL'daki kayıt makamı rolü ACTIVE ya da
+     * PROVISIONAL olmalı (LR1/LR3), kurumları kendi listesinin köküne bağlanmalı (LR4); çiğneyen liste yüklemeyi durdurur.
      */
     additionalStates?: string[];
     /**
@@ -93,10 +123,10 @@ export async function fetchListTrustSource(
   const base = trustBase.replace(/\/$/, "");
   const cc = (opts.stateCode ?? "tr").toUpperCase();
   const now = opts.now ?? new Date();
-  const get = async (path: string) => {
-    const r = await http(`${base}/${path}`);
+  const get = async (path: string, maxBytes = MAX_LIST_BYTES) => {
+    const r = await readCapped(http, `${base}/${path}`, maxBytes);
     if (r.status !== 200) throw new TrustListError(`trusted list could not be fetched: ${path} (${r.status})`);
-    return (await r.text()).trim();
+    return r.body;
   };
   const requested = [...new Set((opts.additionalStates ?? []).map((s) => String(s).toUpperCase()))];
   const malformed = requested.filter((s) => !/^[A-Z]{2}$/.test(s));
@@ -112,7 +142,7 @@ export async function fetchListTrustSource(
   const fetchStates = [...extra, ...optional];
   const [tlJws, anchorsJsonl, ...extraJws] = await Promise.all([
     get(`tl-${cc.toLowerCase()}.jws`).catch(() => ""),
-    opts.anchors ? get("anchors.jsonl") : Promise.resolve(""),
+    opts.anchors ? get("anchors.jsonl", MAX_ANCHORS_BYTES) : Promise.resolve(""),
     ...fetchStates.map((s) => get(`tl-${s.toLowerCase()}.jws`).catch(() => "")),
   ]);
   const nationalListJws: Record<string, string> = tlJws ? { [cc]: tlJws } : {};
@@ -141,13 +171,13 @@ export async function fetchListTrustSource(
       if (ptr.status !== "ACTIVE") continue;
       // yayıncının kopyası: LoTE `.jws`, TL `.xml` (özgün imzalı belge; kopya içeriği değiştiremez)
       const ext = ptr.format === "etsi-tl-xml" ? "xml" : "jws";
-      const mirror = await get(`external/${ptr.list_id}.${ext}`).catch(() => "");
+      const mirror = await get(`external/${ptr.list_id}.${ext}`, MAX_EXTERNAL_LIST_BYTES).catch(() => "");
       const body =
         mirror ||
         (opts.externalListsDirect === false
           ? ""
-          : await http(ptr.list_url)
-              .then(async (r) => (r.status === 200 ? (await r.text()).trim() : ""))
+          : await readCapped(http, ptr.list_url, MAX_EXTERNAL_LIST_BYTES)
+              .then((r) => r.body)
               .catch(() => ""));
       if (body) jwsMap[ptr.list_id] = body;
     }
@@ -157,7 +187,12 @@ export async function fetchListTrustSource(
         jwsMap,
         opts.verifyJws,
         now,
-        opts.versionMemory === "none" ? undefined : opts.versionMemory,
+        // yükleyiciyle aynı bellek: kalıcı bellek, "none" (kapalı) ya da ağ + kök parmak izleri başına süreç içi varsayılan
+        resolveListVersionMemory(
+          opts.versionMemory,
+          opts.environment ?? "production",
+          opts.rootFingerprints.map((f) => f.toLowerCase()),
+        ),
       )),
     );
   }
@@ -173,7 +208,18 @@ export async function fetchListTrustSource(
   const prev = seen.get(key);
   if (prev && (store.lotl.version < prev.lotl || tl.version < prev.tl))
     throw new TrustListError("trusted list older than a previously seen version (rollback)");
-  seen.set(key, { lotl: Math.max(store.lotl.version, prev?.lotl ?? 0), tl: Math.max(tl.version, prev?.tl ?? 0) });
+  // çapa günlüğü de oturum içinde geri gidemez (kesilmiş eski günlük iptal öncesi status token'ını geçirirdi)
+  // (yalnız gerçek ağ: sandbox çapa günlüğü sıfırlamada yeniden başlar, ADR-0038 SB5)
+  const anchorsTracked = !!opts.anchors && (opts.environment ?? "production") === "production";
+  if (anchorsTracked && prev?.anchors !== undefined && report.anchorsSeq < prev.anchors)
+    throw new TrustListError("anchor log shorter than a previously seen one (rollback)");
+  seen.set(key, {
+    lotl: Math.max(store.lotl.version, prev?.lotl ?? 0),
+    tl: Math.max(tl.version, prev?.tl ?? 0),
+    ...(anchorsTracked || prev?.anchors !== undefined
+      ? { anchors: Math.max(anchorsTracked ? report.anchorsSeq : -1, prev?.anchors ?? -1) }
+      : {}),
+  });
   // ADR-0093 K2: isteğe bağlı listelerde geri sarma yalnız o ülkeyi kullanılamaz yapar (oturum içi bellek, liste başına)
   for (const [s, { list }] of store.national) {
     if (s === cc || extra.includes(s)) continue;

@@ -86,7 +86,7 @@ const recordOf = (req: VpRequest, dns: string): RpRecord => ({
 
 /** Cüzdanın yaptığı (wallet/app present.ts): istek → kayıt → onay → kalıcı site anahtarı → takma ad. */
 function pseudonymAt(req: VpRequest, rec: RpRecord) {
-  const rp = checkRp(rec, req, NO_DOC, epochMillis(Date.now()));
+  const rp = checkRp(rec, req, NO_DOC, epochMillis(Date.now()), undefined, "none"); // ADR-0100 UR2: test
   expect(rp.registered && !!rp.approval).toBe(true);
   const site = stableRpKey(req, rec);
   return {

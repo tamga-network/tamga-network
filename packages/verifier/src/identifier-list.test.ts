@@ -467,3 +467,38 @@ describe("tanımlayıcı listesi öğrenme sınırları (0.5.2: SSRF, kurumun ip
     expect(registrableDomain("com.tr")).toBeNull();
   });
 });
+
+describe("öğrenilen tür çapalı listenin türünü ezemez", () => {
+  const scope = { issuer: "0xa", hosts: ["status.example"] };
+  const JWT_URI = "https://status.example/sl/9";
+  const jwtText = "eyJhbGciOiJFUzI1NiJ9.eyJzdGF0dXNfbGlzdCI6e319.c2ln";
+  const cacheFor = () =>
+    new PrefetchStatusCache(
+      async (u, kind) =>
+        u === JWT_URI
+          ? statusBodyForCache(new TextEncoder().encode(jwtText), kind, "application/statuslist+jwt")
+          : null,
+      { resolveHost: async () => ["93.184.216.34"] },
+    );
+
+  it("başka kurumun belgesinden gelen tanımlayıcı listesi adresi, çapalı JWT listesini ikili saklatmaz", async () => {
+    const c = cacheFor();
+    c.want(JWT_URI, "identifier_list", scope); // başka kurumun mdoc'u çapalı adresi tanımlayıcı listesi diye bildirir
+    await new Promise((r) => setTimeout(r, 5));
+    await c.refresh([JWT_URI]); // çapa günlüğünden düz adres
+    expect(c.get(JWT_URI)?.token).toBe(jwtText);
+    // sonraki turlar da metin olarak saklar; öğrenilen kayıt düşer
+    await c.refresh([JWT_URI]);
+    expect(c.get(JWT_URI)?.token).toBe(jwtText);
+    expect(c.learnedRefs()).toEqual([]);
+  });
+
+  it("çapalı adres sonradan tanımlayıcı listesi olarak öğrenilmez", async () => {
+    const c = cacheFor();
+    await c.refresh([JWT_URI]);
+    c.want(JWT_URI, "identifier_list", scope);
+    await new Promise((r) => setTimeout(r, 5));
+    expect(c.learnedRefs()).toEqual([]);
+    expect(c.get(JWT_URI)?.token).toBe(jwtText);
+  });
+});

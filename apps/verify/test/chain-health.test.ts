@@ -29,6 +29,30 @@ const list = (v: number, extra = "") =>
   fakeJws({ version: v, issued_at: "2026-11-01T00:00:00Z", previous_version_hash: null, x: extra });
 
 describe("zincir sağlığı — özet ve monitör", () => {
+  it("liste başına hata metni (RPC adresi, yanıt gövdesi) herkese açık duruma girmez; ayrıntı günlüğe gider", async () => {
+    const logged: unknown[] = [];
+    const leak =
+      'zincir erişilemedi: server response 502 info={ "requestUrl": "https://user:secret@rpc.internal.example:8545" }';
+    const mon = new ChainHealthMonitor(
+      async () => [
+        { file: "lotl", version: 3, anchored: "UNKNOWN", reason: leak },
+        { file: "tl-tr", version: 4, anchored: "UNKNOWN", reason: "ENOENT: /srv/gizli/yol/tl-tr.jws" },
+        { file: "tl-kz", version: 1, anchored: "UNKNOWN", reason: "zincirde bu sürüm için çapa yok" },
+      ],
+      undefined,
+      undefined,
+      (e) => logged.push(e),
+    );
+    const s = await mon.refresh();
+    expect(JSON.stringify(s)).not.toMatch(/secret|rpc\.internal|requestUrl|\/srv\/gizli/);
+    expect(s.lists.map((l) => l.reason)).toEqual([
+      CHAIN_UNREACHABLE_REASON,
+      CHAIN_UNREACHABLE_REASON,
+      "zincirde bu sürüm için çapa yok",
+    ]);
+    expect(String(logged.join(" "))).toContain("rpc.internal");
+  });
+
   it("summarizeChain: NO baskın, hepsi YES → YES, aksi UNKNOWN", () => {
     const y = { file: "lotl", version: 2, anchored: "YES" as const, reason: "" };
     const n = { file: "tl-tr", version: 5, anchored: "NO" as const, reason: "" };

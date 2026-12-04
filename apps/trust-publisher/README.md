@@ -75,7 +75,9 @@ Testler: `test/history-reset.test.ts`.
 
 Bir kayıt listeden **silinmez** (SPEC-TRUST-0001 TL2): kurum ya da doğrulayıcı geri çekilirken durumu değişir ve
 `status_history`'ye eklenir. Hiç geçerli olmaması gereken kayıt (ör. gerçek ağdaki örnek kurum) `REVOKED` +
-`invalidates_from = valid_from` ile çekilir; o kurumun verdiği hiçbir belge doğrulanmaz, LoTE'den düşer.
+`invalidates_from = valid_from` ile çekilir; o kurumun verdiği hiçbir belge doğrulanmaz, LoTE'den düşer. `invalidates_from`
+yazılı her `REVOKED` (ele geçirilme, sert iptal) böyledir: doğrulayıcı kaydın bütün belgelerini verilme tarihine bakılmadan
+reddeder (ADR-0099 VT1; tarih yalnız kayıt bilgisidir). Meşru belgeler kurumun yeni anahtarıyla, yeni kayıtla yeniden verilir.
 
 **Cüzdan sağlayıcılar (`wallet_providers[]`, ADR-0042):** ağ cüzdan sağlayıcı işletmez, yalnız listeler. Gerçek ağın
 kaydı `TAMGA-WP-1` (Tamga Wallet, adres `https://provider.tamgawallet.com`) `ACTIVE` durumdadır

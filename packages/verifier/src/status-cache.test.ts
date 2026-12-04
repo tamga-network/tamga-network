@@ -209,6 +209,48 @@ describe("doğrulama başına çekim (fetchNow) — yalnız açıkça etkinleşt
     }
   });
 
+  it("güvenlik incelemesi 2026-12-02: doğrulama başına çekilen listeler kurum başına sınırlı — en eskisi önbellekten düşer", async () => {
+    const uris = [1, 2, 3].map((i) => `https://status.example/sl/${i}`);
+    const other = { issuer: "0xb", hosts: ["status.example"] };
+    const t = transport(Object.fromEntries([...uris, "https://status.example/sl/b"].map((u) => [u, jwtBody()])));
+    const c = new PrefetchStatusCache(undefined, {
+      transport: t.fn,
+      resolveHost: async () => [PUBLIC],
+      maxPerIssuer: 2,
+    });
+    expect(await c.fetchNow("https://status.example/sl/b", "status_list", other)).toBe(true);
+    for (const u of uris) expect(await c.fetchNow(u, "status_list", scope)).toBe(true);
+    expect(c.get(uris[0])).toBeNull();
+    expect(c.get(uris[1])).not.toBeNull();
+    expect(c.get(uris[2])).not.toBeNull();
+    expect(c.get("https://status.example/sl/b")).not.toBeNull(); // başka kurumun listesi etkilenmez
+    // yeniden çekilen liste en yeni sayılır
+    expect(await c.fetchNow(uris[1], "status_list", scope)).toBe(true);
+    expect(await c.fetchNow(uris[0], "status_list", scope)).toBe(true);
+    expect(c.get(uris[2])).toBeNull();
+    expect(c.get(uris[1])).not.toBeNull();
+  });
+
+  it("güvenlik incelemesi 2026-12-02: bu yoldan çekilen liste yeniden çekilir; ön çekimle gelen liste çekilmez ve kurum sınırıyla düşmez", async () => {
+    const anchor = "https://status.example/sl/anchor";
+    const od = "https://status.example/sl/od";
+    const t = transport({ [anchor]: jwtBody(), [od]: jwtBody() });
+    const c = new PrefetchStatusCache(undefined, {
+      transport: t.fn,
+      resolveHost: async () => [PUBLIC],
+      maxPerIssuer: 1,
+    });
+    await c.refresh([anchor]); // çapa günlüğünden ön çekim
+    expect(t.calls).toHaveLength(1);
+    expect(await c.fetchNow(anchor, "status_list", scope)).toBe(false);
+    expect(t.calls).toHaveLength(1); // çekilmedi
+    expect(await c.fetchNow(od, "status_list", scope)).toBe(true);
+    expect(await c.fetchNow(od, "status_list", scope)).toBe(true); // yeniden çekildi
+    expect(t.calls).toHaveLength(3);
+    expect(c.get(anchor)).not.toBeNull(); // sınır 1 olsa da ön çekim listesi düşmedi
+    expect(c.get(od)).not.toBeNull();
+  });
+
   it("süre sınırı: yanıt gecikirse beklemez (false), doğrulama DOĞRULANAMADI'ya düşer", async () => {
     const slow = async (): Promise<StatusHttpResponse> => {
       await new Promise((r) => setTimeout(r, 200));

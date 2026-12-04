@@ -4,7 +4,7 @@ title: "Cüzdan kuralları"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 summary: >
   Cüzdanın anahtar, depo, cihaz değişimi ve onay tasarımını tanımlar. Merkezî bulgu
   bir GERİLİMİN çözümüdür: [[SPEC-CRED-0001]] §3 belge sahibi anahtarının güvenli
@@ -515,6 +515,11 @@ uyarı, varsayılan paylaşmamak.
 - **Kayıt sertifikası olmayan istek ([[ADR-0026]] K5; [[ADR-0056]] K10):** kişiye sorulmadan ret (`registration_missing`;
   ayrıntı [[SPEC-PROTO-0002]] §7.5); cüzdandan cüzdana yakın alan hariç. Yakın alanda kayıt sertifikası `requestInfo.euWrprc` ile gelir
   ve uzaktan akıştaki gibi doğrulanır; geçersizse cüzdan kişiye sormadan reddeder (`presentProximity` `registrarKeys`).
+- **Onay kapısı ve okuyucunun kaydı (2026-12-04; [[ADR-0100]], [[ADR-0103]], [[ADR-0104]]):** uzaktan ve Ek C yollarında cüzdan
+  çekirdeği isteğe ait geçerli bir kayıt sertifikası denetimi sonucu olmadan onay vermez (UR1–UR3). Yakın alanda okuyucunun ait
+  olduğu doğrulayıcı kaydı cüzdanın son doğruladığı imzalı listeden bulunur; kayıt yoksa ya da ACTIVE değilse veri gitmez, ağ isteği
+  yapılmaz (YO1–YO4). Aracılı kayıt sertifikası asıl doğrulayıcının listedeki kimlik numarasına bağlanır (IB1, IB2). Ayrıntı
+  [[SPEC-PROTO-0002]] §7.5.
 - **Kayıt sertifikasının iptal durumu ([[ADR-0068]] K5):** sertifika `status.status_list` taşıyorsa cüzdan kayıt kurumunun durum
   listesini çeker (imzacı LOTL'deki kayıt kurumu anahtarı; `fetchRegistrationStatuses`), doğrulanan listeyi önbelleğe yazar ve ağ
   yokken süresi dolmamış kopyayı kullanır. İptal edilmiş sertifika → istek geçersiz, veri gitmez; belge verende belge istenmez.
@@ -713,7 +718,11 @@ kişinin belgelerini yok etmenin yolu olurdu.
 
 # Durum
 
-**Yürürlükte** — sürüm 1.0.0 (2026-10-02; son güncelleme 2026-11-12).
+**Yürürlükte** — sürüm 1.0.0 (2026-10-02; son güncelleme 2026-12-04).
+
+**2026-12-04 (sürüm notu; proje yönetimi onayıyla):** [[ADR-0100]], [[ADR-0103]], [[ADR-0104]] — onay kapısında kayıt
+sertifikası denetimi, yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden, aracılı kayıt sertifikasının asıl doğrulayıcıya
+bağlanması (§5.7). Kod: `@tamga-network/wallet-core`'un sonraki sürümü; ardından Tamga Wallet.
 
 **2026-11-12:** [[ADR-0078]] — yedek yok, taşınan tek şey taşıma dosyası (WL2 metni; §1.3, §1.4, §2.1, §7, §8). Uygulama
 notları: WL6 önceki paylaşım bildirimi ilk güncellemede (§4.2); yakın alanda kopya bitince hedef davranış (§4.1) — ikisinin

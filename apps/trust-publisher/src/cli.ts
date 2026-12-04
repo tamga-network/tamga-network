@@ -8,8 +8,9 @@
  *   archive    çapa günlüğünü kontrol noktasıyla arşivler (TL12; otomatik eşik TAMGA_ANCHORS_MAX_LINES=500)
  *   status <slug> <ACTIVE|SUSPENDED|REVOKED|RETIRED> [--reason r] [--invalidates-from <iso>|valid_from]
  *                                                 issuer statüsünü değiştirir (status_history'ye ekler; kayıt silinmez — TL2), listeyi
- *                                                 yeniden imzalar (≤24 s kuralı; CHANGELOG). REVOKED + --invalidates-from: o andan sonraki
- *                                                 belgeler düşer (`valid_from` = kurumun bütün belgeleri)
+ *                                                 yeniden imzalar (≤24 s kuralı; CHANGELOG). REVOKED + --invalidates-from: ele geçirilme
+ *                                                 (sert iptal) — ADR-0099 VT1: kaydın BÜTÜN belgeleri verilme anına bakılmadan düşer;
+ *                                                 tarih yalnız kayıt bilgisidir, meşru belgeler yeni kayıtla yeniden verilir
  *   rp-status <dns_name> <STATUS> [--reason r]    doğrulayıcı statüsü (aynı kural)
  *   rp-status <dns_name> REVOKED --reassigned-to <CC> --approval <onay>
  *                                                 (ADR-0075) ülkeler arası devir: bu listedeki kayıt REVOKED, gerekçede devir kaydı;
@@ -114,6 +115,7 @@ import {
   missingOperatorConfigProblems,
   accessCertNameProblem,
   relyingPartyNameProblems,
+  registrarRoleProblems,
   resolveSigningKeyRefs,
   tlSourceFieldProblems,
   registrationValueProblems,
@@ -1304,6 +1306,10 @@ async function build() {
   // ADR-0075 RO5: `dns_name` kaynakta tek ve liste biçiminde (harf büyüklüğü ve sondaki nokta sayılmadan yinelenemez)
   const rpNames = relyingPartyNameProblems(tlSrc.relying_parties);
   if (rpNames.length) throw new Error(`ADR-0075 RO5: ${rpNames.join("; ")}`);
+  // ADR-0102 LR1/LR3: doğrulayıcı yalnız kayıt makamı rolü etkin ülkenin listesine yazılır — yükleyicinin reddedeceği liste
+  // yayımlanmaz (öteki ülke listeleri zaten doğrulayıcı taşıyamaz, `prepareSecondaryLists`)
+  const registrar = registrarRoleProblems(lotlSrc, cc, tlSrc.relying_parties);
+  if (registrar.length) throw new Error(`ADR-0102 LR1: ${registrar.join("; ")}`);
   // ADR-0024 K5 eki (2026-11-24): kimlik numarası türleri AB listesinden ya da ulusal biçimde; nitelikli/PID yetkisi gerçek ağda yok
   const regProblems = registrationValueProblems(
     tlSrc.relying_parties as Array<Record<string, unknown>>,
@@ -2054,7 +2060,13 @@ async function registryWrite(cmd: string, args: string[], p: string) {
         env.now,
       ))
         console.warn(w);
-      line = `issuer ${slug}: ${st} (${reason}${inv ? `; credentials issued from ${inv} invalid` : ""}) — history kept (status_history)`;
+      // ADR-0099 VT1: sert iptalde tarih yalnız kayıt bilgisidir — kaydın bütün belgeleri düşer; işletmeci bunu açıkça görür
+      if (inv)
+        console.warn(
+          `UYARI (ADR-0099 VT1): ${slug} sert iptal edildi — bu kaydın verdiği BÜTÜN belgeler, verilme tarihine bakılmadan reddedilir ` +
+            `(${inv} yalnız kayıt bilgisidir). Meşru belgeler kurumun yeni anahtarıyla, yeni bir kurum kaydıyla yeniden verilmelidir.`,
+        );
+      line = `issuer ${slug}: ${st} (${reason}${inv ? `; key compromise noted from ${inv} — ALL credentials of this record are rejected regardless of issue date (ADR-0099 VT1); reissue legitimate ones under a new record` : ""}) — history kept (status_history)`;
     } else if (cmd === "rp-status") {
       const [dns, st] = pos;
       if (!dns || !st)

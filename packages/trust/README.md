@@ -32,6 +32,17 @@ A complete, tested version: [`examples/04-check-institution`](https://github.com
 - Rollback protection is on by default: a load without `versionMemory` uses an in-process memory per network and root fingerprints;
   pass a persistent memory to keep it across restarts, or `"none"` to turn it off.
 
+## Unreleased
+
+- Hard revocation (ADR-0099 VT1): an issuer record revoked with `invalidates_from` (key compromise) answers `NO` for every
+  credential, whatever its issuance time; a backdated credential no longer passes. `invalidates_from` is a record only. Soft
+  revocation, retirement, registration expiry and withdrawn schema authorisation keep the issuance-time rule (VT2).
+- Registrar role on every national list (ADR-0102): a national list may carry verifier records (and their gate groups) only when
+  its LOTL entry has an `ACTIVE` or `PROVISIONAL` registrar role; an entry without `roles` has no active registrar role. Every
+  issuer must chain to a root CA of its own list. Both rules now apply to every list, however it is loaded — directly,
+  from a directory (`loadTrustSourceFromDir`) or through `additionalStates`. An optional list that breaks them is not loaded
+  (its state answers UNKNOWN); a required list (including the client's own) stops the load.
+
 ## New in 0.8.7
 
 - `externalListsDirect` option on the HTTP source (default `true`, behaviour unchanged): `false` uses only the publisher's copy

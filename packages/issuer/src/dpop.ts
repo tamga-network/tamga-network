@@ -14,27 +14,31 @@ export const DPOP_TYP = "dpop+jwt";
 export const DPOP_MAX_AGE_SEC = 300;
 
 /**
- * Görülen `jti` değerleri (bellekte, pencere süresince). Kesin üst sınır `max`: dolunca önce süresi geçenler atılır, yine
- * doluysa EN ESKİ kayıtlar (ekleme sırası) atılır — kanıtları herkes kendi anahtarıyla üretebildiği için sınırsız büyüme bellek
- * tüketme saldırısı olurdu; atılan bir kanıtın tekrarı ayrıca çalınmış belirteç (ath/jkt bağı) gerektirir.
+ * Görülen `jti` değerleri (bellekte, pencere süresince). Kesin üst sınır `max`: kanıtları herkes kendi anahtarıyla üretebildiği için
+ * sınırsız büyüme bellek tüketme saldırısı olurdu. Dolunca önce süresi geçenler atılır. Süresi geçmemiş kayıt hiçbir zaman atılmaz:
+ * atılsaydı kanıt seli yakalanmış bir kanıtın kaydını itip penceresi içinde yeniden oynatılmasına yol açardı. Yine doluysa yalnız
+ * o istek geri çevrilir ve bu TEKRAR sayılmaz (`tryClaim` → `"full"`; DPoP sonucu `retryable: true`): çağıran geçici hata
+ * (ör. 503 + Retry-After) döner, kanıt sahibi yeni kanıtla yeniden dener. Sel sürerken bu durum pencere (`DPOP_MAX_AGE_SEC`)
+ * dolana dek sürebilir.
  */
 export class DpopReplayCache {
   private seen = new Map<string, number>();
   constructor(private max = 50_000) {}
-  /** İlk kez görülüyorsa kaydeder ve true döner. */
-  claim(jti: string, until: number, now: number): boolean {
+  /** İlk kez görülüyorsa kaydeder (`"claimed"`); pencere içinde görülmüşse `"replayed"`; süresi geçmemiş kayıtlarla doluysa `"full"`. */
+  tryClaim(jti: string, until: number, now: number): "claimed" | "replayed" | "full" {
     const prev = this.seen.get(jti);
-    if (prev !== undefined && prev >= now) return false;
+    if (prev !== undefined && prev >= now) return "replayed";
     if (prev !== undefined) this.seen.delete(jti);
     if (this.seen.size >= this.max) {
       for (const [k, v] of this.seen) if (v < now) this.seen.delete(k);
-      for (const k of this.seen.keys()) {
-        if (this.seen.size < this.max) break;
-        this.seen.delete(k);
-      }
+      if (this.seen.size >= this.max) return "full";
     }
     this.seen.set(jti, until);
-    return true;
+    return "claimed";
+  }
+  /** `tryClaim(...) === "claimed"`; false tekrar YA DA dolu önbellek demektir — ayırmak gerekiyorsa `tryClaim`. */
+  claim(jti: string, until: number, now: number): boolean {
+    return this.tryClaim(jti, until, now) === "claimed";
   }
   /** Kayıtlı jti sayısı (gözlem ve test). */
   get size(): number {
@@ -66,7 +70,9 @@ export class DpopNonces {
   }
 }
 
-export type DpopResult = { ok: true; jkt: string } | { ok: false; reason: string; useNonce?: boolean };
+/** `retryable: true`: kanıt geçersiz değil, tekrar önbelleği geçici olarak dolu — çağıran geçici hata (503 + Retry-After) döner. */
+export type DpopResult =
+  { ok: true; jkt: string } | { ok: false; reason: string; useNonce?: boolean; retryable?: boolean };
 
 /**
  * `htu` karşılaştırması (RFC 9449 §4.3): sorgu ve parça yok sayılır; RFC 3986 §6.2.2–6.2.3 normalleştirmesi — şema ve ana
@@ -141,6 +147,9 @@ async function verifyDpopProof(
   } catch {
     return { ok: false, reason: "DPoP signature invalid" };
   }
+  // RFC 9449 §4.2: yük bir JSON nesnesi olmalı (`null`, dizi ya da sayı yükü aşağıda alan okurken çökertmesin — 500 değil ret)
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload))
+    return { ok: false, reason: "DPoP payload is not a JSON object" };
   if (payload.htm !== o.htm) return { ok: false, reason: "DPoP htm mismatch" };
   if (typeof payload.htu !== "string" || stripUrl(payload.htu) !== stripUrl(o.htu))
     return { ok: false, reason: "DPoP htu mismatch" };
@@ -157,8 +166,9 @@ async function verifyDpopProof(
   if (o.nonces && !o.nonces.valid(payload.nonce, o.now))
     return { ok: false, reason: "DPoP nonce required", useNonce: true };
   // Tekrar denetimi en sonda: geçersiz kanıt önbelleği doldurmasın
-  if (!o.replay.claim(`${jkt}.${payload.jti}`, payload.iat + DPOP_MAX_AGE_SEC, o.now))
-    return { ok: false, reason: "DPoP proof replayed" };
+  const claimed = o.replay.tryClaim(`${jkt}.${payload.jti}`, payload.iat + DPOP_MAX_AGE_SEC, o.now);
+  if (claimed === "full") return { ok: false, reason: "DPoP replay cache full, retry later", retryable: true };
+  if (claimed === "replayed") return { ok: false, reason: "DPoP proof replayed" };
   return { ok: true, jkt };
 }
 

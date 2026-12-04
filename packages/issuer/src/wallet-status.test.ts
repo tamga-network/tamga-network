@@ -8,7 +8,13 @@ import { deflateSync } from "node:zlib";
 import { SignJWT, importPKCS8 } from "jose";
 import { X509CertificateGenerator, cryptoProvider } from "@peculiar/x509";
 import { certFingerprintSha256Hex } from "@tamga-network/core";
-import { WALLET_STATUS_MIN_ENTRIES, WalletStatusChecker, verifyKeyAttestation, KA_TYP } from "./key-attestation.js";
+import {
+  WALLET_STATUS_MAX_TOKEN_AGE_SEC,
+  WALLET_STATUS_MIN_ENTRIES,
+  WalletStatusChecker,
+  verifyKeyAttestation,
+  KA_TYP,
+} from "./key-attestation.js";
 import { epochSeconds } from "@tamga-network/core";
 
 cryptoProvider.set(webcrypto as unknown as Crypto);
@@ -38,16 +44,19 @@ async function statusToken(
   entries: number,
   revoked: number[] = [],
   bits: 1 | 2 | 4 | 8 = 2,
+  o: { exp?: boolean; iat?: number; sub?: string } = {},
 ) {
   const perByte = 8 / bits;
   const raw = new Uint8Array(Math.ceil(entries / perByte));
   for (const i of revoked) raw[Math.floor(i / perByte)] |= 1 << ((i % perByte) * bits);
   const lst = Buffer.from(deflateSync(raw)).toString("base64url");
-  return new SignJWT({ sub: URI, status_list: { bits, lst } })
+  const iat = o.iat ?? now;
+  const jwt = new SignJWT({ sub: o.sub ?? URI, status_list: { bits, lst } })
     .setProtectedHeader({ alg: "ES256", typ: "statuslist+jwt", x5c: [Buffer.from(p.der).toString("base64")] })
-    .setIssuedAt(now)
-    .setExpirationTime(now + 3600)
-    .sign(p.key);
+    .setIssuedAt(iat);
+  // draft-20: `exp` isteğe bağlı (dış sağlayıcılar taşımayabilir)
+  if (o.exp !== false) jwt.setExpirationTime(iat + 3600);
+  return jwt.sign(p.key);
 }
 
 /** Güven kaynağının iki işlevi (ADR-0056 K6a): `keys` kayıttaki anahtarlar (parmak izi → sağlayıcı kimliği). */
@@ -200,5 +209,62 @@ describe("WalletStatusChecker — liste imzacısı aynı sağlayıcı kaydında 
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.indeterminate).toBe(true);
+  });
+});
+
+describe("WalletStatusChecker — exp'siz liste ve başarısız yenileme (güvenlik incelemesi 2026-12-02)", () => {
+  const big = WALLET_STATUS_MIN_ENTRIES;
+  it("exp taşımayan liste azami yaşa kadar geçerli (D4 değil), aşınca UNKNOWN", async () => {
+    const p = await provider();
+    const noExp = await statusToken(p, big, [], 2, { exp: false });
+    const c = new WalletStatusChecker(async () => noExp, providersOf(p));
+    expect(await c.statusOf({ idx: 3, uri: URI }, epochSeconds(now + 60), p.fp)).toBe("VALID");
+    const late = new WalletStatusChecker(async () => noExp, providersOf(p));
+    expect(
+      await late.statusOf({ idx: 3, uri: URI }, epochSeconds(now + WALLET_STATUS_MAX_TOKEN_AGE_SEC + 1), p.fp),
+    ).toBe("UNKNOWN");
+    const strict = new WalletStatusChecker(async () => noExp, providersOf(p), 300, { maxTokenAgeSec: 600 });
+    expect(await strict.statusOf({ idx: 3, uri: URI }, epochSeconds(now + 601), p.fp)).toBe("UNKNOWN");
+    expect(() => new WalletStatusChecker(async () => noExp, providersOf(p), 300, { maxTokenAgeSec: 0 })).toThrow(
+      RangeError,
+    );
+  });
+  it("önbellek penceresi geçtikten sonra yenileme başarısızsa eski kopya kullanılmaz (UNKNOWN)", async () => {
+    const p = await provider();
+    const valid = await statusToken(p, big);
+    let fail = false;
+    const c = new WalletStatusChecker(async () => (fail ? null : valid), providersOf(p), 300);
+    expect(await c.statusOf({ idx: 3, uri: URI }, epochSeconds(now), p.fp)).toBe("VALID");
+    fail = true;
+    // pencere içinde önbellek kullanılır
+    expect(await c.statusOf({ idx: 3, uri: URI }, epochSeconds(now + 100), p.fp)).toBe("VALID");
+    // pencere dışında yenileme başarısız: eski "geçerli" görüntüsü (exp'e kadar) kullanılmaz
+    expect(await c.statusOf({ idx: 3, uri: URI }, epochSeconds(now + 400), p.fp)).toBe("UNKNOWN");
+  });
+});
+
+describe("WalletStatusChecker — önbellek sınırı", () => {
+  const big = WALLET_STATUS_MIN_ENTRIES;
+  it("doğrulanmayan gövde önbelleğe girmez (her seferinde yeniden denenir, bellekte kalmaz)", async () => {
+    const p = await provider();
+    let calls = 0;
+    const c = new WalletStatusChecker(async () => (calls++, "çöp".repeat(1000)), providersOf(p), 300);
+    expect(await c.statusOf({ idx: 1, uri: URI }, epochSeconds(now), p.fp)).toBe("UNKNOWN");
+    expect(await c.statusOf({ idx: 1, uri: URI }, epochSeconds(now + 1), p.fp)).toBe("UNKNOWN");
+    expect(calls).toBe(2);
+  });
+  it("önbellek üst sınırlı: dolunca en eski adres düşer", async () => {
+    const p = await provider();
+    const tok: Record<string, string> = {};
+    for (const u of ["a", "b", "c"]) tok[`${URI}?${u}`] = await statusToken(p, big, [], 2, { sub: `${URI}?${u}` });
+    const calls: string[] = [];
+    const c = new WalletStatusChecker(async (u) => (calls.push(u), tok[u]), providersOf(p), 300, {
+      maxCacheEntries: 2,
+    });
+    for (const u of ["a", "b", "c"])
+      expect(await c.statusOf({ idx: 1, uri: `${URI}?${u}` }, epochSeconds(now), p.fp)).toBe("VALID");
+    expect(await c.statusOf({ idx: 1, uri: `${URI}?c` }, epochSeconds(now + 1), p.fp)).toBe("VALID");
+    expect(await c.statusOf({ idx: 1, uri: `${URI}?a` }, epochSeconds(now + 1), p.fp)).toBe("VALID");
+    expect(calls.map((u) => u.slice(-1))).toEqual(["a", "b", "c", "a"]); // c önbellekte, a düşmüştü
   });
 });

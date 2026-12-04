@@ -106,15 +106,24 @@ export function institutionSource(opts: SourceOptions) {
     } catch {
       return { status: 400, body: { error: "invalid_request" } };
     }
-    if (header.alg !== "ES256" || header.typ !== "tamga-source-request+jwt" || !header.x5c?.length)
-      return deny("header");
+    // anyone can reach this endpoint: check the shape before reading a field (JSON `null` or a list is not a header)
+    const isObject = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);
+    if (!isObject(header) || !isObject(claims)) return { status: 400, body: { error: "invalid_request" } };
+    const x5c = header.x5c as unknown;
+    if (header.alg !== "ES256" || header.typ !== "tamga-source-request+jwt") return deny("header");
+    if (!Array.isArray(x5c) || !x5c.length || !x5c.every((c) => typeof c === "string")) return deny("header");
 
     // 2. the caller: an ACTIVE relying party of Tamga's signed list, and one you agreed to
-    const leaf = new Uint8Array(Buffer.from(header.x5c[0], "base64"));
+    const leaf = new Uint8Array(Buffer.from(x5c[0], "base64"));
     const clientId = x509HashClientId(leaf);
     const rp = opts.trust().relyingParty(clientId);
     if (!rp || rp.status !== "ACTIVE" || !opts.callers.includes(rp.dns_name)) return deny("caller");
-    const cert = new X509Certificate(leaf);
+    let cert: X509Certificate;
+    try {
+      cert = new X509Certificate(leaf);
+    } catch {
+      return deny("certificate");
+    }
     const signed = Buffer.from(`${h}.${p}`);
     const sig = Buffer.from(s, "base64url");
     const key = createPublicKey(cert.publicKey.export({ type: "spki", format: "pem" }));
@@ -180,6 +189,11 @@ export function nodeHandler(opts: SourceOptions) {
       return send({ status: 400, body: { error: "invalid_request" } });
     }
     // Never log the request body: it carries the matching keys (national ID number, date of birth).
-    send(await answer(body));
+    try {
+      send(await answer(body));
+    } catch {
+      // a failure (trust list, your store) must not stay unhandled: Node would end the process for every caller
+      send({ status: 500, body: { error: "server_error" } });
+    }
   };
 }

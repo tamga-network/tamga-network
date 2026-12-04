@@ -4,7 +4,7 @@ title: "Ek B — Tamga Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 summary: >
   Tamga ağına katılan her rolün (işletmeci ve liste işletmecisi, kayıt kurumu, belge veren, yetkili kaynak, cüzdan
   sağlayıcısı, doğrulayıcı, belge sahibi) uyması gereken bağlayıcı, numaralı kurallar. Her kural bir değişmezden ya da
@@ -104,7 +104,7 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 | RB-REG-04 | Belge türü yetkisi bir izin listesiyle verilir, varsayılan kapalıdır; zaman pencereli verilir; belge türü rulebook'unun "kim belge verebilir" kuralına göre verilir. |
 | RB-REG-05 | Kayıt sınıfı ve güvence (`class`, `assurance`) katılım kapısına göre yazılır; `category` işareti yalnızca kamu ve nitelikli sınıf için. |
 | RB-REG-06 | Sertifika değişikliği **MUST** yeni `issuer_id` ve `successor_id` ile kaydedilmek; eski kayıt silinmez. |
-| RB-REG-07 | Çıkarma ya da çıkış **MUST NOT** mevcut kayıtları ve belgeleri geçersiz kılmak; `REVOKED` durumundaki belge verenin iptal listesini halef yayınlayabilir. Askı farklıdır: askıdaki belge verenin belgeleri askı sürdükçe **MUST NOT** kabul edilmek; askı kalkınca askıdan öncekiler yeniden kabul edilir ([[ADR-0088]]). |
+| RB-REG-07 | Çıkarma ya da çıkış **MUST NOT** mevcut kayıtları ve belgeleri geçersiz kılmak; `REVOKED` durumundaki belge verenin iptal listesini halef yayınlayabilir. Askı farklıdır: askıdaki belge verenin belgeleri askı sürdükçe **MUST NOT** kabul edilmek; askı kalkınca askıdan öncekiler yeniden kabul edilir ([[ADR-0088]]). Ele geçirilme de farklıdır: ele geçirilme nedeniyle sert iptal edilmiş belge verenin hiçbir belgesi, verilme anına bakılmadan, **MUST NOT** kabul edilmek ([[ADR-0099]]). |
 | RB-REG-08 | Doğrulayıcı kaydı bir kapsamla yapılır; kapsam veri azaltma incelemesinden geçer (**SHOULD**). |
 | RB-REG-09 | Kayıt değişikliği **SHOULD** en geç 5 iş gününde yapılmak. |
 
@@ -213,13 +213,13 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 | RB-WP-10 | Cüzdan **MUST** "anahtarlarım nerede" açıklamasını ve güven listesindeki kaydını gösteren "Tamga Network'te listeli" göstergesini (RB-WP-18) sunmak. |
 | RB-WP-11 | Cüzdan çözümünde bir açık bulunursa cüzdan sağlayıcısı **MUST** sürüm bazında cüzdan kanıtlarını iptal edebilmek; tek bir cüzdan biriminin ihlalinde o birimi iptal eder. |
 | RB-WP-12 | Kullanıcıya "geçersiz" ile "doğrulanamadı / bayat" farklı gösterilir; kullanılmış bir teklif için açık bir metin gösterilir. |
-| RB-WP-13 | [[t:intermediary|Aracı]] doğrulayıcı üzerinden gelen istekte cüzdan **MUST** asıl doğrulayıcının kayıtlı adını göstermek, kapsamı onun kaydına göre denetlemek ve doğrulayıcı başına kopyayı asıl doğrulayıcıya göre ayırmak. |
+| RB-WP-13 | [[t:intermediary|Aracı]] doğrulayıcı üzerinden gelen istekte cüzdan **MUST** asıl doğrulayıcının kayıtlı adını göstermek, kapsamı onun kaydına göre denetlemek ve doğrulayıcı başına kopyayı asıl doğrulayıcıya göre ayırmak. Aracılı kayıt sertifikası yalnız `sub`'ı asıl doğrulayıcının güven listesindeki kimlik numarasından türetilen kimliğe eşitse o isteğe ait sayılır ([[ADR-0104]]). |
 | RB-WP-14 | Cüzdan belge verenin paylaşım kuralını (gömülü açıklama politikası) belge alırken **MUST** saklamak ve gösterimde ağ isteği yapmadan doğrulayıcının kayıt ve erişim sertifikasıyla değerlendirmek; kural tutmazsa ya da değerlendirilemezse onay ekranında ayrı bir uyarı **MUST** göstermek, varsayılan seçim paylaşmamaktır; son karar kişinindir. |
 | RB-WP-15 | Cüzdan sağlayıcısı, kişinin telefonu elinde olmadan cüzdan birimini iptal edebileceği bir yol **MUST** sunmak; yol kullanıcı hesabı **MUST NOT** gerektirmek (ör. etkinleştirmede bir kez gösterilen, sağlayıcıda yalnız yavaş özeti tutulan bir iptal sırrı; [[ADR-0047]] K3). |
 | RB-WP-16 | Cüzdan sağlayıcısı, kişinin cüzdan biriminin iptal edildiğini cüzdan dışından öğrenebileceği en az bir yol **MUST** sunmak; birimi kendi kararıyla iptal ettiyse bu yol en geç 24 saat içinde iptalin nedenini, neyin çalışmaya devam ettiğini ve kişinin ne yapabileceğini gösterir (AB WURevocation_14/16; [[ADR-0047]] K4). |
 | RB-WP-17 | W3 seviyesinde cüzdan sağlayıcısı birimi etkinleştirirken ve W3 beyan eden her anahtar kanıtından önce platformun cihaz kanıtını (Apple App Attest, Android anahtar kanıtı, Play Integrity) **MUST** doğrulamak; W2'de cihaz kanıtı isteğe bağlıdır (**MAY**) ([[ADR-0047]] K5). |
 | RB-WP-18 | Güven listesindeki cüzdan "Tamga Network'te listeli" / "Listed on Tamga Network" göstergesini yalnız yazı olarak gösterir; logo, AB yıldızları ve renkleri, "güven işareti" ya da "trust mark" sözü **MUST NOT** kullanılmak. Göstergeye dokunulunca imzası doğrulanmış listedeki `wallet_providers[]` kaydı gösterilir. Cüzdan birimi iptal edilmişse, sağlayıcı ya da çözüm kaydı `ACTIVE` değilse, liste doğrulanamıyorsa ya da cüzdan yalnız sandbox listesine bağlıysa gösterge **MUST** gizlenmek ([[ADR-0049]]). |
-| RB-WP-19 | Kayıt sertifikası taşımayan istek **MUST** reddedilmek; cüzdan kişiye sormadan durur (cüzdandan cüzdana yakın alan hariç). Yakın alanda kayıt sertifikası `euWrprc` ile gelir ve aynı denetimlerden geçer ([[ADR-0026]] K5; [[ADR-0056]] K10, 2026-10-19; paketler 0.7.0). |
+| RB-WP-19 | Kayıt sertifikası taşımayan istek **MUST** reddedilmek; cüzdan kişiye sormadan durur (cüzdandan cüzdana yakın alan hariç). Yakın alanda kayıt sertifikası `euWrprc` ile gelir ve aynı denetimlerden geçer ([[ADR-0026]] K5; [[ADR-0056]] K10, 2026-10-19; paketler 0.7.0). Kayıt sertifikası denetimi cüzdan çekirdeğinin onay kapısındadır: denetim sonucu olmadan onay verilmez; denetimi atlamak yalnız açık bir değerle ve yayımlanan sürümlerde asla ([[ADR-0100]]). Yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden bulunur; kayıt yoksa ya da ACTIVE değilse veri **MUST NOT** gönderilmek ([[ADR-0103]]). |
 
 ---
 
@@ -229,7 +229,7 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 |---|---|
 | RB-RP-01 | Doğrulayıcı **MUST** kayıtlı olmak (`relying_parties[]`), erişim sertifikasındaki alan adıyla (`dns_name`); isteklerde `client_id = x509_hash:` (HAIP 1.0 §5); kapsamını aşan alan **MUST NOT** istemek. |
 | RB-RP-02 | İstek nesnesi **MUST** imzalı olmak; yalnızca DCQL sorgu dili kullanılır; yanıt `direct_post.jwt` (şifreli) ile gelir; tek kullanımlık değer (`nonce`) tektir; bir istekte en çok 3 belge ve 2 belge kümesi istenir. |
-| RB-RP-03 | Doğrulama **MUST** şartnamedeki kanonik doğrulama hattıyla yapılmak (güven kaynağının tazeliği, ardından A–E adımları: imza, belge veren, belge türü yetkisi, iptal, cüzdan bağı). Belge türü yetkisi denetimi hiçbir yapılandırmayla atlanamaz; belge veren ve tür yetkisi denetimleri belgenin verildiği tarihe (`iat`) bakar. |
+| RB-RP-03 | Doğrulama **MUST** şartnamedeki kanonik doğrulama hattıyla yapılmak (güven kaynağının tazeliği, ardından A–E adımları: imza, belge veren, belge türü yetkisi, iptal, cüzdan bağı). Belge türü yetkisi denetimi hiçbir yapılandırmayla atlanamaz; belge veren ve tür yetkisi denetimleri belgenin verildiği tarihe (`iat`) bakar; ele geçirilme nedeniyle sert iptal edilmiş belge verende tarihe bakılmaz, belge reddedilir ([[ADR-0099]]). |
 | RB-RP-04 | `issuer_id` `x5c` yaprak sertifikasının parmak izinden türetilir, `iss` alanından değil. |
 | RB-RP-05 | Sonuç üç değerlidir; `INDETERMINATE` **MUST NOT** `REJECTED` gibi işlenmek; sonuç nesnesi yapılan ve atlanan denetimleri (`checks_performed`, `checks_skipped`) taşır. |
 | RB-RP-06 | Doğrulayıcı her doğrulamada iptal listesi çekmez; listeleri önceden toplu çeker; `exp` ve `ttl` HTTP önbelleğinin önüne geçer. |
@@ -240,7 +240,7 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 | RB-RP-11 | Yüz eşleştirmesi gerekiyorsa doğrulayıcı bunu kimlik belgesi ya da PID ile yapar; diploma ve öğrenci belgesi fotoğraf taşımaz. |
 | RB-RP-12 | Barındırılan doğrulayıcıyı kullanan doğrulayıcı gösterimi **MUST** kendi sunucusundan, güven listesindeki anahtarıyla imzalı bir beyanla açmak ve değerleri kendi sunucusunda okumak; sayfa yalnızca durumu görür. |
 | RB-RP-13 | Web sitesine giriş ("Tamga ile giriş yap") hesap anahtarı olarak **MUST** site başına takma adı kullanmak; site politikaları belge özeti ya da kimlik numarası **MUST NOT** istemek; takma ad imza, `aud` ve `nonce`, site ve iptal edilmemiş cüzdan örneği (WIA) ile doğrulanır. Birden çok takma ad yalnızca kaydında `pseudonyms: "multiple"` bulunan sitede kullanılır. |
-| RB-RP-14 | Doğrulayıcı, kullanımın kayıt sertifikası varsa her istekte o kullanımın **tek** kayıt sertifikasını `verifier_info` içinde `{"format": "registration_cert", "data": "<jwt>"}` olarak **MUST** göndermek; `credential_ids` ve `registrar_dataset` kullanılmaz ([[ADR-0026]] 2026-10-13 değişikliği). |
+| RB-RP-14 | Doğrulayıcı, kullanımın kayıt sertifikası varsa her istekte o kullanımın **tek** kayıt sertifikasını `verifier_info` içinde `{"format": "registration_cert", "data": "<jwt>"}` olarak **MUST** göndermek; `credential_ids` ve `registrar_dataset` kullanılmaz ([[ADR-0026]] 2026-10-13 değişikliği). Belge istemeyen istekte (yalnız site takma adı) kaydın şu an geçerli kullanımlarından birinin sertifikasını gönderir ([[ADR-0026]] 2026-12-04 değişikliği). |
 | RB-RP-ID-01 | Kimlik belgesini kendi kayıtlarıyla eşleştirmek için alan kurum (belge verme servisi dahil) belgeyi **MUST** yalnızca kayıtlı doğrulayıcı kapsamındaki alanlarla ve tam doğrulama hattından geçirerek almak; eşleştirme anahtarlarını **MUST NOT** saklamak ya da loglamak. |
 
 ---

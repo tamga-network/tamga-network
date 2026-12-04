@@ -85,6 +85,50 @@ describe("PresentationStore üst sınırı", () => {
   });
 });
 
+describe("PresentationStore: sahip / istemci başına pay", () => {
+  const far = () => Math.floor(Date.now() / 1000) + 600;
+  const mkIn =
+    (s: PresentationStore) =>
+    (id: string, quotaKey: string, answered = false) => {
+      const p = s.create(
+        { presentationId: id, expiresAt: far() } as PresentationSession,
+        {} as Policy,
+        { t: 0, step: "x" },
+        undefined,
+        branchesFor(s, id, far()),
+        quotaKey,
+      );
+      if (answered) {
+        p.result = {} as never;
+        p.resultAt = Date.now();
+      }
+      return p;
+    };
+  it("bir istemcinin seli (yanıtlanmış kayıtlarla) başka bir RP'nin bekleyen sunumunu attıramaz", () => {
+    const s = new PresentationStore(6, undefined, 3);
+    const mk = mkIn(s);
+    for (const i of [1, 2, 3]) mk(`x${i}`, "anon:x", true);
+    mk("rp1", "rp:a");
+    for (const i of [4, 5, 6, 7, 8]) mk(`x${i}`, "anon:x", true);
+    expect(s.get("rp1")).toBeDefined(); // RP'nin bekleyen sunumu yerinde
+    expect(s.size()).toBeLessThanOrEqual(6);
+    expect(s.get("x8")).toBeDefined(); // istemci yalnız kendi eski kayıtlarını attı
+    expect(s.get("x1")).toBeUndefined();
+  });
+  it("genel tavan dolunca en çok kaydı olan paydan atılır", () => {
+    const s = new PresentationStore(4, undefined, 4);
+    const mk = mkIn(s);
+    mk("a1", "a");
+    mk("b1", "b");
+    mk("a2", "a");
+    mk("a3", "a");
+    mk("c1", "c");
+    expect(s.get("b1")).toBeDefined();
+    expect(s.get("c1")).toBeDefined();
+    expect(s.get("a1")).toBeUndefined();
+  });
+});
+
 describe("kontrol görünümü anahtarı (?show=)", () => {
   it("sabit süreli karşılaştırma: yalnız aynı anahtar eşleşir, uzunluk farkı hata atmaz", () => {
     expect(sameKey("abc", "abc")).toBe(true);
@@ -376,4 +420,55 @@ describe("ortak hata yanıtı (denetim turu D)", () => {
     const bad = await app.inject({ method: "GET", url: "/bad" });
     expect(bad.json()).toMatchObject({ statusCode: 400, message: "body must be an object" });
   });
+});
+
+describe.skipIf(!ready)("Ek C yanıt ucu (/vp/dc-mdoc): çözme işinden önce gövde ve istemci sınırı", () => {
+  it("büyük gövde 413; çözülemeyen çöp gövdeler istemci başına sınırla 429 (olay döngüsü kilitlenmez)", async () => {
+    const app = await buildVerifyApp(cfg(), { rateRules: { dcMdocOpen: { burst: 2, perMin: 1 } } as never });
+    const made = await app.inject({
+      method: "POST",
+      url: "/presentations",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      payload: { policy_id: "age-over-18-mdoc", dc_api_origin: "https://shop.example" },
+    });
+    const uri = (made.json() as { dc_mdoc_response_uri: string }).dc_mdoc_response_uri;
+    const path = new URL(uri).pathname;
+    const post = (response: string) =>
+      app.inject({ method: "POST", url: path, headers: { "content-type": "application/json" }, payload: { response } });
+    expect((await post("A".repeat(400 * 1024))).statusCode).toBe(413);
+    expect((await post("AAAA")).statusCode).toBe(400);
+    expect((await post("AAAA")).statusCode).toBe(400);
+    const lim = await post("AAAA");
+    expect(lim.statusCode).toBe(429);
+    expect(app.presentations.get(path.split("/").pop()!)!.branches.used).toBe(false); // sunum tüketilmedi
+  });
+});
+
+describe.skipIf(!ready)("örnek site passkey uçları: bellek seli başka kullanıcıların kayıtlarını attıramaz", () => {
+  it("giriş seçenekleri seli bekleyen bir girişin isteğini düşürmez (istemci başına sınır)", async () => {
+    const app = await buildVerifyApp(cfg(), { showcase: true });
+    const hdr = { "content-type": "application/json", origin: "http://localhost", host: "localhost" };
+    const options = (remoteAddress: string) =>
+      app.inject({
+        method: "POST",
+        url: "/sample-site/passkey/login/options",
+        headers: hdr,
+        payload: {},
+        remoteAddress,
+      });
+    const VICTIM = "198.51.100.20";
+    const victim = (await options(VICTIM)).json() as { flow: string };
+    let limited = false;
+    for (let i = 0; i < 10_050 && !limited; i++) limited = (await options("203.0.113.66")).statusCode === 429;
+    expect(limited).toBe(true);
+    // kurbanın isteği hâlâ geçerli: "süresi dolmuş" (400) değil, passkey bu sitede kayıtlı değil (404)
+    const v = await app.inject({
+      method: "POST",
+      url: "/sample-site/passkey/login/verify",
+      headers: hdr,
+      payload: { flow: victim.flow, response: { id: "yok" } },
+      remoteAddress: VICTIM,
+    });
+    expect(v.statusCode).toBe(404);
+  }, 240_000);
 });

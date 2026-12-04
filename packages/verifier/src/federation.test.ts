@@ -23,6 +23,8 @@ import {
   ExternalListPointer,
   loadTrustSourceFromDir,
   pemToDer,
+  resetDefaultListVersionMemory,
+  type ListVersionMemory,
   verifyJws,
   x509HashClientId,
   type ListTrustSource,
@@ -239,6 +241,8 @@ describe.skipIf(!ready)("ADR-0036 federasyon — dış LoTE listesi + AB PID", (
     supplyPoints?: string[];
     /** PID iptal hizmeti (…/PID/Revocation) sertifikaları — iptal listesi imzacısı (ADR-0036 K5 D) */
     revocationCerts?: Uint8Array[];
+    /** dış liste sıra belleği (verilmezse süreç içi varsayılan) */
+    memory?: ListVersionMemory | "none";
   }) {
     const { trust } = await loadTrustSourceFromDir(DIST, DEV_DIST);
     const store = (trust as unknown as { store: TrustStore }).store;
@@ -299,7 +303,7 @@ describe.skipIf(!ready)("ADR-0036 federasyon — dış LoTE listesi + AB PID", (
       o.signer ?? listSigner,
       o.crit,
     );
-    const warnings = await applyExternalListsWith(store, { "test-pid": jws }, verifyJws, new Date());
+    const warnings = await applyExternalListsWith(store, { "test-pid": jws }, verifyJws, new Date(), o.memory);
     return { trust: trust as ListTrustSource, warnings };
   }
 
@@ -391,6 +395,37 @@ describe.skipIf(!ready)("ADR-0036 federasyon — dış LoTE listesi + AB PID", (
       statusFetchOnDemand: {},
     });
     expect(missing.result.outcome).toBe("INDETERMINATE");
+  });
+
+  it("güvenlik incelemesi 2026-12-02: doğrulama başına çekim kipinde önbellekteki liste de her doğrulamada yeniden çekilir (sonraki iptal görülür); çekim başarısızsa önbellekteki kopya", async () => {
+    const SL = "https://status.pid.example/sl/4";
+    const { trust } = await federated({ supplyPoints: [SL], revocationCerts: [pidIssuer.der] });
+    const clean = await statusListJwt(pidIssuer, SL, []);
+    // önbellekte iptalsiz eski liste; sunucuda artık 5 iptal
+    const fresh = recordingCache({ [SL]: await statusListJwt(pidIssuer, SL, [5]) });
+    fresh.set(SL, clean);
+    const revoked = await presentPid(trust, false, {
+      status: { uri: SL, idx: 5 },
+      statusCache: fresh,
+      statusFetchOnDemand: {},
+    });
+    expect(revoked.result).toMatchObject({ outcome: "REJECTED", failed_step: "D6" });
+    expect(fresh.calls.now).toHaveLength(1);
+    // sunucuya ulaşılamıyor: önbellekteki kopya kullanılır (azami yaş D4'te sınırlar)
+    const down = recordingCache();
+    down.set(SL, clean);
+    const ok = await presentPid(trust, false, {
+      status: { uri: SL, idx: 5 },
+      statusCache: down,
+      statusFetchOnDemand: {},
+    });
+    expect(ok.result.outcome, `${ok.result.failed_step} ${ok.result.failed_reason}`).toBe("ACCEPTED");
+    expect(down.calls.now).toHaveLength(1);
+    // kip kapalıyken önbellekteki liste yeniden çekilmez (S12)
+    const prefetch = recordingCache({ [SL]: await statusListJwt(pidIssuer, SL, [5]) });
+    prefetch.set(SL, clean);
+    await presentPid(trust, false, { status: { uri: SL, idx: 5 }, statusCache: prefetch });
+    expect(prefetch.calls.now).toEqual([]);
   });
 
   it("dış listede iptal hizmeti yoksa iptal listesi imzacısı çapanın kendisidir: yaprakla imzalı liste D3 RED", async () => {
@@ -559,6 +594,19 @@ describe.skipIf(!ready)("ADR-0036 federasyon — dış LoTE listesi + AB PID", (
     expect(trust.externalAnchorCertsDer?.()).toEqual([]);
     // aynı ya da daha yeni sıra yüklenir
     expect((await federated({ sequence: 3 })).trust.externalAnchorCertsDer?.().length).toBe(1);
+  });
+
+  it('dış liste sıra belleği: "none" denetimi kapatır, varsayılan bellek sıfırlanabilir (güvenlik incelemesi 2026-12-02)', async () => {
+    await federated({ sequence: 9 });
+    expect((await federated({ sequence: 4 })).warnings.some((w) => /rollback/.test(w))).toBe(true);
+    // "none": geri sarma denetimi yok (yalnız test ve tek seferlik araçlar)
+    const none = await federated({ sequence: 4, memory: "none" });
+    expect(none.warnings.some((w) => /rollback/.test(w))).toBe(false);
+    expect(none.trust.externalAnchorCertsDer?.().length).toBe(1);
+    // varsayılan süreç içi bellek sıfırlanınca (ör. sandbox gece sıfırlaması sonrası yeniden kurulum) eski sıra yeniden yüklenir
+    resetDefaultListVersionMemory();
+    expect((await federated({ sequence: 4 })).trust.externalAnchorCertsDer?.().length).toBe(1);
+    resetDefaultListVersionMemory(); // sonraki testler varsayılan sıra numarasıyla (3) yükler
   });
 
   it("0.5.2: dış listenin hizmet erişim noktaları kurumun iptal sunucuları olur (yalnız https; yoksa boş)", async () => {

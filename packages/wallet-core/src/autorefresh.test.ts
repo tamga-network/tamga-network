@@ -250,6 +250,48 @@ describe("sessiz yenileme zamanlaması", () => {
     expect(await keys.publicKey("d")).not.toBeNull(); // DPoP anahtarı silinmedi
   });
 
+  it("güvenlik incelemesi 2026-12-02: belge imzalı türle saklıysa yenileme isteği o türü ilan eden yapılandırma kimliğiyle", async () => {
+    const keys = new SoftwareKeyProvider(new MemoryKeyStore());
+    await keys.generate("d");
+    await keys.generate("wia.x");
+    const asked: string[] = [];
+    const http = async (url: string, init?: { body?: string }) => {
+      if (url === "https://i/token")
+        return { status: 200, text: async () => JSON.stringify({ access_token: "a", refresh_token: "t2" }) };
+      if (url === "https://i/nonce") return { status: 200, text: async () => JSON.stringify({ c_nonce: "n" }) };
+      if (url === "https://i/credential") {
+        asked.push(
+          (JSON.parse(init?.body ?? "{}") as { credential_configuration_id: string }).credential_configuration_id,
+        );
+        return { status: 400, text: async () => JSON.stringify({ error: "invalid_request" }) };
+      }
+      return {
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            credential_issuer: "https://i",
+            credential_endpoint: "https://i/credential",
+            nonce_endpoint: "https://i/nonce",
+            credential_configurations_supported: {
+              pid_mdoc: { format: "mso_mdoc", doctype: "eu.europa.ec.eudi.pid.1" },
+              pid_sd_jwt: { format: "dc+sd-jwt", vct: "urn:eudi:pid:1" },
+            },
+          }),
+      };
+    };
+    await autoRefreshCredential({
+      receive: { trust: "none" },
+      state: st(cred(9, now + 86400, { vct: "urn:eudi:pid:1" })),
+      credentialId: "c",
+      keys,
+      http: http as never,
+      wua: { jwt: "w", keyRef: "wia.x" } as never,
+      randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n)),
+      now,
+    });
+    expect(asked).toEqual(["pid_sd_jwt"]);
+  });
+
   it("değişen alanlar: teknik alanlar (cnf, iat, exp …) sayılmaz", () => {
     expect(
       changedClaimNames(

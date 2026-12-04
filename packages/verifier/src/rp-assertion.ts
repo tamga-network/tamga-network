@@ -34,17 +34,40 @@ export async function createRpAssertion(
 
 export class RpAssertionError extends Error {}
 
-/** jti tekrar listesi (bellek; süresi geçen kayıtlar temizlenir). */
-export function makeJtiCache() {
+/** RP beyanındaki `jti` uzunluk sınırı (rastgele 16 bayt base64url = 22 karakter; bol pay) — tekrar listesini şişirmesin. */
+export const RP_ASSERTION_MAX_JTI_LENGTH = 128;
+/**
+ * Tekrar listesinin üst sınırı: bir kayıt en çok ~2 dk yaşar (60 sn ömür + saat kayması); 100 000 kayıt saniyede ~800 beyan
+ * demektir — meşru trafiğin çok üstünde, bellek ise birkaç MB.
+ */
+export const JTI_CACHE_MAX_ENTRIES = 100_000;
+
+/**
+ * jti tekrar listesi (bellek). Süresi geçen kayıtlar ekleme sırasının önünden düşer (her eklemede bütün liste taranmaz). Liste
+ * doluysa (ve bir tam süpürme de yer açmazsa) yeni beyan REDDEDİLİR: süresi geçmemiş bir kaydı atmak o beyanın tekrarına kapı
+ * açardı. Tam süpürme saniyede en çok bir kez.
+ */
+export function makeJtiCache(opts: { maxEntries?: number } = {}) {
+  const max = opts.maxEntries ?? JTI_CACHE_MAX_ENTRIES;
   const seen = new Map<string, number>();
+  let lastFullSweep = -Infinity;
   return {
-    /** İlk görüşte true; tekrar görülürse false. */
+    /** İlk görüşte true; tekrar görülürse ya da liste doluysa false. */
     add(jti: string, exp: number, now: number): boolean {
-      for (const [k, e] of seen) if (e < now) seen.delete(k);
+      for (const [k, e] of seen) {
+        if (e >= now) break;
+        seen.delete(k);
+      }
       if (seen.has(jti)) return false;
+      if (seen.size >= max && now > lastFullSweep) {
+        lastFullSweep = now;
+        for (const [k, e] of seen) if (e < now) seen.delete(k);
+      }
+      if (seen.size >= max) return false;
       seen.set(jti, exp);
       return true;
     },
+    size: () => seen.size,
   };
 }
 export type JtiCache = ReturnType<typeof makeJtiCache>;
@@ -78,10 +101,13 @@ export async function verifyRpAssertion(
     aud?: string;
     iat?: number;
     exp?: number;
-    jti?: string;
+    jti?: unknown;
   };
   if (!c.iss || !c.jti || typeof c.iat !== "number" || typeof c.exp !== "number")
     throw new RpAssertionError("rp assertion claims missing");
+  // jti dize olmalı: nesne/dizi tekrar listesinde (Map) hiç eşleşmez, aynı beyan süresi içinde yeniden geçerdi
+  if (typeof c.jti !== "string" || c.jti.length > RP_ASSERTION_MAX_JTI_LENGTH)
+    throw new RpAssertionError("rp assertion jti malformed");
   if (c.aud !== opts.audience) throw new RpAssertionError("rp assertion audience mismatch");
   if (c.exp - c.iat > RP_ASSERTION_MAX_TTL_SEC) throw new RpAssertionError("rp assertion lifetime too long");
   if (c.exp + skew < now || c.iat - skew > now) throw new RpAssertionError("rp assertion expired or not yet valid");

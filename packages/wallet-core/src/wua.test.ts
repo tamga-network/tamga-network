@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { wiaRevokedInList, wiaStatusByList, wiaStatusInList, wiaValidInList, type WuaRecord } from "./wua.js";
 import type { Http } from "./http.js";
 import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { pemIssuerSigner } from "@tamga-network/sd-jwt";
 import { StatusBitstring, signStatusListToken } from "@tamga-network/issuer";
@@ -73,14 +74,54 @@ describe.skipIf(!existsSync(resolve(import.meta.dirname, "../../../ops/pki/issue
     } as unknown as WuaRecord;
     const http = (async () => new Response(token, { status: 200 })) as unknown as Http;
     const trust = (owner: string) => ({ isWalletProviderKey: () => "YES" as const, walletProviderOfKey: () => owner });
-    it("kendi sağlayıcısının imzası geçer; başka kayıtlı sağlayıcının imzası ret; providerIds verilmezse eski davranış", async () => {
+    it("kendi sağlayıcısının imzası geçer; başka kayıtlı sağlayıcının imzası ret (providerIds)", async () => {
       await expect(wiaStatusByList({ wua, http, trust: trust("OWN"), providerIds: ["OWN"], now })).resolves.toBe(
         "valid",
       );
       await expect(wiaStatusByList({ wua, http, trust: trust("OTHER"), providerIds: ["OWN"], now })).rejects.toThrow(
         /this wallet's provider/,
       );
-      await expect(wiaStatusByList({ wua, http, trust: trust("OTHER"), now })).resolves.toBe("valid");
+    });
+
+    // providerIds verilmezse de imzacı WIA'nın kendi sağlayıcısına bağlanır (WIA x5c yaprağı → sağlayıcı kaydı)
+    const der = (pem: string) => Buffer.from(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), "base64");
+    const fpOf = (pem: string) => createHash("sha256").update(der(pem)).digest("hex");
+    const wiaPem = readFileSync(resolve(PKI, "wallet-provider.cert.pem"), "utf8");
+    const WIA_FP = fpOf(wiaPem);
+    const LIST_FP = fpOf(certPem);
+    const wiaWith = (x5cPem?: string) =>
+      ({
+        jwt: `${b64u({ alg: "ES256", ...(x5cPem ? { x5c: [der(x5cPem).toString("base64")] } : {}) })}.${b64u({
+          client_status: { status: { status_list: { uri: URI, idx: 3 } } },
+        })}.x`,
+      }) as unknown as WuaRecord;
+    const owners = (m: Record<string, string | null>) => ({
+      isWalletProviderKey: () => "YES" as const,
+      walletProviderOfKey: (fp: string) => m[fp.toLowerCase()] ?? null,
+    });
+    it("providerIds verilmezse liste imzacısı WIA'yı veren sağlayıcının anahtarı olmalı; bağ kurulamazsa trust_error", async () => {
+      const wia = wiaWith(wiaPem);
+      await expect(
+        wiaStatusByList({ wua: wia, http, trust: owners({ [WIA_FP]: "OWN", [LIST_FP]: "OWN" }), now }),
+      ).resolves.toBe("valid");
+      // başka kayıtlı sağlayıcının imzaladığı liste bu WIA'nın durumunu söyleyemez
+      await expect(
+        wiaStatusByList({ wua: wia, http, trust: owners({ [WIA_FP]: "OWN", [LIST_FP]: "OTHER" }), now }),
+      ).rejects.toThrow(/this wallet's provider/);
+      // WIA imzacısı kayıtta yoksa yalnız aynı anahtar
+      await expect(
+        wiaStatusByList({ wua: wia, http, trust: owners({ [WIA_FP]: null, [LIST_FP]: "OTHER" }), now }),
+      ).rejects.toThrow(/this wallet's provider/);
+      await expect(
+        wiaStatusByList({ wua: wiaWith(certPem), http, trust: owners({ [LIST_FP]: null }), now }),
+      ).resolves.toBe("valid");
+      // WIA x5c taşımıyor ya da sağlayıcı sorgusu yok: bağ kurulamaz → hata (silme kararı verilmez)
+      await expect(wiaStatusByList({ wua, http, trust: trust("OTHER"), now })).rejects.toMatchObject({
+        code: "trust_error",
+      });
+      await expect(
+        wiaStatusByList({ wua: wia, http, trust: { isWalletProviderKey: () => "YES" as const }, now }),
+      ).rejects.toMatchObject({ code: "trust_error" });
     });
   },
 );

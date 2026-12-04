@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-11-04
+last_updated: 2026-12-04
 summary: >
   Registration certificates (WRPRC, ETSI TS 119 475) carry three fields: `policy_id` (Tamga's own policy OID; ETSI's EU OID is
   not used), `certificate_policy` (the address of the policy document) and `status` (the entry in the registrar's status list).
@@ -140,6 +140,10 @@ certificate.
 | Reject when the status cannot be checked | rejected (today) | Needless refusals offline and in proximity; the ARF asks for a warning. Revocation stays a hard rejection |
 | `registrar_dataset` in the verifier request | rejected | Implementing Regulation (EU) 2026/1731 removed RO-02…RO-12; the 2026-10-13 amendment of [[ADR-0026]] says "not used" |
 | **Own OID + policy document + 1-bit status list signed with the registrar key** | **chosen** | The standard's three fields, no extra key, revocation is a hard rejection in the wallet |
+
+> **Note (2026-12-04, [[ADR-0103]]):** the option "reject when the status cannot be checked" is still not chosen; the warning
+> rule of WRS4 stays in force. In proximity a suspended or revoked verifier is now rejected by looking at the verifier record in the
+> signed trust list the wallet holds, without depending on the freshness of the status list (YO1, YO2).
 
 # Invariants
 

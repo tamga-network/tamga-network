@@ -1,7 +1,9 @@
 /** @tamga-network/verifier/web — DOM gerektirmeyen parçalar (AP2 / S14 sonuç metni). */
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   MAX_POLL_DELAY_MS,
+  MESSAGES,
+  mount,
   chooseDcApiRequests,
   dcResponseTarget,
   isAppleWebKit,
@@ -71,5 +73,267 @@ describe("verifier/web — DC API protokol seçimi (0.6.0)", () => {
     expect(dcResponseTarget("https://v.example", "org-iso-mdoc", p)).toBe(p.dc_mdoc_response_uri);
     expect(dcResponseTarget("https://v.example", "org-iso-mdoc", {})).toBeNull();
     expect(dcResponseTarget("https://v.example", "other", p)).toBeNull();
+  });
+});
+
+/**
+ * Güvenlik incelemesi 2026-12-02: süresi dolan istek sonsuza dek yoklanmaz. DOM kütüphanesi yok — `mount`'un kullandığı kadarı
+ * sahte (createElement / appendChild / textContent); zaman sahte saatle ilerletilir.
+ */
+describe("verifier/web — mount yoklaması süre dolunca durur", () => {
+  const fakeEl = (): Record<string, unknown> => {
+    const el: Record<string, unknown> = {
+      style: {},
+      children: [] as unknown[],
+      textContent: "",
+      setAttribute() {},
+      addEventListener() {},
+      replaceChildren() {},
+      appendChild(c: unknown) {
+        (el.children as unknown[]).push(c);
+        return c;
+      },
+    };
+    return el;
+  };
+  const setup = (respond: () => { status: number; body?: unknown }) => {
+    vi.useFakeTimers({ now: new Date("2026-12-02T12:00:00Z") });
+    vi.stubGlobal("document", {
+      createElement: () => fakeEl(),
+      createTextNode: (t: string) => ({ textContent: t }),
+      documentElement: { lang: "en" },
+    });
+    vi.stubGlobal("navigator", { userAgent: "test" });
+    vi.stubGlobal("location", { origin: "https://site.example" });
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(url);
+        const r = respond();
+        return {
+          ok: r.status >= 200 && r.status < 300,
+          status: r.status,
+          headers: { get: () => null },
+          json: async () => r.body,
+        };
+      }),
+    );
+    return calls;
+  };
+  const started = {
+    presentation_id: "prs_1",
+    request_uri: "https://v.example/r/1",
+    qr_payload: "openid4vp://?request_uri=x",
+    expires_at: "2026-12-02T12:01:00Z", // 60 sn sonra
+    status_token: "st",
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("süre dolduktan sonra hâlâ PENDING → yoklama durur, kişiye 'süre doldu', onError", async () => {
+    const calls = setup(() => ({ status: 200, body: { state: "PENDING" } }));
+    const errors: unknown[] = [];
+    const root = fakeEl();
+    mount(root as unknown as HTMLElement, {
+      verifier: "https://v.example",
+      policy: "p",
+      start: async () => started,
+      onError: (e) => errors.push(e),
+      lang: "tr",
+    });
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(errors).toEqual([]);
+    const before = calls.length;
+    expect(before).toBeGreaterThan(0);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(errors).toHaveLength(1);
+    const n = calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(calls.length).toBe(n); // durdu
+    const status = (root.children as Array<{ children: Array<{ textContent: string }> }>)[0].children[0];
+    expect(status.textContent).toBe(MESSAGES.tr.expired);
+  });
+
+  it("sunucu sunumu bilmiyor (404 / 410) → süre beklenmeden durur", async () => {
+    for (const code of [404, 410]) {
+      const calls = setup(() => ({ status: code }));
+      const errors: unknown[] = [];
+      mount(fakeEl() as unknown as HTMLElement, {
+        verifier: "https://v.example",
+        policy: "p",
+        start: async () => started,
+        onError: (e) => errors.push(e),
+      });
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(errors, String(code)).toHaveLength(1);
+      expect(calls, String(code)).toHaveLength(1);
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("429 sürerken de süre + 1 dk sonra durur", async () => {
+    setup(() => ({ status: 429 }));
+    const errors: unknown[] = [];
+    mount(fakeEl() as unknown as HTMLElement, {
+      verifier: "https://v.example",
+      policy: "p",
+      start: async () => started,
+      onError: (e) => errors.push(e),
+    });
+    await vi.advanceTimersByTimeAsync(110_000);
+    expect(errors).toEqual([]);
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(errors).toHaveLength(1);
+  });
+});
+
+describe("verifier/web — ADR-0101 K3: tarayıcı yolu açıkken 'baştan başla' seçeneği", () => {
+  type Fake = {
+    tag: string;
+    attrs: Record<string, string>;
+    children: Fake[];
+    listeners: Record<string, () => void>;
+    textContent: string;
+  };
+  const fake = (tag = "div"): Fake => {
+    const el: Fake & Record<string, unknown> = {
+      tag,
+      attrs: {},
+      children: [],
+      listeners: {},
+      textContent: "",
+      style: {},
+      setAttribute(k: string, v: string) {
+        el.attrs[k] = v;
+      },
+      addEventListener(k: string, f: () => void) {
+        el.listeners[k] = f;
+      },
+      replaceChildren() {
+        el.children = [];
+      },
+      appendChild(c: Fake) {
+        el.children.push(c);
+        return c;
+      },
+    };
+    return el;
+  };
+  const find = (root: Fake, cls: string): Fake | undefined => {
+    if (root.attrs?.class === cls) return root;
+    for (const c of root.children ?? []) {
+      const hit = find(c, cls);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
+  const started = {
+    presentation_id: "prs_1",
+    request_uri: "https://v.example/r/1",
+    qr_payload: "openid4vp://?request_uri=x",
+    expires_at: "2026-12-02T12:05:00Z",
+    status_token: "st",
+    dc_api_requests: [{ protocol: "openid4vp-v1-signed", data: { request: "x" } }],
+  };
+  const setup = (dc: boolean) => {
+    vi.useFakeTimers({ now: new Date("2026-12-02T12:00:00Z") });
+    vi.stubGlobal("document", {
+      createElement: (t: string) => fake(t),
+      createTextNode: (t: string) => ({ textContent: t }),
+      documentElement: { lang: "tr" },
+    });
+    vi.stubGlobal("window", dc ? { DigitalCredential: function () {} } : {});
+    vi.stubGlobal("navigator", {
+      userAgent:
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+      credentials: {},
+    });
+    vi.stubGlobal("location", { origin: "https://site.example" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({ state: "PENDING" }),
+      })),
+    );
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("K3: DC API yolu açıkken kit 'Baştan başla' gösterir; tıklanınca eski yoklama durur, yeni sunum açılır", async () => {
+    setup(true);
+    const starts: unknown[] = [];
+    const root = fake();
+    const handle = mount(root as unknown as HTMLElement, {
+      verifier: "https://v.example",
+      policy: "p",
+      start: async (o) => {
+        starts.push(o);
+        return started;
+      },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(starts).toEqual([{ dcApiOrigin: "https://site.example" }]);
+    const retry = find(root, "tamga-retry");
+    expect(retry?.children[0]?.textContent).toBe(MESSAGES.tr.retry);
+    retry!.listeners.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(starts).toHaveLength(2); // yeni sunum
+    expect(find(root, "tamga-retry")).toBeDefined(); // yeni kit çizildi
+    // dışarıdaki stop yeni kitin yoklamasını da durdurur
+    handle.stop();
+    const calls = (fetch as unknown as { mock: { calls: unknown[] } }).mock.calls.length;
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect((fetch as unknown as { mock: { calls: unknown[] } }).mock.calls.length).toBe(calls);
+  });
+
+  it("K3: süre dolduktan ya da sunum kabul edilmeden bittikten sonra da baştan başlanır; kabulde ve site stop dediğinde başlanmaz", async () => {
+    const run = async (status: () => { state: string; outcome?: string }, after: number, external = false) => {
+      setup(true);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => status() })),
+      );
+      let n = 0;
+      const root = fake();
+      const handle = mount(root as unknown as HTMLElement, {
+        verifier: "https://v.example",
+        policy: "p",
+        start: async () => (n++, started),
+        onError: () => {},
+      });
+      await vi.advanceTimersByTimeAsync(after);
+      if (external) handle.stop();
+      find(root, "tamga-retry")!.listeners.click();
+      await vi.advanceTimersByTimeAsync(0);
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      return n;
+    };
+    // süre doldu (5 dk + 1 dk tolerans sonra)
+    expect(await run(() => ({ state: "PENDING" }), 7 * 60_000)).toBe(2);
+    // sunum REJECTED (ör. tarayıcıdaki cüzdan reddetti — BD2)
+    expect(await run(() => ({ state: "COMPLETED", outcome: "REJECTED" }), 5_000)).toBe(2);
+    // kabul edildi → baştan başlanmaz
+    expect(await run(() => ({ state: "COMPLETED", outcome: "ACCEPTED" }), 5_000)).toBe(1);
+    // site stop dedi → baştan başlanmaz
+    expect(await run(() => ({ state: "PENDING" }), 1_000, true)).toBe(1);
+  });
+
+  it("K3: yalnız QR ile açılan sunumda (tarayıcı yolu yok) seçenek gösterilmez; metin üç dilde", async () => {
+    setup(false);
+    const root = fake();
+    mount(root as unknown as HTMLElement, { verifier: "https://v.example", policy: "p", start: async () => started });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(find(root, "tamga-retry")).toBeUndefined();
+    for (const l of ["en", "tr", "tk"] as const) expect(MESSAGES[l].retry, l).toBeTruthy();
   });
 });

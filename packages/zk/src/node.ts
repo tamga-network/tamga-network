@@ -62,6 +62,9 @@ export class NodeProcessProver implements ZkProver {
         else chunks.push(c);
       });
       p.on("error", (e) => (clearTimeout(timer), reject(e)));
+      // güvenlik incelemesi 2026-12-02: ispatçı girdiyi okumadan kapanırsa (erken ret, çökme, süre / çıktı sınırı) yazma EPIPE ile
+      // düşer — dinleyicisiz hata süreci çökertirdi. Yok sayılır: kapanışta eksik çıktı `prove_failed` olur
+      p.stdin.on("error", () => {});
       p.on("close", () => {
         clearTimeout(timer);
         resolve(new Uint8Array(Buffer.concat(chunks)));

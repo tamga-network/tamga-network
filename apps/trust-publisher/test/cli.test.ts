@@ -12,6 +12,16 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sha256Tag, utf8 } from "@tamga-network/trust";
+import {
+  X509CertificateGenerator,
+  cryptoProvider,
+  KeyUsageFlags,
+  KeyUsagesExtension,
+  SubjectAlternativeNameExtension,
+} from "@peculiar/x509";
+import { webcrypto } from "node:crypto";
+
+cryptoProvider.set(webcrypto as unknown as Crypto);
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const CLI = resolve(ROOT, "apps/trust-publisher/src/cli.ts");
@@ -384,16 +394,34 @@ describe.skipIf(!ready)("trust-publisher CLI — yayın öncesi denetimler (0.8.
     expect(payload("tl-tr.jws").version).toBe(before);
   });
 
-  it("kayıt komutu: liste doğrulaması başarısızsa kaynak geri alınır ve günlüğe yazılmaz; --reason süzülür; kayıt kilidi beklenir", () => {
+  it("kayıt komutu: liste doğrulaması başarısızsa kaynak geri alınır ve günlüğe yazılmaz; --reason süzülür; kayıt kilidi beklenir", async () => {
     const raw = readFileSync(SRC, "utf8");
     const version = payload("tl-tr.jws").version;
     const base = readSrc().relying_parties[0] as Rec;
-    // Başvuru kayıt denetiminden geçer ama erişim sertifikasının SAN'ı bu alan adını taşımaz → `build` reddeder
+    // Başvuru kayıt denetiminden geçer (erişim sertifikası başvurudaki kurum numarasını taşır — ADR-0026 K3, aracılı başvuruda
+    // da) ama sertifikanın SAN'ı bu alan adını taşımaz → `build` reddeder. Sertifika geliştirme PKI'sının geçici kopyasına konur.
+    const PKI_COPY = join(tmp, "pki");
+    cpSync(resolve(ROOT, "ops/pki"), PKI_COPY, { recursive: true });
+    const ALG = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" } as const;
+    const kp = (await webcrypto.subtle.generateKey(ALG, true, ["sign", "verify"])) as CryptoKeyPair;
+    const shopCert = await X509CertificateGenerator.createSelfSigned({
+      serialNumber: "5a",
+      name: "CN=Example Shop, O=Example Shop Ltd, 2.5.4.97=VATTR-1234567890, C=TR",
+      notBefore: new Date(Date.now() - 60_000),
+      notAfter: new Date(Date.now() + 86400_000),
+      signingAlgorithm: ALG,
+      keys: kp,
+      extensions: [
+        new KeyUsagesExtension(KeyUsageFlags.digitalSignature, true),
+        new SubjectAlternativeNameExtension([{ type: "dns", value: "other.example" }]),
+      ],
+    });
+    writeFileSync(join(PKI_COPY, "rp-shop-test.cert.pem"), shopCert.toString("pem"));
     const app = {
       dns_name: "shop.example",
       legal_name: "Example Shop Ltd",
       trade_name: "Example Shop",
-      access_cert: "issuer-id",
+      access_cert: "rp-shop-test",
       uses_intermediaries: [base.dns_name],
       identifiers: [{ scheme: "TR-VKN", value: "TR1234567890" }],
       postal_address: { street_address: "Example St. 1", country: "TR" },
@@ -414,7 +442,7 @@ describe.skipIf(!ready)("trust-publisher CLI — yayın öncesi denetimler (0.8.
     };
     const appFile = join(tmp, "rp-app.json");
     writeFileSync(appFile, JSON.stringify(app));
-    const r = run(["register", "rp", appFile], { TAMGA_CONFIRM_PROD: "shop.example" });
+    const r = run(["register", "rp", appFile], { TAMGA_CONFIRM_PROD: "shop.example", TAMGA_TP_PKI: PKI_COPY });
     expect(r.code).not.toBe(0);
     expect(r.err).toMatch(/alan adı erişim sertifikasının SAN'ında yok/);
     expect(r.err).toMatch(/kayıt geri alındı/);
@@ -423,7 +451,7 @@ describe.skipIf(!ready)("trust-publisher CLI — yayın öncesi denetimler (0.8.
     expect(payload("tl-tr.jws").version).toBe(version);
     // bilinmeyen alan taşıyan başvuru kaynağa hiç yazılmaz (--check de görür)
     writeFileSync(appFile, JSON.stringify({ ...app, account_manager: "x" }));
-    const unk = run(["register", "rp", appFile, "--check"]);
+    const unk = run(["register", "rp", appFile, "--check"], { TAMGA_TP_PKI: PKI_COPY });
     expect(unk.code).toBe(2);
     expect(unk.err).toMatch(/bilinmeyen alan "account_manager"/);
 

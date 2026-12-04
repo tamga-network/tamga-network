@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-11-04
+last_updated: 2026-12-04
 summary: >
   OpenID4VP 1.0'da cüzdanın hata yanıtı (ret) imzasızdır ve şifresiz gönderilebilir; yanıtı sunuma bağlayan tek şey `state`'tir.
   Tamga'da `state` istek nesnesindeydi ve istek nesnesini QR'daki adresten herkes çekebiliyordu: QR'ı gören biri sahte bir ret
@@ -19,6 +19,11 @@ summary: >
 domain: Protocol
 related: ["[[ADR-0017]]", "[[ADR-0034]]", "[[ADR-0012]]", "[[SPEC-PROTO-0002]]", "[[SPEC-PROTO-0001]]", "[[SPEC-API-0001]]"]
 ---
+
+> **Not (2026-12-04, [[ADR-0101]]):** RQ2 ve RQ4'teki "tek çekimliyse sunum REJECTED" sonucu yalnız sunumun dalsız yolu
+> (tarayıcının Digital Credentials API'si ya da ISO 18013-7 Ek C) yoksa geçerlidir; dalsız yol varken bir QR dalının reddi ya da
+> deneme sınırı yalnız o dalı kapatır, dalsız yolun kendi reddi sunumu REJECTED yapar (BD1, BD2). "Kalan risk" bölümündeki sahte
+> ret bu durumda yarış gerektirmiyordu; böylece kapandı.
 
 # Kısaca
 
@@ -135,9 +140,9 @@ değişmedi.
 | Kod | Kural |
 |---|---|
 | RQ1 | `request_uri`'nin her çekimi (GET ya da POST) yeni bir çekim dalı açar: taze `state` (≥ 128 bit; QR'da, `request_uri` ve `response_uri` yolunda yok), taze `nonce` ve taze efemer şifreleme anahtarıyla yeni imzalı istek nesnesi; sunum açılırken üretilen ilk nesne verilmez. POST çekimde `wallet_nonce` geri yazılır; GET desteklenir. |
-| RQ2 | Cüzdanın hata yanıtı (şifresiz ya da şifreli) yalnız `state`'inin ait olduğu dalı kapatır; sunum yalnız tek çekimi varsa ve o dal kapandıysa REJECTED olur, yoksa süresi bitene dek açık kalır ve ilk geçerli sunum kazanır. Kapanmış dala gelen sunum kabul edilmez. |
+| RQ2 | Cüzdanın hata yanıtı (şifresiz ya da şifreli) yalnız `state`'inin ait olduğu dalı kapatır; sunum yalnız tek çekimi varsa ve o dal kapandıysa REJECTED olur, yoksa süresi bitene dek açık kalır ve ilk geçerli sunum kazanır. Kapanmış dala gelen sunum kabul edilmez. Sunumun dalsız yolu (DC API, Ek C) varsa QR dalının reddi sunumu REJECTED yapmaz (2026-12-04, [[ADR-0101]] BD1). |
 | RQ3 | Ret yanıtı 200'dür (OpenID4VP 1.0 §8.2); retin `redirect_uri`'si durum jetonu, kontrol görünümü anahtarı, yetki kodu ya da veriye erişim veren başka bir değer taşımaz. |
-| RQ4 | Hiçbir dalın anahtarıyla çözülemeyen yanıt sunuma dokunmaz ve deneme sayılmaz; çözülmüş ama sahiplik kanıtına ulaşmayan yanıt yalnız kendi dalının denemesidir (5'te dal kapanır). |
+| RQ4 | Hiçbir dalın anahtarıyla çözülemeyen yanıt sunuma dokunmaz ve deneme sayılmaz; çözülmüş ama sahiplik kanıtına ulaşmayan yanıt yalnız kendi dalının denemesidir (5'te dal kapanır). Dalsız yolu olan sunumda deneme sınırı yalnız dalı kapatır (2026-12-04, [[ADR-0101]] BD1). |
 | RQ5 | Meşru çekime sabit dal sınırıyla 429 verilmez; bellek sınırlıdır: dal imzalı nesneyi tutmaz, yumuşak sınırda (10) önce kapanmış, sonra hiç yanıt almamış ve yaşlı (≥ 120 sn) en eski dal atılır, sert tavanda (32) yaş koşulu düşer, ortak dal bütçesi bütün sunumları kapsar; yanıtı işlenmekte olan dal atılmaz. Çekim hız sınırı istemci adresi başınadır, sunum başına değil. Kapanmış ya da süresi geçmiş sunumda dal açılmaz. (Değişiklik notu 2026-10-29) |
 | RQ6 | Digital Credentials API yolunun istek nesnesi bir dal değildir: `state`'iyle ret kabul edilmez, deneme sınırı bu yolda sunum başınadır. |
 

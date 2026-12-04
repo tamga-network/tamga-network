@@ -78,6 +78,8 @@ const cwt = (o: Record<string, unknown> = {}) =>
     x5chain: [registrar.der],
     sign: sign(registrar.sk),
   });
+/** okuyucu sertifikası RP kaydında sabitlenmiş parmak iziyle güvene bağlı (signerTrust) */
+const READER = () => ({ registeredFingerprints: [reader.fp] });
 const matchFor = (requested: string[], namespace = NS) =>
   ({ queryId: ANNEX_C_QUERY_ID, requested, namespace, credential: { vct: DOCTYPE } }) as unknown as Match;
 
@@ -131,28 +133,47 @@ describe("parseDcApiRequest — org-iso-mdoc (ISO/IEC 18013-7 Ek C)", () => {
   it("ADR-0026 K5: requestInfo.euWrprc (CBOR) okuyucu sertifikasına bağlı → geçerli, izinli öğeler; sertifikasız → K10 ret", async () => {
     const r = parseDcApiRequest(request(items({ requestInfo: { euWrprc: await cwt() } })), SITE);
     expect(hasRegistrationCert(r)).toBe(true);
-    const ok = checkRegistrationCerts(r, [registrar.fp], matchFor(["age_over_18", "given_name"]), epochMillis(NOW));
+    const ok = checkRegistrationCerts(
+      r,
+      [registrar.fp],
+      matchFor(["age_over_18", "given_name"]),
+      epochMillis(NOW),
+      undefined,
+      READER(),
+    );
     expect(ok).toMatchObject({ present: true, valid: true, allowedClaims: ["age_over_18"], tradeName: "Verify" });
     // güvenlik #8: izin ad alanı + öğe çifti — aynı adlı öğe başka ad alanında istenirse kapsam dışı
     expect(
-      checkRegistrationCerts(r, [registrar.fp], matchFor(["age_over_18"], "org.example.other"), epochMillis(NOW))
-        .allowedClaims,
+      checkRegistrationCerts(
+        r,
+        [registrar.fp],
+        matchFor(["age_over_18"], "org.example.other"),
+        epochMillis(NOW),
+        undefined,
+        READER(),
+      ).allowedClaims,
     ).toEqual([]);
     // sertifikasız istek: ADR-0056 K10
     const bare = parseDcApiRequest(request(items()), SITE);
-    expect(checkRegistrationCerts(bare, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW))).toEqual(
-      missingRegistrationPolicy(),
-    );
+    expect(
+      checkRegistrationCerts(bare, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW), undefined, READER()),
+    ).toEqual(missingRegistrationPolicy());
     // başka kurumun okuyucu sertifikası, bu kurumun kayıt sertifikası → bağ yok
     const foreign = parseDcApiRequest(request(items({ requestInfo: { euWrprc: await cwt() } }), other), SITE);
-    expect(checkRegistrationCerts(foreign, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW))).toMatchObject({
+    expect(
+      checkRegistrationCerts(foreign, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW), undefined, READER()),
+    ).toMatchObject({
       valid: false,
       reason: /reader's certificate/,
     });
     // listede olmayan kayıt kurumu / süresi geçmiş sertifika
-    expect(checkRegistrationCerts(r, [other.fp], matchFor(["age_over_18"]), epochMillis(NOW)).valid).toBe(false);
+    expect(
+      checkRegistrationCerts(r, [other.fp], matchFor(["age_over_18"]), epochMillis(NOW), undefined, READER()).valid,
+    ).toBe(false);
     const old = parseDcApiRequest(request(items({ requestInfo: { euWrprc: await cwt({ exp: nowSec - 1 }) } })), SITE);
-    expect(checkRegistrationCerts(old, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW))).toMatchObject({
+    expect(
+      checkRegistrationCerts(old, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW), undefined, READER()),
+    ).toMatchObject({
       valid: false,
       reason: /expired/,
     });
@@ -191,13 +212,27 @@ describe("ikinci inceleme 0.8.3 — Ek C: yerel köken kapısı, okuyucu sertifi
         registeredFingerprints: [reader.fp],
       }),
     ).toMatchObject({ valid: true, signerTrusted: true });
-    const legacy = checkRegistrationCerts(real, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW));
+    // ADR-0056 MR1: güven verilmezse geçersiz; eski sonuç yalnız açık "none" ile
+    expect(checkRegistrationCerts(real, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW))).toMatchObject({
+      valid: false,
+      reason: "untrusted_access_certificate",
+    });
+    const legacy = checkRegistrationCerts(
+      real,
+      [registrar.fp],
+      matchFor(["age_over_18"]),
+      epochMillis(NOW),
+      undefined,
+      "none",
+    );
     expect(legacy).toMatchObject({ valid: true, signerTrusted: false });
     expect(legacy.flags).toContain("registration_binding_unverified");
   });
 
   it("`exp` taşımayan CBOR kayıt sertifikası reddedilir", async () => {
     const r = parseDcApiRequest(request(items({ requestInfo: { euWrprc: await cwt({ exp: undefined }) } })), SITE);
-    expect(checkRegistrationCerts(r, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW)).valid).toBe(false);
+    expect(
+      checkRegistrationCerts(r, [registrar.fp], matchFor(["age_over_18"]), epochMillis(NOW), undefined, READER()).valid,
+    ).toBe(false);
   });
 });

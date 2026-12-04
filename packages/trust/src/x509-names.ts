@@ -13,42 +13,7 @@ import {
 } from "@tamga-network/core/disclosure-policy";
 import { certPublicKey, HASH_FN, modPow, rsaVerify, type CertPublicKey, type HashName } from "./xmldsig.js";
 import { sha256HexPortable } from "./lote-reader.js";
-
-interface Tlv {
-  tag: number;
-  start: number;
-  end: number;
-  /** başlık dahil başlangıç */
-  head: number;
-}
-
-function readTlv(der: Uint8Array, offset: number): Tlv {
-  if (offset + 2 > der.length) throw new Error("DER: unexpected end");
-  const tag = der[offset];
-  if ((tag & 0x1f) === 0x1f) throw new Error("DER: multi-byte tags not supported");
-  let len = der[offset + 1];
-  let p = offset + 2;
-  if (len & 0x80) {
-    const n = len & 0x7f;
-    if (n === 0 || n > 4) throw new Error("DER: invalid length");
-    len = 0;
-    for (let i = 0; i < n; i++) len = len * 256 + der[p++];
-  }
-  const end = p + len;
-  if (end > der.length) throw new Error("DER: length exceeds data");
-  return { tag, start: p, end, head: offset };
-}
-function children(der: Uint8Array, t: Tlv): Tlv[] {
-  const out: Tlv[] = [];
-  let p = t.start;
-  while (p < t.end) {
-    const c = readTlv(der, p);
-    out.push(c);
-    p = c.end;
-  }
-  if (p !== t.end) throw new Error("DER: children exceed bounds");
-  return out;
-}
+import { children, hex, readTlv, type Tlv } from "./der.js";
 
 /** OBJECT IDENTIFIER içerik baytları → noktalı gösterim. */
 function oidString(der: Uint8Array, t: Tlv): string {
@@ -67,8 +32,6 @@ function oidString(der: Uint8Array, t: Tlv): string {
   const a = first < 40 ? 0 : first < 80 ? 1 : 2;
   return [a, first - a * 40, ...parts].join(".");
 }
-
-const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 
 /** DirectoryString değeri → metin. Bilinmeyen dize türü RFC 4514 §2.4'teki gibi `#<BER hex>`. */
 function attrValue(der: Uint8Array, t: Tlv): string {
@@ -134,28 +97,65 @@ export function certNames(der: Uint8Array): CertNames {
 /** id-tsl-kp-tslSigning (ETSI TS 119 612 §5.7.1): yalnız ETSI XML güven listesi imzası için. */
 export const OID_TSL_SIGNING_EKU = "0.4.0.2231.3.0";
 
-/** Sertifikanın extendedKeyUsage (2.5.29.37) amaçları (noktalı OID); uzantı yoksa boş dizi. Bozuk sertifika → hata. */
-export function certExtendedKeyUsages(der: Uint8Array): string[] {
+/** Uzantının (`extnValue` OCTET STRING'in) içindeki değer; uzantı yoksa `null`. Bozuk sertifika → hata. */
+function extensionValue(der: Uint8Array, oid: string): Tlv | null {
   const cert = readTlv(der, 0);
   if (cert.tag !== 0x30) throw new Error("X.509: Certificate is not a SEQUENCE");
   const tbs = children(der, cert)[0];
   if (!tbs || tbs.tag !== 0x30) throw new Error("X.509: tbsCertificate missing");
   const exts = children(der, tbs).find((t) => t.tag === 0xa3); // [3] extensions
-  if (!exts) return [];
+  if (!exts) return null;
   const seq = children(der, exts)[0];
   if (!seq || seq.tag !== 0x30) throw new Error("X.509: extensions malformed");
   for (const ext of children(der, seq)) {
     const parts = children(der, ext);
-    if (parts[0]?.tag !== 0x06 || oidString(der, parts[0]) !== "2.5.29.37") continue;
+    if (parts[0]?.tag !== 0x06 || oidString(der, parts[0]) !== oid) continue;
     const value = parts[parts.length - 1];
-    if (value?.tag !== 0x04) throw new Error("X.509: extKeyUsage malformed");
+    if (value?.tag !== 0x04) throw new Error(`X.509: extension ${oid} malformed`);
     const inner = readTlv(der, value.start);
-    if (inner.tag !== 0x30) throw new Error("X.509: extKeyUsage malformed");
-    return children(der, inner)
-      .filter((t) => t.tag === 0x06)
-      .map((t) => oidString(der, t));
+    if (inner.end !== value.end) throw new Error(`X.509: extension ${oid} malformed`);
+    return inner;
   }
-  return [];
+  return null;
+}
+
+/** Sertifikanın extendedKeyUsage (2.5.29.37) amaçları (noktalı OID); uzantı yoksa boş dizi. Bozuk sertifika → hata. */
+export function certExtendedKeyUsages(der: Uint8Array): string[] {
+  const inner = extensionValue(der, "2.5.29.37");
+  if (!inner) return [];
+  if (inner.tag !== 0x30) throw new Error("X.509: extKeyUsage malformed");
+  return children(der, inner)
+    .filter((t) => t.tag === 0x06)
+    .map((t) => oidString(der, t));
+}
+
+/**
+ * RFC 5280 §4.2.1.9 / §4.2.1.3: sertifika başka sertifika imzalayabilecek bir CA mı — basicConstraints cA=true VE keyUsage uzantısı
+ * VAR ve keyCertSign taşıyor (uzantının yokluğu serbestlik sayılmaz; `@tamga-network/sd-jwt` A3 ara halka kuralıyla aynı).
+ * `below`: bu CA'nın altında (yaprak hariç) kaç ara CA var; pathLenConstraint bunu aşmamalı. Uymuyorsa sorun metni, uyuyorsa `null`.
+ */
+export function certCaProblem(der: Uint8Array, below = 0): string | null {
+  try {
+    const bc = extensionValue(der, "2.5.29.19");
+    if (!bc || bc.tag !== 0x30) return "not a CA (basicConstraints missing)";
+    const [first, second] = children(der, bc);
+    // DER: cA DEFAULT FALSE — varsa yalnız TRUE (0xff) kodlanır
+    if (first?.tag !== 0x01 || first.end - first.start !== 1 || der[first.start] === 0)
+      return "not a CA (basicConstraints cA is not true)";
+    const ku = extensionValue(der, "2.5.29.15");
+    if (!ku || ku.tag !== 0x03 || ku.end - ku.start < 2) return "keyUsage missing";
+    // BIT STRING: ilk bayt kullanılmayan bit sayısı; keyCertSign bit 5 → ilk veri baytında 0x04
+    if (!(der[ku.start + 1] & 0x04)) return "keyUsage lacks keyCertSign";
+    if (second) {
+      if (second.tag !== 0x02 || second.end - second.start > 4) return "basicConstraints pathLenConstraint malformed";
+      let pathLen = 0;
+      for (let i = second.start; i < second.end; i++) pathLen = pathLen * 256 + der[i];
+      if (below > pathLen) return "pathLenConstraint exceeded";
+    }
+    return null;
+  } catch {
+    return "certificate unreadable";
+  }
 }
 
 /**
@@ -341,19 +341,16 @@ export function isSelfSigned(der: Uint8Array): boolean {
 }
 
 /**
- * Zincirin (yaprak ilk) imzası doğrulanan öneki: her `chain[i-1]` için veren adı `chain[i]`'nin konu adına eşit ve imzası
- * `chain[i]`'nin anahtarıyla doğrulanıyor. İlk kırılmada durur; kırılmadan sonraki sertifikalar dönmez. Boş zincir → boş.
+ * Zincirin (yaprak ilk) imzası doğrulanan öneki: her `chain[i-1]` için veren adı `chain[i]`'nin konu adına eşit, `chain[i]` bir
+ * CA (`certCaProblem`: cA=true, keyCertSign, pathLen) ve imzası `chain[i]`'nin anahtarıyla doğrulanıyor. İlk kırılmada durur;
+ * kırılmadan sonraki sertifikalar dönmez. Boş zincir → boş. CA koşulu olmadan, güvenilir bir CA'nın verdiği herhangi bir yaprak
+ * sertifikanın sahibi kendi anahtarıyla istediği adda "güvene bağlı" sertifika türetebilirdi.
  */
 export function verifiedChainPrefix(chain: Uint8Array[]): Uint8Array[] {
   if (!chain.length) return [];
   const out = [chain[0]];
   for (let i = 1; i < chain.length; i++) {
-    try {
-      if (!dnEquals(certNames(chain[i - 1]).issuer, certNames(chain[i]).subject)) break;
-    } catch {
-      break;
-    }
-    if (!verifyCertSignature(chain[i - 1], chain[i])) break;
+    if (!issuedBy(chain[i - 1], chain[i], i - 1)) break;
     out.push(chain[i]);
   }
   return out;
@@ -398,18 +395,22 @@ export function anchoredChainCerts(chain: Uint8Array[], opts: AnchoredChainOptio
     for (let i = v.length - 1; i >= 0; i--) if (anchors.has(sha256HexPortable(v[i]))) return v.slice(0, i + 1);
   // kök x5c'de yok: doğrulanmış önekteki bir sertifikayı (en uzak olandan başlayarak) bir çapa sertifikası imzalamış mı
   for (let i = v.length - 1; i >= 0; i--)
-    for (const a of anchorCerts) if (issuedBy(v[i], a)) return [...v.slice(0, i + 1), a];
+    for (const a of anchorCerts) if (issuedBy(v[i], a, i)) return [...v.slice(0, i + 1), a];
   if (!opts.leafTrusted) return [];
   return v.length >= 2 && isSelfSigned(v[1]) ? v.slice(0, 2) : v.slice(0, 1);
 }
 
-/** `child`'in veren adı `issuer`'ın konu adına eşit ve imzası `issuer`'ın anahtarıyla doğrulanıyor mu. */
-function issuedBy(child: Uint8Array, issuer: Uint8Array): boolean {
+/**
+ * `issuer` `child`'i vermiş mi: `child`'in veren adı `issuer`'ın konu adına eşit, `issuer` bir CA (`below` = `issuer`'ın altındaki
+ * ara CA sayısı, yaprak hariç) ve imza `issuer`'ın anahtarıyla doğrulanıyor.
+ */
+function issuedBy(child: Uint8Array, issuer: Uint8Array, below: number): boolean {
   try {
     if (!dnEquals(certNames(child).issuer, certNames(issuer).subject)) return false;
   } catch {
     return false;
   }
+  if (certCaProblem(issuer, below) !== null) return false;
   return verifyCertSignature(child, issuer);
 }
 

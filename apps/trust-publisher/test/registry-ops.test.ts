@@ -180,6 +180,59 @@ describe("operatör kayıt aracı", () => {
     expect(() => addRelyingParty(src(), rpApp, withOrg({ "rp-yeni": "VATTR-1234567890" }, true))).not.toThrow();
   });
 
+  it("aracı kullanan doğrulayıcı: kendi erişim sertifikasının kurum numarası da identifiers ile aynı; aracı kayıtlı ve etkin olmalı", () => {
+    const withOrg = (m: Record<string, string | null>, requireCertOrgId = false): RegistryEnv => ({
+      ...env,
+      certExists: (r) => [...["rp-yeni", "rp-hub"], "issuer-yeni"].includes(r),
+      certOrgId: (ref) => m[ref] ?? null,
+      requireCertOrgId,
+    });
+    const hub = {
+      dns_name: "verify.example",
+      status: "ACTIVE",
+      access_cert: "rp-hub",
+      scopes: [],
+      status_history: [],
+      served_relying_parties: ["shop.example"],
+    };
+    const withHub = (h: Record<string, unknown> = hub) => ({ ...src(), relying_parties: [h] });
+    const app = { ...rpApp, uses_intermediaries: ["verify.example"] };
+    // başka kurumun numarasını taşıyan erişim sertifikasıyla başka bir kurumun kimliği iddia edilemez
+    expect(() => addRelyingParty(withHub(), app, withOrg({ "rp-yeni": "VATTR-5555555555" }))).toThrow(/aynı değil/);
+    expect(() => addRelyingParty(withHub(), app, withOrg({}, true))).toThrow(/organizationIdentifier\) yok/);
+    expect(() => addRelyingParty(withHub(), app, withOrg({ "rp-yeni": "VATTR-1234567890" }, true))).not.toThrow();
+    // adı verilen aracı kayıtlı değil ya da etkin değil
+    expect(() => addRelyingParty(src(), app, withOrg({ "rp-yeni": "VATTR-1234567890" }))).toThrow(
+      /uses_intermediaries.*verify\.example/,
+    );
+    expect(() =>
+      addRelyingParty(withHub({ ...hub, status: "SUSPENDED" }), app, withOrg({ "rp-yeni": "VATTR-1234567890" })),
+    ).toThrow(/uses_intermediaries.*verify\.example/);
+  });
+
+  it("kullanımın gizlilik politikası ve veri koruma kurumu bağlantıları https olmalı (cüzdan başka şemayı açmaz)", () => {
+    const scope = rpApp.scopes[0];
+    for (const bad of ["http://shop.example/privacy", "intent://x#Intent;end", "openid-credential-offer://?x=1"])
+      expect(() => addRelyingParty(src(), { ...rpApp, scopes: [{ ...scope, privacy_policy_uri: bad }] }, env)).toThrow(
+        /privacy_policy_uri https/,
+      );
+    expect(() =>
+      addRelyingParty(
+        src(),
+        { ...rpApp, supervisory_authority: { name: "KVKK", country: "TR", form_uri: "intent://x" } },
+        env,
+      ),
+    ).toThrow(/supervisory_authority\.form_uri https/);
+    expect(() =>
+      addScope(
+        addRelyingParty(src(), rpApp, env),
+        "shop.example",
+        { ...scope, scope_id: "x-2", privacy_policy_uri: "http://a.example" },
+        env,
+      ),
+    ).toThrow(/privacy_policy_uri https/);
+  });
+
   it("aynı sertifika iki kurumda kullanılamaz", () => {
     expect(() => addIssuer(src(), { ...issuerApp, cert: "issuer-example-university" }, env)).toThrow(
       /başka bir kurumda/,

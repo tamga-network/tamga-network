@@ -17,7 +17,13 @@ import type { KeyLike, RequestBranch, RequestContent } from "./request.js";
 const T0 = 1_000_000;
 
 function harness(
-  o: { limits?: Partial<BranchLimits>; registry?: BranchRegistry; id?: string; expiresAt?: number } = {},
+  o: {
+    limits?: Partial<BranchLimits>;
+    registry?: BranchRegistry;
+    id?: string;
+    expiresAt?: number;
+    branchlessPath?: boolean;
+  } = {},
 ) {
   let now = T0;
   const minted: RequestBranch[] = [];
@@ -31,6 +37,7 @@ function harness(
     expiresAt: o.expiresAt ?? T0 + 300,
     content: {} as RequestContent,
     limits: o.limits,
+    ...(o.branchlessPath !== undefined ? { branchlessPath: o.branchlessPath } : {}),
     clock: () => now,
     mint: async (walletNonce) => {
       walletNonces.push(walletNonce);
@@ -443,5 +450,54 @@ describe("BranchSet — yumuşak ret (RQ2), denemeler (RQ4), kilit (PV10)", () =
     expect(h.set.declineBlocked(a.branch)).toBe(false); // yalnız kendi dalını kapatır
     expect(h.set.declineBlocked(b.branch)).toBe(true); // kendi yanıtı işleniyor
     h.set.end(b.branch);
+  });
+});
+
+describe("BranchSet — ADR-0101: dalsız yol (DC API, Ek C) varken QR dalı sunumu kapatamaz", () => {
+  it("BD1: dalsız yolu olan sunumda TEK çekimin reddi yalnız o dalı kapatır; sunum açık kalır, dalsız yolun yanıtı kabul edilir", async () => {
+    const h = harness({ branchlessPath: true });
+    const qr = await h.fetchOk(); // ekranı gören biri QR'ı bir kez çeker
+    expect(h.set.decline(qr.branch)).toEqual({ presentationRejected: false, alreadyClosed: false });
+    expect(qr.branch.closed).toBe("declined");
+    expect(h.set.used).toBe(false);
+    // kişinin tarayıcıdan (dalsız yol) gelen gerçek yanıtı
+    expect(h.set.begin()).toBe("ok");
+    expect(h.set.tryConsume()).toBe(true);
+    h.set.end();
+  });
+
+  it("BD1: dalsız yolu olan sunumda tek çekimin deneme sınırı yalnız o dalı kapatır; sunum REJECTED olmaz", async () => {
+    const h = harness({ branchlessPath: true });
+    const qr = await h.fetchOk();
+    for (let i = 1; i < BRANCH_LIMITS.maxAttempts; i++) h.set.failedAttempt(qr.branch);
+    expect(h.set.failedAttempt(qr.branch)).toEqual({ n: 5, branchClosed: true, presentationRejected: false });
+    expect(h.set.used).toBe(false);
+    expect(h.set.isOpen()).toBe(true);
+  });
+
+  it("BD1: dalsız yolu olan sunumda ret, dalsız yolun yanıtı işlenirken de beklemez (yalnız kendi dalını kapatır)", async () => {
+    const h = harness({ branchlessPath: true });
+    const qr = await h.fetchOk();
+    expect(h.set.begin()).toBe("ok"); // tarayıcı yolunun yanıtı işleniyor
+    expect(h.set.declineBlocked(qr.branch)).toBe(false);
+    expect(h.set.decline(qr.branch).presentationRejected).toBe(false);
+    expect(h.set.tryConsume()).toBe(true);
+    h.set.end();
+  });
+
+  it("BD2: dalsız yolun kendi deneme sınırı sunumu bugünkü gibi kapatır (QR dalları olsa da)", async () => {
+    const h = harness({ branchlessPath: true });
+    await h.fetchOk();
+    for (let i = 1; i < BRANCH_LIMITS.maxAttempts; i++) expect(h.set.failedAttempt().presentationRejected).toBe(false);
+    expect(h.set.failedAttempt().presentationRejected).toBe(true);
+    expect(h.set.used).toBe(true);
+  });
+
+  it("K4: dalsız yolu olmayan (yalnız QR) sunumda ADR-0067 aynen: tek çekimin reddi sunumu REJECTED yapar", async () => {
+    const h = harness({ branchlessPath: false });
+    const qr = await h.fetchOk();
+    expect(h.set.decline(qr.branch).presentationRejected).toBe(true);
+    expect(h.set.used).toBe(true);
+    expect(harness().set.branchlessPath).toBe(false); // varsayılan
   });
 });

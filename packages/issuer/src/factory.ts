@@ -146,13 +146,10 @@ export async function buildCredentials(input: BuildInput): Promise<BuiltCredenti
   }
   const policy = sdPolicyOf(def);
   const arrayElementSd = arrayElementSdOf(def);
-  const seen = new Set<string>();
+  if (!distinctCnfKeys(input.cnfJwks)) throw new Error("PR6: batch copies must not share a key");
   const out: BuiltCredential[] = [];
   for (let i = 0; i < input.cnfJwks.length; i++) {
     const jwk = input.cnfJwks[i];
-    const thumb = `${jwk.x}.${jwk.y}`;
-    if (seen.has(thumb)) throw new Error("PR6: batch copies must not share a key");
-    seen.add(thumb);
     const st = input.statusFor?.(i);
     const r = await issueSdJwtVc({
       signer: input.signer,
@@ -169,7 +166,7 @@ export async function buildCredentials(input: BuildInput): Promise<BuiltCredenti
       sdPolicy: policy,
       ...(arrayElementSd.length ? { arrayElementSd } : {}),
     });
-    out.push({ combined: r.combined, idx: st?.idx, cnfThumb: thumb });
+    out.push({ combined: r.combined, idx: st?.idx, cnfThumb: `${jwk.x}.${jwk.y}` });
   }
   return out;
 }

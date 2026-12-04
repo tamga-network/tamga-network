@@ -4,7 +4,7 @@ title: "Güven listeleri"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-21
+last_updated: 2026-12-04
 summary: >
   Bugünkü (zincirsiz) aşamanın güven çapası olan imzalı, sürümlü ve hash zincirli güven listelerinin
   (lotl.jws, tl-{cc}.jws) ve saatlik çapa günlüğünün (anchors.jsonl) normatif formatı,
@@ -128,7 +128,8 @@ CHANGELOG.md                  herkese açık değişiklik günlüğü
 Statü sözlüğü: `ACTIVE | SUSPENDED | REVOKED | RETIRED` (+ kök: `ROLLING_OVER`). Geçmiş silinmez; doğrulama
 `status_history`'ye belgenin `iat`'ı ile bakar (D-BC-3, [[SPEC-BC-0001]]/I2–I3). `REVOKED` kurumun listesini halefi
 (`successor_id`) yayınlayabilir (I4). Operatör aracı: `trust-publisher status <slug> <STATUS> --reason r`
-(`REVOKED --invalidates-from <tarih>`: o andan sonra verilmiş belgeler düşer; `valid_from` = kurumun bütün belgeleri),
+(`REVOKED --invalidates-from <tarih>`: ele geçirilme; [[ADR-0099]] VT1 ile o kaydın hiçbir belgesi kabul edilmez, verilme anına
+bakılmaz, tarih kayıt bilgisi olarak kalır; `valid_from` = kurumun bütün belgeleri),
 doğrulayıcı için `rp-status <dns_name> <STATUS>`, tek kullanım ya da kapı grubu için `end-use <dns_name> <id>` (bitiş tarihi).
 Kullanımın ve kapı grubunun başlangıcı değişmez; bitişi yalnız açık dönemin kapatılması yönünde değişir ve yeni bitiş, satırın
 başlangıcından ya da önceki imzalı listenin yayın anından önce olamaz (önceki listenin "açık" dediği dönem geriye dönük
@@ -216,8 +217,11 @@ doğrulanamaz liste yüklenmez ve yalnız o ülkeye dair sorular UNKNOWN döner;
 sağlıksızdır. Listeler arası yalıtım: her kurum ve kök CA kimliği listenin kendi ülke koduyla türetilmiş olmalı ([[SPEC-ID-0002]]);
 bir liste başka listenin kurum (kimlik ya da sertifika), kök, doğrulayıcı istemci kimliği ya da şema kaydını (ağ şemaları dahil)
 taşıyamaz — taşıyan liste yüklenmez (zorunluysa yükleme durur). Bu yüzden ülkeler arası doğrulayıcı devri ([[ADR-0075]]) yeni
-ülkenin erişim sertifikasıyla (yeni istemci kimliği) yapılır. İsteğe bağlı liste doğrulayıcı kaydını ancak LOTL'daki kayıt makamı
-rolü etkinse taşıyabilir; kurumları yalnız kendi kök CA'sına bağlanır. Kurum kimliği sertifikadan, kayıtlı olduğu listenin ülke
+ülkenin erişim sertifikasıyla (yeni istemci kimliği) yapılır. Her ülke listesi (zorunlu, isteğe bağlı ya da istemcinin kendi listesi;
+nasıl yüklenirse yüklensin: ek ülke listesi, klasörden okuma, yükleyicinin doğrudan çağrılması) doğrulayıcı kaydını ve kapı grubunu
+ancak LOTL'daki kayıt makamı rolü ACTIVE ya da PROVISIONAL ise taşıyabilir; LOTL kaydında `roles` yoksa rol etkin değildir;
+kurumları yalnız kendi kök CA'sına bağlanır. Kuralı çiğneyen isteğe bağlı liste yüklenmez (o ülke UNKNOWN), zorunlu liste
+yüklemeyi durdurur; liste yayıncısı aynı kuralı yayından önce uygular ([[ADR-0102]] LR1–LR4, 2026-12-04). Kurum kimliği sertifikadan, kayıtlı olduğu listenin ülke
 koduyla çözülür (`resolveIssuerId`).
 
 ---
@@ -348,3 +352,10 @@ alan adına taşındı: `crl.tamga.network` (sandbox `crl.sandbox.tamga.network`
 üzerinden yönlendirmesiz sunulur, güven listesi alan adındaki `/crl/` yolu kapandı. Dosya yayın klasöründe yine `crl/<makam>.crl`.
 Ayardaki `uri` CRL'in `http` adresidir; sertifikadaki dağıtım noktası tek nokta, iki ad taşır (önce `http`, sonra aynı yolun
 `https` adresi; EN 319 412-2 GEN-4.3.11-4).
+
+**Sürüm notu (2026-12-04; proje yönetimi onayıyla) — [[ADR-0099]], [[ADR-0102]].** §4: ele geçirilme nedeniyle sert iptal
+edilmiş (`invalidates_from` yazılı `REVOKED`) kurum kaydının hiçbir belgesi kabul edilmez; `invalidates_from` kayıt bilgisi olarak
+kalır, meşru belgeler yeni anahtarla yeniden verilir. Öteki durumlarda `status_history`'ye belgenin `iat`'ıyla bakılır; verilme
+anı imzalayanın beyanıdır ve eski anahtarı elinde tutanın geriye tarihli belge verebilmesi bilinen, yazılı bir risktir (VT2).
+Zincir kontratı ve indeksleyici zincir açılınca aynı cevaba uyarlanır (VT3). §6: kayıt makamı rolü ve kök CA bağı denetimi her
+ülke listesinde, yükleme biçiminden bağımsız (LR1–LR4). Kod: `@tamga-network/trust` ve liste yayıncısının sonraki sürümü.

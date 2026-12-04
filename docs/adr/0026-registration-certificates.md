@@ -4,7 +4,7 @@ title: "Kayıt sertifikaları"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-19
+last_updated: 2026-12-04
 summary: >
   Tamga, geçici kayıt birimi olarak her doğrulayıcı kullanımı ve her belge veren için ETSI TS 119 475 kayıt sertifikası (WRPRC,
   `rc-wrp+jwt`) üretir; içerik yalnız imzalı güven listesindeki kayıttan gelir ve ayrı bir kayıt birimi anahtarıyla imzalanır. Doğrulayıcı
@@ -148,6 +148,19 @@ K5'in 2026-10-13 değişikliğindeki geçiş kaldırıldı: kayıt sertifikası 
 cüzdan kişiye sormadan durur. 2028-08-11 tarihi ve uyarı + "Paylaşma" yolu yoktur. Cüzdandan cüzdana yakın alan değişmez. Önkoşul:
 canlı doğrulayıcıların kayıtlarına kimlik numarası girilir ve yayıncı her kullanım için kayıt sertifikası üretir (K4).
 
+# Değişiklik — 2026-12-04 (belge istemeyen istek)
+
+Yalnız siteye özel takma ad isteyen, hiçbir belge istemeyen istek ([[ADR-0031]]; ör. "Tamga ile giriş yap") bir kullanıma
+eşlenmez; K4'ün ilk metniyle sertifikasız gidiyor ve 2026-10-19 değişikliğinden beri cüzdanda reddediliyordu. K4'e eklenir:
+
+- Belge istemeyen istekte doğrulayıcı, kaydının (aracılı istekte asıl doğrulayıcının kaydının) **ACTIVE** olması koşuluyla,
+  **şu an geçerli kullanımlarından birinin** kayıt sertifikasını gönderir (kayıt sırasıyla, sertifikası olan ilk kullanım). İstekte
+  istenen alan yoktur; her kullanım onu kapsar. Sertifika doğrulayıcının kayıtlı olduğunu kanıtlar; cüzdan K5 1–3'ü aynen uygular.
+- Belge isteyip hiçbir kullanıma eşlenmeyen istek bu kurala girmez; bugünkü gibi sertifikasız gider (cüzdan reddeder).
+- Cüzdan bu yolda sertifikanın amaç metnini onay ekranında göstermez (sertifika başka bir kullanıma aittir).
+- Hiç kullanımı olmayan (yalnız takma adla giriş için kayıtlı) doğrulayıcının sertifikası yoktur; böyle bir kayıt türü ayrı karar
+  ister.
+
 # Durum
 
 **Accepted — 2026-09-29.** Proje yönetimi onayıyla (H1 planı, P2). DECISIONS: D-REG-2.
@@ -158,3 +171,6 @@ canlı doğrulayıcıların kayıtlarına kimlik numarası girilir ve yayıncı 
 
 > **Değişiklik (2026-10-19):** K5'in 2028-08-11'e kadarki uyarı geçişi kaldırıldı; sertifikasız istek bugünden reddedilir
 > ([[ADR-0056]] K10, D-API-3). Proje yönetimi onayıyla (güvenlik turu 2026-10-19).
+
+> **Değişiklik (2026-12-04):** belge istemeyen (yalnız takma ad) istek, doğrulayıcının geçerli kullanımlarından birinin kayıt
+> sertifikasını taşır (K4'e ek; yukarıdaki "Değişiklik — 2026-12-04"). Proje yönetimi onayıyla (güvenlik düzeltme turu 2026-12-04).

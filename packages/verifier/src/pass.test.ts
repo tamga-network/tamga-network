@@ -294,6 +294,65 @@ describe("PassRegistry (ADR-0012 B)", () => {
 });
 
 describe("ADR-0056 K9: geçiş kartı yalnız doğrulama hattının KABUL çıktısından", () => {
+  it("güvenlik incelemesi 2026-12-02: depo yazılamazsa bellek değişmez — bilet kullanılmamış, kart kaydı/iptali yarım kalmaz", async () => {
+    const signer = await pemRpSigner(
+      readFileSync(resolve(PKI, "rp-verify.pkcs8.pem"), "utf8"),
+      readFileSync(resolve(PKI, "rp-verify.cert.pem"), "utf8"),
+    );
+    let failing = false;
+    const saved: unknown[] = [];
+    const store = {
+      load: () => ({ records: [], replay: [] }),
+      save: (d: unknown) => {
+        if (failing) throw new Error("disk full");
+        saved.push(d);
+      },
+    };
+    const reg = new PassRegistry(signer, store, "verify.tamga.network");
+    const keys = new SoftwareKeyProvider(new MemoryKeyStore());
+    const pres = await fakePresentation(keys, "kf");
+    const policy = { terminal_group: "gate", valid_days: 1, single_use: true };
+    // kayıt yazılamıyor → kart yok (bellekte de)
+    failing = true;
+    await expect(reg.issue({ verified: acceptedOutput(pres), presentationId: "prs_f", policy })).rejects.toThrow(
+      /disk full/,
+    );
+    expect(reg.list()).toEqual([]);
+    failing = false;
+    const { record, jws } = await reg.issue({ verified: acceptedOutput(pres), presentationId: "prs_f", policy });
+    const grant = parsePassGrant(jws, { rpClientId: CLIENT, rpName: "Kapı", credentialId: "tf", keyRef: "kf" });
+    // tüketim yazılamıyor → hata; bilet bellekte de kullanılmamış, aynı jeton yeniden denenebilir (tekrar sayılmaz)
+    const t = (await mintPassToken(grant, keys, nodeRandom)).token;
+    failing = true;
+    await expect(reg.verifyToken(t, { terminalGroup: "gate" })).rejects.toThrow(/disk full/);
+    expect(reg.list()[0].consumedAt).toBeUndefined();
+    failing = false;
+    const ok = await reg.verifyToken(t, { terminalGroup: "gate" });
+    expect(ok).toMatchObject({ ok: true, consumed: true });
+    // iptal yazılamıyor → kayıt bellekte kalır
+    failing = true;
+    expect(() => reg.revoke(record.passId)).toThrow(/disk full/);
+    expect(reg.list()).toHaveLength(1);
+    failing = false;
+    expect(reg.revoke(record.passId)).toBe(true);
+    expect(reg.list()).toEqual([]);
+  });
+
+  it("güvenlik incelemesi 2026-12-02: mdoc / ZK sunumundan kart, kart anahtarı kanıtı (passKey) olmadan açık hatayla verilmez", async () => {
+    const signer = await pemRpSigner(
+      readFileSync(resolve(PKI, "rp-verify.pkcs8.pem"), "utf8"),
+      readFileSync(resolve(PKI, "rp-verify.cert.pem"), "utf8"),
+    );
+    const reg = new PassRegistry(signer);
+    for (const format of ["mso_mdoc", "mso_mdoc_zk"] as const) {
+      const out = { result: { outcome: "ACCEPTED" }, claims: {} } as unknown as VerifyOutput;
+      registerAccepted(out, { presentation: "b64-device-response", format });
+      await expect(
+        reg.issue({ verified: out, presentationId: "prs_m", policy: { terminal_group: "g", valid_days: 1 } }),
+      ).rejects.toThrow(new RegExp(`${format} presentation needs a pass key proof`));
+    }
+  });
+
   it("elle kurulmuş ya da kopyalanmış ACCEPTED, RED ve DOĞRULANAMADI çıktıları kart vermez", async () => {
     const signer = await pemRpSigner(
       readFileSync(resolve(PKI, "rp-verify.pkcs8.pem"), "utf8"),

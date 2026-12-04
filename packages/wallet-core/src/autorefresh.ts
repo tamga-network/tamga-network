@@ -10,7 +10,7 @@ import { isAuthRequired, type KeyProvider } from "./keys.js";
 import { wuaForBinding, type WuaRecord } from "./wua.js";
 import { wuaHeaders } from "./authcode.js";
 import { dpopRequest, type DpopSigner } from "./dpop.js";
-import { fetchIssuerMetadata, obtainCredential } from "./oid4vci.js";
+import { fetchIssuerMetadata, obtainCredential, type IssuerMetadata } from "./oid4vci.js";
 import { IDENTITY_VCT } from "./directory.js";
 import {
   instanceKeysInUse,
@@ -194,7 +194,7 @@ export async function autoRefreshCredential(p: AutoRefreshInput): Promise<AutoRe
     const metadata = await fetchIssuerMetadata(old.issuer, p.http);
     out = await obtainCredential({
       issuer: old.issuer,
-      vct: old.vct,
+      vct: configurationIdFor(metadata, old.vct),
       metadata,
       accessToken: tok.access_token,
       keys: p.keys,
@@ -245,4 +245,18 @@ export async function autoRefreshCredential(p: AutoRefreshInput): Promise<AutoRe
     changed,
     removedKeyRefs: old.copies.map((k) => k.keyRef).filter((k) => !passKeys.has(k)),
   };
+}
+
+/**
+ * Saklanan belge kurumun imzaladığı türle durur (`receiveCredentials`, güvenlik incelemesi 2026-12-02); yeniden ihraç isteği
+ * yapılandırma kimliğiyle yapılır. Tamga'da ikisi aynı; ayrıysa (AB PID: `urn:eudi:pid:1` ↔ kurumun yapılandırma kimliği) türü
+ * ilan eden SD-JWT yapılandırması.
+ */
+function configurationIdFor(md: IssuerMetadata, vct: string): string {
+  if (md.credential_configurations_supported[vct]) return vct;
+  return (
+    Object.entries(md.credential_configurations_supported).find(
+      ([, c]) => c.format === "dc+sd-jwt" && c.vct === vct,
+    )?.[0] ?? vct
+  );
 }

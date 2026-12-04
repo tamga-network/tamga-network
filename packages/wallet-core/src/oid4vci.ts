@@ -5,6 +5,7 @@
 import { b64Decode, utf8 } from "./b64.js";
 import { WalletError, type Http, readJson } from "./http.js";
 import { isAllowedWebAddress } from "./web-address.js";
+import { authServerWellKnown, checkAuthServerEndpoint, checkAuthServerIssuer, pickAuthServer } from "./auth-server.js";
 import { decodeJwt, signJwt, verifyJwt } from "./jws.js";
 import { certFingerprintHex, p256PointFromCertDer } from "./sdjwt.js";
 import type { KeyProvider, PublicJwk } from "./keys.js";
@@ -100,8 +101,9 @@ export interface IssuerMetadata {
 /**
  * Belirteç ucu (OpenID4VCI 1.0 §6, RFC 8414): yetkilendirme sunucusunun metadata'sındaki `token_endpoint` — sunucu teklifin
  * `authorization_server`'ı, yoksa metadata'daki ilk `authorization_servers`, yoksa kurumun kendisi (authcode.ts ile aynı keşif).
- * Metadata yayımlanmamışsa (404/erişilemez) kurumun `/token` ucu. `token_endpoint` https olmalı (yerel http geliştirmesi hariç)
- * ve metadata'nın `issuer`'ı sorulan sunucu olmalı (RFC 8414 §3.3).
+ * Metadata yayımlanmamışsa (404/erişilemez) kurumun `/token` ucu. Sunucu adresi ve `token_endpoint` https olmalı (kurumun
+ * kendisi http ise yerel geliştirme adresine http — `auth-server.ts`) ve metadata'nın `issuer`'ı sorulan sunucu olmalı
+ * (RFC 8414 §3.3).
  */
 async function resolveTokenEndpoint(
   issuer: string,
@@ -109,15 +111,10 @@ async function resolveTokenEndpoint(
   http: Http,
   preferredAs?: string,
 ): Promise<string> {
-  const servers = md.authorization_servers ?? [];
-  if (preferredAs && !servers.includes(preferredAs))
-    throw new WalletError("invalid_offer", "offer names an authorization server the issuer does not list");
-  const as = (preferredAs ?? servers[0] ?? issuer).replace(/\/$/, "");
-  const m = /^(https?:\/\/[^/]+)(\/.*)?$/.exec(as);
-  if (!m) throw new WalletError("issuer_error", "authorization server is not a URL");
+  const as = pickAuthServer(issuer, md.authorization_servers, preferredAs);
   let meta = null as { issuer?: unknown; token_endpoint?: unknown } | null;
   try {
-    const r = await http(`${m[1]}/.well-known/oauth-authorization-server${m[2] ?? ""}`);
+    const r = await http(authServerWellKnown(as));
     if (r.status === 200) meta = (await readJson(r, "yetkilendirme sunucusu")) as typeof meta;
   } catch {
     meta = null;
@@ -127,14 +124,8 @@ async function resolveTokenEndpoint(
       throw new WalletError("issuer_error", "authorization server metadata could not be fetched");
     return `${issuer}/token`;
   }
-  if (typeof meta.issuer === "string" && meta.issuer.replace(/\/$/, "") !== as)
-    throw new WalletError("issuer_error", "authorization server metadata issuer mismatch (RFC 8414 §3.3)");
-  const te = meta.token_endpoint;
-  if (typeof te !== "string" || !/^https?:\/\//.test(te))
-    throw new WalletError("issuer_error", "token_endpoint is not a URL");
-  if (as.startsWith("https://") && !te.startsWith("https://"))
-    throw new WalletError("issuer_error", "token_endpoint must use https");
-  return te;
+  checkAuthServerIssuer(meta, as, false);
+  return checkAuthServerEndpoint(meta.token_endpoint, "token_endpoint", issuer);
 }
 
 /**

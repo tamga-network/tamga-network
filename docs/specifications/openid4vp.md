@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 summary: >
   Bir belgenin cüzdandan doğrulayıcıya nasıl gösterildiğini tanımlar. OpenID4VP
   1.0 Final üzerine Tamga profili: DCQL sorguları (Presentation Exchange
@@ -179,7 +179,7 @@ kanıtlamaz ve aşırı talep denetimi imkânsız hâle gelir.
 | `request_uri_method` | Doğrulayıcı bağlantıya `request_uri_method=post` yazabilir (referans doğrulayıcı yazar); `request_uri` adresi GET ve POST'u birlikte sunar. Cüzdan çekirdeği bu durumda HTTPS POST yapar (`application/x-www-form-urlencoded`, `Accept: application/oauth-authz-req+jwt`), gövdede taze `wallet_nonce` (128 bit, base64url) gönderir ve istek nesnesinde aynı `wallet_nonce` yoksa isteği reddeder (§5.10.1); http adresine POST yapılmaz — tek istisna yerel geliştirmedir: çağıran bunu açıkça isterse (`allowLocalDevHost`) yalnız yerel geliştirme adresine (localhost, `.localhost` / `.test` / `.local`, özel IPv4 aralıkları) http ile POST yapılır; `get` ya da parametre yoksa GET (RFC 9101). Bilinmeyen değer bağlantıda reddedilir |
 | İstek imzası | **Zorunlu** — imzasız istek reddedilir |
 | `client_metadata.jwks` | Yanıt şifreleme anahtarı; **zorunlu** |
-| `verifier_info` | İsteğe bağlı ([[ADR-0026]], 2026-09-29): `[{"format": "registration_cert", "data": "<rc-wrp+jwt>", "credential_ids": [...]}]` — kullanımın kayıt sertifikasını (ETSI TS 119 475 / 119 472-2). Varsa cüzdan kayıt birimi imzasını (LOTL `roles.registrar`), süreyi ve `sub`'ın erişim sertifikasındaki `organizationIdentifier` ile aynı olduğunu doğrular; tutmazsa veri gönderilmez (WRC4). Sertifikada olmayan alan fazla istek sayılır (§6). |
+| `verifier_info` | [[ADR-0026]] K4: `[{"format": "registration_cert", "data": "<rc-wrp+jwt>"}]` — isteğin kullanımının **tek** kayıt sertifikası (ETSI TS 119 475 / 119 472-2; `credential_ids` yok, 2026-10-13). Belge istemeyen istekte (yalnız takma ad) doğrulayıcının şu an geçerli kullanımlarından birininki (2026-12-04). Sertifikasız istek reddedilir ([[ADR-0056]] K10). Varsa cüzdan kayıt birimi imzasını (LOTL `roles.registrar`), süreyi ve `sub`'ın erişim sertifikasındaki `organizationIdentifier` ile aynı olduğunu doğrular; tutmazsa veri gönderilmez (WRC4). Sertifikada olmayan alan fazla istek sayılır (§6). |
 | Amaç (`purpose`) | İstek nesnesinde ayrı bir amaç parametresi **yoktur** (OpenID4VP 1.0 §5.1'de tanımlı değil; 2026-10-27). Onay ekranındaki "ne için" metnini cüzdan `verifier_info`'daki kayıt sertifikasının `purpose`'undan (ETSI TS 119 475 kullanım amacı, dil başına) okur; sertifikada yoksa güven listesindeki kayıtlı kullanımın `purpose`'undan. |
 
 **Değişmez PV3:** Şifresiz yanıt modu (`direct_post`, `query`, `fragment`)
@@ -524,7 +524,9 @@ sunum için ikinci bir DC API isteği verir (politika tek `mso_mdoc` belgesi ist
   `redirect_uri`'si yalın sonuç sayfasıdır (`/p/{id}`) — durum jetonu ya da kontrol görünümü anahtarı taşımaz ([[ADR-0067]] RQ3;
   sayfa jetonu zaten tutar). Sayfa kiti protokolü tarayıcıya göre seçer (Apple WebKit'e yalnız `org-iso-mdoc`) ve yanıtı yanıtın
   protokolüne göre doğru uca iletir. Masaüstünde DC API varsa varsayılan yol odur; QR yedek olarak yanında kalır (ETSI TS 119
-  472-2 SUPPORT-03).
+  472-2 SUPPORT-03). Sunum DC API ya da Ek C ile de açıldıysa QR dalının reddi ve deneme sınırı yalnız o dalı kapatır; sunum
+  süresi bitene dek açık kalır ve ilk geçerli sunum kazanır; dalsız yolun kendi reddi sunumu REJECTED yapar ([[ADR-0101]] BD1,
+  BD2, 2026-12-04). Kişi QR'ı telefonda reddederse sayfa bunu hemen görmez; sayfa kiti "vazgeç / yeniden dene" seçeneği gösterir.
 - **Kod:** `@tamga-network/mdoc` (`createAnnexCRequest`, `parseAnnexCRequest`, `sealAnnexCResponse`, `openAnnexCResponse`,
   `hpkeSeal` / `hpkeOpen`), `@tamga-network/verifier` (`createMdocDcApiRequest`, `openMdocDcApiResponse`,
   `verifyPresentation({ sessionTranscript })`), `@tamga-network/verifier/web` (`chooseDcApiRequests`, `dcResponseTarget`).
@@ -535,7 +537,15 @@ sunum için ikinci bir DC API isteği verir (politika tek `mso_mdoc` belgesi ist
   `reason: "registration_missing"` — cüzdan kişiye sormadan reddeder. 2026-10-13'teki "uyarı + Paylaşma, 2028-08-11'den
   sonra ret" geçişi kaldırıldı.
 - **Onay ([[ADR-0056]] K8):** cüzdan çekirdeğinin `respond`'u yalnız `checkRp`'nin bu isteğe bağlı onayıyla (`approval`) çalışır;
-  taklit, ACTIVE olmayan kayıt ya da doğrulanmamış aracı istekte onay çıkmaz.
+  taklit, ACTIVE olmayan kayıt ya da doğrulanmamış aracı istekte onay çıkmaz. **2026-12-04'ten ([[ADR-0100]]):** uzaktan ve Ek C
+  yollarında onay ayrıca bu isteğe ait, geçerli ve imzalayan erişim sertifikasına bağlanmış bir kayıt sertifikası denetiminin
+  sonucunu ister; sonuç yoksa ya da geçersizse onay çıkmaz ve neden döner (UR1). Denetimi atlamak yalnız açık bir değerle, yerel
+  geliştirme ve testlerde (UR2). Listede kaydı olmayan ama geçerli kayıt sertifikası taşıyan istek kırmızı uyarıyla kişiye sorulur
+  (UR3). Cüzdan kurulum rehberi bu denetimi zorunlu adım olarak gösterir.
+- **Aracılı istek ([[ADR-0104]], 2026-12-04):** aracılı kayıt sertifikası (`intermediary.sub` aracının kimliği) bu isteğe ancak
+  `sub`'ı, isteğin adına yapıldığı doğrulayıcının güven listesindeki kimlik numarasından (`identifiers[]`) yayıncının kuralıyla
+  türetilen kurum kimliğine eşitse ait sayılır; değilse ya da o kayıtta kimlik numarası yoksa kayıt sertifikası denetimi geçersizdir
+  ve istek reddedilir (IB1, IB2). Türetme işlevi yayıncı ve cüzdan çekirdeğinde ortaktır.
 - **Yakın alan:** okuyucu kayıt sertifikasını CBOR biçiminde (`rc-wrp+cwt`, ETSI TS 119 475 §5.2.3) ItemsRequest'in
   `requestInfo.euWrprc` alanında gönderir (ISO/IEC 18013-5-REQ-04…07) ve isteği okuyucu sertifikasıyla imzalar (`readerAuth`).
   Cüzdan uzaktan akıştaki 1–4'ü uygular; 3'teki bağ `readerAuth` sertifikasındaki `organizationIdentifier` ile kurulur
@@ -543,7 +553,11 @@ sunum için ikinci bir DC API isteği verir (politika tek `mso_mdoc` belgesi ist
   Kayıt sertifikası herkese açık olduğundan okuyucu sertifikasının kendisi de güvene bağlanmalıdır: zinciri imzalı listenin bir
   `root_cas` sertifikasına kadar doğrulanır ya da yaprağı o tarafın kaydındaki parmak izidir (`readerTrust`, zorunlu). Bağlanmayan
   okuyucu (ör. kurum kimliği kopyalanmış kendinden imzalı sertifika) `untrusted_reader_certificate` ile geçersizdir. Cüzdandan
-  cüzdana akışta okuyucu sertifikası yoktur; bu denetim uygulanmaz ("kayıt yok"). Doğrulayıcının Ek C okuyucu imzası x5chain'de
+  cüzdana akışta okuyucu sertifikası yoktur; bu denetim uygulanmaz ("kayıt yok"). **2026-12-04'ten ([[ADR-0103]]):** okuyucunun
+  köke bağlanması tek başına yetmez; cüzdan okuyucunun ait olduğu doğrulayıcı kaydını son doğruladığı imzalı listeden bulur (önce
+  erişim sertifikasının parmak izi, yoksa sertifikadaki kurum kimliği; kapı aygıtında kapı grubunun kaydı; birden çok eşleşme =
+  bulunamadı) ve kayıt yoksa ya da ACTIVE değilse veri göndermez; zincirdeki her sertifika süresi içinde olmalıdır (YO1–YO3). Ağ
+  isteği yapılmaz, CRL çekilmez. Okuyucu kullanan doğrulayıcının kaydında kurum kimliği zorunludur (YO4). Doğrulayıcının Ek C okuyucu imzası x5chain'de
   yaprak + ara sertifikaları taşır (kök hariç).
   Liste yayıncısı her kayıt sertifikasının CBOR biçimini de üretir (`wrprc/…/*.cwt`, dizinde `cwt_path`).
 
@@ -639,7 +653,8 @@ Ayşe (cüzdan)                        İşveren (verifier)          İndeksleyi
 - **Ret `response_uri`'ye gider ve yalnız kendi dalını kapatır.** Kişi reddettiğinde cüzdan, `response_uri` biliyorsa (cihazlar arası
   akış) yanıt adresine OpenID4VP 1.0 §8.4 hata yanıtını gönderir: yalnız `error=access_denied` ve `state` (kişisel veri yok;
   `error_description` yok — PV5). Şifresiz form ya da şifreli JWE (§8.3.1) aynı işlenir. Ret yalnız `state`'inin ait olduğu dalı kapatır;
-  sunum bütünüyle **yalnız tek çekimi varsa ve o dal kapandıysa** REJECTED olur (neden saklanmaz). Birden çok çekim varsa sunum süresi
+  sunum bütünüyle **yalnız tek çekimi varsa ve o dal kapandıysa** REJECTED olur (neden saklanmaz); sunum DC API ya da Ek C ile de
+  açıldıysa QR dalının reddi sunumu kapatmaz ([[ADR-0101]] BD1). Birden çok çekim varsa sunum süresi
   bitene dek açık kalır ve ilk geçerli sunum kazanır; kapanmış dala gelen sunum kabul edilmez. Yanıt ucu rete 200 döner (§8.2); retin
   `redirect_uri`'si durum jetonu, kontrol görünümü anahtarı ya da yetki kodu taşımaz. Tarayıcı (DC API) akışında yanıt adresi yoktur;
   ret DC API'nin kendi hata yoluyla sayfaya döner ve DC API nesnesinin `state`'iyle gelen ret kabul edilmez. Referans:
@@ -649,8 +664,8 @@ Ayşe (cüzdan)                        İşveren (verifier)          İndeksleyi
   geçtikten sonra sunumu tamamlayan yanıt sayar — B–E sonucu ne olursa olsun (iptal, kapsam aşımı). Öncesinde başarısız olan yanıt
   sunumu **kapatmaz**. Hiçbir dalın anahtarıyla çözülemeyen yanıt (bozuk gövde, dalsız ya da bilinmeyen `kid`) sunuma dokunmaz ve
   deneme sayılmaz; çözülmüş ama başarısız yanıt (`state` uyuşmazlığı, boş `vp_token`, A1–A6 reddi) 400 `invalid_request` alır ve
-  **kendi dalının** denemesidir: dal başına **5** denemede yalnız o dal kapanır (tek dallı sunumda sunum REJECTED; DC API yolunda
-  sınır sunum başına). Dal sayısında sabit sınır yok: yumuşak sınırda (10) hiç yanıt almamış ve yaşlı (≥ 120 sn) en eski dal,
+  **kendi dalının** denemesidir: dal başına **5** denemede yalnız o dal kapanır (tek dallı ve dalsız yolu olmayan sunumda sunum REJECTED;
+  DC API yolunda sınır sunum başına). Dal sayısında sabit sınır yok: yumuşak sınırda (10) hiç yanıt almamış ve yaşlı (≥ 120 sn) en eski dal,
   sert tavanda (32) yaşa bakılmadan atılır; yanıtı işlenen dal atılmaz; ortak dal bütçesi bütün sunumları kapsar; çekim hız sınırı
   istemci adresi başına ([[ADR-0067]] RQ5, Değişiklik notu 2026-10-29). Tek kullanım kilidi yanıt çözülmeden önce alınır ve çözmeden
   sonra dal yeniden denetlenir. Bekleyen sunumun durumunda toplam deneme sayısı
@@ -662,7 +677,8 @@ Ayşe (cüzdan)                        İşveren (verifier)          İndeksleyi
   ya da deneme sınırı, başka bir yanıt işlenirken sunumu REJECTED yapmaz — işlenen yanıt varken ret 400 alır, deneme sınırı yalnız
   o dalı kapatır (PV10, tek yönlü durum). Sunum tamamlanmışken `BranchSet.consume()` çağrısı hata verir
   (`PresentationAlreadyConsumedError`): denetim ile tüketim arasında `await` olan eski kalıp ikinci yanıtı sessizce kabul edemez.
-- **Kalan risk.** QR'ı gerçek cüzdandan önce çekip hemen reddeden biri tek dallı sunumu kapatabilir — QR'ı görenin kendi belgesiyle
+- **Kalan risk.** QR'ı gerçek cüzdandan önce çekip hemen reddeden biri yalnız QR ile açılmış tek dallı sunumu kapatabilir (DC API ya da
+  Ek C ile de açılan sunumda bu yol [[ADR-0101]] ile kapalıdır) — QR'ı görenin kendi belgesiyle
   yanıt verebilmesi gibi cihazlar arası akışın bilinen sınırı (OpenID4VP 1.0 §14); RP yeni sunum açar.
   Kurumun belge verme servisindeki satır içi kimlik sunumu (SPEC-PROTO-0001 §11.2) aynı kuralı uygular; çok dallı sunumda ret boş
   gövdeyle 200 alır, tek dallıda cüzdana `access_denied` yönlendirmesi döner.
@@ -692,7 +708,7 @@ kullanıcının hangi belgelere sahip olduğunu sorgu yaparak haritalayabilir.
 | **PV12** | Cüzdan, istenen alanlardan birini taşımayan belgeyi göndermez (`claim_sets` yoksa bütün alanlar, varsa seçilen kombinasyonun bütün alanları belgede olmalıdır); isteğe bağlı alan `claim_sets` ile istenir. |
 | **PV13** | Cüzdan imzalı istek nesnesini zamanla ve hedefle denetler: `exp` zorunludur ve geçmiş olamaz, `iat` 60 sn'den fazla ileri tarihli olamaz (saat kayması toleransı 60 sn), `aud` verilmişse `https://self-issued.me/v2` olmalıdır; aksi hâlde istek reddedilir. `dc+sd-jwt` sorgusu türü `meta.vct_values` ile belirtmelidir (türsüz sorgu reddedilir). |
 | **PV14** | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. |
-| **PV15** | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa REJECTED olur ([[ADR-0067]] RQ1–RQ6). |
+| **PV15** | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa ve dalsız yolu (DC API, Ek C) yoksa REJECTED olur ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
 **Uygulama notu (2026-11-19; denetim turu).** PV9'u cüzdan uygular (§4.4): sınırı aşan imzalı istek reddedilir ve takma ad
 sorgusu da sayıya girer; referans doğrulayıcı istek kurarken sınırı denetlemez. PV15'in tek istisnası, `@tamga-network/verifier`
@@ -756,6 +772,12 @@ anahtarına ihtiyaç duyar.
 # Durum
 
 **Yürürlükte** — sürüm 1.0.0 (2026-10-02).
+
+**Sürüm notu (2026-12-04; proje yönetimi onayıyla) — [[ADR-0100]], [[ADR-0101]], [[ADR-0103]], [[ADR-0104]].** §7.5: onay
+kapısı kayıt sertifikası denetiminin sonucunu ister, atlamak yalnız açık değerle (UR1–UR3); aracılı kayıt sertifikası asıl
+doğrulayıcının listedeki kimlik numarasına bağlanır (IB1, IB2); yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden, ACTIVE
+değilse ret (YO1–YO4). §7.4, §10.1 ve PV15: dalsız yolu olan sunumda QR dalının reddi ve deneme sınırı yalnız o dalı kapatır
+(BD1, BD2). Kod: `@tamga-network/wallet-core` ve `@tamga-network/verifier`'ın sonraki sürümü, referans doğrulayıcı, sayfa kiti.
 
 **Sürüm notu (2026-11-19, ikinci; denetim turu — sürüm 1.0 kalır).** Denetim turunda şartname metni koda göre düzeltildi,
 davranış değişmedi: `request_uri_method=post`'ta yerel geliştirme için http istisnası (§3); PV9 sınırını cüzdanın uyguladığı ve

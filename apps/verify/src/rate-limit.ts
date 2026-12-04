@@ -27,6 +27,13 @@ export const DEFAULT_RATE_RULES = {
   terminal: { burst: 300, perMin: 600 },
   /** Örnek sitenin sunum başlatması (`/sample-site/start`; yalnız deneme vitrininde): her çağrı bir sunum kaydı açar. */
   siteStart: { burst: 60, perMin: 120 },
+  /**
+   * ISO/IEC 18013-7 Ek C yanıtı (`/vp/dc-mdoc/:id`): çözme (base64, CBOR, HPKE) olay döngüsünde eşzamanlı yapılır — istemci başına,
+   * çözme işinden ÖNCE. Sunum başına kova ayrıca (yalnız çözülen yanıt harcar).
+   */
+  dcMdocOpen: { burst: 60, perMin: 240 },
+  /** Örnek sitenin passkey uçları (seçenekler ve doğrulama; yalnız deneme vitrininde): her çağrı bellekte bir kayıt açar. */
+  sitePasskey: { burst: 30, perMin: 60 },
 } satisfies Record<string, RateRule>;
 export type RateRules = Record<keyof typeof DEFAULT_RATE_RULES, RateRule>;
 

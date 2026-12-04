@@ -31,7 +31,8 @@ import {
 import { checkRp as checkRpForTest, type Match as MatchForTest, type VpRequest as VpRequestForTest } from "./oid4vp.js";
 /** ADR-0056 K8: testte `respond` için `checkRp` onayı (kayıtsız doğrulayıcı: engelleyici durum yok). */
 const testApproval = (req: VpRequestForTest) =>
-  checkRpForTest(null, req, { requested: [] } as unknown as MatchForTest).approval!;
+  checkRpForTest(null, req, { requested: [] } as unknown as MatchForTest, undefined, undefined, "none")
+    .approval!; /* ADR-0100 UR2: test */
 
 const DOC_TYPE = "urn:tamga:id:IdentityAttestation:1";
 const NS = "tamga.id.1";

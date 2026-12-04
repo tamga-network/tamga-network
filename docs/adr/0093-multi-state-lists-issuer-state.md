@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-21
-last_updated: 2026-11-21
+last_updated: 2026-12-04
 summary: >
   Sınır ötesi doğrulama bugün çalışmıyor: doğrulayıcı ve cüzdan kurum kimliğini (issuerId) kendi ülke koduyla hesaplıyor, oysa
   SPEC-ID-0002 kurumun ülkesini ister. Karar: issuerId sertifikadan ve kurumun ülkesinden türetilir; yüklenen ülke listelerinde
@@ -16,6 +16,10 @@ summary: >
 domain: Trust
 related: ["[[ADR-0009]]", "[[ADR-0035]]", "[[ADR-0036]]", "[[ADR-0038]]", "[[ADR-0070]]", "[[ADR-0026]]", "[[SPEC-ID-0002]]", "[[SPEC-API-0001]]", "[[SPEC-TRUST-0001]]"]
 ---
+
+> **Not (2026-12-04, [[ADR-0102]]):** uygulama notlarındaki "isteğe bağlı bir liste doğrulayıcıyı ancak LOTL'daki kayıt makamı
+> rolü etkinse taşıyabilir" kuralı bağlayıcı kurala çıktı: her ülke listesine, yükleme biçiminden bağımsız uygulanır; çiğneyen
+> zorunlu liste yüklemeyi durdurur; kök CA bağı denetimi de her listede (LR1–LR4).
 
 # Kısaca
 

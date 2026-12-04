@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-ONB-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-11-24 · **Licence** CC BY 4.0
+**Document** FW-ONB-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -67,7 +67,7 @@ application file, the keys and CSRs, the setup and how the institution appears i
 | Step                        | Detail                                                                                                                                                                                                                                                   |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Define the intended uses | For each use: the purpose, the attributes to be requested and the privacy policy. Only legal persons register.                                                                                                                                           |
-| 2. Application              | The EU common registration data set: legal and trade name, official identification number, address, contact, service description, whether it is a public body, entitlement type, intermediary relationship, the data protection authority it reports to. |
+| 2. Application              | The EU common registration data set: legal and trade name, official identification number, address, contact, service description, whether it is a public body, entitlement type, intermediary relationship, the data protection authority it reports to. A verifier that will use its own reader certificate in proximity must have the organisation identifier in its record, written in the same form as in the reader certificate ([[ADR-0103]]). |
 | 3. Scope review             | The attributes to be requested are reviewed under data minimisation; a scope is allocated per use (RB-REG-08).                                                                                                                                           |
 | 4. Certificates             | Once the registration is approved, an access certificate is issued (§9 Order); the registrar issues a registration certificate for each intended use, valid for at most 12 months.                                                                       |
 | 5. Conformance test         | The signed request, the verification pipeline, the "cannot be verified" result on a stale list and not requesting out-of-scope attributes are tested.                                                                                                    |
@@ -110,7 +110,7 @@ No hand-over invalidates any credential, entry or identifier (Annex A §7). Tech
 | Situation                  | What happens                                                                                                                                           | Rule                    |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
 | Registration change        | The registrar processes it within 5 working days at most.                                                                                              | RB-REG-09               |
-| Certificate or key renewal | Notified at least 30 days ahead; the new identifier is linked to the old one as its successor, earlier credentials are verified against the old entry. | Annex A §3.3, RB-REG-06 |
+| Certificate or key renewal | Notified at least 30 days ahead; the new identifier is linked to the old one as its successor, earlier credentials are verified against the old entry; the institution declares that the old key has been destroyed ([[ADR-0099]]). | Annex A §3.3, RB-REG-06 |
 | API key                    | The hosted service's key is renewed every 90 days; on suspicion of a leak the institution requests revocation.                                         | RB-AP-25                |
 | New credential type        | Credential type authority is requested separately; the new type must first be published in the catalogue.                                              | RB-REG-04, RB-SCH-05    |
 
@@ -132,6 +132,9 @@ institution is suspended immediately (Annex A §4.6).
 | Termination    | The agreement ends; existing credentials are not invalidated; retention periods for personal data follow KVKK.              |
 
 No exit deletes history or invalidates existing credentials (RB-REG-07). Verifiers and wallet providers leave in the same ways.
+On exit and when its registration ends, an issuer declares that its old signing key has been destroyed; the declaration goes into
+the registration rationale. If the signing key was stolen, the compromise path applies instead of exit: no credential of the
+record is accepted, and legitimate credentials are reissued with a new key ([[ADR-0099]]).
 
 ## 9. Verifier registration policy
 

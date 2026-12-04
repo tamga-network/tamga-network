@@ -120,6 +120,10 @@ export function registerDcTestRoutes(app: FastifyInstance, ctx: VerifyContext) {
     if (!run || Date.now() - run.createdAt > TTL_MS) return reply.code(404).send({ error: "not_found" });
     const id = encodeURIComponent(run.presentationId);
     if (!run.result) {
+      // Sonuç yokken her yoklama yeni bir RP beyanı (imza + tek kullanımlık jti) üretmesin: bekleyen sunum süreç içinden okunur;
+      // beyan yalnız sonuç hazır olunca (bir kez) üretilir — kimliksiz yoklama seli jti tekrar listesini dolduramaz
+      const live = ctx.presentations.get(run.presentationId);
+      if (live && !live.result) return { state: "PENDING" };
       const r = await app.inject({
         method: "GET",
         url: `/presentations/${id}`,

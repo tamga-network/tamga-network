@@ -1,9 +1,17 @@
 /** ADR-0046 K3: sertifikadan konu adı, veren adı, seri numarası; güven kökü ve konu adı eşleşmeleri. */
 import { describe, it, expect, beforeAll } from "vitest";
 import { createHash, webcrypto } from "node:crypto";
-import { X509CertificateGenerator, cryptoProvider } from "@peculiar/x509";
+import {
+  BasicConstraintsExtension,
+  KeyUsageFlags,
+  KeyUsagesExtension,
+  X509CertificateGenerator,
+  cryptoProvider,
+  type Extension,
+} from "@peculiar/x509";
 import {
   anchoredChainCerts,
+  certCaProblem,
   certNames,
   certMatchesRootOfTrust,
   certSubjectMatches,
@@ -93,8 +101,14 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
       sign: { name: "RSA-PSS", hash: "SHA-256", saltLength: 32 },
     },
   };
+  /** RFC 5280 CA uzantıları: cA=true (+ pathLen), keyUsage keyCertSign */
+  const caExts = (pathLen?: number, ku = KeyUsageFlags.keyCertSign | KeyUsageFlags.cRLSign): Extension[] => [
+    new BasicConstraintsExtension(true, pathLen, true),
+    new KeyUsagesExtension(ku, true),
+  ];
   const keys = (a: keyof typeof algs) =>
     crypto.subtle.generateKey(algs[a].gen, true, ["sign", "verify"]) as Promise<CryptoKeyPair>;
+  // kendinden imzalı sertifikalar bu testlerde kök CA'dır (CA uzantılarıyla)
   const selfSigned = async (name: string, serial: string, kp: CryptoKeyPair, a: keyof typeof algs = "ES256") =>
     new Uint8Array(
       (
@@ -105,6 +119,7 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
           notAfter: new Date("2099-01-01"),
           signingAlgorithm: algs[a].sign,
           keys: kp,
+          extensions: caExts(),
         })
       ).rawData,
     );
@@ -115,6 +130,7 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
     issuerName: string,
     signingKey: CryptoKey,
     a: keyof typeof algs = "ES256",
+    extensions: Extension[] = [],
   ) =>
     new Uint8Array(
       (
@@ -127,6 +143,7 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
           signingAlgorithm: algs[a].sign,
           publicKey: pub,
           signingKey,
+          extensions,
         })
       ).rawData,
     );
@@ -175,7 +192,7 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
     const ik = await keys("ES256");
     const lk = await keys("ES256");
     const root = await selfSigned(ROOT, "5a", rk);
-    const inter = await issued("CN=Inter CA, C=TR", "6b", ik.publicKey, ROOT, rk.privateKey);
+    const inter = await issued("CN=Inter CA, C=TR", "6b", ik.publicKey, ROOT, rk.privateKey, "ES256", caExts());
     const leaf = await issued("CN=svc", "10", lk.publicKey, "CN=Inter CA, C=TR", ik.privateKey);
     const direct = await issued("CN=svc", "11", lk.publicKey, ROOT, rk.privateKey);
     expect(anchoredChainCerts([direct, root], { leafTrusted: true })).toHaveLength(2);
@@ -198,7 +215,7 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
     const ik = await keys("ES256");
     const lk = await keys("ES256");
     const root = await selfSigned(ROOT, "5a", rk);
-    const inter = await issued("CN=Inter CA, C=TR", "6b", ik.publicKey, ROOT, rk.privateKey);
+    const inter = await issued("CN=Inter CA, C=TR", "6b", ik.publicKey, ROOT, rk.privateKey, "ES256", caExts());
     const leaf = await issued("CN=svc", "10", lk.publicKey, "CN=Inter CA, C=TR", ik.privateKey);
     // [yaprak, ara] — kök yok; çapa kök sertifikası: zincir + çapa
     const out = anchoredChainCerts([leaf, inter], { anchorCertificates: [root] });
@@ -214,10 +231,70 @@ describe("imza zinciri (ADR-0046 K3 güven kökü)", () => {
     const otherRoot = await selfSigned(ROOT, "5a", ok);
     expect(anchoredChainCerts([leaf, inter], { anchorCertificates: [otherRoot] })).toHaveLength(0);
     // listede olmayan kökün imzaladığı zincir, listedeki kökle bağlanamaz
-    const otherInter = await issued("CN=Inter CA, C=TR", "6c", ik.publicKey, ROOT, ok.privateKey);
+    const otherInter = await issued("CN=Inter CA, C=TR", "6c", ik.publicKey, ROOT, ok.privateKey, "ES256", caExts());
     expect(anchoredChainCerts([leaf, otherInter], { anchorCertificates: [root] })).toHaveLength(0);
     // çapa sertifikası x5c'de de varsa parmak iziyle eşleşir
     expect(anchoredChainCerts([leaf, inter, root], { anchorCertificates: [root] })).toHaveLength(3);
+  });
+
+  it("CA olmayan halka sertifika veremez: çapa altındaki yaprağın sahibi sahte yaprak türetemez (RFC 5280 §4.2.1.9)", async () => {
+    const rk = await keys("ES256");
+    const ek = await keys("ES256");
+    const xk = await keys("ES256");
+    const root = await selfSigned(ROOT, "5a", rk);
+    // kökün verdiği gerçek bir yaprak (ör. bir doğrulayıcının erişim sertifikası) — CA değil
+    const ee = await issued("CN=rp-a.example, C=TR", "20", ek.publicKey, ROOT, rk.privateKey);
+    expect(certCaProblem(ee)).toMatch(/not a CA/);
+    // sahibi kendi anahtarıyla başka bir doğrulayıcının adını taşıyan sertifika üretir
+    const forged = await issued("CN=rp-b.example, C=TR", "21", xk.publicKey, "CN=rp-a.example, C=TR", ek.privateKey);
+    expect(verifyCertSignature(forged, ee)).toBe(true); // imza tutar…
+    expect(verifiedChainPrefix([forged, ee])).toHaveLength(1); // …ama halka CA değil
+    expect(anchoredChainCerts([forged, ee], { anchorCertificates: [root] })).toHaveLength(0);
+    expect(anchoredChainCerts([forged, ee, root], { anchorFingerprints: [fp(root)] })).toHaveLength(0);
+    expect(anchoredChainCerts([forged, ee], { anchorFingerprints: [fp(ee)] })).toHaveLength(0);
+    // keyCertSign'sız "CA" da halka olamaz
+    const ik = await keys("ES256");
+    const noKu = await issued(
+      "CN=Inter CA, C=TR",
+      "22",
+      ik.publicKey,
+      ROOT,
+      rk.privateKey,
+      "ES256",
+      caExts(undefined, KeyUsageFlags.digitalSignature),
+    );
+    expect(certCaProblem(noKu)).toMatch(/keyCertSign/);
+    const lk = await keys("ES256");
+    const leafA = await issued("CN=svc", "23", lk.publicKey, "CN=Inter CA, C=TR", ik.privateKey);
+    expect(anchoredChainCerts([leafA, noKu], { anchorCertificates: [root] })).toHaveLength(0);
+    // CA olmayan çapa sertifikası da imzalayan olarak sayılmaz
+    const direct = await issued("CN=svc", "24", lk.publicKey, "CN=rp-a.example, C=TR", ek.privateKey);
+    expect(anchoredChainCerts([direct], { anchorCertificates: [ee] })).toHaveLength(0);
+  });
+
+  it("pathLenConstraint: pathLen=0 olan ara CA'nın altında başka ara CA olamaz", async () => {
+    const rk = await keys("ES256");
+    const ik = await keys("ES256");
+    const jk = await keys("ES256");
+    const lk = await keys("ES256");
+    const root = await selfSigned(ROOT, "5a", rk);
+    const inter = await issued("CN=Inter CA, C=TR", "30", ik.publicKey, ROOT, rk.privateKey, "ES256", caExts(0));
+    const sub = await issued(
+      "CN=Sub CA, C=TR",
+      "31",
+      jk.publicKey,
+      "CN=Inter CA, C=TR",
+      ik.privateKey,
+      "ES256",
+      caExts(),
+    );
+    const leaf = await issued("CN=svc", "32", lk.publicKey, "CN=Sub CA, C=TR", jk.privateKey);
+    expect(certCaProblem(inter, 0)).toBeNull();
+    expect(certCaProblem(inter, 1)).toMatch(/pathLen/);
+    expect(verifiedChainPrefix([leaf, sub, inter, root])).toHaveLength(2);
+    expect(anchoredChainCerts([leaf, sub, inter], { anchorCertificates: [root] })).toHaveLength(0);
+    const leaf2 = await issued("CN=svc", "33", lk.publicKey, "CN=Inter CA, C=TR", ik.privateKey);
+    expect(anchoredChainCerts([leaf2, inter], { anchorCertificates: [root] })).toHaveLength(3);
   });
 
   it("güven kökü öğesi yalnız VEREN adı + seri numarasıyla eşleşir (konu adı yedeği yok)", async () => {

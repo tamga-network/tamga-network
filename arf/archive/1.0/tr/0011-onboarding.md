@@ -4,7 +4,7 @@ title: "Katılım süreci"
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 summary: >
   Tamga Network'e katılımın adımları: belge veren, doğrulayıcı, cüzdan sağlayıcısı ve devlet için başvuru, gereken belgeler,
   inceleme, uyum testleri, listeye giriş; ardından kayıt değişikliği, askıya alma ve çıkış. Kurallar Ek A §3.2–§3.3 ve Ek B'de,
@@ -59,7 +59,7 @@ yazmaz, kayıt kararı kayıt kurumundadır ([[GUIDE-0014]]).
 | Adım | Ayrıntı |
 |---|---|
 | 1. Kullanımları tanımlayın | Her kullanım için amaç, istenecek alanlar ve gizlilik politikası. Yalnızca tüzel kişiler kaydolur. |
-| 2. Başvuru | AB ortak kayıt veri seti: resmî ve ticari ad, resmî kimlik numarası, adres, iletişim, hizmet açıklaması, kamu kurumu olup olmadığı, yetki türü, aracı ilişkisi, bağlı olunan veri koruma kurumu. |
+| 2. Başvuru | AB ortak kayıt veri seti: resmî ve ticari ad, resmî kimlik numarası, adres, iletişim, hizmet açıklaması, kamu kurumu olup olmadığı, yetki türü, aracı ilişkisi, bağlı olunan veri koruma kurumu. Yakın alanda kendi okuyucu sertifikasını kullanacak doğrulayıcının kaydında kurum kimliği zorunludur ve okuyucu sertifikasındaki biçimle aynı yazılır ([[ADR-0103]]). |
 | 3. Kapsam incelemesi | İstenecek alanlar veri azaltma ilkesiyle incelenir; kapsam kullanım başına tahsis edilir (RB-REG-08). |
 | 4. Sertifikalar | Kayıt onaylanınca erişim sertifikası verilir (§9 Sıra); kayıt kurumu her kullanım için en çok 12 ay geçerli kayıt sertifikası üretir. |
 | 5. Uyum testi | İmzalı istek, doğrulama hattı, bayat listede "doğrulanamadı" sonucu ve kapsam dışı alan istememe test edilir. |
@@ -101,7 +101,7 @@ Devir hiçbir belgeyi, kaydı ya da kimliği geçersiz kılmaz (Ek A §7). Tekni
 | Durum | Ne olur | Kural |
 |---|---|---|
 | Kayıt değişikliği | Kayıt kurumu en geç 5 iş gününde işler. | RB-REG-09 |
-| Sertifika ya da anahtar yenileme | En az 30 gün önce bildirilir; yeni kimlik eskisine halef olarak bağlanır, eski belgeler eski kayıtla doğrulanır. | Ek A §3.3, RB-REG-06 |
+| Sertifika ya da anahtar yenileme | En az 30 gün önce bildirilir; yeni kimlik eskisine halef olarak bağlanır, eski belgeler eski kayıtla doğrulanır; kurum eski anahtarın imha edildiğini beyan eder ([[ADR-0099]]). | Ek A §3.3, RB-REG-06 |
 | API anahtarı | Barındırılan servisin anahtarı 90 günde yenilenir; sızıntı şüphesinde kurum iptal ister. | RB-AP-25 |
 | Yeni belge türü | Belge türü yetkisi ayrıca istenir; yeni tür önce katalogda yayınlanmış olmalıdır. | RB-REG-04, RB-SCH-05 |
 
@@ -122,7 +122,9 @@ Kritik olaylarda (örneğin imza anahtarının sızması) kurum hemen askıya al
 | Fesih | Sözleşme sona erer; mevcut belgeler geçersiz kılınmaz; kişisel verinin saklama süreleri KVKK'ya göredir. |
 
 Hiçbir çıkış geçmişi silmez ve mevcut belgeleri geçersiz kılmaz (RB-REG-07). Doğrulayıcı ve cüzdan sağlayıcısı da aynı
-yollarla çıkar.
+yollarla çıkar. Belge veren çıkışta ve kaydı biterken eski imza anahtarının imha edildiğini beyan eder; beyan kayıt gerekçesine
+girer. İmza anahtarı çalınmışsa çıkış değil ele geçirilme yolu uygulanır: kaydın hiçbir belgesi kabul edilmez, meşru belgeler yeni
+anahtarla yeniden verilir ([[ADR-0099]]).
 
 # 9. Doğrulayıcı kayıt politikası
 

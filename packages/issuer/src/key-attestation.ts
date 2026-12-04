@@ -241,6 +241,13 @@ export function readProofs(
 
 /** CIR 2026/1731 Ek Ib: WIA ve KA iptal listelerinin en az giriş sayısı. */
 export const WALLET_STATUS_MIN_ENTRIES = 10_000;
+/** WIA/KA iptal listesi belirtecinin varsayılan azami yaşı (saniye; `iat`'tan). Tamga Wallet sağlayıcısı 5 dakikada bir yeniden imzalar. */
+export const WALLET_STATUS_MAX_TOKEN_AGE_SEC = 24 * 3600;
+/**
+ * İptal listesi önbelleğinin varsayılan üst sınırı (adres sayısı). Adres sağlayıcı imzalı kanıttan gelir: sınırsız önbellek her yeni
+ * adresle büyürdü. Gerçek sağlayıcılar birkaç liste yayımlar; sınır bol pay bırakır.
+ */
+export const WALLET_STATUS_CACHE_MAX = 256;
 
 /**
  * Cüzdan sağlayıcı iptal listesi denetleyicisi (WIA `client_status`, KA `key_storage_status`). Liste imzacısı güven listesindeki
@@ -264,19 +271,40 @@ export class WalletStatusChecker {
        * iptal değilse `NONCOMPLIANT` (ret). Bit açıksa liste boyu ne olursa olsun `INVALID` (0.5.2). Varsayılan `WALLET_STATUS_MIN_ENTRIES` (açık); 0 denetimi kapatır (yalnız geliştirme/test).
        */
       minEntries?: number;
+      /**
+       * İptal listesi belirtecinin azami yaşı (saniye, `iat`'tan): `exp` taşımayan belirteç de (draft-20'de `exp` isteğe bağlı;
+       * dış sağlayıcılar) bununla sınırlı kalır, aşımda `UNKNOWN`. Varsayılan `WALLET_STATUS_MAX_TOKEN_AGE_SEC` (24 saat).
+       */
+      maxTokenAgeSec?: number;
+      /** önbellekteki en çok adres (varsayılan `WALLET_STATUS_CACHE_MAX`); dolunca en eskisi düşer */
+      maxCacheEntries?: number;
     } = {},
   ) {
     this.minEntries = opts.minEntries ?? WALLET_STATUS_MIN_ENTRIES;
+    this.maxCacheEntries = Math.max(1, opts.maxCacheEntries ?? WALLET_STATUS_CACHE_MAX);
+    this.maxTokenAgeSec = opts.maxTokenAgeSec ?? WALLET_STATUS_MAX_TOKEN_AGE_SEC;
+    if (!(Number.isFinite(this.maxTokenAgeSec) && this.maxTokenAgeSec > 0))
+      throw new RangeError("maxTokenAgeSec must be a finite positive number of seconds");
   }
+  private maxTokenAgeSec: number;
+  private maxCacheEntries: number;
   statusOf: StatusValueOf = async (ref, now, signerFingerprint) => {
     // ADR-0056 K6a: kanıtın imzacısı bilinmeden liste imzacısı bağlanamaz
     if (typeof signerFingerprint !== "string" || !signerFingerprint) return "UNKNOWN";
     let c = this.cache.get(ref.uri);
+    // Yeni çekilen belirteç önbelleğe ancak imzası ve biçimi doğrulandıktan sonra girer (çöp gövde bellekte kalmaz)
+    let fresh = false;
     if (!c || now - c.at >= this.maxAgeSec) {
       const t = await this.fetchToken(ref.uri).catch(() => null);
       if (t) {
         c = { at: now, token: t.trim() };
-        this.cache.set(ref.uri, c);
+        fresh = true;
+        this.cache.delete(ref.uri);
+      } else {
+        // Yenileme başarısız: önbellek penceresini aşmış eski kopya kullanılmaz — o arada yayımlanmış bir iptal, eski belirtecin
+        // `exp`'ine (saatler) kadar gizli kalırdı. Sonuç UNKNOWN (belirsiz; istemci yeniden dener).
+        this.cache.delete(ref.uri);
+        c = undefined;
       }
     }
     if (!c) return "UNKNOWN";
@@ -286,12 +314,18 @@ export class WalletStatusChecker {
       const att = signerFingerprint.toLowerCase();
       const attProvider = this.providers.walletProviderOfKey(att);
       const v = await verifyStatusListToken(c.token, ref.uri, now, {
+        // azami yaş: `exp`'siz belirteç sonsuza dek taze sayılmaz, D4 yerine sınırlı yaşta kabul edilir
+        maxAgeSec: this.maxTokenAgeSec,
         expectedSignerFingerprints: (fp) => {
           if (this.providers.isWalletProviderKey(fp) !== "YES") return false;
           if (attProvider === null) return fp.toLowerCase() === att;
           return this.providers.walletProviderOfKey(fp) === attProvider;
         },
       });
+      if (fresh) {
+        this.cache.set(ref.uri, c);
+        while (this.cache.size > this.maxCacheEntries) this.cache.delete(this.cache.keys().next().value!);
+      }
       // Bit önce okunur (0.5.2): sağlayıcının imzaladığı "iptal" beyanı liste küçük olsa da geçerlidir — iptal edilmiş birim
       // profile uymayan bir listede de iptal görünür (zincirleme iptal sürer). Bit kapalıysa küçük liste "geçerli" demeye yetmez.
       let bit: number | null;

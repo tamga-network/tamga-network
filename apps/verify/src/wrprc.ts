@@ -4,6 +4,8 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { PSEUDONYM_QUERY_ID, registrationScopesFor, type Policy } from "@tamga-network/verifier";
+import { nowMillis, type EpochMillis } from "@tamga-network/core/time";
 
 interface IndexItem {
   kind: "rp" | "issuer";
@@ -28,6 +30,27 @@ function indexOf(trustDist: string): IndexItem[] {
     }
   }
   return cache.items;
+}
+
+/**
+ * Sertifika seçiminin girdisi: belge isteyen politikada DCQL sorgularının kullanım eşlemesi (`registrationScopesFor`). Belge
+ * istemeyen politikada (yalnız site takma adı; ADR-0026 2026-12-04 değişikliği) doğrulayıcının ACTIVE kaydındaki, şu an geçerli
+ * kullanımların hepsi kayıt sırasıyla — istekte istenen alan yoktur, her kullanım onu kapsar; sertifika doğrulayıcının kayıtlı
+ * olduğunu kanıtlar. Belge isteyip hiçbir kullanıma eşlenmeyen politika bu yola düşmez (sertifikasız kalır).
+ */
+export function registrationPicksFor(
+  policy: Policy,
+  rp: Parameters<typeof registrationScopesFor>[1],
+  nowMs: EpochMillis = nowMillis(),
+): Array<{ queryId: string; scopeId: string }> {
+  if (policy.credentials.length) return registrationScopesFor(policy, rp, nowMs);
+  if (!rp || rp.status !== "ACTIVE") return [];
+  return rp.scopes
+    .filter(
+      (s) =>
+        new Date(s.valid_from).getTime() <= nowMs && (!s.valid_until || nowMs < new Date(s.valid_until).getTime()),
+    )
+    .map((s) => ({ queryId: PSEUDONYM_QUERY_ID, scopeId: s.scope_id }));
 }
 
 /**

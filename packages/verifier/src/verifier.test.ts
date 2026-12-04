@@ -75,7 +75,7 @@ describe("policy", () => {
   it("DCQL: alan istenmeyen belgede ve takma ad sorgusunda `claims` hiç yazılmaz (boş dizi yok)", () => {
     const q = dcqlFromPolicy({
       ...policy,
-      credentials: [{ ...policy.credentials[0], required_claims: [] }],
+      credentials: [{ ...policy.credentials[0], required_claims: [], constraints: {} }],
       pseudonym: { mode: "single" },
     });
     expect(q.credentials).toHaveLength(2);
@@ -480,6 +480,12 @@ describe.skipIf(!ready)("verifyPresentation (dev PKI + dist)", () => {
     const optOut = await verifyPresentation({ ...input, rp: "none" });
     expect(optOut.result.outcome).toBe("ACCEPTED");
     expect(optOut.result.checks_skipped).toContain("E3");
+    // güvenlik incelemesi 2026-12-02: askıdaki / iptal edilmiş kayıt kapsamı dursa da veri alamaz
+    for (const status of ["SUSPENDED", "REVOKED", "RETIRED"] as const) {
+      const inactive = await verifyPresentation({ ...input, rp: { ...trust.relyingParty(AUD)!, status } });
+      expect(inactive.result, status).toMatchObject({ outcome: "REJECTED", failed_step: "E3" });
+      expect(inactive.result.failed_reason, status).toMatch(/not active/);
+    }
     expect(out.result.failed_step).toBeNull();
     expect(out.result.checks_performed).toEqual(
       expect.arrayContaining([
@@ -926,6 +932,18 @@ describe.skipIf(!ready)("verifyPresentation (dev PKI + dist)", () => {
     const parent = rp.scopes.find((s) => s.vct === VCT)!.claims[0];
     const nested = { ...policy, credentials: [{ ...policy.credentials[0], required_claims: [`${parent}.sub`] }] };
     expect(policyScopeViolations(nested, rp)).toEqual([]);
+    // güvenlik incelemesi 2026-12-02: kayıt sertifikası seçimi de aynı ata kuralıyla (yoksa geçerli politikada sertifika eklenmezdi)
+    expect(registrationScopesFor(nested, rp).map((x) => x.queryId)).toEqual([policy.credentials[0].id]);
+  });
+  it("güvenlik incelemesi 2026-12-02: etkin olmayan RP kaydı — AP6 ihlal, kayıt sertifikası seçilmez", () => {
+    const rp = trust.relyingParty(AUD)!;
+    expect(registrationScopesFor(policy, rp)).not.toEqual([]);
+    for (const status of ["SUSPENDED", "REVOKED"] as const) {
+      expect(policyScopeViolations(policy, { ...rp, status }), status).toEqual([
+        `relying party registration not active (${status})`,
+      ]);
+      expect(registrationScopesFor(policy, { ...rp, status }), status).toEqual([]);
+    }
   });
   it("beklenmeyen istisna → INDETERMINATE (RED değil), E4 denetim kaydı yine düşer; ileti dışarı sızmaz", async () => {
     const audits: string[] = [];
@@ -985,6 +1003,21 @@ describe.skipIf(!ready)("verifyPresentation (dev PKI + dist)", () => {
       expect(out.result.failed_reason).toMatch(/trust block or constraints/);
     }
     expect(() => dcqlFromPolicy(unknownKey)).toThrow(/range constraint/);
+    // güvenlik incelemesi 2026-12-02: istenmeyen alana konan kısıt E2'de hiç denetlenmezdi — T0 DOĞRULANAMADI, DCQL kurulmaz
+    const unrequested = {
+      ...policy,
+      credentials: [
+        {
+          ...policy.credentials[0],
+          required_claims: policy.credentials[0].required_claims.filter((c) => c !== "eqf_level"),
+        },
+      ],
+    };
+    const out3 = await verifyPresentation({ ...base, policy: unrequested });
+    expect(out3.result).toMatchObject({ outcome: "INDETERMINATE", failed_step: "T0" });
+    expect(() => dcqlFromPolicy(unrequested)).toThrow(
+      /eqf_level: constraint on a claim that is not in required_claims/,
+    );
     // kısıt denetimi kendi başına da kapalı başarısız: bilinmeyen anahtar, boş nesne, sayı olmayan sınır karşılanmaz
     expect(constraintOk(20, { minimum: 18 })).toBe(false);
     expect(constraintOk(20, {})).toBe(false);

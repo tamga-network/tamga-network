@@ -4,7 +4,7 @@ title: "İptal Politikası"
 status: Active
 version: 1.0.0
 created: 2026-10-11
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   Tamga ağındaki belge verenlerin (kimlik servisi ve kurumlar) verdiği belgelerin hangi koşullarda iptal edildiğini, kimin
   iptal isteyebileceğini, askıya almayı, iptal listesinin nasıl yayımlandığını ve iptalin ne kadar sürede etkili olduğunu tek
@@ -48,7 +48,7 @@ yazar (ARF ARB_24).
 | Kişi "belgeniz bir cüzdana eklendi" bildirimine itiraz eder | Belge veren belgeyi iptal eder ve gerekiyorsa yeniden verir | RB-AP-15, RB-H-05 |
 | Belge hatalı verilmiştir | İptal edilir, doğrusu yeniden verilir | Türlerin rulebook'ları |
 | Aynı kişiye aynı türün yeni kopya seti verilir | Eski set iptal edilir (kişi başına tek etkin set) | RB-AP-ID-05, [[FW-RB-0002]] §4.3 |
-| Belge verenin imza anahtarı sızmıştır | Belge veren askıya alınır, sertifikası iptal edilir, etkilenen belgeler iptal listesinde iptal edilir | Ek A §4.6 |
+| Belge verenin imza anahtarı sızmıştır | Belge veren askıya alınır, sertifikası iptal edilir, etkilenen belgeler iptal listesinde iptal edilir; kaydı ele geçirilme tarihiyle (`invalidates_from`) sert iptal edilir ve o kaydın hiçbir belgesi, verilme anına bakılmadan, doğrulamada kabul edilmez; meşru belgeler kurumun yeni anahtarıyla (yeni kurum kaydı) yeniden verilir | Ek A §4.6, [[ADR-0099]] VT1 |
 | Kurum belgesinin gömülü açıklama politikası eklenir, değişir ya da kalkar | O yapılandırmayla verilmiş geçerli belgeler iptal edilir | RB-AP-26, [[ADR-0046]] EP4 |
 
 ## 3.2 Türe özgü koşullar
@@ -92,10 +92,13 @@ Bu politika bütün belge verenler için ortaktır. Kurum, kendi belgeleri için
 ## 3.5 İptal sebebi olmayanlar
 
 - **Belge verenin çıkarılması** eski belgeleri geçersiz kılmaz; yalnız yeni belge verilmesi durur. Denetim belgenin verildiği
-  ana (`iat`) göre yapılır (RB-REG-07, RB-ENF-02, RB-RP-03).
+  ana (`iat`) göre yapılır (RB-REG-07, RB-ENF-02, RB-RP-03). Verilme anını belgeyi imzalayan yazar; eski anahtarı elinde tutanın
+  geriye tarihli belge verebilmesi bilinen bir risktir ([[ADR-0099]] VT2). Bu yüzden kurum çıkışta ve kaydı biterken eski anahtarın
+  imha edildiğini beyan eder. İstisna ele geçirilmedir (§3.1): o kaydın hiçbir belgesi kabul edilmez.
 - **Belge verenin askıya alınması** belgeleri iptal etmez: belgelerin iptal listesindeki durumu değişmez. Ama askı sürdükçe
   kurumun belgeleri doğrulamada kabul edilmez; askı kalkınca askıdan önce verilmiş belgeler yeniden kabul edilir ([[ADR-0088]]).
-- **Belge verenin sertifika yenilemesi** eski belgeleri etkilemez; onlar eski `issuer_id` kaydıyla doğrulanır.
+- **Belge verenin sertifika yenilemesi** eski belgeleri etkilemez; onlar eski `issuer_id` kaydıyla doğrulanır. Kurum eski
+  anahtarın imha edildiğini beyan eder ([[ADR-0099]] K3).
 - **Belge türünün `DEPRECATED` olması** belgeleri iptal etmez; tür doğrulanabilir kalır (RB-SCH-06).
 
 # 4. Kim iptal ister ve nasıl

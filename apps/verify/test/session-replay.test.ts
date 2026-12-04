@@ -51,7 +51,9 @@ const BASE = "http://verify.local";
 const SITE = "https://shop.example";
 
 /** ADR-0056 K8: `respond` için `checkRp` onayı (kayıtsız doğrulayıcı: engelleyici durum yok). */
-const approvalFor = (req: VpRequest) => checkRp(null, req, { requested: [] } as unknown as Match).approval!;
+const approvalFor = (req: VpRequest) =>
+  checkRp(null, req, { requested: [] } as unknown as Match, undefined, undefined, "none")
+    .approval!; /* ADR-0100 UR2: test */
 
 describe.skipIf(!ready)("apps/verify — sekiz OpenID4VP oturum/tekrar durumu (su.engineering)", () => {
   const ISS = "https://issuer.tamga.network/example-university";
@@ -649,7 +651,8 @@ describe.skipIf(!ready)("apps/verify — sekiz OpenID4VP oturum/tekrar durumu (s
     expect(new Set([real.nonce, atk2.nonce, atk3.nonce]).size).toBe(3);
     expect(new Set([real.encJwk.x, atk2.encJwk.x, atk3.encJwk.x]).size).toBe(3);
     // saldırgan kendi dalında şifresiz ret gönderir → 200 (§8.2), ama yalnız kendi dalı kapanır; redirect_uri durum jetonu taşımaz
-    const forged = await declineRequest(atk3, http(app));
+    // test sunucusu yerel http adresinde (`.local`): redirect_uri yalnız yerel geliştirme izniyle döner
+    const forged = await declineRequest(atk3, http(app), { allowLocalDevHost: true });
     expect(forged.status).toBe(200);
     expect(forged.redirectUri).toBe(`${BASE}/p/${id}`);
     // ve öteki dalında şifreli ret
@@ -830,6 +833,41 @@ describe.skipIf(!ready)("apps/verify — sekiz OpenID4VP oturum/tekrar durumu (s
     );
     // POST ile çekilen dalla yanıt kabul
     expect((await postJwe(app, (await answer(req)).jwe)).statusCode).toBe(200);
+  });
+
+  // ADR-0101 — tarayıcıdan (DC API) yürüyen sunumu QR'ı gören biri reddettiremez
+  it("ADR-0101 BD1: DC API ile açılan sunumda QR'ın TEK çekiminden gelen ret yalnız o dalı kapatır; sunum açık kalır, tarayıcı yanıtı kabul edilir", async () => {
+    // `open` QR'ı bir kez çeker: ekranı gören birinin tek çekimi (gerçek kişi QR'ı hiç çekmez)
+    const a = await open(app, "age-over-18-mdoc", { dc_api_origin: SITE });
+    const forged = await postDecline(app, a.req.state);
+    expect(forged.statusCode).toBe(200);
+    expect((await result(app, a.id)).state).toBe("PENDING");
+    // kişinin tarayıcıdan gelen gerçek yanıtı
+    const dreq = parseDcApiRequest(a.dc!, SITE);
+    const good = await answer(dreq, { w: mdocWallet, c: mdocCombined });
+    expect((await postJwe(app, good.jwe)).statusCode).toBe(200);
+    expect((await result(app, a.id)).outcome).toBe("ACCEPTED");
+  });
+
+  it("ADR-0101 BD1: DC API ile açılan sunumda QR dalına beş bozuk yanıt yalnız o dalı kapatır; sunum REJECTED olmaz", async () => {
+    const a = await open(app, "age-over-18-mdoc", { dc_api_origin: SITE });
+    for (let i = 0; i < 5; i++)
+      expect((await postJwe(app, encryptedDecline(a.req, "uydurma-state"))).statusCode, String(i)).toBe(400);
+    const mid = await result(app, a.id);
+    expect(mid.state).toBe("PENDING");
+    expect(mid.attempts).toBe(5);
+    const dreq = parseDcApiRequest(a.dc!, SITE);
+    const good = await answer(dreq, { w: mdocWallet, c: mdocCombined });
+    expect((await postJwe(app, good.jwe)).statusCode).toBe(200);
+    expect((await result(app, a.id)).outcome).toBe("ACCEPTED");
+  });
+
+  it("ADR-0101 K4: yalnız QR ile açılan sunumda tek çekimin reddi bugünkü gibi sunumu REJECTED yapar", async () => {
+    const a = await open(app, "age-over-18-mdoc");
+    expect((await postDecline(app, a.req.state)).statusCode).toBe(200);
+    const r = await result(app, a.id);
+    expect(r.outcome).toBe("REJECTED");
+    expect(r.failed_reason).toBe("the wallet declined");
   });
 
   it("ADR-0067: DC API yolu etkilenmez — DC nesnesinin state'i bir dal değildir (ret 400), DC yanıtı dal gerektirmez", async () => {

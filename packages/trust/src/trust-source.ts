@@ -4,8 +4,11 @@
  *
  * Zaman kuralı (D-BC-3, R1/R3): C1/C2 belgenin `iat`'ına göre bakar — "o zaman verebilir miydi?"
  *  - Issuer: iat anındaki statü ACTIVE olmalı; iat, valid_from..valid_until içinde olmalı.
- *    Sonraki RETIRED/REVOKED/withdraw eski belgeleri düşürmez (GV1); REVOKED + `invalidates_from` ≤ iat ise düşer (ele
- *    geçirilme, CA2 mantığı).
+ *    Sonraki RETIRED/REVOKED/withdraw eski belgeleri düşürmez (GV1; ADR-0099 VT2: yumuşak iptal, emeklilik, kayıt süresinin
+ *    dolması ve tür yetkisinin geri alınmasında `iat` kuralı sürer — `iat` imzalayanın beyanıdır, kalan risk belgelerde yazılı).
+ *  - Ele geçirilme (ADR-0099 K1/VT1): `invalidates_from` yazılı REVOKED kaydın HİÇBİR belgesi kabul edilmez — `iat`'a bakılmaz,
+ *    çünkü anahtarı elinde tutan belgeyi geriye tarihleyebilir. `invalidates_from` yalnız kayıt bilgisidir; meşru belgeler kurumun
+ *    yeni anahtarıyla (yeni kayıt) yeniden verilir.
  *  - Askı (ADR-0088 SI1/SI2): kurum ŞU AN (doğrulama anında) SUSPENDED ise verdiği hiçbir belge kabul edilmez — verilme anından
  *    bağımsız; askı kalkınca askıdan önce verilmiş belgeler yeniden kabul edilir (askıda verilmiş olanlar hiçbir zaman).
  *  - Şema yetkisi: allowed && valid_from ≤ iat < valid_until (I3).
@@ -178,8 +181,12 @@ export function statusAt(history: StatusHistoryEntry[], iat: number): StatusHist
   }
   return cur;
 }
-function laterCompromise(history: StatusHistoryEntry[], iat: number): boolean {
-  return history.some((h) => h.status === "REVOKED" && h.invalidates_from && sec(h.invalidates_from) <= iat);
+/**
+ * ADR-0099 VT1: kayıt ele geçirilme nedeniyle sert iptal edildi mi (`invalidates_from` yazılı REVOKED girdisi). Belgenin verilme
+ * anı burada kullanılmaz: geriye tarihlenmiş belge de düşer.
+ */
+function hardRevoked(history: StatusHistoryEntry[]): boolean {
+  return history.some((h) => h.status === "REVOKED" && h.invalidates_from !== undefined);
 }
 
 export class ListTrustSource implements TrustSource {
@@ -238,7 +245,8 @@ export class ListTrustSource implements TrustSource {
     if (iat < sec(i.valid_from) || iat > sec(i.valid_until)) return "NO";
     const st = statusAt(i.status_history, iat);
     if (!st || st.status !== "ACTIVE") return "NO";
-    if (laterCompromise(i.status_history, iat)) return "NO";
+    // ADR-0099 VT1: ele geçirilmede verilme anından bağımsız ret
+    if (hardRevoked(i.status_history)) return "NO";
     // ADR-0088 SI1: kurum şu an askıdaysa verilme anından bağımsız ret (askı kalkınca yeniden kabul — SI2)
     if (this.suspendedNow(i)) return "NO";
     // Kök CA: iat anında ACTIVE/ROLLING_OVER olmalı; REVOKED kök tüm altını düşürür (CA2)
@@ -374,6 +382,8 @@ export class ListTrustSource implements TrustSource {
 
   isWalletProviderKey(fp: string): Tri {
     if (this.unhealthy()) return "UNKNOWN";
+    // ADR-0036 K3: iki dış liste aynı anahtara kefil → hangisinin kuralları geçerli belli değil
+    if (this.store.external_wallet_conflicts.has(fp)) return "UNKNOWN";
     const ext = this.store.external_wallet_keys.get(fp);
     if (ext) return this.externalFresh(ext.list_id) ? "YES" : "UNKNOWN";
     if (this.store.wallet_provider_keys.has(fp)) return "YES";
@@ -419,7 +429,24 @@ export class ListTrustSource implements TrustSource {
   }
 
   externalIssuerByAnchor(anchorFingerprint: string, vct: string, iat: number): ExternalIssuerAnswer | null {
-    const ent = this.store.external_anchors.get(anchorFingerprint);
+    let ent = this.store.external_anchors.get(anchorFingerprint);
+    // ADR-0036 K3: sertifika birden çok dış listede — bu türü kapsayan TEK listenin kaydı cevaplar; birden çoksa belirsiz (UNKNOWN,
+    // RED değil); hiçbiri kapsamıyorsa ilk belge verme kaydı (aşağıda kapsam dışı → NO; erişim CA'sı → null)
+    const claims = this.store.external_anchor_claims.get(anchorFingerprint);
+    if (claims) {
+      const issuing = claims.filter((e) => e.kind === "pid_provider" || e.kind === "eaa_provider");
+      const fit = issuing.filter((e) => (e.scope.vct ?? []).includes(vct));
+      if (fit.length > 1)
+        return {
+          tri: "UNKNOWN",
+          issuer: null,
+          list_id: fit[0].list_id,
+          territory: fit[0].territory,
+          recognized_by: [],
+          status_hosts: [],
+        };
+      ent = fit[0] ?? issuing[0] ?? ent;
+    }
     if (!ent) {
       // FD3: çapa yüklü hiçbir dış listede yok. Tamga köküyse soru dış listeye bağlı değildir (null → Tamga kaydı aranır);
       // değilse ve bu türe kefil olabilen ETKİN bir dış liste yüklenememişse çapa o listede olabilir → UNKNOWN (RED değil).
@@ -449,9 +476,14 @@ export class ListTrustSource implements TrustSource {
   }
 
   externalAnchorCertsDer(): Uint8Array[] {
-    return [...this.store.external_anchors.values()]
-      .filter((e) => (e.kind === "pid_provider" || e.kind === "eaa_provider") && this.externalFresh(e.list_id))
-      .map((e) => e.cert_der);
+    // birden çok listedeki sertifika: kayıtlarından biri taze bir belge verme hizmetiyse kök kümesinde (bir kez)
+    return [...this.store.external_anchors.entries()]
+      .filter(([fp, e]) =>
+        (this.store.external_anchor_claims.get(fp) ?? [e]).some(
+          (x) => (x.kind === "pid_provider" || x.kind === "eaa_provider") && this.externalFresh(x.list_id),
+        ),
+      )
+      .map(([, e]) => e.cert_der);
   }
 
   /**
@@ -460,7 +492,10 @@ export class ListTrustSource implements TrustSource {
    */
   externalTrustedLists(): Array<{ uri: string; certsDer: Uint8Array[] }> {
     const out = new Map<string, Uint8Array[]>();
-    for (const e of this.store.external_anchors.values()) {
+    const all = [...this.store.external_anchors.entries()].flatMap(
+      ([fp, e]) => this.store.external_anchor_claims.get(fp) ?? [e],
+    );
+    for (const e of all) {
       if ((e.kind !== "pid_provider" && e.kind !== "eaa_provider") || !this.externalFresh(e.list_id)) continue;
       const uri = this.store.external_lists.get(e.list_id)?.pointer.list_url;
       if (!uri) continue;

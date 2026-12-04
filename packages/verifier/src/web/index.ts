@@ -62,6 +62,8 @@ export const MESSAGES: Record<WidgetLang, Record<string, string>> = {
     onlyApproved: "Only the fields you approve are shared with this site. The request expires at",
     dcApi: "Share from this device",
     orQr: "or scan with your phone:",
+    expired: "The request has expired — reload the page to try again.",
+    retry: "Start over",
   },
   tr: {
     accepted: "Doğrulandı.",
@@ -76,6 +78,8 @@ export const MESSAGES: Record<WidgetLang, Record<string, string>> = {
     onlyApproved: "Yalnızca onayladığınız alanlar bu siteye iletilir. İsteğin geçerlilik sonu:",
     dcApi: "Bu cihazdan paylaş",
     orQr: "ya da telefonunla okut:",
+    expired: "İsteğin süresi doldu — yeniden denemek için sayfayı yenileyin.",
+    retry: "Baştan başla",
   },
   tk: {
     accepted: "Tassyklandy.",
@@ -90,6 +94,8 @@ export const MESSAGES: Record<WidgetLang, Record<string, string>> = {
     onlyApproved: "Diňe tassyklan meýdançalaryňyz bu saýta iberilýär. Haýyşyň möhleti:",
     dcApi: "Bu enjamdan paýlaş",
     orQr: "ýa-da telefonyňyz bilen okadyň:",
+    expired: "Haýyşyň möhleti geçdi — gaýtadan synanyşmak üçin sahypany täzeläň.",
+    retry: "Täzeden başla",
   },
 };
 
@@ -234,6 +240,8 @@ function h(
 
 /** Yoklama geri çekilmesi üst sınırı (ms). */
 export const MAX_POLL_DELAY_MS = 30_000;
+/** Süre dolduktan sonra yanıt alınamasa da (ağ hatası, 429) en çok bu kadar daha yoklanır. */
+const POLL_EXPIRY_GRACE_MS = 60_000;
 
 /**
  * Başarısız yoklamadan (429 / 5xx / ağ hatası) sonra bekleme: öncekinin iki katı (taban `baseMs`), sunucu `Retry-After`
@@ -267,9 +275,19 @@ export function mount(el: HTMLElement, opts: MountOptions): { stop: () => void }
   el.appendChild(box);
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  const stop = () => {
+  /** "Baştan başla" ile açılan yeni sunumun kiti (ADR-0101 K3); dışarıdaki `stop` onu da durdurur. */
+  let restarted: { stop: () => void } | undefined;
+  /** Baştan başlanamaz: site `stop` çağırdı, sunum kabul edildi ya da zaten baştan başlandı. */
+  let locked = false;
+  /** Yoklamayı durdurur (süre doldu, sonuç geldi); "baştan başla" açık kalabilir. */
+  const halt = () => {
     stopped = true;
     if (timer) clearTimeout(timer);
+  };
+  const stop = () => {
+    locked = true;
+    halt();
+    restarted?.stop();
   };
 
   const dcApiOrigin = opts.dcApi !== false && digitalCredentialsSupported() ? location.origin : undefined;
@@ -333,10 +351,42 @@ export function mount(el: HTMLElement, opts: MountOptions): { stop: () => void }
           m.onlyApproved + " " + new Date(p.expires_at).toLocaleTimeString(lang === "en" ? "en-GB" : lang) + ".",
         ]),
       );
+      // ADR-0101 K3: tarayıcı yolu açıkken QR'dan gelen ret sunumu kapatmaz (BD1) — kişi telefonda reddettiyse ya da vazgeçtiyse
+      // sayfa bunu süre bitene dek görmez; kişi buradan yeni bir sunumla baştan başlar. Süre dolunca ya da sunum kabul
+      // edilmeden bittiğinde de kullanılabilir; kabulde ve site `stop` dediğinde kapanır
+      const retry = viaDc
+        ? h(
+            "button",
+            {
+              type: "button",
+              class: "tamga-retry",
+              style:
+                "background:none;border:0;color:var(--tamga-accent,#1E5A78);text-decoration:underline;font-size:13px;cursor:pointer;padding:4px",
+              onclick: () => {
+                if (locked) return;
+                locked = true;
+                halt();
+                restarted = mount(el, opts);
+              },
+            },
+            [m.retry],
+          )
+        : undefined;
+      if (retry) box.appendChild(retry);
       const baseMs = opts.pollMs ?? 1500;
       let waitMs = baseMs;
+      // Güvenlik incelemesi 2026-12-02: süresi dolan istek sonsuza dek yoklanmaz — sunucu sunumu bilmiyorsa (404/410) ya da süre
+      // dolduktan sonra hâlâ PENDING ise (ya da yanıt alınamadan bir dakika geçtiyse) yoklama durur, kişiye söylenir, onError
+      const expiresMs = Date.parse(p.expires_at);
+      const pastExpiry = (graceMs = 0) => Number.isFinite(expiresMs) && Date.now() > expiresMs + graceMs;
+      const expire = () => {
+        halt();
+        status.textContent = m.expired;
+        opts.onError?.(new Error("presentation request expired"));
+      };
       const poll = async () => {
         if (stopped) return;
+        if (pastExpiry(POLL_EXPIRY_GRACE_MS)) return expire();
         try {
           const res = await fetch(
             opts.verifier +
@@ -344,6 +394,7 @@ export function mount(el: HTMLElement, opts: MountOptions): { stop: () => void }
               pid +
               (p.status_token ? "?st=" + encodeURIComponent(p.status_token) : ""),
           );
+          if (res.status === 404 || res.status === 410) return expire();
           if (!res.ok) {
             // 429 (hız sınırı; kampüs NAT'ı) ya da geçici hata: Retry-After'a uyarak geri çekil, yoklamayı bırakma
             waitMs = nextPollDelayMs(waitMs, baseMs, res.headers.get("retry-after"));
@@ -351,8 +402,10 @@ export function mount(el: HTMLElement, opts: MountOptions): { stop: () => void }
             waitMs = baseMs;
             const s = (await res.json()) as PresentationStatus;
             if (s.state !== "PENDING") {
-              stop();
+              halt();
               if (s.outcome === "ACCEPTED") {
+                locked = true;
+                if (retry) retry.style.display = "none";
                 status.textContent = m.accepted;
                 opts.onResult?.(p.presentation_id, s);
               } else {
@@ -361,6 +414,7 @@ export function mount(el: HTMLElement, opts: MountOptions): { stop: () => void }
               }
               return;
             }
+            if (pastExpiry()) return expire();
           }
         } catch {
           waitMs = nextPollDelayMs(waitMs, baseMs, null); // ağ hatası: geri çekilerek yoklamaya devam

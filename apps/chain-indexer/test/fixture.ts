@@ -487,6 +487,8 @@ export async function buildFixture(nowSec = Math.floor(Date.now() / 1000)): Prom
           list_url: "https://trust.example/tl-kz.jws",
           signing_keys: signingKeys,
           recognition: { mode: "unilateral", recognizes: ["KZ", "TR"] },
+          // ADR-0102 LR1/LR3: KZ listesi doğrulayıcı taşır (devir senaryosu) — kayıt makamı rolü etkin olmalı
+          roles: { registrar: { status: "PROVISIONAL", operated_by: "Tamga" } },
         },
         { state_code: "AZ", status: "RESERVED", membership: "TDT_MEMBER" },
         { state_code: "HU", status: "RESERVED", membership: "TDT_OBSERVER" },

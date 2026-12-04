@@ -162,8 +162,10 @@ describe("ADR-0085 — sürekli projeksiyon: her liste yayınından sonra liste 
         `      ${what}: ${report.total} soru; fark ${report.differences.length} (karar ${report.decisionDifferences}); ` +
           `gecikme aralığında sorulmayan ${report.lagSkipped}`,
       );
-      expect(report.decisionDifferences, JSON.stringify(report.differences)).to.equal(0);
-      expect(report.differences, JSON.stringify(report.differences)).to.deep.equal([]);
+      // ADR-0099 VT3: zincir tarafı uyarlanana kadar yalnız adıyla bilinen sert iptal farkı kalır
+      const vt3 = report.differences.filter((x) => x.known?.startsWith("ADR-0099 VT3")).length;
+      expect(report.decisionDifferences, JSON.stringify(report.differences)).to.equal(vt3);
+      expect(report.differences.length, JSON.stringify(report.differences)).to.equal(vt3);
       for (const k of ["C1", "C2", "C3"] as const) expect(report.answers[k].YES, k).to.be.greaterThan(0);
       return { report, store };
     };

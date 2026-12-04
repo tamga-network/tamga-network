@@ -15,7 +15,8 @@
  *    süreç yeniden başlayınca sıfırlanır, oturumlar arası koruma için kalıcı bellek verin. `"none"` denetimi kapatır (yalnız
  *    test ve tek seferlik araçlar). Dış listelerde (`LoTESequenceNumber`)
  *    sıra belleği depodan BAĞIMSIZDIR: verilen `versionMemory`, yoksa süreç içi varsayılan bellek — her yeniden yüklemede yeni
- *    depo kurulsa da eski sıra numaralı liste reddedilir.
+ *    depo kurulsa da eski sıra numaralı liste reddedilir. Çapa günlüğü de aynı bellekte (`anchors`; yalnız gerçek ağ — sandbox
+ *    günlüğü sıfırlamada yeniden başlar): son kabul edilen satırdan kısa ya da o satırı değiştirmiş günlük reddedilir. Kimlik imza bölümünün yazılışından bağımsızdır (`jwsMarkForms`).
  * ADR-0015 (D-TRUST-1): kurallar TEK gerçeklemede ve platformdan bağımsızdır; imza doğrulama `JwsVerifier` olarak verilir
  * (Node: jose — `loadTrustSet`; cüzdan/React Native: saf TS doğrulayıcı). Bu dosya jose/node:fs içe aktarmaz.
  */
@@ -59,14 +60,77 @@ export type JwsVerifier = <T = unknown>(
   opts?: { typ?: string | null },
 ) => Promise<{ payload: T; signerFingerprint: string; raw: string }>;
 
-/** Bir listenin son kabul edilen sürümü ve JWS özeti (`sha256:<hex>`, yayıncının `previous_version_hash` biçimi). */
+/**
+ * Bir listenin son kabul edilen sürümü ve JWS özeti (`sha256:<hex>`, yayıncının `previous_version_hash` biçimi; alınan JWS'in
+ * özeti, önceki gibi). `forms`: aynı imzanın kanonik yazılışlarının özetleri (`jwsMarkForms`) — karşılaştırmada `hash`'le
+ * birlikte kullanılır; böylece araya girenin ilettiği başka bir yazılış gerçek listeyi reddettiremez. Kalıcı bellek kaydı BÜTÜNÜYLE
+ * saklamalı: `forms` atılırsa denetim eski davranışa (yalnız `hash`) döner. Çapa günlüğü için anahtar `anchors`: `version` =
+ * son satırın `seq`'i.
+ */
 export interface ListMark {
   version: number;
   hash: string;
+  forms?: string[];
 }
+
+/** P-256 grup mertebesi (n): ES256 imzasında (r, s) ile (r, n−s) aynı içeriği doğrular. */
+const P256_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+const B64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function bytesToB64url(b: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < b.length; i += 3) {
+    const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
+    const chars = i + 1 >= b.length ? 2 : i + 2 >= b.length ? 3 : 4;
+    for (let k = 0; k < chars; k++) out += B64URL[(n >> (18 - 6 * k)) & 63];
+  }
+  return out;
+}
+const toBig = (b: Uint8Array) => b.reduce((acc, x) => (acc << 8n) | BigInt(x), 0n);
+function toBytes32(n: bigint): Uint8Array {
+  const out = new Uint8Array(32);
+  for (let i = 31; i >= 0; i--, n >>= 8n) out[i] = Number(n & 0xffn);
+  return out;
+}
+
+/**
+ * TL2 kimliği: aynı imzalı içerik, imza bölümü farklı yazılarak (base64url dolgusu `=`, son karakterin kullanılmayan bitleri,
+ * ECDSA'da s yerine n−s) yeniden kodlanabilir ve doğrulayıcılar hepsini kabul eder. Ham dizenin özeti kimlik olsaydı, listeyi bir
+ * kez iletebilen biri aynı sürümün başka yazılışını belleğe yazdırıp gerçek listeyi ("aynı sürüm, farklı içerik") ve sonraki
+ * sürümü (`previous_version_hash` tutmaz) reddettirebilirdi. Korunan başlık ve yük imzalanan girdidir, değiştirilemez; yalnız imza
+ * bölümü kanonik biçime çevrilir. Dönen ilk özet düşük s'li, ikincisi yüksek s'li biçimindir (ES256, 64 bayt imza); öteki imza
+ * boylarında yalnız katı base64url biçiminin özeti döner.
+ */
+export function jwsMarkForms(jws: string): string[] {
+  const t = jws.trim();
+  const parts = t.split(".");
+  if (parts.length !== 3) return [sha256Tag(utf8(t))];
+  let sig: Uint8Array;
+  try {
+    sig = b64ToBytes(parts[2]);
+  } catch {
+    return [sha256Tag(utf8(t))];
+  }
+  const form = (s: Uint8Array) => sha256Tag(utf8(`${parts[0]}.${parts[1]}.${bytesToB64url(s)}`));
+  const s = sig.length === 64 ? toBig(sig.slice(32)) : 0n;
+  if (s === 0n || s >= P256_N) return [form(sig)];
+  const lo = s <= P256_N - s ? s : P256_N - s;
+  const withS = (v: bigint) => {
+    const out = new Uint8Array(64);
+    out.set(sig.slice(0, 32));
+    out.set(toBytes32(v), 32);
+    return out;
+  };
+  return [form(withS(lo)), form(withS(P256_N - lo))];
+}
+/** Sürüm ve JWS'ten TL2 kaydı (kanonik biçimlerin özetleri). */
+export function listMarkOf(version: number, jws: string): ListMark {
+  return { version, hash: sha256Tag(utf8(jws)), forms: jwsMarkForms(jws) };
+}
+/** Kaydın bütün özetleri: alınan yazılış + (saklandıysa) kanonik yazılışlar. */
+const markForms = (m: ListMark) => [m.hash, ...(Array.isArray(m.forms) ? m.forms : [])];
 /**
  * TL2: "son görülen" sürüm belleği — çağıran kalıcı kılar (dosya, veritabanı, cüzdan deposu). Anahtarlar: `lotl`,
- * `tl-<CC>` (ör. `tl-TR`), `ext:<list_id>` (dış liste; `version` = LoTESequenceNumber). `set` yalnız başarılı yüklemede çağrılır.
+ * `tl-<CC>` (ör. `tl-TR`), `ext:<list_id>` (dış liste; `version` = LoTESequenceNumber), `anchors` (çapa günlüğü; `version` = son seq). `set` yalnız başarılı yüklemede çağrılır.
  */
 export interface ListVersionMemory {
   get(key: string): ListMark | null | undefined;
@@ -82,9 +146,13 @@ export class MemoryListVersionMemory implements ListVersionMemory {
     this.m.set(key, mark);
   }
 }
-/** Dış listelerin varsayılan sıra belleği (süreç içi; `versionMemory` verilmezse). */
-const defaultExternalMemory = new MemoryListVersionMemory();
-/** ADR-0056: `versionMemory` verilmeyen yüklemelerin süreç içi sürüm belleği — ağ (environment) ve LOTL kök parmak izleri başına. */
+/** `versionMemory: "none"`: geri sarma denetimi kapalı — hiçbir şey hatırlanmaz. */
+const NO_MEMORY: ListVersionMemory = { get: () => null, set: () => {} };
+/**
+ * ADR-0056: `versionMemory` verilmeyen yüklemelerin süreç içi sürüm belleği — ağ (environment) ve LOTL kök parmak izleri başına.
+ * Ulusal listeler ve dış listeler (`ext:<list_id>`) aynı bellekte; böylece `resetDefaultListVersionMemory` ikisini birlikte sıfırlar
+ * ve sandbox ile gerçek ağ (ya da farklı kökler) birbirinin sıra numarasını görmez.
+ */
 const defaultMemories = new Map<string, MemoryListVersionMemory>();
 function defaultMemoryFor(environment: string, rootFingerprints: string[]): MemoryListVersionMemory {
   const key = `${environment}|${[...rootFingerprints]
@@ -95,7 +163,19 @@ function defaultMemoryFor(environment: string, rootFingerprints: string[]): Memo
   if (!m) defaultMemories.set(key, (m = new MemoryListVersionMemory()));
   return m;
 }
-/** Süreç içi varsayılan sürüm belleklerini sıfırlar (testler; kalıcı belleğe dokunmaz). */
+/**
+ * Yüklemenin kullanacağı sürüm belleği: verilen kalıcı bellek; `"none"` → denetim kapalı (boş bellek); verilmezse süreç içi
+ * varsayılan (ağ ve kök parmak izleri başına).
+ */
+export function resolveListVersionMemory(
+  versionMemory: ListVersionMemory | "none" | undefined,
+  environment: string,
+  rootFingerprints: string[],
+): ListVersionMemory {
+  if (versionMemory === "none") return NO_MEMORY;
+  return versionMemory ?? defaultMemoryFor(environment, rootFingerprints);
+}
+/** Süreç içi varsayılan sürüm belleklerini (ulusal ve dış listeler) sıfırlar (testler; kalıcı belleğe dokunmaz). */
 export function resetDefaultListVersionMemory() {
   defaultMemories.clear();
 }
@@ -104,18 +184,23 @@ export function resetDefaultListVersionMemory() {
 function rollbackProblem(
   label: string,
   last: ListMark | null | undefined,
-  next: { version: number; hash: string; previous_version_hash: string | null },
+  next: ListMark & { previous_version_hash: string | null },
 ): string | null {
   if (!last) return null;
+  // kimlik imza bölümünün yazılışından bağımsız: kanonik biçimlerden biri ortaksa aynı içeriktir (`jwsMarkForms`)
+  const lastForms = markForms(last);
   if (next.version < last.version)
     return `TL2: ${label} version ${next.version} older than last seen ${last.version} (rollback)`;
   if (next.version === last.version)
-    return next.hash === last.hash ? null : `TL2: ${label} version ${next.version} seen before with different content`;
-  if (next.version === last.version + 1 && next.previous_version_hash !== last.hash)
+    return markForms(next).some((h) => lastForms.includes(h))
+      ? null
+      : `TL2: ${label} version ${next.version} seen before with different content`;
+  const prevIsLast = next.previous_version_hash !== null && lastForms.includes(next.previous_version_hash);
+  if (next.version === last.version + 1 && !prevIsLast)
     return `TL2: ${label} previous_version_hash does not match the last seen version`;
   // Birden büyük atlama (0.8.3): aradaki sürümler görülmediğinden özet doğrulanamaz (tam denetim arşivle yapılır); ama atlayan
   // sürüm öncülü olarak son görüleni gösteriyorsa sürüm numarası ile özet zinciri çelişir — kabul edilmez.
-  if (next.version > last.version + 1 && next.previous_version_hash === last.hash)
+  if (next.version > last.version + 1 && prevIsLast)
     return `TL2: ${label} version jumps ${last.version} → ${next.version} but previous_version_hash points at the last seen version`;
   return null;
 }
@@ -139,7 +224,8 @@ export interface TrustSetInput {
   /**
    * ADR-0093 UL2: zorunlu ülke listeleri (kendi ülkesi). Verilirse bunlar dışındaki listeler isteğe bağlıdır: eksik, doğrulanamaz,
    * geri sarılmış ya da biçim dışıysa yüklenmez (`store.unavailable_states`), süresi geçmişse genel tazeliği bozmaz — yalnız o ülkenin
-   * kurumlarına dair sorular UNKNOWN döner. Verilmezse bugünkü davranış: beklenen her liste zorunludur.
+   * kurumlarına dair sorular UNKNOWN döner. Verilmezse bugünkü davranış: beklenen her liste zorunludur. ADR-0102: kayıt makamı rolü
+   * ve kök CA bağı listenin zorunlu ya da isteğe bağlı olmasından bağımsız denetlenir (LR1–LR4).
    */
   requiredStates?: string[];
   /** Çapa günlüğünün son satırı bundan eskiyse liste bayat sayılır (varsayılan 2 saat — saatlik kadans). */
@@ -161,20 +247,23 @@ export interface TrustSetInput {
 /**
  * ADR-0093 (listeler arası yalıtım; SPEC-ID-0002): ülke listesindeki kurum ve kök CA kimlikleri o listenin ülke koduyla ve kaydın
  * sertifika parmak iziyle türetilmiş olmalı. Böylece bir liste başka bir ülkenin kimliğini taşıyamaz; uymayan liste yüklenmez.
+ *
+ * ADR-0102: aşağıdaki iki kural HER ülke listesinde denetlenir — liste zorunlu, isteğe bağlı ya da istemcinin kendi ülkesi olsun;
+ * yükleyici doğrudan, klasörden ya da ek ülke listesiyle çağrılsın. Kuralı çiğneyen isteğe bağlı liste yüklenmez (o ülke UNKNOWN),
+ * zorunlu liste yüklemeyi durdurur (LR2; hatayı çağıran yol belirler).
+ *  - LR1 (ADR-0093 K3): doğrulayıcı kaydı (ve ona bağlı kapı grupları) yalnız LOTL'daki kayıt makamı rolü ACTIVE ya da PROVISIONAL
+ *    olan ülkenin listesinde — öteki listeler başka ülkenin doğrulayıcı adını gölgeleyemesin, kendi doğrulayıcısını da uyduramasın.
+ *    LR3: LOTL kaydında `roles` yoksa rol etkin değildir (`registrarActive` çağıranda LOTL'dan hesaplanır; varsayılanı yok).
+ *  - LR4: kurum yalnız kendi listesinin kök CA'sına bağlanır (başka listenin kökü iptal edilse de ayakta kalmasın).
  */
-function checkDerivedIds(tl: NationalList, optional = false, registrarActive = true) {
+function checkDerivedIds(tl: NationalList, registrarActive: boolean) {
   const cc = tl.state_code;
-  if (optional) {
-    // ADR-0093 K3: doğrulayıcı kayıtları yalnız kayıt makamı rolü etkin olan listede (öteki listeler başka ülkenin doğrulayıcı
-    // adını gölgeleyemesin, kendi doğrulayıcısını da uyduramasın)
-    if (!registrarActive && tl.relying_parties.length)
-      throw new Error(`tl-${cc}: relying parties in a list whose registrar role is not active (ADR-0093 K3)`);
-    // kurum yalnız kendi listesinin kök CA'sına bağlanır (başka listenin kökü iptal edilse de ayakta kalmasın)
-    const own = new Set(tl.root_cas.map((r) => r.ca_id));
-    for (const i of tl.issuers)
-      if (!own.has(i.parent_ca_id))
-        throw new Error(`tl-${cc}: issuer ${i.slug} parent CA is not a root CA of this list (ADR-0093)`);
-  }
+  if (!registrarActive && tl.relying_parties.length)
+    throw new Error(`tl-${cc}: relying parties in a list whose registrar role is not active (ADR-0102 LR1)`);
+  const own = new Set(tl.root_cas.map((r) => r.ca_id));
+  for (const i of tl.issuers)
+    if (!own.has(i.parent_ca_id))
+      throw new Error(`tl-${cc}: issuer ${i.slug} parent CA is not a root CA of this list (ADR-0102 LR4)`);
   for (const i of tl.issuers)
     if (i.issuer_id !== idFromFingerprintHex(cc, i.cert_fingerprint_sha256))
       throw new Error(
@@ -223,9 +312,9 @@ export async function loadTrustSetWith(
   const mem =
     input.versionMemory === "none"
       ? undefined
-      : (input.versionMemory ?? defaultMemoryFor(expectedEnv, input.rootFingerprints));
+      : resolveListVersionMemory(input.versionMemory, expectedEnv, input.rootFingerprints);
   const marks: Array<[string, ListMark]> = [];
-  const lotlMark = { version: lotl.version, hash: sha256Tag(utf8(lotlV.raw)) };
+  const lotlMark = listMarkOf(lotl.version, lotlV.raw);
   const lotlProblem = rollbackProblem("lotl", mem?.get("lotl"), {
     ...lotlMark,
     previous_version_hash: lotl.previous_version_hash,
@@ -251,6 +340,53 @@ export async function loadTrustSetWith(
   const pointers = lotl.national_lists
     .filter((p) => p.status === "ACTIVE" && (!input.states || input.states.includes(p.state_code)))
     .sort((a, b) => Number(isOptional(a.state_code)) - Number(isOptional(b.state_code)));
+  type NationalPtr = (typeof pointers)[number];
+  type Verified = { ptr: NationalPtr; tl: NationalList; raw: string; key: string; mark: ListMark };
+  /** İmza, biçim, ağ, türetilmiş kimlikler ve geri sarma denetimi — depoya dokunmaz. */
+  const verifyNational = async (ptr: NationalPtr, jws: string): Promise<Verified> => {
+    const fps = activeFps(ptr.signing_keys, now);
+    if (fps.size === 0) throw new Error(`lotl: no active signing key for ${ptr.state_code}`);
+    const v = await verifyJws<unknown>(jws, fps);
+    rejectXmlListSigner(v.raw, `tl-${ptr.state_code}`);
+    const raw = v.payload as { list_format_version?: string; state_code?: string };
+    if (!KNOWN_FORMAT_VERSIONS.has(String(raw.list_format_version)))
+      throw new Error(`CMP2: tl-${ptr.state_code} bilinmeyen format — DURDU`);
+    const tl: NationalList = NationalList.parse(v.payload);
+    if ((tl.environment ?? "production") !== expectedEnv)
+      throw new Error(
+        `SB2: tl-${ptr.state_code} environment=${tl.environment ?? "production"}, beklenen ${expectedEnv} — DURDU`,
+      );
+    if (tl.state_code !== ptr.state_code)
+      throw new Error(`tl state_code mismatch: ${tl.state_code} ≠ ${ptr.state_code}`);
+    checkOperator(`tl-${tl.state_code}`, tl.operator);
+    // ADR-0102 LR1/LR3: kayıt makamı rolü LOTL'dan; `roles` ya da rol yoksa etkin değil
+    const registrar = (ptr.roles as Record<string, { status?: string }> | undefined)?.registrar?.status;
+    checkDerivedIds(tl, registrar === "ACTIVE" || registrar === "PROVISIONAL");
+    const key = `tl-${tl.state_code}`;
+    const mark = listMarkOf(tl.version, v.raw);
+    const tlProblem = rollbackProblem(key, mem?.get(key), { ...mark, previous_version_hash: tl.previous_version_hash });
+    if (tlProblem) throw new Error(`${tlProblem} — DURDU`);
+    return { ptr, tl, raw: v.raw, key, mark };
+  };
+  const applyVerified = ({ tl, raw, key, mark }: Verified, optional: boolean) => {
+    store.applyNationalList(tl, raw);
+    marks.push([key, mark]);
+    if (optional) {
+      optionalStates.add(tl.state_code);
+      store.optional_national_deadlines.set(tl.state_code, new Date(tl.next_update));
+      if (new Date(tl.next_update) < now)
+        warnings.push(`tl-${tl.state_code} next_update passed — its institutions answer UNKNOWN (ADR-0093 UL2)`);
+    } else if (new Date(tl.next_update) < now) {
+      healthy = false;
+      warnings.push(`tl-${tl.state_code} next_update passed`);
+    }
+    nationalVersions[tl.state_code] = tl.version;
+  };
+  const notLoaded = (cc: string, why: string) => {
+    store.unavailable_states.add(cc);
+    warnings.push(`tl-${cc.toLowerCase()}: ${why} — not loaded (ADR-0093 UL2)`);
+  };
+  const candidates: Verified[] = [];
   for (const ptr of pointers) {
     const optional = isOptional(ptr.state_code);
     const jws = input.nationalListJws[ptr.state_code];
@@ -260,47 +396,46 @@ export async function loadTrustSetWith(
       else healthy = false;
       continue;
     }
-    try {
-      const fps = activeFps(ptr.signing_keys, now);
-      if (fps.size === 0) throw new Error(`lotl: no active signing key for ${ptr.state_code}`);
-      const v = await verifyJws<unknown>(jws, fps);
-      rejectXmlListSigner(v.raw, `tl-${ptr.state_code}`);
-      const raw = v.payload as { list_format_version?: string; state_code?: string };
-      if (!KNOWN_FORMAT_VERSIONS.has(String(raw.list_format_version)))
-        throw new Error(`CMP2: tl-${ptr.state_code} bilinmeyen format — DURDU`);
-      const tl: NationalList = NationalList.parse(v.payload);
-      if ((tl.environment ?? "production") !== expectedEnv)
-        throw new Error(
-          `SB2: tl-${ptr.state_code} environment=${tl.environment ?? "production"}, beklenen ${expectedEnv} — DURDU`,
-        );
-      if (tl.state_code !== ptr.state_code)
-        throw new Error(`tl state_code mismatch: ${tl.state_code} ≠ ${ptr.state_code}`);
-      checkOperator(`tl-${tl.state_code}`, tl.operator);
-      const registrar = (ptr.roles as Record<string, { status?: string }> | undefined)?.registrar?.status;
-      checkDerivedIds(tl, optional, registrar === "ACTIVE" || registrar === "PROVISIONAL");
-      const key = `tl-${tl.state_code}`;
-      const tlMark = { version: tl.version, hash: sha256Tag(utf8(v.raw)) };
-      const tlProblem = rollbackProblem(key, mem?.get(key), {
-        ...tlMark,
-        previous_version_hash: tl.previous_version_hash,
-      });
-      if (tlProblem) throw new Error(`${tlProblem} — DURDU`);
-      store.applyNationalList(tl, v.raw);
-      marks.push([key, tlMark]);
-      if (optional) {
-        optionalStates.add(tl.state_code);
-        store.optional_national_deadlines.set(tl.state_code, new Date(tl.next_update));
-        if (new Date(tl.next_update) < now)
-          warnings.push(`tl-${tl.state_code} next_update passed — its institutions answer UNKNOWN (ADR-0093 UL2)`);
-      } else if (new Date(tl.next_update) < now) {
-        healthy = false;
-        warnings.push(`tl-${tl.state_code} next_update passed`);
+    // zorunlu liste hemen uygulanır (hatası yüklemeyi durdurur); isteğe bağlılar önce yalnız doğrulanır
+    if (!optional) applyVerified(await verifyNational(ptr, jws), false);
+    else
+      try {
+        candidates.push(await verifyNational(ptr, jws));
+      } catch (e) {
+        notLoaded(ptr.state_code, (e as Error).message);
       }
-      nationalVersions[tl.state_code] = tl.version;
+  }
+  // ADR-0093 yalıtım, isteğe bağlı listeler arasında: LOTL'daki sırası önde olan liste ötekinin kimliğini önceden kapatıp onu
+  // düşürememeli ("ilk gelen kazanır" yok). Aynı kurum (kimlik ya da imza sertifikası), kök CA, doğrulayıcı istemci kimliği ya da
+  // şema kimliği iki isteğe bağlı listede görünürse İKİ liste de uygulanmaz — o ülkelerin kurumları UNKNOWN olur (UL2).
+  const owners = new Map<string, Set<string>>();
+  const idsOf = (tl: NationalList) => [
+    ...tl.issuers.flatMap((i) => [
+      `issuer ${i.issuer_id}`,
+      ...(i.cert_fingerprint_sha256 ? [`issuer certificate ${i.cert_fingerprint_sha256.toLowerCase()}`] : []),
+    ]),
+    ...tl.root_cas.map((ca) => `root CA ${ca.ca_id}`),
+    ...tl.relying_parties.map((rp) => `relying party ${rp.client_id}`),
+    ...tl.national_schemas.map((s) => `schema ${s.schema_id}`),
+  ];
+  for (const c of candidates)
+    for (const id of idsOf(c.tl)) {
+      const set = owners.get(id) ?? new Set<string>();
+      set.add(c.tl.state_code);
+      owners.set(id, set);
+    }
+  for (const c of candidates) {
+    const cc = c.tl.state_code;
+    const clash = idsOf(c.tl).find((id) => (owners.get(id)?.size ?? 0) > 1);
+    if (clash) {
+      const others = [...owners.get(clash)!].filter((s) => s !== cc).join(", ");
+      notLoaded(cc, `${clash} also listed by ${others} — neither list applied (ADR-0093)`);
+      continue;
+    }
+    try {
+      applyVerified(c, true);
     } catch (e) {
-      if (!optional) throw e;
-      store.unavailable_states.add(ptr.state_code);
-      warnings.push(`tl-${ptr.state_code.toLowerCase()}: ${(e as Error).message} — not loaded (ADR-0093 UL2)`);
+      notLoaded(cc, (e as Error).message);
     }
   }
 
@@ -313,7 +448,7 @@ export async function loadTrustSetWith(
 
   // 2b) ADR-0036 dış listeler — imzacı LOTL'da sabitlenmiş parmak izi; kapsam dışı kayıtlar alınmaz (FD2)
   if (input.externalListJws)
-    warnings.push(...(await applyExternalListsWith(store, input.externalListJws, verifyJws, now, mem)));
+    warnings.push(...(await applyExternalListsWith(store, input.externalListJws, verifyJws, now, mem ?? NO_MEMORY)));
 
   // 3) Çapa günlüğü — hash zinciri + imza (istemci atlayabilir)
   const anchorFps = activeFps(lotl.anchor_signing_keys, now);
@@ -322,9 +457,26 @@ export async function loadTrustSetWith(
   let expectedSeq = 0;
   let lastTs: Date | null = null;
   let checkpoint: Anchor | null = null;
+  // TL2 çapa günlüğü için: son kabul edilen satır (seq + kanonik özetleri). Daha kısa (kesilmiş) bir günlük ya da hatırlanan seq'te
+  // başka satır taşıyan günlük reddedilir — yoksa eski bir günlük sunularak iptal öncesi status token'ı D5'ten geçebilirdi.
+  // Sandbox'ta çapa günlüğü sıfırlamada yeniden başlar (ADR-0038 SB5): bellek yalnız gerçek ağda uygulanır
+  const anchorsMemory = !input.skipAnchors && expectedEnv === "production";
+  const anchorsMark = anchorsMemory ? (mem?.get("anchors") ?? undefined) : undefined;
+  let lastLine = "";
   for (const [i, line] of lines.entries()) {
     const v = await verifyJws<unknown>(line, anchorFps);
     const a: Anchor = Anchor.parse(v.payload);
+    if (anchorsMark) {
+      if (a.seq === anchorsMark.version && !jwsMarkForms(line).some((h) => markForms(anchorsMark).includes(h)))
+        throw new Error(`TL2: anchors line ${a.seq} differs from the one seen before — DURDU`);
+      // baştaki kontrol noktası hatırlanan satırın hemen ardındaysa öncül özeti o satırı göstermeli
+      if (
+        i === 0 &&
+        a.seq === anchorsMark.version + 1 &&
+        !(a.previous_hash !== null && markForms(anchorsMark).includes(a.previous_hash))
+      )
+        throw new Error(`TL2: anchors line ${a.seq} does not follow the line seen before — DURDU`);
+    }
     if (i === 0 && a.kind === "checkpoint") {
       // TL12: imzalı kontrol noktası — önceki satırlar arşivde; zincir buradan devam eder
       if (a.seq !== a.archive.seq_to + 1)
@@ -342,7 +494,13 @@ export async function loadTrustSetWith(
     prevHash = sha256Tag(utf8(line));
     expectedSeq++;
     lastTs = new Date(a.ts);
+    lastLine = line;
   }
+  if (anchorsMark && expectedSeq - 1 < anchorsMark.version)
+    throw new Error(
+      `TL2: anchors log ends at seq ${expectedSeq - 1}, older than last seen ${anchorsMark.version} (rollback) — DURDU`,
+    );
+  if (anchorsMemory && lastLine) marks.push(["anchors", listMarkOf(expectedSeq - 1, lastLine)]);
   // Saatlik kadans: son satır 2 saatten eskiyse bayat (S5 mantığı; yayın aralığı kısaltılan ortamlarda `anchorMaxAgeMs` ile)
   const maxAgeMs = input.anchorMaxAgeMs ?? 2 * 3600 * 1000;
   if (!input.skipAnchors && (!lastTs || now.getTime() - lastTs.getTime() > maxAgeMs)) {
@@ -382,16 +540,18 @@ export async function loadTrustSetWith(
 /**
  * ADR-0036: LOTL'daki ETKİN dış listeleri (`external_lists`) verilen JWS'lerle doğrular ve depoya uygular. Her liste bağımsızdır:
  * biri doğrulanamazsa yalnız o yüklenmez (uyarı); Tamga listelerinin tazeliği etkilenmez. Geri sarma: son görülen
- * `LoTESequenceNumber`'dan küçük sıra numaralı liste yüklenmez; bellek `memory` (yoksa süreç içi varsayılan) — depo her
- * yüklemede yeni kurulsa da bellek kalır.
+ * `LoTESequenceNumber`'dan küçük sıra numaralı liste yüklenmez; bellek `memory` — kalıcı bellek, `"none"` (denetim kapalı) ya da
+ * verilmezse LOTL'un ağına göre süreç içi varsayılan (`resolveListVersionMemory`; kökler bilinmediğinden yalnız ağ başına; LOTL'u
+ * yükleyen çağıran aynı belleği vermeli) — depo her yüklemede yeni kurulsa da bellek kalır.
  */
 export async function applyExternalListsWith(
   store: TrustStore,
   externalListJws: Record<string, string>,
   verifyJws: JwsVerifier,
   now: Date,
-  memory: ListVersionMemory = defaultExternalMemory,
+  memoryOpt?: ListVersionMemory | "none",
 ): Promise<string[]> {
+  const memory = resolveListVersionMemory(memoryOpt, store.lotl.environment ?? "production", []);
   const warnings: string[] = [];
   for (const ptr of store.lotl.external_lists ?? []) {
     if (ptr.status !== "ACTIVE") continue;

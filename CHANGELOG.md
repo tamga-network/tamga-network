@@ -6,6 +6,118 @@ published on npm as test releases; `0.10.0` is the next one (prepared 2026-11-24
 
 ## [Unreleased]
 
+- `apps/verify` (ADR-0026, 2026-12-04 change): a request without credentials (pseudonym-only sign-in, `site-signin`) now carries
+  the registration certificate of one of the verifier's currently valid intended uses (the actual relying party's in an
+  intermediated request). Before, it went without one and wallets rejected it.
+- Decisions: ADR-0099 … ADR-0105 accepted (2026-12-04; tr / en). Compromise-revoked issuer rejects every credential
+  regardless of issuance time (ADR-0099; the chain contract and indexer follow when the chain is enabled); the wallet core's
+  approval requires a registration certificate check result (ADR-0100); a QR decline closes only its branch when the
+  presentation also has a DC API / Annex C path (ADR-0101); registrar role and root CA binding checked on every national list
+  (ADR-0102); proximity reader resolved to an ACTIVE verifier record in the signed list (ADR-0103); intermediated registration
+  certificate bound to the actual relying party's listed identifier (ADR-0104); sandbox fair share — per-address proxy limit and rotating test institution slots (ADR-0105). Specifications, Tamga ARF and
+  DECISIONS updated; document versions stay 1.0.0. Code follows in the next package release.
+- Breaking (`trust`, ADR-0099): an issuer revoked with `invalidates_from` (key compromise) gives `NO` for every credential,
+  whatever its own issuance time; soft revocation, retirement and expiry keep the issuance-time rule. The chain index keeps the
+  old answer until the chain side is adapted; the equivalence tool names this difference and still counts it (migration stays closed).
+- Breaking (`trust`, ADR-0102): every national list — required, optional, `additionalStates` or loaded from a directory — must
+  name a registrar with an active role and a root CA bound to it; otherwise an optional list is not loaded and a required one stops
+  the load. The trust publisher refuses to sign such a list (`registrarRoleProblems`).
+- `verifier` (ADR-0101): new `BranchSetOptions.branchlessPath`; when the presentation also has a DC API / Annex C path, a QR decline
+  or the QR attempt limit closes only the QR branch. The web kit shows a start-over button on that path (`MESSAGES.*.retry`).
+- Breaking (`wallet-core`, ADR-0100): `checkRp` returns no approval without the registration certificate check result for this
+  request (6th argument; explicit `"none"` only for development); new reasons `registration_not_checked`,
+  `registration_binding_unverified`, `registration_not_for_this_request`.
+- Breaking (`wallet-core`, ADR-0104): an intermediated registration certificate counts only for the relying party the request is
+  made for — its `sub` must match the identifier derived from that party's listed `identifiers[]` (new `onBehalf` argument on
+  `checkRegistrationCerts`, `relevantRegistrationCerts`, `checkDisclosurePolicy`). `semanticIdentifier` moved to `@tamga-network/core`.
+- Breaking (`wallet-core`, ADR-0103): proximity needs an ACTIVE relying-party record for the reader in the signed list
+  (`presentProximity` option `relyingParties`, from `relyingPartiesOf`); otherwise `reader_registration_inactive` /
+  `untrusted_reader_certificate`. No network request. The trust publisher requires the organisation identifier for a verifier with
+  an `mso_mdoc` scope.
+- Security (`wallet-core`): a registration certificate counts only if its access certificate is anchored and currently valid — with
+  no `signerTrust` the result is now invalid (`untrusted_access_certificate`); the previous result needs an explicit `"none"`
+  (ADR-0056 MR1). An expired or not-yet-valid reader certificate in proximity gives `untrusted_reader_certificate`. An
+  `authorized_relying_parties` entry marked as intermediary counts only for a request made on behalf of someone
+  (`tamga_on_behalf_of`). `x509_hash` must be the canonical form (unpadded base64url of SHA-256). Links shown to the person
+  (privacy policy, support, data-protection authority) are kept only if https. Without `providerIds`, a WIA status list must be
+  signed by the wallet's own provider (the provider of the WIA's `x5c` signer); without a provider lookup the check fails.
+- Security (`sd-jwt`): at most 5 certificates in `x5c`; presenting a credential without a disclosure frame selects only top-level
+  disclosures.
+- Security (`issuer`): the DPoP replay cache never evicts an entry still inside its window (a flood could otherwise push out a
+  captured proof's entry and allow its replay). When it is full of live entries only that request is turned away, marked
+  `retryable: true` (not a replay) so the endpoint can answer with a temporary error; `DpopReplayCache.tryClaim` tells
+  `"claimed"`, `"replayed"` and `"full"` apart (`claim` still returns a boolean).
+- Security (trust publisher): a registration certificate is issued through an intermediary only if that intermediary is ACTIVE and
+  lists the relying party in `served_relying_parties` (ADR-0017 K7); otherwise the use is skipped. Registering a relying party that
+  uses an intermediary checks its own access certificate's organisation identifier too, and every named intermediary must be an
+  ACTIVE relying party. Privacy-policy and data-protection-authority links must be https.
+- Security (`onboard`): a path outside the root (Windows UNC or device path, another drive) is refused before it reaches the file
+  system. On Windows a private key is prepared in a random owner-only folder, gets its own ACL before the content is written, and
+  is linked into place (never over an existing file).
+- Examples: the web sign-in example keeps the presentation id in the server-side session of the browser that opened it and uses it
+  once (the id is visible in the QR code); the institution lookup endpoint checks the request's shape and answers 500 instead of
+  leaving a failure unhandled.
+- Security (`trust`): the directory loader can take the root pin from outside the list directory (`rootFingerprints`; verify
+  service `TAMGA_VERIFY_TRUST_ROOT_FINGERPRINTS`) and checks `keys/root-ca.cert.pem` against the signed lists; the anchor log has a
+  last-seen memory on the production network (a shorter or rewritten log is rejected); list identity no longer depends on the
+  signature encoding (`ListMark.forms`, `jwsMarkForms`); two clashing optional national lists are both dropped instead of the first
+  winning; an external list cannot overwrite another list's entry or a Tamga wallet-provider key (several claims → UNKNOWN); HTTP
+  list bodies have size limits (`MAX_LIST_BYTES`, `MAX_ANCHORS_BYTES`, `MAX_EXTERNAL_LIST_BYTES`; `wallet-core` `fetchHttp`
+  `maxBytes`).
+- Security (`verifier`, `issuer`, verify service): bounded ZK work queue with a time limit (INDETERMINATE when full); RP assertion
+  `jti` must be a string of ≤ 128 characters and the replay cache is bounded; identifier-list URIs in the anchor log cannot be
+  re-learned under another list type; the wallet revocation-list cache is bounded and fetches are https-only with no private
+  targets or cross-origin redirects; per-owner presentation quotas; a 256 KiB body limit and rate limit on the Annex C response
+  route; bounded passkey sessions and challenges with rate limits; a DC API origin must belong to the RP's registered names;
+  `/healthz` shows fixed reason texts only.
+- Security (`trust`): the portable X.509 chain builder (`verifiedChainPrefix`, `anchoredChainCerts`) accepts a certificate as an
+  issuing link only if it is a CA (basicConstraints cA=true, keyUsage keyCertSign, pathLenConstraint respected) — the SD-JWT
+  verifier's rule for x5c intermediates, applied here also to a listed anchor certificate that signs the last x5c certificate (an
+  anchor that is not a CA still matches when it is itself in the chain). Before, the holder of any end-entity certificate under a
+  trust anchor could mint "anchored" certificates with another relying party's name. New `certCaProblem`.
+- Security (`trust`): ETSI XML trusted lists — the signature value over SignedInfo is verified before any Reference digest, at
+  most 8 References and 32 MiB per document (a forged list carrying the public signer certificate could otherwise force many
+  full-document canonicalisations).
+- Fixed (`trust`): the directory loader reads ETSI TS 119 612 external list copies (`dist/external/<list_id>.xml`) as the HTTP
+  source does, and the reload stamp sees them. External-list sequence memory follows `versionMemory` (`"none"` disables it) and
+  the per-network default memory, cleared by `resetDefaultListVersionMemory` (new `resolveListVersionMemory`).
+- Fixed (`issuer`): `WalletStatusChecker` bounds the status token age (default 24 h, `maxTokenAgeSec`) so a list without `exp`
+  is usable, and after a failed refresh no longer reuses a token older than the cache window. A DPoP proof whose payload is not a
+  JSON object is rejected instead of throwing. `issuerInfoFrom` takes `now` in Unix seconds (was milliseconds; no caller passed
+  it). `acceptedKeyStorageLevels` is derived from the key-attestation mapping.
+- Security (`verifier`): a relying party whose registration is not `ACTIVE` (suspended, revoked, retired) is rejected at E3 even
+  if its scopes are still listed; `policyScopeViolations` reports it and `registrationScopesFor` selects no registration
+  certificate for it.
+- Security (`verifier`): a policy constraint on a claim that is not in `required_claims` is a policy error (T0 indeterminate,
+  `dcqlFromPolicy` throws) — before, such a constraint was never checked.
+- Fixed (`verifier`): with `statusFetchOnDemand`, a status list already in the cache is fetched again on each verification (the
+  cached copy is used only if the fetch fails), so revocations after the first fetch are seen; lists fetched this way are capped
+  per issuer (`maxPerIssuer`, oldest dropped). A ZK circuit file that does not match the trusted list hash is now indeterminate
+  (verifier-side fault), like a missing file. `registrationScopesFor` uses the same ancestor rule as the scope checks
+  (`address` covers `address.country`). The ZK mdoc path shares the mdoc chain rule: a listed signer certificate may itself be
+  the anchor, and the anchor fingerprint is returned.
+- Fixed (`verifier/web`): polling stops when the request has expired (still pending after `expires_at`, or the verifier answers
+  404/410) and tells the person; `onError` is called.
+- Fixed (`verifier`): `PassRegistry` changes memory only if the store write succeeds (a failed write no longer leaves a
+  single-use ticket consumed in memory only); a pass from an mdoc or ZK presentation without a pass key proof fails with a clear
+  error. The ZK WASM build remaps the home directory before the more specific paths (and the build directory), so the bundled
+  verifier no longer embeds the builder's home directory; the bundled WASM is rebuilt.
+- Security (`wallet-core`): wallet-initiated issuance checks the authorization server like the pre-authorized flow does — the
+  server is the first `authorization_servers` entry (else the issuer), its metadata `issuer` must be the queried server (RFC 8414
+  §3.3), and the PAR, authorization and token endpoints must be https (local http only for a local development issuer). The
+  client attestation PoP is addressed to that server. In the pre-authorized flow an http authorization server listed by an https
+  issuer is rejected too.
+- Security (`wallet-core`): `declineRequest` returns the verifier's `redirect_uri` only under the `respond` rule (https, or the
+  wallet's own callback); new optional third argument `{ allowLocalDevHost, callbackUri }`.
+- Security (`wallet-core`): a received credential is stored with its signed `vct`, which must equal the type the requested
+  configuration declares (its `vct`, else its id); a refresh asks again by the configuration that declares that type.
+- Fixed (`wallet-core`): the EU PID mdoc is matched, presented and checked against registrations by its docType
+  `eu.europa.ec.eudi.pid.1` (remote, Annex C and proximity). ZK requests are checked against registrations and registry scopes
+  of the ZK copy type. The consent screen shows the purpose and privacy policy of the registered use that covers the request
+  (`RpScope.format` added). `ts10LookupFromTrust` finds a registered relying party by its `dns_name` (the log key) when the
+  source offers `relyingPartyByDnsName`. After the identity confirmation screen, proofs are signed with a fresh timestamp.
+- Fixed (`zk/node`): a prover that exits before reading its input no longer crashes the host process (the result is
+  `prove_failed`).
 - Added (verify): the reference verifier's result page opens with "What we checked" — five plain-language cards (Signature,
   Trust list, Authorisation, Status, Device binding) derived from the existing step results, each with its state in text and the
   step codes it covers; the step chips and the background trace moved under "Technical details". Verification logic unchanged.
@@ -927,7 +1039,8 @@ A code review of the changes above found the following; the fixes are part of 0.
   return `valid: true` — the check stays open, and the only signal is `signerTrusted: false` with the
   `registration_binding_unverified` flag. To get the protection the application passes `signerTrust` (the relying party's
   `access_cert_fingerprint_sha256` from its trust-list record as `registeredFingerprints`, `{}` when there is no record,
-  and/or `root_cas`) and does not treat a result with `signerTrusted: false` as valid. (3) Authorization-code issuance
+  and/or `root_cas`) and does not treat a result with `signerTrusted: false` as valid (from the next release the check fails
+  closed without `signerTrust`; the old open behaviour needs an explicit `"none"`). (3) Authorization-code issuance
   with an identity presentation: the institution returns the result (code or error) in `redirect_uri` on the wallet's own
   callback address, which is usually an app scheme and not https. `respond` returns such an address only when the
   application passes it as the new `callbackUri` input (exact address, optionally followed by a query or fragment); without

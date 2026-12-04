@@ -4,7 +4,7 @@ title: "Wallet rules"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 summary: >
   Defines the wallet's key, storage, device change and consent design. The central finding resolves a TENSION: [[SPEC-CRED-0001]] §3
   says the holder key cannot leave the secure area, while the "back up with a 24-word seed" design in the project notes
@@ -495,6 +495,12 @@ it does not hold, a separate warning, defaulting to not sharing.
   (`registration_missing`; details [[SPEC-PROTO-0002]] §7.5); wallet-to-wallet proximity excepted. In proximity the registration
   certificate comes in `requestInfo.euWrprc` and is verified as in the remote flow; if it is invalid, the wallet refuses without
   asking the person (`presentProximity` `registrarKeys`).
+- **Approval gate and the reader's record (2026-12-04; [[ADR-0100]], [[ADR-0103]], [[ADR-0104]]):** on the remote and Annex C
+  paths the wallet core gives no approval without the result of a valid registration certificate check belonging to the request
+  (UR1–UR3). In proximity the verifier record the reader belongs to is found in the signed list the wallet last verified; if there
+  is no record or it is not ACTIVE no data goes, and no network request is made (YO1–YO4). An intermediated registration
+  certificate is bound to the listed identification number of the actual relying party (IB1, IB2). Details in [[SPEC-PROTO-0002]]
+  §7.5.
 - **Revocation status of the registration certificate ([[ADR-0068]] K5):** if the certificate carries `status.status_list`, the
   wallet fetches the registrar's status list (signer: the registrar key in the LOTL; `fetchRegistrationStatuses`), caches the
   verified list and uses an unexpired copy when offline. Revoked certificate → the request is invalid, no data is sent; for an
@@ -688,7 +694,12 @@ person's credentials.
 
 # Status
 
-**In force** — version 1.0.0 (2026-10-02; last updated 2026-11-12).
+**In force** — version 1.0.0 (2026-10-02; last updated 2026-12-04).
+
+**2026-12-04 (version note; approved by project management):** [[ADR-0100]], [[ADR-0103]], [[ADR-0104]] — the registration
+certificate check in the approval gate, the reader's verifier record from the signed list in proximity, an intermediated
+registration certificate bound to the actual relying party (§5.7). Code: the next release of `@tamga-network/wallet-core`; then
+Tamga Wallet.
 
 **2026-11-12:** [[ADR-0078]] — no backup, the migration file is the only thing that moves (text of WL2; §1.3, §1.4, §2.1, §7,
 §8). Implementation notes: the WL6 notice about earlier sharing comes with the first update (§4.2); target behaviour when

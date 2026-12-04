@@ -13,6 +13,7 @@ import { DOMParser } from "@xmldom/xmldom";
 import { sha256, sha384, sha512 } from "@noble/hashes/sha2.js";
 import { p256, p384, p521 } from "@noble/curves/nist.js";
 import { b64ToBytes, sha256HexPortable } from "./lote-reader.js";
+import { children, hex, readTlv, type Tlv } from "./der.js";
 
 export const DSIG_NS = "http://www.w3.org/2000/09/xmldsig#";
 const XMLNS_NS = "http://www.w3.org/2000/xmlns/";
@@ -165,35 +166,17 @@ export function canonicalize(apex: XNode, opts: C14nOpts): string {
 }
 
 // --- DER: sertifikadan açık anahtar ---------------------------------------------------------------------------------------
-interface Tlv {
-  tag: number;
-  start: number;
-  end: number;
-}
-function tlv(d: Uint8Array, off: number): Tlv {
-  if (off + 2 > d.length) throw new XmlSignatureError("certificate: unexpected end");
-  const tag = d[off];
-  let len = d[off + 1];
-  let p = off + 2;
-  if (len & 0x80) {
-    const n = len & 0x7f;
-    if (n === 0 || n > 4) throw new XmlSignatureError("certificate: bad length");
-    len = 0;
-    for (let i = 0; i < n; i++) len = len * 256 + d[p++];
+// Paket içi ortak, sıkı DER okuyucusu (der.ts); hatası bu dosyanın hata türüne çevrilir.
+function asSigError<T>(f: () => T): T {
+  try {
+    return f();
+  } catch (e) {
+    if (e instanceof XmlSignatureError) throw e;
+    throw new XmlSignatureError(`certificate: ${e instanceof Error ? e.message : String(e)}`);
   }
-  if (p + len > d.length) throw new XmlSignatureError("certificate: length exceeds data");
-  return { tag, start: p, end: p + len };
 }
-function kids(d: Uint8Array, t: Tlv): Tlv[] {
-  const out: Tlv[] = [];
-  for (let p = t.start; p < t.end;) {
-    const c = tlv(d, p);
-    out.push(c);
-    p = c.end;
-  }
-  return out;
-}
-const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+const tlv = (d: Uint8Array, off: number): Tlv => asSigError(() => readTlv(d, off));
+const kids = (d: Uint8Array, t: Tlv): Tlv[] => asSigError(() => children(d, t));
 const OID_RSA = "2a864886f70d010101";
 const OID_EC = "2a8648ce3d0201";
 const CURVES: Record<string, typeof p256> = {
@@ -348,7 +331,16 @@ export interface VerifyXmlSignatureOptions {
   checkSigner?: (signerDer: Uint8Array, signerFingerprint: string) => void;
 }
 
+/**
+ * Hizmet engellemeye karşı sınırlar. ETSI TS 119 612 listesi pratikte 1–2 başvuru taşır (belge + XAdES SignedProperties); en
+ * büyük AB ulusal listeleri birkaç MB'dir.
+ */
+export const MAX_XML_REFERENCES = 8;
+export const MAX_XML_SIGNED_CHARS = 32 * 1024 * 1024;
+
 export function verifyEnvelopedXmlSignature(xml: string, opts: VerifyXmlSignatureOptions = {}): XmlSignatureResult {
+  if (xml.length > MAX_XML_SIGNED_CHARS)
+    throw new XmlSignatureError(`XML too large (${xml.length} characters, at most ${MAX_XML_SIGNED_CHARS})`);
   const doc = parseXml(xml);
   const root = doc.documentElement;
   const sigs = xmlChildren(root, DSIG_NS, "Signature");
@@ -369,11 +361,40 @@ export function verifyEnvelopedXmlSignature(xml: string, opts: VerifyXmlSignatur
   const sm = String(xmlChild(si, DSIG_NS, "SignatureMethod")?.getAttribute("Algorithm") ?? "");
   const alg = SIG_ALGS[sm];
   if (!alg) throw new XmlSignatureError(`unsupported SignatureMethod ${sm}`);
-
-  // başvurular
-  let coversDocument = false;
   const refs = xmlChildren(si, DSIG_NS, "Reference");
   if (!refs.length) throw new XmlSignatureError("no Reference");
+  if (refs.length > MAX_XML_REFERENCES)
+    throw new XmlSignatureError(`too many References (${refs.length}, at most ${MAX_XML_REFERENCES})`);
+
+  // İmza değeri ÖNCE (hizmet engelleme): KeyInfo sertifikası açıktır, kopyalanabilir — parmak izi denetimi tek başına pahalı
+  // işi korumaz. SignedInfo'nun imzası tutmadan başvurular (belge başına tam kanonikleştirme + özet) hesaplanmaz; imza tutunca
+  // başvuru listesi sabitlenmiş imzacının imzaladığı listedir.
+  const key = certPublicKey(signerDer);
+  const cmEl = xmlChild(si, DSIG_NS, "CanonicalizationMethod");
+  const cmInc = childElements(cmEl).find((c) => c.localName === "InclusiveNamespaces" && c.namespaceURI === EXC_C14N);
+  const cmPrefixes = cmInc?.getAttribute("PrefixList")
+    ? String(cmInc.getAttribute("PrefixList")).trim().split(/\s+/)
+    : [];
+  const signedInfo = new TextEncoder().encode(
+    canonicalize(si, { exclusive: cm === EXC_C14N, inclusivePrefixes: cmPrefixes }),
+  );
+  const sv = b64ToBytes(xmlText(xmlChild(sig, DSIG_NS, "SignatureValue")));
+  let ok: boolean;
+  if (alg.kind === "rsa") {
+    if (key.kind !== "rsa") throw new XmlSignatureError("SignatureMethod is RSA but the certificate key is not");
+    ok = rsaVerify(key, alg.hash, signedInfo, sv);
+  } else {
+    if (key.kind !== "ecdsa") throw new XmlSignatureError("SignatureMethod is ECDSA but the certificate key is not");
+    try {
+      ok = key.curve.verify(sv, HASH_FN[alg.hash](signedInfo), key.point, { prehash: false, lowS: false });
+    } catch {
+      ok = false;
+    }
+  }
+  if (!ok) throw new XmlSignatureError("signature value does not verify");
+
+  // başvurular (imzalı SignedInfo'dan)
+  let coversDocument = false;
   for (const ref of refs) {
     const uri = ref.getAttribute("URI");
     if (uri === null || uri === undefined) throw new XmlSignatureError("Reference without URI");
@@ -404,31 +425,6 @@ export function verifyEnvelopedXmlSignature(xml: string, opts: VerifyXmlSignatur
     if (uri === "") coversDocument = true;
   }
   if (!coversDocument) throw new XmlSignatureError('no Reference covers the whole document (URI="")');
-
-  // imza değeri
-  const key = certPublicKey(signerDer);
-  const cmEl = xmlChild(si, DSIG_NS, "CanonicalizationMethod");
-  const cmInc = childElements(cmEl).find((c) => c.localName === "InclusiveNamespaces" && c.namespaceURI === EXC_C14N);
-  const cmPrefixes = cmInc?.getAttribute("PrefixList")
-    ? String(cmInc.getAttribute("PrefixList")).trim().split(/\s+/)
-    : [];
-  const signedInfo = new TextEncoder().encode(
-    canonicalize(si, { exclusive: cm === EXC_C14N, inclusivePrefixes: cmPrefixes }),
-  );
-  const sv = b64ToBytes(xmlText(xmlChild(sig, DSIG_NS, "SignatureValue")));
-  let ok: boolean;
-  if (alg.kind === "rsa") {
-    if (key.kind !== "rsa") throw new XmlSignatureError("SignatureMethod is RSA but the certificate key is not");
-    ok = rsaVerify(key, alg.hash, signedInfo, sv);
-  } else {
-    if (key.kind !== "ecdsa") throw new XmlSignatureError("SignatureMethod is ECDSA but the certificate key is not");
-    try {
-      ok = key.curve.verify(sv, HASH_FN[alg.hash](signedInfo), key.point, { prehash: false, lowS: false });
-    } catch {
-      ok = false;
-    }
-  }
-  if (!ok) throw new XmlSignatureError("signature value does not verify");
   return { signerDer, signerFingerprint, root, signature: sig };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

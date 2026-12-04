@@ -76,6 +76,26 @@ describe.skipIf(!ready)("ADR-0094 K8 — dış PID sağlayıcısından alma", ()
     expect(r.verified.claims.address).toEqual({ country: "TR" });
   });
 
+  it("güvenlik incelemesi 2026-12-02: belge imzalı türle saklanır; yapılandırmanın ilan ettiği tür tutmazsa ret", async () => {
+    const out = await redeem("pid-tr-issuer");
+    const cfgId = "eu.europa.ec.eudi.pid_vc_sd_jwt"; // AB PID sağlayıcılarındaki gibi: yapılandırma kimliği ≠ vct
+    const withCfg = (vct?: string) =>
+      ({
+        ...out,
+        vct: cfgId,
+        metadata: {
+          credential_configurations_supported: { [cfgId]: { format: "dc+sd-jwt", ...(vct ? { vct } : {}) } },
+        },
+      }) as unknown as RedeemOutput;
+    const r = receiveCredentials(newState("t"), withCfg("urn:eudi:pid:1"), { trust });
+    expect(r.credential.vct).toBe("urn:eudi:pid:1"); // DCQL `vct_values` bununla eşleşir
+    // kurum bir tür ilan edip başka türü imzalarsa (ya da yapılandırma tür ilan etmiyorsa kimliği tür sayılır) belge alınmaz
+    for (const bad of [withCfg("urn:tamga:id:IdentityAttestation:1"), withCfg(undefined)])
+      expect(() => receiveCredentials(newState("t"), bad, { trust })).toThrow(
+        /does not match the requested credential configuration/,
+      );
+  });
+
   it("kendi iptal durumu: imzacı dış listedeki iptal hizmeti (makamın status sertifikası)", async () => {
     const r = receiveCredentials(newState("t"), await redeem("pid-tr-issuer"), { trust });
     const cred = { ...r.credential, copies: r.credential.copies.map((c, i) => ({ ...c, idx: i })) };
