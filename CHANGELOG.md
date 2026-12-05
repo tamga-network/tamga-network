@@ -1,14 +1,14 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.11.1` is the next one (prepared 2026-12-05; `0.11.0` is the current one on npm) (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.11.1` is the current one on npm (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
 
 ## 0.11.1 — 2026-12-05
 
-Prepared on 2026-12-05.
+Published on npm on 2026-12-05.
 
 - `@tamga-network/core`: SHA-256 now uses a pure JavaScript implementation instead of the Node built-in crypto module, so the
   package root (which `@tamga-network/wallet-core` imports since 0.11.0) also loads in React Native. 0.11.0 broke mobile app
