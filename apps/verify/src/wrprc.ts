@@ -47,8 +47,7 @@ export function registrationPicksFor(
   if (!rp || rp.status !== "ACTIVE") return [];
   return rp.scopes
     .filter(
-      (s) =>
-        new Date(s.valid_from).getTime() <= nowMs && (!s.valid_until || nowMs < new Date(s.valid_until).getTime()),
+      (s) => new Date(s.valid_from).getTime() <= nowMs && (!s.valid_until || nowMs < new Date(s.valid_until).getTime()),
     )
     .map((s) => ({ queryId: PSEUDONYM_QUERY_ID, scopeId: s.scope_id }));
 }
