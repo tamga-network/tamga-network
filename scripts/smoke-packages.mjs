@@ -8,7 +8,8 @@ import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { builtinModules } from "node:module";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -93,6 +94,52 @@ try {
       throw new Error("@tamga-network/zk: expo-module.config.json platforms ile ios/ içeriği tutarsız");
     console.log(`zk yerel kütüphaneler: ${names.length} dosya, özetler tuttu (platforms: ${cfg.platforms.join(", ")})`);
   }
+  // 4) React Native: cüzdan uygulamasının içe aktardığı girişlerin durağan içe aktarma ağacında Node yerleşik modülü olmamalı
+  //    (Metro `node:crypto` gibi modülleri çözemez; düz Node'daki 1. adım bunu yakalamaz). Yalnız @tamga-network/* dosyaları
+  //    gezilir; dış paketlerin adı yerleşik modül mü diye bakılır.
+  const RN_ENTRIES = [
+    "@tamga-network/core",
+    "@tamga-network/core/time",
+    "@tamga-network/core/pid",
+    "@tamga-network/core/sd-structure",
+    "@tamga-network/core/disclosure-policy",
+    "@tamga-network/mdoc",
+    "@tamga-network/trust/core",
+    "@tamga-network/wallet-core",
+    "@tamga-network/zk",
+    "@tamga-network/zk/react-native",
+  ].filter((e) => entries.includes(e));
+  const BUILTIN = new Set(builtinModules);
+  const nm = join(dir, "node_modules");
+  const entryFile = (spec) => {
+    const parts = spec.split("/");
+    const name = parts.slice(0, 2).join("/");
+    const sub = parts.length > 2 ? "./" + parts.slice(2).join("/") : ".";
+    const pj = JSON.parse(readFileSync(join(nm, ...name.split("/"), "package.json"), "utf8"));
+    const ex = pj.exports?.[sub];
+    const rel = typeof ex === "string" ? ex : (ex?.["react-native"] ?? ex?.default ?? ex?.import);
+    if (!rel) throw new Error(`React Native denetimi: ${spec} giriş dosyası bulunamadı`);
+    return join(nm, ...name.split("/"), rel);
+  };
+  const IMPORT_RE =
+    /(?:^|[\s;])(?:import|export)\s+(?:[^'"]*?\sfrom\s+)?["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
+  const seen = new Set();
+  const problems = [];
+  const walk = (file, via) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const src = readFileSync(file, "utf8");
+    for (const m of src.matchAll(IMPORT_RE)) {
+      const spec = m[1] ?? m[2];
+      if (spec.startsWith(".")) walk(resolve(dirname(file), spec), via);
+      else if (spec.startsWith("node:") || BUILTIN.has(spec.split("/")[0]))
+        problems.push(`${via}: ${file.slice(nm.length + 1).replaceAll("\\", "/")} → "${spec}"`);
+      else if (spec.startsWith("@tamga-network/")) walk(entryFile(spec), via);
+    }
+  };
+  for (const e of RN_ENTRIES) walk(entryFile(e), e);
+  if (problems.length) throw new Error("React Native'de çözülemeyen Node yerleşik modülü:\n  " + problems.join("\n  "));
+  console.log(`React Native: ${RN_ENTRIES.length} giriş, ${seen.size} dosya — Node yerleşik modülü yok`);
   console.log("✓ duman testi geçti: " + entries.join(", "));
 } catch (e) {
   console.error(

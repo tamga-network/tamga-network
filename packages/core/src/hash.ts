@@ -1,10 +1,12 @@
-import { createHash } from "node:crypto";
+// Saf JS (Node yerleşik modülü yok): `@tamga-network/core` kökü React Native'de de içe aktarılabilir — cüzdan çekirdeği
+// `semanticIdentifier`'ı kökten alır (ADR-0104). Yayın dumanı testi bunu denetler (scripts/smoke-packages.mjs, 4. adım).
+import { sha256 as nobleSha256 } from "@noble/hashes/sha2.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 
 export const utf8 = (s: string) => new TextEncoder().encode(s);
 
 export function sha256(bytes: Uint8Array): Uint8Array {
-  return new Uint8Array(createHash("sha256").update(bytes).digest());
+  return nobleSha256(bytes);
 }
 export function toHex(b: Uint8Array): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
