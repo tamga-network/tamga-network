@@ -40,7 +40,8 @@ if (archiveDir && existsSync(join(archiveDir, "lotl.jws"))) {
 const t0 = Date.now();
 let code = 1;
 try {
-  code = await chainReplayCommand(["--archive", dist, ...passThrough], {
+  // test ağı: yalnız bilinen farklar (ADR-0099 VT3 vb.) kabul edilir; beklenmeyen fark yine 3 (göç kapısı ayrı, CE6)
+  code = await chainReplayCommand(["--archive", dist, "--accept-known", ...passThrough], {
     dist,
     environment: "production",
     env: { ...process.env, TAMGA_CHAIN_ENABLED: "1", TAMGA_CHAIN_RPC_URL: rpc },

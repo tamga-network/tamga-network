@@ -6,6 +6,11 @@ published on npm as test releases; `0.11.0` is the next one (prepared 2026-12-05
 
 ## [Unreleased]
 
+- Test network (chain, closed in production): `trust:chain-replay --accept-known` (local and test/staging chains only) exits 0 when
+  every equivalence difference is a known one, such as ADR-0099 VT3 (the chain side follows when the chain is enabled). The test
+  network scripts use it; an unexpected difference still fails. The migration gate is unchanged: no sync baseline is written and
+  the report lists the differences.
+
 ## 0.11.0 — 2026-12-05
 
 Prepared on 2026-12-05.

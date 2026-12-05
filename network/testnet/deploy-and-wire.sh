@@ -240,7 +240,8 @@ EQ_TOTAL=$(jq -r '.equivalence.total' <<<"$REPLAY")
 EQ_DEC=$(jq -r '.equivalence.decisionDifferences' <<<"$REPLAY")
 EQ_UNEXP=$(jq -r '.equivalence.unexpected' <<<"$REPLAY")
 EQ_DIFF=$(jq -r '.equivalence.differences | length' <<<"$REPLAY")
-if [ "$EQ_DEC" != 0 ] || [ "$EQ_UNEXP" != 0 ]; then die "equivalence: $EQ_DEC decision differences, $EQ_UNEXP unexpected"; fi
+# bilinen farklar (ADR-0099 VT3: zincir tarafı zincir açılınca uyarlanır) kabul; beklenmeyen fark durdurur
+if [ "$EQ_UNEXP" != 0 ]; then die "equivalence: $EQ_UNEXP unexpected differences ($EQ_DEC decision differences)"; fi
 log "replay: $(jq -r .operations <<<"$REPLAY") operations in $(($(date +%s) - t)) s; equivalence $EQ_TOTAL questions, $EQ_DIFF known differences"
 row "replay" "$(jq -r .operations <<<"$REPLAY") operations, $(($(date +%s) - t)) s"
 row "equivalence (questions / decision differences / unexpected / known differences)" "$EQ_TOTAL / $EQ_DEC / $EQ_UNEXP / $EQ_DIFF"

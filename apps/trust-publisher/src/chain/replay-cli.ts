@@ -20,6 +20,8 @@
  *   sonra yeniden üretilsin diye (ADR-0052 K2 notu 2026-11-05).
  * Eşdeğerlik farksız geçince sürekli projeksiyonun başlangıç noktası yazılır (`<arşiv>/chain-sync.json`, ADR-0085 SP7;
  * `trust:chain-sync` buradan sürer).
+ *   `--accept-known`: yalnız yerel ve test/staging zincirinde; farkların hepsi bilinen (`known`, ör. ADR-0099 VT3) ise 0 döner —
+ *   test ağı denemesi kırmızı kalmasın diye. Göç kapısı değişmez: başlangıç noktası yazılmaz, rapor farkları gösterir (CE6).
  * Çıkış: 0 tamam · 2 kapı / yapılandırma · 3 eşdeğerlik farkı (göç kapanmaz) · 4 Governance oyu bekleniyor.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -199,5 +201,14 @@ export async function chainReplayCommand(
       2,
     ),
   );
-  return ok ? 0 : 3;
+  if (ok) return 0;
+  const testChain = LOCAL_CHAIN_IDS.has(chainId) || STAGING_CHAIN_IDS.has(chainId);
+  if (args.includes("--accept-known") && testChain && eq.unexpected === 0) {
+    console.error(
+      `chain-replay: yalnız bilinen farklar (${eq.differences.length}; karar farkı ${eq.decisionDifferences}) — test zinciri ` +
+        "kabulü (--accept-known); göç kapısı kapalı, başlangıç noktası yazılmadı",
+    );
+    return 0;
+  }
+  return 3;
 }

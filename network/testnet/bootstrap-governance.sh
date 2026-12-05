@@ -280,7 +280,7 @@ if [ "$ONLY" != permissions ]; then
     ARCHIVE="$TESTNET_DIR/replay-archive"
     SMOKE="$REPO_ROOT/apps/chain-indexer/scripts/besu-smoke.ts"
     if [ -f "$TESTNET_DIR/replay.json" ] &&
-      jq -se 'last | .equivalence.decisionDifferences == 0 and .equivalence.unexpected == 0' "$TESTNET_DIR/replay.json" >/dev/null 2>&1; then
+      jq -se 'last | .equivalence.unexpected == 0' "$TESTNET_DIR/replay.json" >/dev/null 2>&1; then
       log "replay already done and equivalent — skipped"
       row "replay" "already done — skipped"
     else
@@ -301,7 +301,8 @@ if [ "$ONLY" != permissions ]; then
       REP=$(jq -s 'last' "$TESTNET_DIR/replay.json")
       eq_dec=$(jq -r '.equivalence.decisionDifferences' <<<"$REP")
       eq_unexp=$(jq -r '.equivalence.unexpected' <<<"$REP")
-      if [ "$eq_dec" != 0 ] || [ "$eq_unexp" != 0 ]; then die "equivalence: $eq_dec decision differences, $eq_unexp unexpected"; fi
+      # bilinen farklar (ADR-0099 VT3: zincir tarafı zincir açılınca uyarlanır) kabul; beklenmeyen fark durdurur
+      if [ "$eq_unexp" != 0 ]; then die "equivalence: $eq_unexp unexpected differences ($eq_dec decision differences)"; fi
       row "replay" "$(jq -r '"\(.report.written) written, \(.report.skipped) skipped of \(.operations)"' <<<"$REP"), $(($(date +%s) - t)) s"
       row "equivalence (questions / decision differences / unexpected / known differences)" \
         "$(jq -r '.equivalence.total' <<<"$REP") / $eq_dec / $eq_unexp / $(jq -r '.equivalence.differences | length' <<<"$REP")"
