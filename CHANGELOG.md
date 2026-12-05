@@ -1,10 +1,19 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.10.0` is the next one (prepared 2026-11-24; `0.9.0` is the current one on npm) (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.11.0` is the next one (prepared 2026-12-05; `0.10.0` is the current one on npm) (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
+
+## 0.11.0 — 2026-12-05
+
+Prepared on 2026-12-05.
+
+All ten packages move to 0.11.0 together. This test release is **breaking**: `wallet-core` approval needs the registration
+certificate check result (ADR-0100), an intermediated certificate counts only for its actual relying party (ADR-0104), proximity
+needs an ACTIVE reader record (ADR-0103), and `trust` rejects every credential of a compromise-revoked issuer (ADR-0099) and
+every national list without an active registrar bound to its root CA (ADR-0102). Most other entries are security fixes.
 
 - `apps/verify` (ADR-0026, 2026-12-04 change): a request without credentials (pseudonym-only sign-in, `site-signin`) now carries
   the registration certificate of one of the verifier's currently valid intended uses (the actual relying party's in an
@@ -130,7 +139,7 @@ published on npm as test releases; `0.10.0` is the next one (prepared 2026-11-24
 
 ## 0.10.0 — 2026-11-24
 
-Prepared on 2026-11-24; not yet published on npm.
+Published on npm on 2026-11-24.
 
 All ten packages move to 0.10.0 together. This test release is **breaking** for code that reads the registration certificate
 payload: the service identifier is now `serviceIdentifier` (EU TS5 name; ADR-0097) and `service_id` is no longer read. The live
