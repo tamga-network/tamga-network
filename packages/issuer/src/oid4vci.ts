@@ -67,6 +67,11 @@ export interface Offer {
   attempts: number;
   /** ADR-0020: kimliğe bağlı teklif — eşleştirme anahtarlarının anahtarlı özeti (düz T.C. kimlik no yok) */
   bindHash?: string;
+  /**
+   * Belgenin geçerlilik başlangıcı (`nbf`, saniye) — verilmezse verme anı. Geçerliliği ileride başlayan belgeyi denemek içindir;
+   * hangi ağda kabul edileceğine kurum servisi karar verir.
+   */
+  nbf?: number;
 }
 export function createOffer(p: {
   slug: string;
@@ -75,6 +80,7 @@ export function createOffer(p: {
   klass: OfferClass;
   now?: number;
   bindHash?: string;
+  nbf?: number;
 }): Offer {
   const now = p.now ?? Math.floor(Date.now() / 1000);
   const bound = p.klass === "identity-bound";
@@ -89,6 +95,7 @@ export function createOffer(p: {
     preAuthorizedCode: bound ? "" : opaque(),
     txCode: bound ? "" : newTxCode(),
     ...(bound ? { bindHash: p.bindHash } : {}),
+    ...(p.nbf !== undefined ? { nbf: p.nbf } : {}),
     createdAt: now,
     expiresAt: now + OFFER_TTL_SEC[p.klass],
     used: false,

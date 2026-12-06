@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { registrationCertFor } from "../src/wrprc.js";
+import { registrationCertFor, registrationCwtFor } from "../src/wrprc.js";
 
 let dir: string;
 const CID = "x509_hash:abc";
@@ -56,5 +56,48 @@ describe("registrationCertFor", () => {
     ).toBe("jwt.b.sig");
     expect(registrationCertFor(dir, CID, [{ queryId: "q1", scopeId: "s-c" }])).toBeUndefined(); // başka RP'nin
     expect(registrationCertFor(dir, CID, [])).toBeUndefined();
+  });
+});
+
+describe("registrationCertFor — ortak seçicinin korumaları", () => {
+  it("süresi geçmiş kullanım atlanır (neden `expired`); liste klasörü dışına çıkan yol okunmaz; CBOR biçimi aynı seçimle", () => {
+    const d = mkdtempSync(join(tmpdir(), "wrprc-guard-"));
+    try {
+      mkdirSync(join(d, "wrprc"));
+      writeFileSync(join(d, "wrprc", "old.jwt"), "jwt.old.sig");
+      writeFileSync(join(d, "wrprc", "new.jwt"), "jwt.new.sig");
+      writeFileSync(join(d, "wrprc", "new.cwt"), new Uint8Array([0xd2, 0x84]));
+      writeFileSync(join(d, "wrprc", "blank.jwt"), "  \n");
+      writeFileSync(join(d, "..", `outside-${process.pid}.jwt`), "jwt.outside.sig");
+      writeFileSync(
+        join(d, "wrprc", "index.json"),
+        JSON.stringify({
+          items: [
+            { kind: "rp", path: "wrprc/old.jwt", client_id: CID, scope_id: "s-old", exp: "2000-01-01T00:00:00Z" },
+            { kind: "rp", path: `../outside-${process.pid}.jwt`, client_id: CID, scope_id: "s-out" },
+            { kind: "rp", path: "wrprc/blank.jwt", client_id: CID, scope_id: "s-blank" },
+            { kind: "rp", path: "wrprc/new.jwt", cwt_path: "wrprc/new.cwt", client_id: CID, scope_id: "s-new" },
+          ],
+        }),
+      );
+      const misses: string[] = [];
+      const onMiss = (r: string) => misses.push(r);
+      expect(registrationCertFor(d, CID, [{ queryId: "q", scopeId: "s-old" }], { onMiss })).toBeUndefined();
+      expect(registrationCertFor(d, CID, [{ queryId: "q", scopeId: "s-out" }], { onMiss })).toBeUndefined();
+      expect(registrationCertFor(d, CID, [], { onMiss })).toBeUndefined();
+      expect(misses).toEqual(["expired", "no_cert", "no_scope"]);
+      // en çok kapsayan kullanım süresi geçmiş / boş dosyalı: sıradaki geçerli kullanım
+      const picks = [
+        { queryId: "q1", scopeId: "s-old" },
+        { queryId: "q2", scopeId: "s-old" },
+        { queryId: "q3", scopeId: "s-blank" },
+        { queryId: "q4", scopeId: "s-new" },
+      ];
+      expect(registrationCertFor(d, CID, picks)).toBe("jwt.new.sig");
+      expect([...(registrationCwtFor(d, CID, picks) ?? [])]).toEqual([0xd2, 0x84]);
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+      rmSync(join(d, "..", `outside-${process.pid}.jwt`), { force: true });
+    }
   });
 });

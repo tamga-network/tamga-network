@@ -125,6 +125,16 @@ paths:
                   properties:
                     personal_administrative_number: { type: string, pattern: "^[0-9]{11}$" }
                     birth_date: { type: string, format: date }
+                nbf:
+                  type: integer
+                  description: >-
+                    Test networks only (local, sandbox): the credential becomes valid at this Unix time in seconds (at most
+                    365 days ahead; rounded down to the hour), to try a wallet's "not yet valid" path. Rejected on the production
+                    network, together with `bind` and by PID / contact sources. No refresh token is issued for such an offer.
+                  x-tr: >-
+                    Yalnız test ağlarında (yerel, sandbox): belge bu Unix zamanında (saniye, en çok 365 gün ileri) geçerli olur;
+                    saate aşağı yuvarlanır; cüzdanın "henüz geçerli değil" yolunu denemek için. Gerçek ağda, `bind` ile birlikte ve PID /
+                    iletişim kaynaklarında reddedilir. Böyle bir teklifte yenileme belirteci verilmez.
             example:
               subject_id: stu_8c41f2
               vct: urn:tamga:edu:DiplomaCredential:1

@@ -1,11 +1,25 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.11.1` is the current one on npm (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.11.2` is the current one on npm (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
 
+## 0.12.0 — 2026-12-06
+
+Ready for npm (the release workflow publishes it).
+
+- `@tamga-network/verifier`: new `registrationCertFor`, `registrationCwtFor` and `registrationPicksFor` pick the registration
+  certificate a request carries (ADR-0026 K4/K5) from the trust-list publisher's `wrprc/index.json` — one certificate per request,
+  the use that covers the most DCQL queries. An expired certificate is skipped, an index path cannot leave the list folder, and an
+  optional `onMiss` callback reports why none was attached (`no_scope`, `no_cert`, `expired`). The hosted verifier and the
+  institution service used two copies of this selection; both now call the package (the hosted verifier now also skips expired
+  certificates and guards the path).
+- `@tamga-network/issuer`: `createOffer` and `Offer` take an optional `nbf` (credential valid from). The institution service accepts
+  it on test networks only (local, sandbox; rejected on the production network, with `bind` and for PID / contact sources; rounded
+  to the hour like `iat`, never before `iat`; no refresh token for such an offer), so a wallet's "not yet valid"
+  path can be tried with a real credential. `docs/api/tamga-issuer-api.openapi.yaml` documents the field.
 - docs.tamga.network: the page script did not start (search, language switch, theme toggle and mobile menu were inert). The
   edit-link pattern was a function, which VitePress evaluates in the browser, and the site's CSP has no `'unsafe-eval'`. The
   link is now computed at build time (`transformPageData`); the client gets a plain string.

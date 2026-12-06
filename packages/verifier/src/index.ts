@@ -9,3 +9,4 @@ export * from "./pseudonym.js";
 export { x509HashClientId } from "@tamga-network/core";
 export * from "./dc-mdoc.js";
 export * from "./branches.js";
+export * from "./registration-cert.js";
