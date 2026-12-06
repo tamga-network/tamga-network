@@ -6,6 +6,10 @@ published on npm as test releases; `0.11.1` is the current one on npm (the API m
 
 ## [Unreleased]
 
+## 0.11.2 — 2026-12-06
+
+Ready for npm (the release workflow publishes it).
+
 - `@tamga-network/wallet-core`: when the wallet refreshes its credentials' status, a status list token's signer is checked against
   the issuer's registered `status_list` keys before the signature is verified and the list is decompressed (same order as the
   package verifiers, ADR-0056 K6). `parseStatusToken` takes an optional `signers` list; without it the behaviour is unchanged.
