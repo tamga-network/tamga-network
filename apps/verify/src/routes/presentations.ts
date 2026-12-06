@@ -148,6 +148,21 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
         error: "invalid_request",
         error_description: "dc_api_origin requires an RP assertion unless it is this verifier's own origin",
       });
+    // Saldırı yüzeyi (2026-12-06): gerçek ağda bu doğrulayıcının hiçbir sayfası RP beyanı olmadan DC API sunumu açmaz (kendi
+    // kökenli sayfalar /dc-api-test ve /sample-site yalnız sandbox vitrininde). Yukarıdaki kendi köken istisnası vitrinde ve demo
+    // kipinde sürer; başka yerde TAMGA_VERIFY_ANON_DC_API=1 ister. İstek nesnesi kurulmadan denetlenir: Ek C (/vp/dc-mdoc/) ve DC
+    // API çözme yolları beyansız istemciye kapalı kalır.
+    if (
+      dcApiOrigin &&
+      cfg.requireRpAuth &&
+      who === null &&
+      !ctx.showcase &&
+      process.env.TAMGA_VERIFY_ANON_DC_API !== "1"
+    )
+      return reply.code(400).send({
+        error: "invalid_request",
+        error_description: "dc_api_origin requires an RP assertion on this network",
+      });
     // Beyanlı RP: imzalı istekteki köken (expected_origins / Ek C dökümü) RP'nin güven listesindeki kayıtlı alan adında olmalı
     // (doğrulayıcının kendisi için kendi yayın kökeni de) — yoksa başka bir sayfa RP adına imzalı isteği kendi kökeninde kullanır
     // (tarayıcının köken bağlaması anlamını yitirir). Örnek site ve deneme sayfası kendi kökenlerini ayrıca denetler.

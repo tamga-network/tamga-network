@@ -65,6 +65,33 @@ describe.skipIf(!have)("cüzdan: belge iptal durumu (VCR_19)", async () => {
     const list = parseStatusToken(token, URI, now);
     expect(credentialStatusFrom(cred([7]), list, trust(["0".repeat(64)]))).toBe("unknown");
   });
+  it("kayıtlı iptal anahtarları verilince imzacı imza doğrulamasından ve açmadan önce denetlenir", () => {
+    expect(parseStatusToken(token, URI, now, { signers: [fp] }).signerFingerprint).toBe(fp);
+    // bozuk imzalı ve kayıtsız imzacılı liste: imza hatası değil imzacı hatası — doğrulamaya hiç geçilmez
+    const broken = token.slice(0, -4) + (token.endsWith("AAAA") ? "BBBB" : "AAAA");
+    expect(() => parseStatusToken(broken, URI, now, { signers: ["0".repeat(64)] })).toThrow(
+      /registered status_list key/,
+    );
+  });
+  it("refresh: kurumun kayıtlı iptal anahtarı yoksa liste hiç indirilmez; kayıtsız imzacının listesi uygulanmaz", async () => {
+    const state = { credentials: [cred([7])] } as unknown as WalletState;
+    let calls = 0;
+    const http = async () => {
+      calls++;
+      return { status: 200, text: async () => token };
+    };
+    expect(await refreshCredentialStatuses(state, http, trust([]), now)).toBe(state);
+    expect(calls).toBe(0);
+    expect(await refreshCredentialStatuses(state, http, trust(["0".repeat(64)]), now)).toBe(state);
+    expect(calls).toBe(1);
+    // güven kaynağı hata verirse yenileme düşmez, önceki durum korunur
+    const throwing = {
+      issuer: () => {
+        throw new Error("trust down");
+      },
+    } as unknown as TrustSource;
+    expect(await refreshCredentialStatuses(state, http, throwing, now)).toBe(state);
+  });
   it("liste adresi uyuşmazsa ya da imza bozuksa reddedilir", () => {
     expect(() => parseStatusToken(token, "https://status.tamga.network/other", now)).toThrow(/sub/);
     const broken = token.slice(0, -4) + (token.endsWith("AAAA") ? "BBBB" : "AAAA");

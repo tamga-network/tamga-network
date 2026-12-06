@@ -6,6 +6,14 @@ published on npm as test releases; `0.11.1` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- `@tamga-network/wallet-core`: when the wallet refreshes its credentials' status, a status list token's signer is checked against
+  the issuer's registered `status_list` keys before the signature is verified and the list is decompressed (same order as the
+  package verifiers, ADR-0056 K6). `parseStatusToken` takes an optional `signers` list; without it the behaviour is unchanged.
+  A status URI whose credentials have no registered key is no longer fetched (its list could not be applied anyway).
+- `apps/verify`: on the production network (outside the sandbox showcase and demo mode) an anonymous presentation can no longer
+  request a Digital Credentials API request for the verifier's own origin; it needs an RP assertion. No first-party page used
+  this path; `TAMGA_VERIFY_ANON_DC_API=1` turns it back on.
+
 ## 0.11.1 — 2026-12-05
 
 Published on npm on 2026-12-05.

@@ -64,13 +64,18 @@ export function parseStatusToken(
   token: string,
   expectedUri: string,
   now: number,
-  opts: { requireExp?: boolean } = {},
+  opts: { requireExp?: boolean; signers?: readonly string[] } = {},
 ): StatusList {
   if (token.length > MAX_STATUS_TOKEN_CHARS) throw new Error("status token too large");
   const [h] = token.split(".");
   const header = JSON.parse(new TextDecoder().decode(b64uDecode(h))) as { typ?: string; x5c?: string[] };
   if (header.typ !== "statuslist+jwt" || !header.x5c?.length) throw new Error("status token header");
   const leaf = b64Decode(header.x5c[0]);
+  // `signers` verilmişse imzacı (S11) imza doğrulamasından ve sıkıştırma açılmadan ÖNCE denetlenir: kayıtsız bir imzacının
+  // listesi için doğrulama ve 16 MiB'e kadar açma yapılmaz (sunucu doğrulayıcısıyla aynı sıra, ADR-0056 K6; 2026-12-06)
+  const signerFingerprint = certFingerprintHex(leaf);
+  if (opts.signers && !opts.signers.includes(signerFingerprint))
+    throw new Error("status token signer is not a registered status_list key");
   const d = verifyJwt(token, p256PointFromCertDer(leaf));
   const p = d.payload as {
     sub?: string;
@@ -90,7 +95,7 @@ export function parseStatusToken(
     uri: expectedUri,
     bits,
     bytes: unzlibCapped(b64uDecode(p.status_list.lst), MAX_STATUS_LIST_BYTES),
-    signerFingerprint: certFingerprintHex(leaf),
+    signerFingerprint,
     signerChainDer: header.x5c.map((c) => b64Decode(c)),
     iss: String(p.iss ?? ""),
     ...(typeof p.iat === "number" ? { iat: p.iat } : {}),
@@ -135,8 +140,8 @@ export function statusBitAt(list: StatusList, idx: number): 0 | 1 | 2 | 3 {
   return (v > 3 ? 3 : v) as 0 | 1 | 2 | 3;
 }
 
-/** Belgenin durumu: kopyalardan biri iptalse belge iptal (aynı mantıksal belge), askıdaysa askıda. */
-export function credentialStatusFrom(cred: StoredCredential, list: StatusList, trust: TrustSource): CredentialStatus {
+/** Belgeyi veren kurumun etkin iptal listesi (`status_list`) anahtarlarının parmak izleri (S11). */
+function statusSignerKeys(cred: StoredCredential, trust: TrustSource): string[] {
   // ADR-0094 / ADR-0036 K5: dış sağlayıcının (AB PID) Tamga listesinde kaydı yok — iptal imzacısı dış listedeki iptal hizmeti
   // (kurum kimliği = çapa parmak izi, `externalIssuerOf`)
   const rec =
@@ -144,9 +149,14 @@ export function credentialStatusFrom(cred: StoredCredential, list: StatusList, t
     (/^0x[0-9a-f]{64}$/.test(cred.issuerId)
       ? (trust.externalIssuerByAnchor?.(cred.issuerId.slice(2), cred.vct, cred.iat)?.issuer ?? null)
       : null);
-  const keys = (rec?.delegate_keys ?? [])
+  return (rec?.delegate_keys ?? [])
     .filter((k) => k.purpose === "status_list" && (k.status ?? "ACTIVE") === "ACTIVE")
     .map((k) => k.fingerprint_sha256);
+}
+
+/** Belgenin durumu: kopyalardan biri iptalse belge iptal (aynı mantıksal belge), askıdaysa askıda. */
+export function credentialStatusFrom(cred: StoredCredential, list: StatusList, trust: TrustSource): CredentialStatus {
+  const keys = statusSignerKeys(cred, trust);
   if (!keys.includes(list.signerFingerprint)) return "unknown"; // S11: imzacı kurumun kayıtlı iptal anahtarı değil
   let suspended = false;
   for (const c of cred.copies) {
@@ -173,9 +183,15 @@ export async function refreshCredentialStatuses(
   const lists = new Map<string, StatusList>();
   for (const uri of uris) {
     try {
+      // Bu adresi kullanan belgelerin kurumlarının kayıtlı iptal anahtarları; hiçbiri yoksa liste zaten uygulanamaz ("unknown").
+      // Güven kaynağı hata verirse bu tur atlanır (önceki sonuç korunur), yenileme bütünüyle düşmez
+      const signers = [
+        ...new Set(state.credentials.filter((c) => c.statusUri === uri).flatMap((c) => statusSignerKeys(c, trust))),
+      ];
+      if (!signers.length) continue;
       const r = await http(uri, { method: "GET", headers: { accept: "application/statuslist+jwt" } });
       if (r.status !== 200) continue;
-      lists.set(uri, parseStatusToken((await r.text()).trim(), uri, now));
+      lists.set(uri, parseStatusToken((await r.text()).trim(), uri, now, { signers }));
     } catch {
       // ağ yok ya da liste doğrulanamadı → bu tur atlanır
     }

@@ -1794,6 +1794,35 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
     await app.close();
   });
 
+  it("gerçek ağda (vitrin dışı) beyansız istek kendi kökenine de DC API isteği alamaz; TAMGA_VERIFY_ANON_DC_API=1 açar", async () => {
+    const prod = await buildVerifyApp(
+      {
+        ...cfg,
+        publicBase: "https://verify.tamga.network",
+        requireRpAuth: true,
+        dataDir: join(tmpdir(), "tamga-verify-f102-" + process.pid),
+      },
+      { fetchText: async () => null },
+    );
+    const own = () =>
+      prod.inject({
+        method: "POST",
+        url: "/presentations",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        payload: { policy_id: "age-over-18-mdoc", dc_api_origin: "https://verify.tamga.network" },
+      });
+    const r = await own();
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error_description).toBe("dc_api_origin requires an RP assertion on this network");
+    process.env.TAMGA_VERIFY_ANON_DC_API = "1";
+    try {
+      expect((await own()).statusCode).toBe(200);
+    } finally {
+      delete process.env.TAMGA_VERIFY_ANON_DC_API;
+    }
+    await prod.close();
+  });
+
   it("ADR-0017: sıkı kip — RP beyanı, sahiplik, durum jetonu, değerler bir kez; sayfada değer yok; örnek site sunucudan başlatır", async () => {
     const strict = await buildVerifyApp(
       { ...cfg, requireRpAuth: true, dataDir: join(tmpdir(), "tamga-verify-strict-" + process.pid) },
