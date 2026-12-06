@@ -184,7 +184,10 @@ describe("depo şifrelemesi", () => {
     expect(s).not.toContain("Ayşe");
     expect(openText(k, s)).toContain("Ayşe");
     expect(() => openText(rnd(32), s)).toThrow();
-    expect(() => openText(k, s.slice(0, -2) + (s.endsWith("A") ? "BB" : "AA"))).toThrow();
+    // son karakterlerin bazı bitleri base64'te boşa düşer (değişiklik aynı baytı verebilir, ~1/250 deneme düşüyordu):
+    // bozulma doğrulama etiketinin içinde, bütün bitleri anlamlı bir karakterde yapılır
+    const i = s.length - 10;
+    expect(() => openText(k, s.slice(0, i) + (s[i] === "A" ? "B" : "A") + s.slice(i + 1))).toThrow();
   });
 
   it("tws2: her yazım ayrı alt anahtar (ECCG ACM v2 GCM IV); eski tws1 kayıtları okunur", async () => {
