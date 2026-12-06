@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { ARF_PAGES, DOCS_BASE, buildDocIndex, docLinks } from "../../docs/.vitepress/doc-index";
 import { termTips } from "../../docs/.vitepress/terms";
 import { brandHead, gitLastmod, pageHead } from "../../docs/.vitepress/seo";
+import { withScriptHashCsp } from "../../docs/.vitepress/csp";
 
 const REPO = join(__dirname, "..", "..");
 // Geliştirici belgelerine bağlantı sayfanın diline göre: İngilizce ARF → docs kökü, Türkçe ARF → docs /tr/.
@@ -215,6 +216,8 @@ export default defineConfig({
   srcDir: ".",
   srcExclude: ["archive/**"], // dondurulmuş kaynak; sayfaları arf-sync üretir
   outDir: "./.vitepress/dist",
+  // Satır içi betikler yalnız özetleriyle (meta CSP; csp.ts, CL40)
+  transformHtml: (code) => withScriptHashCsp(code),
   cleanUrls: true,
   ignoreDeadLinks: true,
   lastUpdated: false,

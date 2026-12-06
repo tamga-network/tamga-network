@@ -6,6 +6,16 @@ published on npm as test releases; `0.11.1` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- docs.tamga.network: the page script did not start (search, language switch, theme toggle and mobile menu were inert). The
+  edit-link pattern was a function, which VitePress evaluates in the browser, and the site's CSP has no `'unsafe-eval'`. The
+  link is now computed at build time (`transformPageData`); the client gets a plain string.
+- docs. and arf.tamga.network: each page carries a `<meta>` CSP with the SHA-256 hashes of its own inline scripts, so only the
+  scripts the build produced run (an injected `<script>` or `onclick` is blocked) although the server header still allows
+  inline scripts. Style attributes keep `'unsafe-inline'` (they cannot run script).
+- Dependencies: `ws` 8.23.1 (under `ethers`) and `cross-spawn` 7.1.2 (under the MCP SDK) via `overrides`; contracts tooling
+  `ws` 8.23.1. `npm audit` is clean at the root; in `contracts/` the remaining `zod`, `minimatch` and `glob` advisories sit in
+  Hardhat and mocha (local development tooling only) and need a major upgrade of those tools.
+
 ## 0.11.2 — 2026-12-06
 
 Ready for npm (the release workflow publishes it).

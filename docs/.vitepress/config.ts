@@ -13,6 +13,7 @@ import { defineConfig, type DefaultTheme } from "vitepress";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brandHead, gitLastmod, pageHead } from "./seo";
+import { withScriptHashCsp } from "./csp";
 import { ARF_BASE, ARF_PAGES, buildDocIndex, docLinks, docsLangOf, localeLinks, type Lang } from "./doc-index";
 import { termTips } from "./terms";
 
@@ -387,37 +388,38 @@ function theme(l: Lang): DefaultTheme.Config {
     ],
     sidebar: sidebars(l),
     outline: { level: [2, 3], label: t.outline },
-    editLink: {
-      // Üretilen sayfalar (docs-sync-root) kaynak dosyalarına bağlanır; gerisi docs/ altındaki dosyaya.
-      pattern: ({ filePath }) => {
-        // İstemcide çalışır (dizgeye çevrilir): dış sabit kullanılamaz.
-        const G = "https://github.com/tamga-network/tamga-network/blob/main";
-        const s = filePath.replace(/^en\//, "");
-        if (s === "changelog.md") return `${G}/CHANGELOG.md`;
-        // API başvuru sayfaları OpenAPI tanımından üretilir: düzenleme YAML'da
-        const api: Record<string, string> = {
-          verify: "hosted-verifier-api",
-          issuer: "tamga-issuer-api",
-          "institution-source": "institution-source",
-          "trust-lists": "trust-lists",
-          "status-lists": "status-lists",
-          "schema-catalogue": "schema-catalogue",
-        };
-        const a = /^api\/(.+)\.md$/.exec(s);
-        if (a && api[a[1]]) return `${G}/docs/api/${api[a[1]]}.openapi.yaml`;
-        if (s === "rules.md") return `${G}/INVARIANTS.md`;
-        const m = /^packages\/(.+)\.md$/.exec(s);
-        if (m) return m[1] === "index" ? `${G}/packages` : `${G}/packages/${m[1]}/README.md`;
-        return `${G}/docs/${filePath}`;
-      },
-      text: t.edit,
-    },
+    // Desen dizge: işlev olsaydı istemcide `eval` ile açılırdı ve CSP (unsafe-eval yok) sayfanın betiğini durdururdu (canlıda
+    // 2026-12-06'ya kadar böyleydi — arama, dil ve tema düğmeleri çalışmıyordu). `:path` = depoya göre kaynak yolu; derleme
+    // sırasında `transformPageData` → `editPath` doldurur (üretilen sayfalar kaynak dosyalarına bağlanır).
+    editLink: { pattern: `${REPO_BLOB}/:path`, text: t.edit },
     docFooter: { prev: t.prev, next: t.next },
     footer: {
       message: `${t.footer} · <a href="${arf}">Tamga ARF</a> · <a href="${site}">tamga.network</a>`,
       copyright: "Tamga Network",
     },
   };
+}
+
+
+/** GitHub'da düzenleme: depo kökünden kaynak yolu (üretilen sayfalar kaynaklarına; docs-sync-root). */
+const REPO_BLOB = "https://github.com/tamga-network/tamga-network/blob/main";
+const API_SOURCES: Record<string, string> = {
+  verify: "hosted-verifier-api",
+  issuer: "tamga-issuer-api",
+  "institution-source": "institution-source",
+  "trust-lists": "trust-lists",
+  "status-lists": "status-lists",
+  "schema-catalogue": "schema-catalogue",
+};
+function editPath(filePath: string): string {
+  const s = filePath.replace(/^en\//, "");
+  if (s === "changelog.md") return "CHANGELOG.md";
+  const a = /^api\/(.+)\.md$/.exec(s);
+  if (a && API_SOURCES[a[1]]) return `docs/api/${API_SOURCES[a[1]]}.openapi.yaml`;
+  if (s === "rules.md") return "INVARIANTS.md";
+  const m = /^packages\/(.+)\.md$/.exec(s);
+  if (m) return m[1] === "index" ? "packages" : `packages/${m[1]}/README.md`;
+  return `docs/${filePath}`;
 }
 
 export default defineConfig({
@@ -429,6 +431,12 @@ export default defineConfig({
   // İngilizce (en/) kökte, Azerbaycanca /az/ altında (kaynağı docs/az/), Türkçe kaynak /tr/ altında.
   rewrites: (id) => (id.startsWith("en/") ? id.slice(3) : id.startsWith("az/") ? id : `tr/${id}`),
   outDir: "./.vitepress/dist",
+  // Satır içi betikler yalnız özetleriyle (meta CSP; csp.ts, CL40)
+  transformHtml: (code) => withScriptHashCsp(code),
+  // Düzenleme bağlantısı için kaynak yolu (yukarıdaki editPath; istemciye yalnız dizge gider)
+  transformPageData: (pageData) => {
+    pageData.filePath = editPath(pageData.filePath);
+  },
   cleanUrls: true,
   ignoreDeadLinks: true,
   lastUpdated: false,
