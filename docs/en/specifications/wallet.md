@@ -293,7 +293,7 @@ unchanged.
 | 0, **known** verifier | The existing copy is used thanks to the sticky mapping — no problem |
 | 0, **new** verifier | The user chooses: (a) refresh, (b) reuse an existing copy — **with a linkability warning** |
 
-**Invariant WL7:** refresh without user action happens only under the conditions AR1–AR4 of [[ADR-0023]]. Institutional
+**Invariant WL7:** refresh without user action happens only under the conditions AR1–AR5 of [[ADR-0023]]. Institutional
 credentials that have a refresh token are refreshed at the threshold announced by the institution, with the app in the
 foreground and unlocked, after a random delay; for identity and contact credentials refresh is a user action (the only
 exception is the ZK copies in §4.5). The user can turn it off in settings.
@@ -642,7 +642,7 @@ my data").
 | **WL4** | The `presentation_log` never leaves the device to a server or automatically; it leaves the device only in an export the person starts, encrypted with the person's password (TS10) ([[ADR-0027]]). |
 | **WL5** | Always the same batch copy to a verifier; a different copy to a different verifier. |
 | **WL6** | The disclosure set is consistent for the same verifier + the same `vct`. |
-| **WL7** | Refresh without user action happens only under the conditions AR1–AR4 of [[ADR-0023]]. |
+| **WL7** | Refresh without user action happens only under the conditions AR1–AR5 of [[ADR-0023]]. |
 | **WL8** | The over-request warning requires a separate visual block + a delayed button. |
 | **WL9** | No request to the schema server at presentation time. |
 | **WL10** | Tamga does not hold a recovery key on the user's behalf. |

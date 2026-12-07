@@ -4,7 +4,7 @@ title: "Nüsxələrin avtomatik yenilənməsi"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-02
+last_updated: 2026-12-07
 summary: >
   Rəqəmsal cüzdan nüsxələri azalan və ya müddəti bitmək üzrə olan qurum sənədlərini istifadəçidən soruşmadan yeniləyir: OpenID4VCI yeniləmə tokeni (DPoP-a və cüzdan attestasiyasına bağlı, birdəfəlik, rotasiya edilən) ilə, qurumun elan etdiyi həddlərdə (credential_reuse_policy), tətbiq ön planda olduqda və təsadüfi gecikmə ilə. Şəxsi sahələri saxlamayan şəxsiyyət və əlaqə sənədlərində yeniləmə istifadəçi əməliyyatı olaraq qalır. SPEC-WALLET-0001/WL7 dəyişir (ARF ISSU_42, ISSU_45, ISSU_63).
 domain: Wallet
@@ -52,6 +52,9 @@ Yeniləmə yalnız bu şərtlər birlikdə ödəndikdə aparılır: tətbiq ön 
 ## K3 — Qurum nə edir
 
 - Atributları səlahiyyətli mənbədən **yenidən oxuyur**. Dəyişmiş sahə varsa, cüzdan bunu istifadəçiyə göstərir (ARF ISSU_59).
+  **Əlavə (2026-12-07):** dəyişiklik göstərilmədən yeni sənəd köhnəsini əvəz etmir — yeni hal köhnənin yanında gözləyir; şəxs
+  təsdiq edəndə onu əvəz edir, rədd edəndə atılır (köhnə sənəd qalır; səssiz yeniləmə bir həftə sonra yenidən sınanır). Gözləyərkən
+  yeni səssiz yeniləmə aparılmır. Dəyişmiş sahə yoxdursa, yeniləmə əvvəlki kimi səssizdir (AR5).
 - Mənbədə qeyd artıq yoxdursa (məzuniyyət, qeydiyyatdan çıxarılma), yeniləmə rədd edilir və token ləğv olunur.
 - Yeni paketin etibarlılıq müddəti növün qaydasına uyğundur (tələbə sənədi ≤ 90 gün). Beləliklə, tələbə sənədi tələbəlik davam etdikcə
   avtomatik olaraq təzələnir.
@@ -94,10 +97,11 @@ Bu, Aİ modeli ilə eyni balansdır. Layihə rəhbərliyi bunu qəbul etdi.
 | AR2 | Yeniləmə tokeni sənəd verilmə əməliyyatındakı müştəri nümunəsi açarına (WIA `cnf`; [[ADR-0060]] RT1) bağlıdır, birdəfəlikdir və hər istifadədə dəyişir; hər yeniləmədə eyni nümunə açarlı cüzdan attestasiyası yoxlanılır, DPoP açarı dəyişə bilər (RT2). |
 | AR3 | Qurum yeniləmə zamanı atributları səlahiyyətli mənbədən yenidən oxuyur; mənbədə qeyd yoxdursa, sənəd verilmir və token ləğv olunur. |
 | AR4 | Şəxsi sahələri saxlamayan xidmətlər (şəxsiyyət, əlaqə) yeniləmə tokeni vermir. Yeganə istisna ZK nüsxəsi tokenidir ([[ADR-0044]] ZC3: şəxsi sahələr serverdə saxlanmır). |
+| AR5 | Qurum sənədinin səssiz yeniləməsində (şəxsiyyət sənədinin yeniləməsi, [[ADR-0089]], bu qaydadan kənardır) istifadəçi sahələrindən biri dəyişibsə, yeni hal şəxs təsdiq etmədən köhnə sənədi əvəz etmir və təqdim olunmur; gözləyərkən həmin sənəd üçün yeni səssiz yeniləmə aparılmır. |
 
 # Nəticələr
 
-- [[SPEC-WALLET-0001]]/WL7 yenidən ifadə olunur: "İstifadəçi əməliyyatı olmadan yeniləmə yalnız AR1–AR4 şərtləri daxilində aparılır."
+- [[SPEC-WALLET-0001]]/WL7 yenidən ifadə olunur: "İstifadəçi əməliyyatı olmadan yeniləmə yalnız AR1–AR4 şərtləri daxilində aparılır." (2026-12-07: AR1–AR5.)
 - [[SPEC-PROTO-0001]]: token endpoint-i `refresh_token` ([[t:issuer|sənədi verən qurum]]); `grant_type=refresh_token` (DPoP + WUA); tokenin ləğvi.
 - `apps/issuer` (operator repozitoriyası): yeniləmə tokeni anbarı (xülasə/hash şəklində), səlahiyyətli mənbədən yenidən oxuma.
 - `wallet-core`: hər sənəd üçün DPoP açarı + yeniləmə tokeninin saxlanması; hədd yoxlanışı. Cüzdan: arxa planda yeniləmə, ayar,
@@ -111,5 +115,9 @@ Bu, Aİ modeli ilə eyni balansdır. Layihə rəhbərliyi bunu qəbul etdi.
 
 2026-10-22: **K2 və AR2 [[ADR-0060]] ilə dəyişdi** — bağ DPoP açarından müştəri nümunəsi açarına (WIA `cnf`) keçdi; DPoP açarı
 yeniləmədə dəyişə bilər (D-PROTO-4). Seçimlər cədvəlindəki "DPoP + WUA bağlı" sətri tarixidir.
+
+2026-12-07: **K3 əlavəsi və AR5** — məzmunu dəyişən yeniləmə şəxsin təsdiqi ilə köhnəni əvəz edir (layihə rəhbərliyinin təsdiqi
+ilə; ARF ISSU_59). Şəxsiyyət sənədinin yeniləməsi əhatəyə daxil deyil ([[ADR-0089]]). `wallet-core`: `pendingUpdate`,
+`acceptRefreshUpdate`, `declineRefreshUpdate`.
 
 2026-11-16: **AR4 [[ADR-0089]] ilə daraldı** (D-ID-17) — şəxsiyyət sənədi də səssiz yenilənir: şəxsi sahələr yenə saxlanmır, cüzdan bu qeydə aid nüsxəni bütün sahələri ilə təqdim edir.

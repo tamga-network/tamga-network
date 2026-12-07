@@ -91,6 +91,24 @@ export interface StoredCredential {
    * (`checkDisclosurePolicy`). Yoksa belge kısıt taşımaz.
    */
   disclosurePolicy?: StoredDisclosurePolicy;
+  /**
+   * ADR-0023 K3 eki (2026-12-07, ARF ISSU_59): sessiz yenilemede kullanıcı alanları değiştiyse yeni hâl burada BEKLER — eski belge
+   * kullanılmaya devam eder, yenisi sunumlarda görünmez; kişi onaylayınca (`acceptRefreshUpdate`) yerine geçer, reddederse
+   * (`declineRefreshUpdate`) atılır. Beklerken yeni sessiz yenileme yapılmaz.
+   */
+  pendingUpdate?: PendingRefreshUpdate;
+}
+/** Onay bekleyen yenilenmiş hâl: yeni belge (kopyaları ve anahtarlarıyla), değişen alan adları, alındığı an (sn). */
+export interface PendingRefreshUpdate {
+  credential: StoredCredential;
+  changed: string[];
+  receivedAt: number;
+}
+/** Bekleyen yenilenmiş hâlin anahtar referansları (kopyalar, ZK kopyaları) — silme ve temizlik hesaplarına girer. */
+export function pendingKeyRefs(c: StoredCredential): string[] {
+  const n = c.pendingUpdate?.credential;
+  if (!n) return [];
+  return [...n.copies.map((k) => k.keyRef), ...(n.zk?.copies.map((k) => k.keyRef) ?? [])];
 }
 export interface PresentationLogEntry {
   ts: number;
@@ -629,7 +647,7 @@ export function supersedeCredential(
       credentials: state.credentials.filter((c) => c.id !== oldId),
       ...(state.passes ? { passes: keep } : {}),
     },
-    removedKeyRefs: old.copies.map((c) => c.keyRef),
+    removedKeyRefs: [...old.copies.map((c) => c.keyRef), ...pendingKeyRefs(old)],
     removedPasses: passes.length - keep.length,
   };
 }
@@ -679,6 +697,7 @@ export function removeCredential(state: WalletState, credId: string): { state: W
       ? [
           ...new Set([
             ...c.copies.map((k) => k.keyRef),
+            ...pendingKeyRefs(c),
             ...(state.passes ?? []).filter((p) => p.credentialId === credId).map((p) => p.keyRef),
             ...(c.refresh ? [c.refresh.dpopRef, c.refresh.instanceKeyRef ?? ""] : []),
             ...(c.zk ? [c.zk.dpopRef, c.zk.instanceKeyRef ?? "", ...c.zk.copies.map((k) => k.keyRef)] : []),

@@ -20,6 +20,16 @@ Ready for npm (the release workflow publishes it).
   it on test networks only (local, sandbox; rejected on the production network, with `bind` and for PID / contact sources; rounded
   to the hour like `iat`, never before `iat`; no refresh token for such an offer), so a wallet's "not yet valid"
   path can be tried with a real credential. `docs/api/tamga-issuer-api.openapi.yaml` documents the field.
+- `@tamga-network/wallet-core` (**breaking**, ADR-0023 K3 addendum, rule AR5; ARF ISSU_59): when a silent refresh of an
+  institution credential brings changed user fields, the new credential no longer replaces the old one by itself.
+  `AutoRefreshResult` gains a `pending` discriminant: `pending: false` is the old success (`newId`); `pending: true` carries
+  `pendingId` instead and keeps the new credential in the old one's `pendingUpdate` (the old credential stays in use; the new one
+  is not presented). Callers that read `newId` must narrow on `pending` first — update the wallet together with this version.
+  While an update waits, `autoRefreshCredential` skips without spending the token and the threshold does not fire.
+  `acceptRefreshUpdate` swaps it in with the old credential's current refresh binding and network tag (passes and pins move with
+  it; an expired waiting copy is dropped instead); `declineRefreshUpdate` drops it and retries after a week
+  (`REFRESH_UPDATE_RETRY_SEC`; at the latest two days before expiry, at the earliest one day later). Refreshes without changed fields stay silent.
+  `removeCredential` and `supersedeCredential` also return the waiting copy's keys (`pendingKeyRefs`).
 - docs.tamga.network: the page script did not start (search, language switch, theme toggle and mobile menu were inert). The
   edit-link pattern was a function, which VitePress evaluates in the browser, and the site's CSP has no `'unsafe-eval'`. The
   link is now computed at build time (`transformPageData`); the client gets a plain string.

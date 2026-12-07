@@ -4,7 +4,7 @@ title: "Otomatik kopya yenileme"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-02
+last_updated: 2026-12-07
 summary: >
   Cüzdan, kopyaları azalan ya da süresi bitmek üzere olan kurum belgelerini kullanıcıya sormadan yeniler: OpenID4VCI yenileme
   belirteci (DPoP'a ve cüzdan onayına bağlı, tek kullanımlık, döndürülen), kurumun ilan ettiği eşiklerde (credential_reuse_policy),
@@ -54,7 +54,10 @@ Yenileme yalnız şu koşullar birlikteyken yapılır: uygulama önde, kilit aç
 
 ## K3 — Kurum ne yapar
 
-- Öznitelikleri yetkili kaynaktan **yeniden okur**. Değişen alan varsa cüzdan kullanıcıya gösterir (ARF ISSU_59).
+- Öznitelikleri yetkili kaynaktan **yeniden okur**. Değişen alan varsa cüzdan kullanıcıya gösterir (ARF ISSU_59). **Ek (2026-12-07):**
+  değişen bilgi gösterilmeden eski belgenin yerine geçmez — yeni hâl eskinin yanında bekler, kişi onaylayınca yerine geçer, reddederse
+  atılır ve eski belge kalır (sessiz yenileme bir hafta sonra yeniden denenir). Beklerken yeni sessiz yenileme yapılmaz. Değişen alan
+  yoksa yenileme bugünkü gibi sessizdir (AR5).
 - Kaynakta kayıt artık yoksa (mezuniyet, kayıt silme) yenileme reddedilir ve belirteç iptal edilir.
 - Yeni paketin geçerlilik süresi türün kuralına göredir (öğrenci belgesi ≤ 90 gün). Böylece öğrenci belgesi, öğrencilik sürdükçe
   kendiliğinden tazelenir.
@@ -97,10 +100,11 @@ Bu, AB modeliyle aynı dengedir. Proje yönetimi kabul etti.
 | AR2 | Yenileme belirteci belge verme işlemindeki istemci örneği anahtarına (WIA `cnf`; [[ADR-0060]] RT1) bağlıdır, tek kullanımlıktır ve her kullanımda değişir; her yenilemede aynı örnek anahtarlı cüzdan onayı doğrulanır, DPoP anahtarı değişebilir (RT2). |
 | AR3 | Kurum yenilemede öznitelikleri yetkili kaynaktan yeniden okur; kaynakta kayıt yoksa belge verilmez ve belirteç iptal edilir. |
 | AR4 | Kişi alanlarını saklamayan servisler (kimlik, iletişim) yenileme belirteci vermez. Tek istisna ZK kopyası belirtecidir ([[ADR-0044]] ZC3: kişi alanları sunucuda saklanmaz). |
+| AR5 | Kurum belgesinin sessiz yenilemesinde (kimlik belgesi yenilemesi, [[ADR-0089]], bu kuralın dışındadır) kullanıcı alanlarından biri değiştiyse yeni hâl kişi onaylamadan eski belgenin yerine geçmez ve sunulmaz; onay beklerken o belge için yeni sessiz yenileme yapılmaz. |
 
 # Sonuçlar
 
-- [[SPEC-WALLET-0001]]/WL7 yeniden ifade edilir: "Kullanıcı eylemi olmadan yenileme yalnızca AR1–AR4 koşullarında yapılır."
+- [[SPEC-WALLET-0001]]/WL7 yeniden ifade edilir: "Kullanıcı eylemi olmadan yenileme yalnızca AR1–AR4 koşullarında yapılır." (2026-12-07: AR1–AR5.)
 - [[SPEC-PROTO-0001]]: token ucu `refresh_token` (kurum [[t:issuer|belge vereni]]); `grant_type=refresh_token` (DPoP + WUA); belirteç iptali.
 - `apps/issuer` (operatör deposu): yenileme belirteci deposu (özet olarak), yetkili kaynaktan yeniden okuma.
 - `wallet-core`: belge başına DPoP anahtarı + yenileme belirteci saklama; eşik denetimi. Cüzdan: arka plan yenileme, ayar,
@@ -114,5 +118,8 @@ Bu, AB modeliyle aynı dengedir. Proje yönetimi kabul etti.
 
 2026-10-22: **K2 ve AR2 [[ADR-0060]] ile değişti** — bağ DPoP anahtarından istemci örneği anahtarına (WIA `cnf`) taşındı; DPoP
 anahtarı yenilemede değişebilir (D-PROTO-4). Değerlendirilen seçenekler tablosundaki "DPoP + WUA bağlı" satırı tarihseldir.
+
+2026-12-07: **K3 eki ve AR5** — içerik değişen yenileme kişinin onayıyla yerine geçer (proje yönetimi onayıyla; ARF ISSU_59).
+Kimlik belgesi yenilemesi kapsam dışı ([[ADR-0089]]). `wallet-core`: `pendingUpdate`, `acceptRefreshUpdate`, `declineRefreshUpdate`.
 
 2026-11-16: **AR4 [[ADR-0089]] ile daraldı** (D-ID-17) — kimlik belgesi de sessiz yenilenir: kişi alanları yine saklanmaz, cüzdan bu kayda ait bir kopyayı bütün alanlarıyla sunar.

@@ -299,7 +299,7 @@ tərəfin daimi kimliyinə görə, yalnız sahə adları və tarixlər — dəy�
 | 0, **tanış** yoxlayan tərəf | Sabit eşləmə sayəsində mövcud nüsxədən istifadə olunur — problem yoxdur |
 | 0, **yeni** yoxlayan tərəf | İstifadəçiyə seçim: (a) yenilə, (b) mövcud nüsxəni təkrar istifadə et — **korrelyasiya xəbərdarlığı ilə** |
 
-**İnvariant WL7:** İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR4 şərtləri daxilində aparılır.
+**İnvariant WL7:** İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR5 şərtləri daxilində aparılır.
 Yeniləmə tokeni olan qurum sənədləri qurumun
 elan etdiyi həddə, tətbiq ön planda və kilid açıq olduqda, təsadüfi gecikmə ilə yenilənir; şəxsiyyət və əlaqə sənədlərində yeniləmə
 istifadəçi əməliyyatıdır (yeganə istisna §4.5-dəki ZK nüsxələridir). İstifadəçi bunu parametrlərdən söndürə bilər.
@@ -602,7 +602,7 @@ məlumatlar qurumdadır; yol TS7 silmə tələbidir (Tarixçə → "Məlumatlar�
 | **WL4** | `presentation_log` heç bir halda serverə və avtomatik olaraq çıxmır; yalnız şəxsin özünün başlatdığı, şəxsin parolu ilə şifrələnmiş ixracda (TS10) cihazdan çıxır ([[ADR-0027]]). |
 | **WL5** | Bir yoxlayan tərəfə həmişə eyni nüsxə; fərqli yoxlayan tərəfə fərqli nüsxə. |
 | **WL6** | Eyni yoxlayan tərəf + eyni `vct` üçün disclosure dəsti ardıcıl qalır. |
-| **WL7** | İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR4 şərtlərində aparılır. |
+| **WL7** | İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR5 şərtlərində aparılır. |
 | **WL8** | Həddindən artıq sorğu xəbərdarlığı ayrıca vizual blok + gecikdirilmiş düymə tələb edir. |
 | **WL9** | Təqdimat anında sxem serverinə sorğu göndərilmir. |
 | **WL10** | Tamga istifadəçi adından bərpa açarı saxlamır. |

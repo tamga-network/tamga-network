@@ -2,12 +2,15 @@
 import { describe, it, expect } from "vitest";
 import {
   REFRESH_JITTER_MAX_SEC,
+  REFRESH_UPDATE_RETRY_SEC,
+  acceptRefreshUpdate,
   autoRefreshCredential,
+  declineRefreshUpdate,
   changedClaimNames,
   refreshThresholdReached,
   scheduleRefreshes,
 } from "./autorefresh.js";
-import type { StoredCredential, WalletState } from "./store.js";
+import { removeCredential, supersedeCredential, type StoredCredential, type WalletState } from "./store.js";
 import { AUTH_REQUIRED, SoftwareKeyProvider, MemoryKeyStore, type KeyProvider } from "./keys.js";
 
 const now = 1_800_000_000;
@@ -336,5 +339,102 @@ describe("ADR-0060 K2: invalid_grant ile bağ kalkınca örnek anahtarı", () =>
     expect((await run(other)).removedKeyRefs).toEqual(["d"]);
     const withWia = { credentials: [bound("c")], wua: { keyRef: "inst.1" } } as unknown as WalletState;
     expect((await run(withWia)).removedKeyRefs).toEqual(["d"]);
+  });
+});
+
+describe("ADR-0023 K3 eki (AR5): içerik değişen yenileme kişinin onayını bekler", () => {
+  const fresh = (id: string, exp = now + 90 * 86400): StoredCredential => {
+    const c = cred(0, exp, { id, claims: { family_name: "Yeni" } });
+    return {
+      ...c,
+      copies: c.copies.map((k) => ({ ...k, keyRef: `${id}.${k.keyRef}` })),
+      refresh: { ...c.refresh!, token: "donmus" },
+    };
+  };
+  const held = (extra: Partial<StoredCredential> = {}) =>
+    cred(8, now + 60 * 86400, {
+      claims: { family_name: "Eski" },
+      refresh: { ...cred(0, 0).refresh!, token: "guncel", dueAt: now - 1 },
+      pendingUpdate: { credential: fresh("n"), changed: ["family_name"], receivedAt: now },
+      ...extra,
+    });
+  const state = (c: StoredCredential, more: Partial<WalletState> = {}) =>
+    ({
+      credentials: [c],
+      settings: { pinned: ["c"] },
+      passes: [{ credentialId: "c", keyRef: "k0" }],
+      ...more,
+    }) as unknown as WalletState;
+  const pendingKeys = fresh("n").copies.map((k) => k.keyRef);
+
+  it("beklerken eşik aşılsa da zamanlanmaz; doğrudan çağrı belirteç harcanmadan atlanır", async () => {
+    expect(refreshThresholdReached(held(), now)).toBe(false);
+    const http = async () => {
+      throw new Error("ağa çıkılmamalı");
+    };
+    const r = await autoRefreshCredential({
+      receive: { trust: "none" },
+      state: state(held()),
+      credentialId: "c",
+      keys: new SoftwareKeyProvider(new MemoryKeyStore()),
+      http,
+      wua: { jwt: "w", keyRef: "x" } as never,
+      randomBytes: (n) => new Uint8Array(n),
+      now,
+    });
+    expect(r).toMatchObject({ ok: false, revoked: false, reason: "refresh update awaits the holder" });
+  });
+
+  it("onay: yeni hâl yerine geçer; bağ eski belgedeki güncel bağ, ağ etiketi korunur, kart ve sabitleme taşınır", () => {
+    const a = acceptRefreshUpdate(state(held({ network: "sandbox" } as Partial<StoredCredential>)), "c", now);
+    expect(a.newId).toBe("n");
+    const neu = a.state.credentials[0];
+    expect(a.state.credentials.map((c) => c.id)).toEqual(["n"]);
+    expect(neu.refresh?.token).toBe("guncel");
+    expect(neu.refresh?.dueAt).toBeUndefined();
+    expect((neu as { network?: string }).network).toBe("sandbox");
+    expect(neu.pendingUpdate).toBeUndefined();
+    expect(a.state.settings.pinned).toEqual(["n"]);
+    expect(a.state.passes?.[0].credentialId).toBe("n");
+    // eski kopya anahtarları silinir, geçiş kartının anahtarı (k0) korunur
+    expect(a.removedKeyRefs).toEqual(
+      held()
+        .copies.map((k) => k.keyRef)
+        .filter((k) => k !== "k0"),
+    );
+  });
+
+  it("onay: bekleyen hâlin süresi dolmuşsa yerine geçmez, atılır", () => {
+    const a = acceptRefreshUpdate(
+      state(held({ pendingUpdate: { credential: fresh("n", now - 1), changed: ["family_name"], receivedAt: now } })),
+      "c",
+      now,
+    );
+    expect(a.expired).toBe(true);
+    expect(a.newId).toBeUndefined();
+    expect(a.state.credentials[0].id).toBe("c");
+    expect(a.state.credentials[0].pendingUpdate).toBeUndefined();
+    expect(a.removedKeyRefs.sort()).toEqual([...pendingKeys].sort());
+  });
+
+  it("ret: bekleyen hâl atılır, eski belge kalır; bir hafta sonra (ama bitişten iki gün önce en geç) yeniden denenir", () => {
+    const d = declineRefreshUpdate(state(held()), "c", now);
+    expect(d.state.credentials[0].id).toBe("c");
+    expect(d.state.credentials[0].pendingUpdate).toBeUndefined();
+    expect(d.state.credentials[0].refresh?.dueAt).toBe(now + REFRESH_UPDATE_RETRY_SEC);
+    expect(d.removedKeyRefs.sort()).toEqual([...pendingKeys].sort());
+    // bir hafta sonra eşik hâlâ aşılmış: yeniden zamanlanmış hâliyle hazır olur
+    expect(scheduleRefreshes(d.state, now + REFRESH_UPDATE_RETRY_SEC).due).toEqual(["c"]);
+    const soon = declineRefreshUpdate(state(held({ exp: now + 3 * 86400 })), "c", now);
+    expect(soon.state.credentials[0].refresh?.dueAt).toBe(now + 86400);
+    // son iki gün: en erken bir gün sonra (her açılışta yeniden sorulmaz)
+    const last = declineRefreshUpdate(state(held({ exp: now + 86400 })), "c", now);
+    expect(last.state.credentials[0].refresh?.dueAt).toBe(now + 86400);
+  });
+
+  it("belge silinince ya da başka belgeyle değiştirilince bekleyen kopyaların anahtarları da silinir", () => {
+    expect(removeCredential(state(held()), "c").keyRefs).toEqual(expect.arrayContaining(pendingKeys));
+    const two = { ...state(held()), credentials: [held(), cred(0, now + 86400, { id: "z" })] } as WalletState;
+    expect(supersedeCredential(two, "c", "z").removedKeyRefs).toEqual(expect.arrayContaining(pendingKeys));
   });
 });

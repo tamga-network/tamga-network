@@ -303,7 +303,7 @@ yalnız alan adları ve tarihler — değer yok. Kuralın metni değişmedi.
 | 0, **bilinen** doğrulayıcı | Yapışkan eşleme sayesinde mevcut kopya kullanılır — sorun yok |
 | 0, **yeni** doğrulayıcı | Kullanıcıya seçim: (a) yenile, (b) mevcut bir kopyayı yeniden kullan — **korelasyon uyarısıyla** |
 
-**Değişmez WL7:** Kullanıcı eylemi olmadan yenileme yalnızca [[ADR-0023]] AR1–AR4 koşullarında yapılır.
+**Değişmez WL7:** Kullanıcı eylemi olmadan yenileme yalnızca [[ADR-0023]] AR1–AR5 koşullarında yapılır.
 Yenileme belirteci olan kurum belgeleri, kurumun
 ilan ettiği eşikte, uygulama önde ve kilit açıkken, rastgele gecikmeyle yenilenir; kimlik ve iletişim belgelerinde yenileme
 kullanıcı eylemidir (tek istisna §4.5'teki ZK kopyaları). Kullanıcı ayarlardan kapatabilir.
@@ -661,7 +661,7 @@ veri kurumdadır; yol TS7 silme talebidir (Geçmiş → "Verilerimi silmesini is
 | **WL4** | `presentation_log` sunucuya ve otomatik olarak hiçbir koşulda çıkmaz; yalnız kişinin başlattığı, kişinin parolasıyla şifreli dışa aktarmada (TS10) cihazdan çıkar ([[ADR-0027]]). |
 | **WL5** | Bir doğrulayıcıya her zaman aynı kopya; farklı doğrulayıcıya farklı kopya. |
 | **WL6** | Aynı doğrulayıcı + aynı `vct` için disclosure seti tutarlıdır. |
-| **WL7** | Kullanıcı eylemi olmadan yenileme yalnızca [[ADR-0023]] AR1–AR4 koşullarında yapılır. |
+| **WL7** | Kullanıcı eylemi olmadan yenileme yalnızca [[ADR-0023]] AR1–AR5 koşullarında yapılır. |
 | **WL8** | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. |
 | **WL9** | Sunum anında şema sunucusuna istek yapılmaz. |
 | **WL10** | Tamga kullanıcı adına kurtarma anahtarı tutmaz. |

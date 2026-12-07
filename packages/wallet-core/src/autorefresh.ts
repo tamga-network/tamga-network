@@ -14,6 +14,7 @@ import { fetchIssuerMetadata, obtainCredential, type IssuerMetadata } from "./oi
 import { IDENTITY_VCT } from "./directory.js";
 import {
   instanceKeysInUse,
+  pendingKeyRefs,
   receiveCredentials,
   type ReceiveOptions,
   type StoredCredential,
@@ -53,6 +54,7 @@ export function refreshThresholdReached(c: StoredCredential, now: number): boole
   const r = c.refresh;
   // ADR-0089: kimlik belgesi kendi yolundan yenilenir (`renewIdentityCredential` — kopya sunumu gerekir)
   if (!r || c.revokedLocally || c.status?.value === "revoked" || c.vct === IDENTITY_VCT) return false;
+  if (c.pendingUpdate) return false; // ADR-0023 K3 eki: yenilenmiş hâl kişinin onayını bekliyor
   if (r.unusedTrigger !== undefined && c.reuse !== "limited_time" && unused(c) <= r.unusedTrigger) return true;
   if (r.lifetimeTrigger !== undefined && c.exp !== undefined && c.exp - now <= r.lifetimeTrigger) return true;
   return false;
@@ -93,7 +95,14 @@ export interface AutoRefreshInput {
   keyAttestor?: (jwks: import("./keys.js").PublicJwk[]) => Promise<string>;
 }
 export type AutoRefreshResult =
-  | { ok: true; state: WalletState; newId: string; changed: string[]; removedKeyRefs: string[] }
+  /** Değişen kullanıcı alanı yok: yeni paket eskinin yerine geçti (`newId`). */
+  | { ok: true; pending: false; state: WalletState; newId: string; changed: string[]; removedKeyRefs: string[] }
+  /**
+   * ADR-0023 K3 eki (AR5): kullanıcı alanları değişti — yeni hâl eski belgenin `pendingUpdate`'inde bekliyor, eski belge yerinde ve
+   * kullanılır (`pendingId` bekleyen belgenin kimliği, `state.credentials`'ta YOK; onay `acceptRefreshUpdate`, ret
+   * `declineRefreshUpdate`). Ayrı kol bilerek: `newId` okuyan eski çağıran derlemede kırılır.
+   */
+  | { ok: true; pending: true; state: WalletState; pendingId: string; changed: string[]; removedKeyRefs: [] }
   | { ok: false; state: WalletState; revoked: boolean; reason: string; removedKeyRefs: string[] };
 
 /**
@@ -116,6 +125,8 @@ export async function autoRefreshCredential(p: AutoRefreshInput): Promise<AutoRe
     reason,
     removedKeyRefs: [],
   });
+  // AR5: yenilenmiş hâl kişinin onayını bekliyorsa yeni yenileme yok (eşiği atlayan çağıranlar için de — belirteç harcanmadan)
+  if (old.pendingUpdate) return skip("refresh update awaits the holder");
   // a3 ön deneme (AĞA ÇIKMADAN): yeni kopya anahtarları belge anahtarı politikasında (`user_auth`) üretilir ve proof'ları
   // imzalanır. Kurumun yenileme belirteci TEK KULLANIMLIKTIR; değişimden sonra imza `auth_required` ile düşerse belirteç boşa
   // harcanırdı. Aynı politikada bir deneme anahtarıyla istemsiz imza denenir; doğrulama bekliyorsa tur ağa hiç çıkmadan atlanır.
@@ -223,6 +234,22 @@ export async function autoRefreshCredential(p: AutoRefreshInput): Promise<AutoRe
   }
   const neu = rec.credential;
   const changed = changedClaimNames(old.claims, neu.claims);
+  if (changed.length) {
+    // ADR-0023 K3 eki: değişen bilgi kişiye gösterilmeden eski belgenin yerine geçmez. Yeni hâl eskinin yanında bekler; kurumun
+    // döndürdüğü yenileme bağı (yeni belirteç, aynı DPoP anahtarı) eski belgeye geçer — eski belirteç artık geçersiz olabilir.
+    const refresh = neu.refresh ?? kept.credentials.find((c) => c.id === old.id)?.refresh;
+    const state: WalletState = {
+      ...rec.state,
+      credentials: rec.state.credentials
+        .filter((c) => c.id !== neu.id)
+        .map((c) =>
+          c.id === old.id
+            ? { ...c, ...(refresh ? { refresh } : {}), pendingUpdate: { credential: neu, changed, receivedAt: now } }
+            : c,
+        ),
+    };
+    return { ok: true, pending: true, state, pendingId: neu.id, changed, removedKeyRefs: [] };
+  }
   // Eskinin yerini al: kopya anahtarları silinir; geçiş kartları yeni belgeye taşınır ve anahtarları korunur;
   // DPoP anahtarı yeni belgeye geçer (belirteç döndürüldü, anahtar aynı)
   const passKeys = new Set((rec.state.passes ?? []).filter((x) => x.credentialId === old.id).map((x) => x.keyRef));
@@ -240,11 +267,82 @@ export async function autoRefreshCredential(p: AutoRefreshInput): Promise<AutoRe
   };
   return {
     ok: true,
+    pending: false,
     state,
     newId: neu.id,
     changed,
     removedKeyRefs: old.copies.map((k) => k.keyRef).filter((k) => !passKeys.has(k)),
   };
+}
+
+/** Bekleyen yenilenmiş hâli reddeden kişiye yeniden sorulana dek süre (sn): bir hafta. */
+export const REFRESH_UPDATE_RETRY_SEC = 7 * 86400;
+
+/**
+ * ADR-0023 K3 eki: kişi değişen bilgiyi gördü ve onayladı — bekleyen yeni hâl eski belgenin yerine geçer (geçiş kartları ve
+ * sabitleme yeni belgeye taşınır; eski kopya anahtarları `removedKeyRefs`'te). Yenileme bağı ESKİ belgedeki güncel bağdır (beklerken
+ * belirteç döndürülmüş olabilir), ağ etiketi (ADR-0038) korunur. Bekleyen hâlin süresi dolmuşsa yerine geçmez, atılır (`expired`).
+ * Sıra `autoRefreshCredential` ile aynı: çağıran önce durumu kalıcı yazar, sonra anahtarları siler. Bekleyen hâl yoksa durum değişmez.
+ */
+export function acceptRefreshUpdate(
+  state: WalletState,
+  credentialId: string,
+  now: number = Math.floor(Date.now() / 1000),
+): { state: WalletState; newId?: string; expired?: true; removedKeyRefs: string[] } {
+  const old = state.credentials.find((c) => c.id === credentialId);
+  const pending = old?.pendingUpdate?.credential;
+  if (!old || !pending) return { state, removedKeyRefs: [] };
+  if (pending.exp !== undefined && pending.exp <= now) {
+    const d = declineRefreshUpdate(state, credentialId, now, 0);
+    return { ...d, expired: true };
+  }
+  const { refresh: _frozen, ...body } = pending;
+  const binding = old.refresh ? (({ dueAt: _d, ...b }) => b)(old.refresh) : undefined;
+  const neu: StoredCredential = {
+    ...body,
+    ...(binding ? { refresh: binding } : {}),
+    ...(old.network ? { network: old.network } : {}),
+  };
+  const passKeys = new Set((state.passes ?? []).filter((x) => x.credentialId === old.id).map((x) => x.keyRef));
+  const pinned = state.settings.pinned;
+  return {
+    state: {
+      ...state,
+      credentials: state.credentials.map((c) => (c.id === old.id ? neu : c)),
+      ...(state.passes
+        ? { passes: state.passes.map((x) => (x.credentialId === old.id ? { ...x, credentialId: neu.id } : x)) }
+        : {}),
+      settings: {
+        ...state.settings,
+        ...(pinned ? { pinned: pinned.map((id) => (id === old.id ? neu.id : id)) } : {}),
+      },
+    },
+    newId: neu.id,
+    removedKeyRefs: old.copies.map((k) => k.keyRef).filter((k) => !passKeys.has(k)),
+  };
+}
+
+/**
+ * ADR-0023 K3 eki: kişi bekleyen yeni hâli istemedi — atılır (kopya anahtarları `removedKeyRefs`'te), eski belge yerinde kalır.
+ * Yenileme bağı korunur; sessiz yenileme `retryAfterSec` sonra yeniden denenir (değişiklik sürerse yine sorulur).
+ */
+export function declineRefreshUpdate(
+  state: WalletState,
+  credentialId: string,
+  now: number,
+  retryAfterSec = REFRESH_UPDATE_RETRY_SEC,
+): { state: WalletState; removedKeyRefs: string[] } {
+  const old = state.credentials.find((c) => c.id === credentialId);
+  if (!old?.pendingUpdate) return { state, removedKeyRefs: [] };
+  const { pendingUpdate: _p, ...rest } = old;
+  // yeniden deneme belge bitmeden (bitişe iki gün kala en geç) — kişi yeniden sorulmadan belge bitmesin; ama en erken bir gün
+  // sonra (son günlerde her açılışta yeniden sorulmasın). retryAfterSec 0 ise hemen (süresi dolmuş bekleyen hâlin yerine taze hâl).
+  const latest = rest.exp !== undefined ? rest.exp - 2 * 86400 : Infinity;
+  const retryAt = Math.max(now + Math.min(retryAfterSec, 86400), Math.min(now + retryAfterSec, latest));
+  const kept: StoredCredential = rest.refresh ? { ...rest, refresh: { ...rest.refresh, dueAt: retryAt } } : rest;
+  const next = { ...state, credentials: state.credentials.map((c) => (c.id === old.id ? kept : c)) };
+  const inUse = new Set(next.credentials.flatMap((c) => [...c.copies.map((k) => k.keyRef), ...pendingKeyRefs(c)]));
+  return { state: next, removedKeyRefs: pendingKeyRefs(old).filter((k) => !inUse.has(k)) };
 }
 
 /**

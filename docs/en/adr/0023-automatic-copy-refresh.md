@@ -4,7 +4,7 @@ title: "Automatic copy refresh"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-02
+last_updated: 2026-12-07
 summary: >
   The wallet renews institution credentials whose copies are running low or that are about to expire without asking the
   user: with an OpenID4VCI refresh token (bound to DPoP and the wallet attestation, single-use, rotated), at the thresholds
@@ -60,7 +60,10 @@ presentation.
 ## K3 — What the institution does
 
 - It **reads the attributes again** from the authentic source. If a field has changed, the wallet shows it to the user
-  (ARF ISSU_59).
+  (ARF ISSU_59). **Addendum (2026-12-07):** the changed credential does not replace the old one before the change is shown — the
+  new version waits next to the old one; it replaces it when the holder accepts, and is dropped when the holder declines (the old
+  credential stays; silent renewal is retried after a week). No new silent renewal while it waits. Without a changed field the
+  renewal stays silent as before (AR5).
 - If the record no longer exists in the source (graduation, deregistration), the renewal is rejected and the token is
   revoked.
 - The validity of the new batch follows the rule of the type (student certificate ≤ 90 days). This way a student
@@ -105,10 +108,11 @@ This is the same balance as the EU model. Project management accepted it.
 | AR2 | The refresh token is bound to the client-instance key of the issuance transaction (WIA `cnf`; [[ADR-0060]] RT1), is single-use and changes at each use; a wallet attestation with the same instance key is verified at each renewal, the DPoP key may change (RT2). |
 | AR3 | On renewal the institution reads the attributes again from the authentic source; if there is no record in the source, no credential is issued and the token is revoked. |
 | AR4 | Services that do not store personal fields (identity, contact) issue no refresh token. The only exception is the ZK copy token ([[ADR-0044]] ZC3: person fields are not kept on the server). |
+| AR5 | In the silent renewal of an institution credential (identity credential renewal, [[ADR-0089]], is outside this rule), if a user field changed, the new version does not replace the old credential and is not presented until the holder accepts; while it waits, no new silent renewal is made for that credential. |
 
 # Consequences
 
-- [[SPEC-WALLET-0001]]/WL7 is reworded: "Renewal without user action happens only under the AR1–AR4 conditions."
+- [[SPEC-WALLET-0001]]/WL7 is reworded: "Renewal without user action happens only under the AR1–AR4 conditions." (2026-12-07: AR1–AR5.)
 - [[SPEC-PROTO-0001]]: `refresh_token` at the token endpoint (the institution's [[t:issuer]]); `grant_type=refresh_token`
   (DPoP + WUA); token revocation.
 - `apps/issuer` (operator repository): refresh token store (as digests), re-reading from the authentic source.
@@ -123,5 +127,9 @@ This is the same balance as the EU model. Project management accepted it.
 
 2026-10-22: **K2 and AR2 were changed by [[ADR-0060]]** — the binding moved from the DPoP key to the client-instance key (WIA
 `cnf`); the DPoP key may change at renewal (D-PROTO-4). The "DPoP + WUA bound" row in the options table is historical.
+
+2026-12-07: **K3 addendum and AR5** — a renewal with changed content replaces the credential only with the holder's consent
+(approved by project management; ARF ISSU_59). Identity credential renewal is out of scope ([[ADR-0089]]). `wallet-core`:
+`pendingUpdate`, `acceptRefreshUpdate`, `declineRefreshUpdate`.
 
 2026-11-16: **AR4 narrowed by [[ADR-0089]]** (D-ID-17) — the identity credential is now silently renewed too: personal fields are still not stored; the wallet presents a copy of that record with all claims disclosed.
