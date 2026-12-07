@@ -1,14 +1,14 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.11.2` is the current one on npm (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.12.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
 
-## 0.12.0 — 2026-12-06
+## 0.12.0 — 2026-12-07
 
-Ready for npm (the release workflow publishes it).
+Published on npm on 2026-12-07.
 
 - `@tamga-network/verifier`: new `registrationCertFor`, `registrationCwtFor` and `registrationPicksFor` pick the registration
   certificate a request carries (ADR-0026 K4/K5) from the trust-list publisher's `wrprc/index.json` — one certificate per request,
@@ -42,7 +42,7 @@ Ready for npm (the release workflow publishes it).
 
 ## 0.11.2 — 2026-12-06
 
-Ready for npm (the release workflow publishes it).
+Published on npm on 2026-12-06.
 
 - `@tamga-network/wallet-core`: when the wallet refreshes its credentials' status, a status list token's signer is checked against
   the issuer's registered `status_list` keys before the signature is verified and the list is decompressed (same order as the
