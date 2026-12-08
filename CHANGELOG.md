@@ -6,6 +6,11 @@ published on npm as test releases; `0.12.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+## 0.13.0 — 2026-12-08
+
+Version set on 2026-12-08 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.
+**Breaking:** `@tamga-network/verifier` `RpSigner.key` is replaced by `RpSigner.sign(data)` (see the signer interface below).
+
 - Release workflow: a step to publish `@tamga-network/zk` from CI (not yet run; first a dry run). When zk is selected, a new step builds the three Android
   prover libraries from `packages/zk/rust` with a pinned NDK (r27c) and the Rust version in `rust-toolchain.toml`; the build
   script now passes `--locked`, so the libraries are built from the committed `Cargo.lock`. Job timeout 60 minutes.
