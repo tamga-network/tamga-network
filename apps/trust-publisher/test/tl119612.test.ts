@@ -24,6 +24,7 @@ import {
   X509CertificateGenerator,
   cryptoProvider,
 } from "@peculiar/x509";
+import { fileEs256Signer } from "@tamga-network/core";
 import { parseXml, readTrustedListXml, verifyEnvelopedXmlSignature } from "@tamga-network/trust";
 import {
   OID_TSL_SIGNING,
@@ -266,7 +267,11 @@ describe("ETSI TS 119 612 XML — üreteç ve XAdES-B-B imzası", () => {
     });
     expect(r.problems).toEqual([]);
     input = r.input;
-    xml = signTrustedListXml(buildTrustedListXml(input), { keyPem: signer.keyPem, certDer: signer.der }, new Date(now));
+    xml = await signTrustedListXml(
+      buildTrustedListXml(input),
+      { signer: await fileEs256Signer(signer.keyPem), certDer: signer.der },
+      new Date(now),
+    );
   });
 
   it("K3 (kontrol 2026-11-03): geçmişte güncel durumun girdisi yoksa başlangıç listenin yayın anıdır, önceki durum başlangıç yazılmaz; geçmiş eksiksiz", () => {
@@ -596,9 +601,9 @@ describe("ETSI TS 119 612 XML — üreteç ve XAdES-B-B imzası", () => {
     expect(sc.since).toBe("2026-10-01T00:00:00Z");
     expect(sc.history).toEqual([{ statusUri: u.status("ACTIVE"), since: "2026-05-01T00:00:00Z" }]);
     // XML: her hizmette geçmiş örnekleri benzersiz (tür + durum + başlangıç) ve şema geçerli
-    const signed = signTrustedListXml(
+    const signed = await signTrustedListXml(
       buildTrustedListXml(c),
-      { keyPem: signer.keyPem, certDer: signer.der },
+      { signer: await fileEs256Signer(signer.keyPem), certDer: signer.der },
       new Date(now),
     );
     expect(await schemaErrors(signed)).toEqual([]);
@@ -633,9 +638,9 @@ describe("ETSI TS 119 612 XML — üreteç ve XAdES-B-B imzası", () => {
     expect((clean.tsps[1].name as Record<string, string>).tr).toBe("Örnek Üniversite");
     expect(clean.issuedAt).toBeInstanceOf(Date);
     expect(clean.tsps[1].services[0].certsDer[0]).toBeInstanceOf(Uint8Array);
-    const signed = signTrustedListXml(
+    const signed = await signTrustedListXml(
       buildTrustedListXml(clean),
-      { keyPem: signer.keyPem, certDer: signer.der },
+      { signer: await fileEs256Signer(signer.keyPem), certDer: signer.der },
       new Date(now),
     );
     expect(await schemaErrors(signed)).toEqual([]);

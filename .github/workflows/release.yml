@@ -8,9 +8,10 @@
 # before the next release, which then adds `onboard` to the `packages` input). Provenance records that each package was built from this commit by
 # GitHub Actions.
 # @tamga-network/zk: the phone prover's Android libraries (jniLibs/{arm64-v8a,armeabi-v7a,x86_64}/libtamga_zk_prover.so) are
-# not in the repository and the runner has no NDK, so zk cannot be released from this workflow until a provisioning step is
-# added — the check below says so. Release the other packages without zk via the `packages` input:
-#   packages = "core mdoc schemas sd-jwt trust issuer verifier wallet-core". Without an iOS xcframework zk is Android-only.
+# not in the repository; when zk is selected (or the input is empty) the "zk Android libraries" step builds them here from
+# packages/zk/rust with a pinned NDK (r27c, the version the libraries were first built with) and the Rust version in
+# packages/zk/rust/rust-toolchain.toml, with Cargo.lock enforced (--locked); the build script checks 16 KB page alignment and
+# the selection step checks that all three files exist. Without an iOS xcframework zk is Android-only.
 name: release
 on:
   workflow_dispatch:
@@ -29,7 +30,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # the zk Android build (three targets, from source) adds a sizeable share
     environment: npm # GitHub environment protection: approved by project management
     env:
       TAMGA_REQUIRE_FIXTURES: "1"
@@ -46,6 +47,21 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run setup # same preparation as ci.yml (including sandbox PKI and lists; test prerequisites)
       - run: npm test && npm run typecheck
+      # Only when zk is part of this release. The runner image has the Android SDK (sdkmanager) and rustup; the NDK version and
+      # the Rust version are pinned so that two runs of the same commit use the same toolchain.
+      - name: zk Android libraries (pinned NDK + Rust)
+        if: ${{ inputs.packages == '' || contains(format(' {0} ', inputs.packages), ' zk ') }}
+        run: |
+          set -euo pipefail
+          NDK_VERSION=27.2.12479018
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" < <(yes) > /dev/null
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          test -d "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          RUST=$(sed -n 's/^channel = "\(.*\)"$/\1/p' packages/zk/rust/rust-toolchain.toml)
+          if ! [[ "$RUST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::cannot read the Rust version from rust-toolchain.toml"; exit 1; fi
+          rustup toolchain install "$RUST" --profile minimal
+          rustup target add --toolchain "$RUST" aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          CARGO_TARGET_DIR="$RUNNER_TEMP/tzp-android" node packages/zk/scripts/build-android.mjs
       - name: Package selection + zk native libraries
         env:
           PACKAGES: ${{ inputs.packages }} # passed through the environment, quoted (no script injection)
@@ -57,7 +73,7 @@ jobs:
             for abi in arm64-v8a armeabi-v7a x86_64; do
               f="packages/zk/android/src/main/jniLibs/$abi/libtamga_zk_prover.so"
               if [ ! -f "$f" ]; then
-                echo "::error::$f is missing — build the Android libraries first (node packages/zk/scripts/build-android.mjs) or leave zk out of the packages input"
+                echo "::error::$f is missing — the zk Android libraries step did not produce it"
                 exit 1
               fi
             done

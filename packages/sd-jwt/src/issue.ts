@@ -5,10 +5,10 @@
  *  Claim politikası Type Metadata'dan: sd: never → açıkta; always|allowed → disclosure.
  *  ÇIKTI biçimi: "<jwt>~<d1>~…~" (sondaki ~ boş KB yeri; cüzdan sunumda doldurur).
  */
-import { CompactSign, importPKCS8, type JWK } from "jose";
-import { createPrivateKey, sign as nodeSign, type KeyObject } from "node:crypto";
+import type { JWK } from "jose";
+import type { KeyObject } from "node:crypto";
 export type SigningKey = CryptoKey | KeyObject;
-import { derToB64, pemToDer, utf8 } from "@tamga-network/core";
+import { compactJws, derToB64, fileEs256Signer, pemToDer, utf8, type Es256Signer } from "@tamga-network/core";
 import { makeArrayElementDisclosure, makeDisclosure, SD_ALG, SD_JWT_TYP, type Disclosure } from "./disclosure.js";
 
 export type SdPolicy = "always" | "allowed" | "never";
@@ -24,19 +24,28 @@ export interface IssuerSigner {
   signRaw?(data: Uint8Array): Promise<Uint8Array>;
 }
 
+/**
+ * Herhangi bir ES256 imzacısından (dosya ya da bulut anahtarı, ADR-0106 K4) belge imzacısı. `x5c`: yaprak + ara CA'lar, kök hariç
+ * (C7). Korunan başlık çağıranın verdiği gibidir (`alg: "ES256"` zorunlu).
+ */
+export function es256IssuerSigner(signer: Es256Signer, x5c: Uint8Array[]): IssuerSigner {
+  return {
+    x5c,
+    sign: (h, p) => compactJws(signer, h, p),
+    signRaw: (data) => signer.sign(data),
+  };
+}
+
+/** Dosya anahtarından (PKCS#8 PEM) belge imzacısı — geliştirme ve sandbox. */
 export async function pemIssuerSigner(
   privateKeyPem: string,
   leafCertPem: string,
   intermediatePems: string[] = [],
 ): Promise<IssuerSigner> {
-  const key = await importPKCS8(privateKeyPem, "ES256");
-  const x5c = [pemToDer(leafCertPem), ...intermediatePems.map(pemToDer)];
-  const raw = createPrivateKey(privateKeyPem);
-  return {
-    x5c,
-    sign: (h, p) => new CompactSign(p).setProtectedHeader(h as never).sign(key as SigningKey),
-    signRaw: async (data) => new Uint8Array(nodeSign("sha256", data, { key: raw, dsaEncoding: "ieee-p1363" })),
-  };
+  return es256IssuerSigner(await fileEs256Signer(privateKeyPem), [
+    pemToDer(leafCertPem),
+    ...intermediatePems.map(pemToDer),
+  ]);
 }
 
 export interface IssueInput {

@@ -32,7 +32,7 @@ da değişmez değildir; kaynak koda atıf verirler (D-GOV-6).
 **Bu dosya üretilir.** Bir değişmezi değiştirmek için kaynak dokümanı
 değiştir, sonra `node scripts/sync-invariants.mjs` ile bu indeksi yeniden üret. Elle düzenleme yapılmaz.
 
-**Toplam: 561 kodlanmış değişmez, 106 dokümanda.** Ayrıca bir Draft spec
+**Toplam: 565 kodlanmış değişmez, 107 dokümanda.** Ayrıca bir Draft spec
 (SPEC-ID-0001) doküman-kapsamlı **kısa kod atanmamış** numaralı değişmez listesi
 taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 "Kodlanmamış Değişmez Listeleri" altında not olarak izlenir (sayıya dahil değil).
@@ -1109,6 +1109,18 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `ADR-0105/SY4` | Sandbox portalı bekleyen teklif ve sunum sayısını sınırlar; durum sorgusu üst üste binmez. |
 
 
+## ADR-0106
+
+*"Ağın imza anahtarları donanımda: kök iki USB HSM'de, çevrim içi anahtarlar AB bölgesinde bulut anahtar hizmetinde"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0106/KH1` | Gerçek ağın kök CA özel anahtarı yalnız HSM içinde bulunur; yalnız çevrim dışı bir törende, iki kişiyle ve tutanakla kullanılır. |
+| `ADR-0106/KH2` | Gerçek ağın çevrim içi imza anahtarları dışarı aktarılamayan bir anahtar hizmetinde (AB bölgesi) ya da HSM'de bulunur; dosya olarak bulunmaz. |
+| `ADR-0106/KH3` | Servisin kimliği anahtar hizmetinde yalnız kendi anahtarlarıyla imzalayabilir ve açık anahtar okuyabilir; anahtar oluşturamaz, silemez, yetki değiştiremez. |
+| `ADR-0106/KH4` | Gerçek ağda servisler dosya anahtarı başvurusunu reddeder; dosya anahtarı yalnız geliştirme ve sandbox içindir. |
+
+
 ## ARCH-0003
 
 *"Bileşen mimarisi"*
@@ -1461,12 +1473,12 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 
 # Kod Çakışmaları
 
-Şu an **çakışma yok**. 561 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
+Şu an **çakışma yok**. 565 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
 (üretici aynı dokümanda aynı kodu iki kez kabul etmez). Prefix uzayı (doküman kapsamlı):
-AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IR, IS, K, KC, KG, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RI, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
+AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IR, IS, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RI, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
 
 ---
 
 # Durum
 
-**Üretilen dosya** — 2026-12-07 (`scripts/sync-invariants.mjs`). Toplam 561 kodlanmış değişmez, 106 dokümanda.
+**Üretilen dosya** — 2026-12-07 (`scripts/sync-invariants.mjs`). Toplam 565 kodlanmış değişmez, 107 dokümanda.

@@ -18,11 +18,13 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { randomBytes as nobleRandom } from "@noble/hashes/utils.js";
 import { decode, encode, type CborValue } from "./cbor.js";
 import { coseKeyFromPoint, pointFromCoseKey } from "./cose.js";
+import type { Es256Signer } from "@tamga-network/core";
 import { hpkeOpen, hpkeSeal } from "./hpke.js";
 import {
   decodeDeviceRequest,
   encodeDeviceRequest,
   signReaderAuth,
+  signReaderAuthAsync,
   type DecodedItemsRequest,
   type ItemsRequest,
 } from "./proximity.js";
@@ -62,7 +64,40 @@ export function createAnnexCRequest(p: {
   readerAuth?: { sk: Uint8Array; x5chain: Uint8Array[] };
   randomBytes?: (n: number) => Uint8Array;
 }): { data: AnnexCRequestData; recipientPrivateKey: Uint8Array; sessionTranscript: Uint8Array } {
-  const rnd = p.randomBytes ?? nobleRandom;
+  const prep = prepareAnnexC(p.origin, p.randomBytes);
+  const ra = p.readerAuth;
+  return finishAnnexC(
+    prep,
+    encodeDeviceRequest(p.items, ra ? (b) => signReaderAuth(prep.sessionTranscript, b, ra) : undefined),
+  );
+}
+
+/** `createAnnexCRequest` — okuyucu imzası özel anahtar yerine ES256 imzacısıyla (bulut anahtar hizmeti; ADR-0106 K4). */
+export async function createAnnexCRequestAsync(p: {
+  items: ItemsRequest[];
+  origin: string;
+  readerAuth?: { signer: Es256Signer; x5chain: Uint8Array[] };
+  randomBytes?: (n: number) => Uint8Array;
+}): Promise<{ data: AnnexCRequestData; recipientPrivateKey: Uint8Array; sessionTranscript: Uint8Array }> {
+  const prep = prepareAnnexC(p.origin, p.randomBytes);
+  const ra = p.readerAuth;
+  if (!ra) return finishAnnexC(prep, encodeDeviceRequest(p.items));
+  // okuyucu imzası her öğenin ItemsRequestBytes'ı üzerinde: önce baytlar toplanır, imzalar alınır, istek aynı sırayla kurulur
+  const bytes: Uint8Array[] = [];
+  encodeDeviceRequest(p.items, (b) => {
+    bytes.push(b);
+    return encode(null);
+  });
+  const sigs = await Promise.all(bytes.map((b) => signReaderAuthAsync(prep.sessionTranscript, b, ra)));
+  let i = 0;
+  return finishAnnexC(
+    prep,
+    encodeDeviceRequest(p.items, () => sigs[i++]),
+  );
+}
+
+function prepareAnnexC(origin: string, randomBytes?: (n: number) => Uint8Array) {
+  const rnd = randomBytes ?? nobleRandom;
   let sk: Uint8Array;
   do sk = rnd(32);
   while (!p256.utils.isValidSecretKey(sk));
@@ -74,11 +109,13 @@ export function createAnnexCRequest(p: {
     ]),
   ]);
   const encryptionInfoB64 = b64u(encryptionInfo);
-  const sessionTranscript = annexCSessionTranscript(encryptionInfoB64, p.origin);
-  const deviceRequest = encodeDeviceRequest(
-    p.items,
-    p.readerAuth ? (b) => signReaderAuth(sessionTranscript, b, p.readerAuth!) : undefined,
-  );
+  return { sk, encryptionInfoB64, sessionTranscript: annexCSessionTranscript(encryptionInfoB64, origin) };
+}
+
+function finishAnnexC(
+  { sk, encryptionInfoB64, sessionTranscript }: ReturnType<typeof prepareAnnexC>,
+  deviceRequest: Uint8Array,
+): { data: AnnexCRequestData; recipientPrivateKey: Uint8Array; sessionTranscript: Uint8Array } {
   return {
     data: { deviceRequest: b64u(deviceRequest), encryptionInfo: encryptionInfoB64 },
     recipientPrivateKey: sk,

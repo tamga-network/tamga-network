@@ -14,7 +14,8 @@
  * birebir anlatan bir ETSI türü varsa ETSI'nindir (CA/PKC, EAA; cüzdan çözümü için TS 119 602 türü), yoksa Tamga kökündendir.
  * Bir devlet slotu devraldığında URI'ler (`uris`) slot başına değiştirilebilir; kayıtlar ve kimlikler değişmez (D-GOV-5).
  */
-import { createHash, createPrivateKey, sign as nodeSign } from "node:crypto";
+import { createHash } from "node:crypto";
+import type { Es256Signer } from "@tamga-network/core";
 import {
   X509Certificate as PX509,
   BasicConstraintsExtension,
@@ -299,24 +300,13 @@ export function buildTrustedListXml(i: TrustedListInput): string {
 // ---- XAdES-B-B imzası -------------------------------------------------------------------------------------------------
 
 export interface TlSigner {
-  /** PKCS#8 PEM */
-  keyPem: string;
+  /** ES256 imzacısı (dosya ya da bulut anahtarı, ADR-0106 K4) */
+  signer: Es256Signer;
   certDer: Uint8Array;
 }
 
-function signatureMethod(keyPem: string): { uri: string; hash: "sha256" | "sha384" | "sha512"; ec: boolean } {
-  const k = createPrivateKey(keyPem);
-  if (k.asymmetricKeyType === "ec") {
-    const curve = k.asymmetricKeyDetails?.namedCurve;
-    const hash = curve === "secp384r1" ? "sha384" : curve === "secp521r1" ? "sha512" : "sha256";
-    if (!["prime256v1", "secp384r1", "secp521r1"].includes(String(curve)))
-      throw new Error(`desteklenmeyen EC eğrisi ${curve}`);
-    return { uri: `http://www.w3.org/2001/04/xmldsig-more#ecdsa-${hash}`, hash, ec: true };
-  }
-  if (k.asymmetricKeyType === "rsa")
-    return { uri: "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", hash: "sha256", ec: false };
-  throw new Error(`desteklenmeyen anahtar türü ${k.asymmetricKeyType}`);
-}
+/** İmza yöntemi: ECDSA P-256 + SHA-256 (ağın bütün imza anahtarları ES256; ham r ‖ s imza değeri, XML-DSig 1.1). */
+const ECDSA_SHA256 = "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256";
 
 /**
  * TS 119 612 Ek B / EN 319 132-1 XAdES-B-B zarflanmış imza: SignedInfo'da bütün belge (URI="", enveloped-signature +
@@ -324,11 +314,10 @@ function signatureMethod(keyPem: string): { uri: string; hash: "sha256" | "sha38
  * SigningTime, SigningCertificateV2 (sertifika SHA-256 özeti), DataObjectFormat (text/xml). Kanonikleştirme
  * `@tamga-network/trust`'ınkidir; çıktı imzadan hemen sonra aynı paketin doğrulayıcısıyla denetlenir.
  */
-export function signTrustedListXml(unsignedXml: string, signer: TlSigner, signingTime: Date): string {
+export async function signTrustedListXml(unsignedXml: string, signer: TlSigner, signingTime: Date): Promise<string> {
   const end = "</TrustServiceStatusList>";
   const at = unsignedXml.lastIndexOf(end);
   if (at < 0) throw new Error("TrustServiceStatusList kapanışı yok");
-  const m = signatureMethod(signer.keyPem);
   const sid = `id-${createHash("sha256").update(unsignedXml).digest("hex").slice(0, 32)}`;
   const certDigest = createHash("sha256").update(signer.certDer).digest("base64");
   const signedProps =
@@ -340,7 +329,7 @@ export function signTrustedListXml(unsignedXml: string, signer: TlSigner, signin
     `<xades:DataObjectFormat ObjectReference="#${sid}-ref0"><xades:MimeType>text/xml</xades:MimeType></xades:DataObjectFormat>` +
     `</xades:SignedDataObjectProperties></xades:SignedProperties>`;
   const signedInfo = (docDigest: string, spDigest: string) =>
-    `<ds:SignedInfo><ds:CanonicalizationMethod Algorithm="${EXC_C14N}"/><ds:SignatureMethod Algorithm="${m.uri}"/>` +
+    `<ds:SignedInfo><ds:CanonicalizationMethod Algorithm="${EXC_C14N}"/><ds:SignatureMethod Algorithm="${ECDSA_SHA256}"/>` +
     `<ds:Reference Id="${sid}-ref0" URI=""><ds:Transforms><ds:Transform Algorithm="${ENVELOPED}"/>` +
     `<ds:Transform Algorithm="${EXC_C14N}"/></ds:Transforms><ds:DigestMethod Algorithm="${SHA256}"/>` +
     `<ds:DigestValue>${docDigest}</ds:DigestValue></ds:Reference>` +
@@ -369,8 +358,8 @@ export function signTrustedListXml(unsignedXml: string, signer: TlSigner, signin
   const withDigests = parseXml(assemble(signedInfo(docDigest, spDigest), ""));
   const siEl = withDigests.getElementsByTagNameNS(DS_NS, "SignedInfo").item(0);
   const octets = Buffer.from(canonicalizeXml(siEl, { exclusive: true }), "utf8");
-  const value = nodeSign(m.hash, octets, m.ec ? { key: signer.keyPem, dsaEncoding: "ieee-p1363" } : signer.keyPem);
-  const signed = assemble(signedInfo(docDigest, spDigest), value.toString("base64"));
+  const value = await signer.signer.sign(new Uint8Array(octets));
+  const signed = assemble(signedInfo(docDigest, spDigest), Buffer.from(value).toString("base64"));
   // 3) kendi kendini denetleme (bozuk imzalı liste yayınlanmaz)
   verifyEnvelopedXmlSignature(signed);
   return signed;

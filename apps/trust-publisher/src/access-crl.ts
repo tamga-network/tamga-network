@@ -33,6 +33,8 @@ import {
 } from "@peculiar/x509";
 
 import { crlHostOf, crlUrisOf } from "../../../ops/crl-dp.js";
+import type { Es256Signer } from "@tamga-network/core";
+import { x509SigningKey } from "../../_shared/signing.js";
 
 cryptoProvider.set(webcrypto as unknown as Crypto);
 
@@ -273,36 +275,39 @@ export function crlNumberOf(crl: X509Crl): number | null {
 }
 
 const ALG = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" } as const;
-const pemBody = (pem: string) => Buffer.from(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), "base64");
 
 /** Makamın konu adı ve anahtar tanımlayıcısıyla CRL imzalar (v2; AKI + CRLNumber; girdi başına reasonCode). DER döner. */
 export async function signAccessCrl(p: {
   caCertPem: string;
-  caKeyPem: string;
+  /** makamın imzacısı (dosya ya da bulut anahtarı, ADR-0106 K4) */
+  signer: Es256Signer;
   entries: RevokedAccessCert[];
   crlNumber: number;
   now: Date;
   nextUpdateSec?: number;
 }): Promise<Uint8Array> {
   const ca = new X509Certificate(p.caCertPem);
-  const key = await webcrypto.subtle.importKey("pkcs8", pemBody(p.caKeyPem), ALG, false, ["sign"]);
+  const ext = x509SigningKey(p.signer);
   const ski = ca.getExtension(SubjectKeyIdentifierExtension)?.keyId;
   const aki = ski
     ? new AuthorityKeyIdentifierExtension(ski)
     : await AuthorityKeyIdentifierExtension.create(ca.publicKey, false, webcrypto as unknown as Crypto);
-  const crl = await X509CrlGenerator.create({
-    issuer: ca.subjectName, // DER olarak aynen (ad karşılaştırması bayt bayt tutsun)
-    thisUpdate: p.now,
-    nextUpdate: new Date(p.now.getTime() + (p.nextUpdateSec ?? ACCESS_CRL_NEXT_UPDATE_SEC) * 1000),
-    signingAlgorithm: ALG,
-    signingKey: key,
-    extensions: [aki, crlNumberExtension(p.crlNumber)],
-    entries: p.entries.map((e) => ({
-      serialNumber: e.serial,
-      revocationDate: new Date(e.revoked_at),
-      reason: ACCESS_CRL_REASONS[e.reason],
-    })),
-  });
+  const crl = await X509CrlGenerator.create(
+    {
+      issuer: ca.subjectName, // DER olarak aynen (ad karşılaştırması bayt bayt tutsun)
+      thisUpdate: p.now,
+      nextUpdate: new Date(p.now.getTime() + (p.nextUpdateSec ?? ACCESS_CRL_NEXT_UPDATE_SEC) * 1000),
+      signingAlgorithm: ALG,
+      signingKey: ext.privateKey,
+      extensions: [aki, crlNumberExtension(p.crlNumber)],
+      entries: p.entries.map((e) => ({
+        serialNumber: e.serial,
+        revocationDate: new Date(e.revoked_at),
+        reason: ACCESS_CRL_REASONS[e.reason],
+      })),
+    },
+    ext.crypto,
+  );
   return new Uint8Array(crl.rawData);
 }
 

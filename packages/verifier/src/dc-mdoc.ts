@@ -13,12 +13,14 @@
 import {
   ORG_ISO_MDOC,
   createAnnexCRequest,
+  createAnnexCRequestAsync,
   deviceResponseStatus,
   openAnnexCResponse,
   type AnnexCRequestData,
   type ItemsRequest,
 } from "@tamga-network/mdoc";
 import type { Policy } from "./policy.js";
+import type { Es256Signer } from "@tamga-network/core";
 
 export { ORG_ISO_MDOC };
 
@@ -68,6 +70,30 @@ export function createMdocDcApiRequest(p: {
     ? it.items.map((x) => ({ ...x, requestInfo: { ...x.requestInfo, euWrprc: p.registrationCwt } }))
     : it.items;
   const r = createAnnexCRequest({ items, origin: p.origin, readerAuth: p.readerAuth });
+  return {
+    dcApiRequest: { protocol: ORG_ISO_MDOC, data: r.data },
+    recipientPrivateKey: r.recipientPrivateKey,
+    sessionTranscript: r.sessionTranscript,
+    policyCredentialId: it.policyCredentialId,
+  };
+}
+
+/**
+ * `createMdocDcApiRequest` — okuyucu imzası özel anahtar yerine ES256 imzacısıyla (erişim sertifikasının anahtarı bulut anahtar
+ * hizmetinde; ADR-0106 K4). Politikada `mso_mdoc` yoksa `null`.
+ */
+export async function createMdocDcApiRequestAsync(p: {
+  policy: Policy;
+  origin: string;
+  readerAuth?: { signer: Es256Signer; x5chain: Uint8Array[] };
+  registrationCwt?: Uint8Array;
+}): Promise<MdocDcApiRequest | null> {
+  const it = mdocItemsFromPolicy(p.policy);
+  if (!it) return null;
+  const items = p.registrationCwt
+    ? it.items.map((x) => ({ ...x, requestInfo: { ...x.requestInfo, euWrprc: p.registrationCwt } }))
+    : it.items;
+  const r = await createAnnexCRequestAsync({ items, origin: p.origin, readerAuth: p.readerAuth });
   return {
     dcApiRequest: { protocol: ORG_ISO_MDOC, data: r.data },
     recipientPrivateKey: r.recipientPrivateKey,

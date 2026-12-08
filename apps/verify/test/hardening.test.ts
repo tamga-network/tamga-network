@@ -361,12 +361,12 @@ describe("Ek C okuyucu imzası x5chain (0.6.0)", () => {
     const keyB64 = Buffer.from(await webcrypto.subtle.exportKey("pkcs8", lk.privateKey)).toString("base64");
     const keyPem = `-----BEGIN PRIVATE KEY-----\n${keyB64.match(/.{1,64}/g)!.join("\n")}\n-----END PRIVATE KEY-----\n`;
     const signer = await pemRpSigner(keyPem, [leaf, ca, root].map((c) => c.toString("pem")).join("\n"));
-    const ra = annexCReaderAuth(signer, keyPem)!;
+    const ra = annexCReaderAuth(signer)!;
     const der = (c: { rawData: ArrayBuffer }) => Buffer.from(c.rawData).toString("hex");
     expect(ra.x5chain.map((d) => Buffer.from(d).toString("hex"))).toEqual([der(leaf), der(ca)]);
-    expect(ra.sk).toHaveLength(32);
+    expect(typeof ra.signer.sign).toBe("function");
     // ara sertifikasız (yaprak doğrudan kökten) imzacıda yalnız yaprak
-    const only = annexCReaderAuth({ leafDer: signer.leafDer }, keyPem)!;
+    const only = annexCReaderAuth({ leafDer: signer.leafDer, sign: signer.sign })!;
     expect(only.x5chain).toHaveLength(1);
   });
 });

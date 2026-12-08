@@ -79,7 +79,8 @@ const REMAP = [
 // 16 KB ELF hizası (NDK r27c ile gerekli; r28+ varsayılanı zaten bu). Rust'ta bağlayıcıya -C link-arg ile gider.
 const PAGE_16K = ["-C", "link-arg=-Wl,-z,max-page-size=16384", "-C", "link-arg=-Wl,-z,common-page-size=16384"];
 for (const [abi, rustTarget] of TARGETS) {
-  execFileSync("cargo", ["build", "--release", "--target", rustTarget], {
+  // --locked: Cargo.lock depoda; derleme kilit dosyasındaki sürümlerle yapılır, sessizce güncellenmez (yayın akışı da bunu çalıştırır)
+  execFileSync("cargo", ["build", "--release", "--locked", "--target", rustTarget], {
     cwd: join(PKG, "rust"),
     env: {
       ...env,

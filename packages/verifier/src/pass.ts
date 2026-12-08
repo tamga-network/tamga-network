@@ -2,11 +2,12 @@
  * Geçiş kartı — RP tarafı (ADR-0012 B; AP13): kabul edilen sunumdan holder anahtarı (cnf) alınır, RP `pass_grant` imzalar;
  * terminal jetonu çevrim dışı doğrular (grant'taki anahtar, aud, exp ≤ 60 s, jti tekrar listesi). Kişisel veri yok.
  */
-import { SignJWT, compactVerify, decodeProtectedHeader, importJWK, type JWK } from "jose";
+import { compactVerify, decodeProtectedHeader, importJWK, type JWK } from "jose";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { RpSigner } from "./request.js";
+import { RpJwt } from "./rp-jwt.js";
 import type { VerifyOutput } from "./verify.js";
 import { acceptedPresentationOf } from "./accepted.js";
 import { clockSkewOption, secondsOrNow, type EpochSeconds } from "@tamga-network/core/time";
@@ -225,7 +226,7 @@ export class PassRegistry {
       : holderCnfOf(accepted.presentation);
     const passId = "pass_" + randomBytes(9).toString("base64url");
     const validUntil = now + input.policy.valid_days * 86400;
-    const jws = await new SignJWT({
+    const jws = await new RpJwt({
       pass_id: passId,
       cnf_kid: kid,
       terminal_group: input.policy.terminal_group,
@@ -240,7 +241,7 @@ export class PassRegistry {
       .setIssuedAt(now)
       .setExpirationTime(validUntil)
       .setIssuer(this.signer.clientId)
-      .sign(this.signer.key);
+      .sign(this.signer);
     const record: PassRecord = {
       passId,
       cnf: jwk,

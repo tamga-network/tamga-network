@@ -33,7 +33,7 @@ jobs:
       - run: npm run docs:check
       # the docs site is built on the server at deploy time; a page that does not compile stops the deploy (2026-11-05)
       - run: npm run docs:build
-      # @tamga-network/zk is left out: its compiled Android libraries are not in the repository (see release.yml)
+      # @tamga-network/zk is left out: its Android libraries are not in the repository; release.yml builds them from source
       - name: release preparation + smoke test (no npm publish)
         env:
           TAMGA_PACK_PACKAGES: core mdoc schemas sd-jwt trust issuer verifier wallet-core

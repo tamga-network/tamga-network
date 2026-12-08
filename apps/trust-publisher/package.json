@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Faz B güven listesi yayıncısı (provisional TLSO): registry/ kaynaklarından lotl.jws, tl-<cc>.jws, anchors.jsonl üretir, imzalar, arşivler, doğrular. Zincir projeksiyonu (ADR-0051): chain-submit / chain-check, bayrak TAMGA_CHAIN_ENABLED=0.",
   "dependencies": {
+    "@aws-sdk/client-kms": "3.1175.0",
     "ethers": "6.17.0"
   }
 }

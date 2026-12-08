@@ -7,6 +7,7 @@
   "description": "Referans verifier (verify.tamga.network): politika seçimi → imzalı OpenID4VP isteği (QR) → şifreli yanıt → kanonik doğrulama (T0 + A–E) → üç değerli sonuç ekranı + 'arka planda ne oldu' paneli.",
   "main": "src/server.ts",
   "dependencies": {
+    "@aws-sdk/client-kms": "3.1175.0",
     "@fastify/formbody": "^8.0.0",
     "@simplewebauthn/server": "^13.3.3",
     "@tamga-network/core": "*",

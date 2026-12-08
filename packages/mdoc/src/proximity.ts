@@ -21,7 +21,8 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { randomBytes as nobleRandom } from "@noble/hashes/utils.js";
 import { p256 } from "@noble/curves/nist.js";
 import { CborTag, decode, encode, encodeEmbedded, type CborValue } from "./cbor.js";
-import { coseKeyFromPoint, coseSign1, coseVerify1, parseCoseSign1, pointFromCoseKey } from "./cose.js";
+import { coseKeyFromPoint, coseSign1, coseSign1Async, coseVerify1, parseCoseSign1, pointFromCoseKey } from "./cose.js";
+import type { Es256Signer } from "@tamga-network/core";
 
 export const CIPHER_SUITE_1 = 1;
 /** Kabul edilen DeviceEngagement sürümleri (biz "1.0" üretiriz). */
@@ -301,6 +302,27 @@ export function signReaderAuth(
     detached: true,
   });
 }
+/** `signReaderAuth` — özel anahtar yerine ES256 imzacısıyla (anahtar bulut anahtar hizmetinden çıkmaz; ADR-0106 K4). */
+export function signReaderAuthAsync(
+  sessionTranscriptBytes: Uint8Array,
+  itemsRequestBytes: Uint8Array,
+  key: { signer: Es256Signer; x5chain: Uint8Array[] },
+): Promise<Uint8Array> {
+  return coseSign1Async(readerAuthBytes(sessionTranscriptBytes, itemsRequestBytes), {
+    sign: (tbs) => key.signer.sign(tbs),
+    x5chain: key.x5chain,
+    detached: true,
+  });
+}
+/** `encodeDeviceRequest`, okuyucu imzası harici imzacıyla: imzalar önce alınır, sonra istek aynı sırayla kurulur. */
+async function encodeDeviceRequestWithSigner(
+  items: ItemsRequest[],
+  readerAuthFor: (itemsRequestBytes: Uint8Array) => Promise<Uint8Array>,
+): Promise<Uint8Array> {
+  const sigs = await Promise.all(items.map((it) => readerAuthFor(itemsRequestCbor(it))));
+  let i = 0;
+  return encodeDeviceRequest(items, () => sigs[i++]);
+}
 /**
  * mdoc: okuyucu imzasını bu oturumun dökümüyle doğrular. Geçerse okuyucu zinciri (yaprak ilk) döner; güven kararı (zincir, kayıt)
  * çağıranındır. İmza bozuk, yük ekli ya da zincir yoksa `null`.
@@ -415,29 +437,45 @@ export function readerStart(
   items: ItemsRequest[],
   opts: { randomBytes?: (n: number) => Uint8Array; readerAuth?: { sk: Uint8Array; x5chain: Uint8Array[] } } = {},
 ): { session: ReaderSession; establishment: Uint8Array } {
+  const prep = prepareReader(qr, opts.randomBytes);
+  const ra = opts.readerAuth;
+  return finishReader(prep, encodeDeviceRequest(items, ra ? (b) => signReaderAuth(prep.transcript, b, ra) : undefined));
+}
+/**
+ * `readerStart` — okuyucu imzası özel anahtar yerine ES256 imzacısıyla (okuyucunun erişim sertifikası anahtarı bulut anahtar
+ * hizmetinde; ADR-0106 K4).
+ */
+export async function buildProximityRequestAsync(
+  qr: string,
+  items: ItemsRequest[],
+  opts: { randomBytes?: (n: number) => Uint8Array; readerAuth?: { signer: Es256Signer; x5chain: Uint8Array[] } } = {},
+): Promise<{ session: ReaderSession; establishment: Uint8Array }> {
+  const prep = prepareReader(qr, opts.randomBytes);
+  const ra = opts.readerAuth;
+  const request = ra
+    ? await encodeDeviceRequestWithSigner(items, (b) => signReaderAuthAsync(prep.transcript, b, ra))
+    : encodeDeviceRequest(items);
+  return finishReader(prep, request);
+}
+function prepareReader(qr: string, randomBytes?: (n: number) => Uint8Array) {
   const e = parseEngagement(qr);
-  const rnd = opts.randomBytes ?? nobleRandom;
+  const rnd = randomBytes ?? nobleRandom;
   let sk: Uint8Array;
   do sk = rnd(32);
   while (!p256.utils.isValidSecretKey(sk));
   const eReaderKeyBytes = encode(coseKeyFromPoint(p256.getPublicKey(sk, false)));
   const transcript = sessionTranscript(e.deviceEngagementBytes, eReaderKeyBytes);
   const keys = deriveKeys(sk, e.eDevicePoint, transcript);
+  return { e, eReaderKeyBytes, transcript, keys };
+}
+function finishReader(
+  { e, eReaderKeyBytes, transcript, keys }: ReturnType<typeof prepareReader>,
+  deviceRequest: Uint8Array,
+): { session: ReaderSession; establishment: Uint8Array } {
   const establishment = encode(
     new Map<string, CborValue>([
       ["eReaderKey", new CborTag(24, eReaderKeyBytes)],
-      [
-        "data",
-        seal(
-          keys.skReader,
-          0,
-          1,
-          encodeDeviceRequest(
-            items,
-            opts.readerAuth ? (b) => signReaderAuth(transcript, b, opts.readerAuth!) : undefined,
-          ),
-        ),
-      ],
+      ["data", seal(keys.skReader, 0, 1, deviceRequest)],
     ]),
   );
   return {

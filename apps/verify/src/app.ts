@@ -13,14 +13,13 @@
  */
 import Fastify, { type FastifyInstance } from "fastify";
 import formbody from "@fastify/formbody";
-import { readFileSync } from "node:fs";
-import { createHash, createPrivateKey, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual, X509Certificate } from "node:crypto";
 import { resolve } from "node:path";
-import { pemToDer } from "@tamga-network/core";
+import { pemToDer, x509HashClientId, type Es256Signer } from "@tamga-network/core";
+import { resolveSigner } from "../../_shared/signing.js";
 import { guardedReload, loadTrustSourceFromDir, type TrustSource } from "@tamga-network/trust";
 import { WalletStatusChecker } from "@tamga-network/issuer";
 import {
-  pemRpSigner,
   PrefetchStatusCache,
   PassRegistry,
   filePassStore,
@@ -101,7 +100,7 @@ export interface VerifyContext {
    * ISO/IEC 18013-7 Ek C isteğinin okuyucu imzası (ReaderAuth): doğrulayıcının erişim sertifikası ve ham anahtarı. Test imzacısı
    * verildiyse yok (istek imzasız gider).
    */
-  readerAuth?: { sk: Uint8Array; x5chain: Uint8Array[] };
+  readerAuth?: { signer: Es256Signer; x5chain: Uint8Array[] };
   /** C32 (7): zincir çapası durumu (`/healthz` `chain`); bayrak kapalıyken `UNKNOWN` — chain-health.ts */
   chainHealth: () => ChainHealth;
 }
@@ -111,13 +110,36 @@ export interface VerifyContext {
  * HARİÇ; `pemRpSigner` kendinden imzalı kökü zaten ayıklar — istek nesnesinin x5c'siyle aynı kural, REDIRECTS_RO-02). Cüzdan
  * okuyucu zincirini imzalı listedeki çapaya bu ara sertifikalar üzerinden bağlar.
  */
-export function annexCReaderAuth(
-  signer: Pick<RpSigner, "leafDer" | "chainDer">,
-  privateKeyPem: string,
-): VerifyContext["readerAuth"] {
-  const d = (createPrivateKey(privateKeyPem).export({ format: "jwk" }) as { d?: string }).d;
-  if (!d) return undefined;
-  return { sk: new Uint8Array(Buffer.from(d, "base64url")), x5chain: [signer.leafDer, ...(signer.chainDer ?? [])] };
+export function annexCReaderAuth(signer: Pick<RpSigner, "leafDer" | "chainDer" | "sign">): VerifyContext["readerAuth"] {
+  // imza erişim sertifikasının imzacısıyla (dosya ya da bulut anahtarı, ADR-0106 K4) — ham anahtar okunmaz
+  return { signer: { sign: (d) => signer.sign(d) }, x5chain: [signer.leafDer, ...(signer.chainDer ?? [])] };
+}
+
+/**
+ * Referans doğrulayıcının erişim sertifikası imzacısı (`rp-verify`): anahtar dosyada ya da bulut anahtar hizmetinde
+ * (`TAMGA_SIGNING_BACKEND`, ADR-0106 K4). `clientId` sertifikadan (ADR-0034); x5c = yaprak + ara sertifikalar, kendinden imzalı kök
+ * hariç (REDIRECTS_RO-02; `pemRpSigner` ile aynı kural).
+ */
+export async function rpVerifySigner(pkiDir: string, env: NodeJS.ProcessEnv = process.env): Promise<RpSigner> {
+  const r = await resolveSigner("rp-verify", { pkiDir, env });
+  const blocks = r.certPem.match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g) ?? [r.certPem];
+  const chainDer = blocks
+    .slice(1)
+    .map((b) => pemToDer(b))
+    .filter((d) => {
+      try {
+        const c = new X509Certificate(d);
+        return !(c.issuer === c.subject && c.verify(c.publicKey));
+      } catch {
+        return true;
+      }
+    });
+  return {
+    clientId: x509HashClientId(r.certDer),
+    leafDer: r.certDer,
+    ...(chainDer.length ? { chainDer } : {}),
+    sign: (d) => r.signer.sign(d),
+  };
 }
 
 export interface VerifyApp extends FastifyInstance {
@@ -190,16 +212,9 @@ export async function buildVerifyApp(
   // Çapa günlüğündeki Status List'ler + doğrulamada görülüp ön çekim kümesine eklenen tanımlayıcı listeleri (çapasız; mdoc
   // `identifier_list` — PrefetchStatusCache.want). İkisi de her turda tazelenir (D4); doğrulama ağ isteğini beklemez (S12).
   const prefetchStatus = () => statusCache.refresh(anchoredUris());
-  const signer =
-    opts.signer ??
-    (await pemRpSigner(
-      readFileSync(resolve(cfg.pkiDir, "rp-verify.pkcs8.pem"), "utf8"),
-      readFileSync(resolve(cfg.pkiDir, "rp-verify.cert.pem"), "utf8"),
-    ));
-  // Ek C okuyucu imzası aynı erişim sertifikasıyla (ham anahtar yalnız bu süreçte; dışarı verilmez)
-  const readerAuth = opts.signer
-    ? undefined
-    : annexCReaderAuth(signer, readFileSync(resolve(cfg.pkiDir, "rp-verify.pkcs8.pem"), "utf8"));
+  const signer = opts.signer ?? (await rpVerifySigner(cfg.pkiDir));
+  // Ek C okuyucu imzası aynı erişim sertifikasının imzacısıyla
+  const readerAuth = opts.signer ? undefined : annexCReaderAuth(signer);
   cfg.clientId = signer.clientId; // ADR-0034: x509_hash, sertifikadan
   const audit: Record<string, unknown>[] = [];
   const rpJti = makeJtiCache();

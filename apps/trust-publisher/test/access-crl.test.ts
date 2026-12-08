@@ -9,6 +9,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { webcrypto } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileEs256Signer } from "@tamga-network/core";
 import {
   AuthorityKeyIdentifierExtension,
   BasicConstraintsExtension,
@@ -227,7 +228,7 @@ describe("ADR-0087 iptal planı", () => {
 
 describe.skipIf(!ready)("ADR-0087 CRL imzası ve profili", () => {
   const caPem = () => readFileSync(resolve(PKI, "access-ca-1.cert.pem"), "utf8");
-  const caKey = () => readFileSync(resolve(PKI, "access-ca-1.pkcs8.pem"), "utf8");
+  const caKey = () => fileEs256Signer(readFileSync(resolve(PKI, "access-ca-1.pkcs8.pem"), "utf8"));
   const entry = {
     serial: "7a01",
     fingerprint_sha256: "aa".repeat(32),
@@ -238,7 +239,13 @@ describe.skipIf(!ready)("ADR-0087 CRL imzası ve profili", () => {
   };
 
   it("v2, düzenleyen = makamın konu adı (bayt bayt), AKI = makamın SKI'si, CRLNumber, reasonCode, nextUpdate 24 saat", async () => {
-    const der = await signAccessCrl({ caCertPem: caPem(), caKeyPem: caKey(), entries: [entry], crlNumber: 7, now: t0 });
+    const der = await signAccessCrl({
+      caCertPem: caPem(),
+      signer: await caKey(),
+      entries: [entry],
+      crlNumber: 7,
+      now: t0,
+    });
     const crl = new X509Crl(new Uint8Array(der));
     const ca = new X509Certificate(caPem());
     expect(crl.version).toBe(1); // v2
@@ -255,7 +262,13 @@ describe.skipIf(!ready)("ADR-0087 CRL imzası ve profili", () => {
   });
 
   it("denetim: başka makamın anahtarı, süresi dolmuş, eksik seri ve yaklaşan bitiş", async () => {
-    const der = await signAccessCrl({ caCertPem: caPem(), caKeyPem: caKey(), entries: [entry], crlNumber: 1, now: t0 });
+    const der = await signAccessCrl({
+      caCertPem: caPem(),
+      signer: await caKey(),
+      entries: [entry],
+      crlNumber: 1,
+      now: t0,
+    });
     const root = readFileSync(resolve(PKI, "root-ca.cert.pem"), "utf8");
     expect((await crlProblems(der, root, [], t0)).problems.join(" ")).toMatch(/konu adı değil.*imzası/s);
     expect((await crlProblems(der, caPem(), [], new Date("2026-11-17T00:00:00Z"))).problems).toEqual([
@@ -268,7 +281,7 @@ describe.skipIf(!ready)("ADR-0087 CRL imzası ve profili", () => {
   it("durum kurtarma: iptaller ve CRL numarası yayımlanmış CRL'den", async () => {
     const der = await signAccessCrl({
       caCertPem: caPem(),
-      caKeyPem: caKey(),
+      signer: await caKey(),
       entries: [entry],
       crlNumber: 41,
       now: t0,

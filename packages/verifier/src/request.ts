@@ -10,19 +10,12 @@
  *  Request"); `request_uri_method=post` ile gelen `wallet_nonce` nesneye geri yazılır (OpenID4VP 1.0 §5.10). Yanıtın `kid`'i dalı
  *  da adlandırır (`enc-<sunum>.<dal>`); şifreli hata yanıtı (`error` + `state`, §8.3.1) `openPresentationResponse` ile ayrı döner.
  */
-import {
-  SignJWT,
-  importPKCS8,
-  generateKeyPair,
-  exportJWK,
-  compactDecrypt,
-  calculateJwkThumbprint,
-  type JWK,
-} from "jose";
+import { generateKeyPair, exportJWK, compactDecrypt, calculateJwkThumbprint, type JWK } from "jose";
 import type { KeyObject } from "node:crypto";
 export type KeyLike = CryptoKey | KeyObject;
 import { randomBytes, X509Certificate } from "node:crypto";
-import { derToB64, pemToDer, x509HashClientId } from "@tamga-network/core";
+import { derToB64, fileEs256Signer, pemToDer, x509HashClientId } from "@tamga-network/core";
+import { RpJwt } from "./rp-jwt.js";
 import type { DcqlQuery } from "./policy.js";
 
 export const REQUEST_TYP = "oauth-authz-req+jwt";
@@ -34,7 +27,11 @@ export interface RpSigner {
   leafDer: Uint8Array;
   /** Yaprağı veren ara sertifikalar (yapraktan köke doğru; KÖK DAHİL DEĞİL) — istek nesnesinin x5c'sine yapraktan sonra girer. */
   chainDer?: Uint8Array[];
-  key: KeyLike;
+  /**
+   * ES256 imzası (ECDSA P-256 + SHA-256 → 64 baytlık r ‖ s): erişim sertifikasının anahtarı dosyada (geliştirme, sandbox;
+   * `pemRpSigner`) ya da bulut anahtar hizmetinde (gerçek ağ, ADR-0106 K4) durur — imzacı anahtarı dışarı vermez.
+   */
+  sign(data: Uint8Array): Promise<Uint8Array>;
 }
 
 const PEM_CERT = /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g;
@@ -67,7 +64,7 @@ export async function pemRpSigner(
     clientId: x509HashClientId(leafDer),
     leafDer,
     ...(chainDer.length ? { chainDer } : {}),
-    key: (await importPKCS8(privateKeyPem, "ES256")) as KeyLike,
+    sign: (await fileEs256Signer(privateKeyPem)).sign,
   };
 }
 
@@ -253,7 +250,7 @@ function signRequestObject(
   extra: Record<string, unknown> = {},
 ): Promise<string> {
   return (
-    new SignJWT({
+    new RpJwt({
       client_id: c.signer.clientId,
       response_type: "vp_token",
       ...v.mode,
@@ -281,7 +278,7 @@ function signRequestObject(
       .setIssuedAt(v.now)
       .setExpirationTime(v.expiresAt)
       .setAudience("https://self-issued.me/v2")
-      .sign(c.signer.key)
+      .sign(c.signer)
   );
 }
 

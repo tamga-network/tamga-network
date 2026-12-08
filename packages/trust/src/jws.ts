@@ -6,8 +6,18 @@
  * `crit`: Tamga listelerinde kritik uzantı yok (jose varsayılanı: bilinmeyen `crit` → RED). Dış (JAdES, ETSI TS 119 182-1)
  * listelerde yalnız `JADES_CRIT_PARAMS` tanınır; başka bir kritik başlık taşıyan dış liste de reddedilir (RFC 7515 §4.1.11).
  */
-import { CompactSign, compactVerify, importPKCS8, importX509, decodeProtectedHeader } from "jose";
-import { sha256Hex, utf8, pemToDer, derToB64, b64ToDer, derToPem } from "@tamga-network/core";
+import { compactVerify, importX509, decodeProtectedHeader } from "jose";
+import {
+  sha256Hex,
+  utf8,
+  pemToDer,
+  derToB64,
+  b64ToDer,
+  derToPem,
+  compactJws,
+  fileEs256Signer,
+  type Es256Signer,
+} from "@tamga-network/core";
 import { loadTrustSetWith, type TrustSetInput } from "./loader.js";
 
 export const TL_TYP = "tamga-tl+jwt";
@@ -24,22 +34,22 @@ export interface Signer {
   sign(payload: Uint8Array, header: Record<string, unknown>): Promise<string>;
 }
 
-/** Geliştirme imzacısı: PKCS#8 PEM dosyasından. Pilotta KMS imzacısı aynı arayüzü uygular. */
-export async function pemSigner(privateKeyPem: string, certPem: string): Promise<Signer> {
-  const key = await importPKCS8(privateKeyPem, "ES256");
-  const certDer = pemToDer(certPem);
+/**
+ * Herhangi bir ES256 imzacısından (dosya ya da bulut anahtarı, ADR-0106 K4) liste imzacısı. Korunan başlık: `alg`, `typ`
+ * (`tamga-tl+jwt`), `x5c` = imzacı sertifikası, ardından çağıranın başlıkları (JAdES `crit`/`sigT` dahil; `typ: undefined` başlığı
+ * düşürür).
+ */
+export function es256Signer(signer: Es256Signer, certDer: Uint8Array): Signer {
   return {
     certDer,
-    async sign(payload, header) {
-      // JAdES (ETSI TS 119 182-1) gibi kritik uzantı başlıkları (`crit`) imza atarken de bildirilir
-      const crit = Array.isArray(header.crit)
-        ? Object.fromEntries(header.crit.map((k) => [String(k), true]))
-        : undefined;
-      return new CompactSign(payload)
-        .setProtectedHeader({ alg: "ES256", typ: TL_TYP, x5c: [derToB64(certDer)], ...header })
-        .sign(key, crit ? { crit } : undefined);
-    },
+    sign: (payload, header) =>
+      compactJws(signer, { alg: "ES256", typ: TL_TYP, x5c: [derToB64(certDer)], ...header }, payload),
   };
+}
+
+/** Dosya anahtarından (PKCS#8 PEM) liste imzacısı — geliştirme ve sandbox; gerçek ağda bulut anahtarı (ADR-0106 K4). */
+export async function pemSigner(privateKeyPem: string, certPem: string): Promise<Signer> {
+  return es256Signer(await fileEs256Signer(privateKeyPem), pemToDer(certPem));
 }
 
 export async function signJson(signer: Signer, obj: unknown, header: Record<string, unknown> = {}): Promise<string> {

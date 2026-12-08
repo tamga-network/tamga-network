@@ -5,11 +5,12 @@
  *   payload { iss: client_id, aud: <doğrulayıcı tabanı>, iat, exp ≤ iat+60, jti }
  * Doğrulayıcı: imza (x5c[0]), x5c[0] parmak izi = güven listesindeki RP kaydı (HV5), RP ACTIVE, aud, süre, jti tekrarı.
  */
-import { SignJWT, compactVerify, decodeProtectedHeader, importX509 } from "jose";
+import { compactVerify, decodeProtectedHeader, importX509 } from "jose";
 import { randomBytes } from "node:crypto";
 import { certFingerprintSha256Hex, derToB64, derToPem } from "@tamga-network/core";
 import type { RelyingParty } from "@tamga-network/trust";
 import type { RpSigner } from "./request.js";
+import { RpJwt } from "./rp-jwt.js";
 
 export const RP_ASSERTION_TYP = "tamga-rp+jwt";
 export const RP_ASSERTION_MAX_TTL_SEC = 60;
@@ -21,7 +22,7 @@ export async function createRpAssertion(
 ): Promise<string> {
   const now = opts.now ?? Math.floor(Date.now() / 1000);
   const ttl = Math.min(opts.ttlSec ?? RP_ASSERTION_MAX_TTL_SEC, RP_ASSERTION_MAX_TTL_SEC);
-  return new SignJWT({
+  return new RpJwt({
     iss: signer.clientId,
     aud: audience,
     iat: now,
@@ -29,7 +30,7 @@ export async function createRpAssertion(
     jti: randomBytes(16).toString("base64url"),
   })
     .setProtectedHeader({ alg: "ES256", typ: RP_ASSERTION_TYP, x5c: [derToB64(signer.leafDer)] })
-    .sign(signer.key);
+    .sign(signer);
 }
 
 export class RpAssertionError extends Error {}

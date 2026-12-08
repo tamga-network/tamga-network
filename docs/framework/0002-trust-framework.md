@@ -4,7 +4,7 @@ title: "Ek A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-04
+last_updated: 2026-12-08
 summary: >
   Tamga ekosisteminin yönetişim çerçevesi. World Bank "Digital Wallets: Trust Frameworks" beş katmanlı modeliyle
   yapılandırılmıştır: strateji (vizyon, ilkeler, hukuki bağlam, risk, yönetişim organları), teknoloji (ana belgeye işaret),
@@ -141,7 +141,7 @@ kanıtını (Apple App Attest, Android anahtar kanıtı, Play Integrity) doğrul
 
 | Anahtar | Şart |
 |---|---|
-| Liste imza anahtarı | En az iki kaydırmalı sertifika; KMS ya da HSM; rotasyon en az 30 gün önce duyurulur, yeni anahtar eskisiyle imzalanır |
+| Liste imza anahtarı | En az iki kaydırmalı sertifika; KMS ya da HSM (gerçek ağda AB bölgesinde bulut anahtar hizmeti, [[ADR-0106]]); rotasyon en az 30 gün önce duyurulur, yeni anahtar eskisiyle imzalanır |
 | Kök sertifika | Çevrimdışı tören (iki kişi, tutanak); parmak izi kalıcı bir sayfada yayınlanır |
 | Belge verenin imza anahtarı | Kurumun denetiminde; I3'te HSM'de; **Tamga'da tutulmaz** |
 | İptal listesi anahtarı | Ayrı ve çevrimiçi |

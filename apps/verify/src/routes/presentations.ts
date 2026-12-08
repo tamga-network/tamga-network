@@ -9,7 +9,7 @@ import { timingSafeEqual } from "node:crypto";
 import QRCode from "qrcode";
 import {
   BranchSet,
-  createMdocDcApiRequest,
+  createMdocDcApiRequestAsync,
   createPresentationRequest,
   openPresentationResponse,
   responseKidOf,
@@ -906,7 +906,7 @@ export async function createPresentation(
       !policy.pseudonym &&
       !policy.proximity
     ) {
-      const mdocDc = createMdocDcApiRequest({
+      const mdocDc = await createMdocDcApiRequestAsync({
         policy,
         origin: dcApiOrigin,
         readerAuth: ctx.readerAuth,

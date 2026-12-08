@@ -5,8 +5,7 @@ import { resolve } from "node:path";
 import { certFingerprintSha256Hex, pemToDer, x509HashClientId } from "@tamga-network/core";
 import type { RelyingParty } from "@tamga-network/trust";
 import { pemRpSigner } from "./request.js";
-import { SignJWT } from "jose";
-import { derToB64 } from "@tamga-network/core";
+import { compactJws, derToB64, utf8 } from "@tamga-network/core";
 import { RP_ASSERTION_TYP, createRpAssertion, makeJtiCache, verifyRpAssertion } from "./rp-assertion.js";
 
 const PKI = resolve(import.meta.dirname, "../../../ops/pki");
@@ -73,9 +72,11 @@ describe.skipIf(!ready)("RP beyanı (ADR-0017)", () => {
     const sg = await signer();
     const now = Math.floor(Date.now() / 1000);
     const mk = (jti: unknown) =>
-      new SignJWT({ iss: sg.clientId, aud: AUD, iat: now, exp: now + 30, jti } as Record<string, unknown>)
-        .setProtectedHeader({ alg: "ES256", typ: RP_ASSERTION_TYP, x5c: [derToB64(sg.leafDer)] })
-        .sign(sg.key);
+      compactJws(
+        sg,
+        { alg: "ES256", typ: RP_ASSERTION_TYP, x5c: [derToB64(sg.leafDer)] },
+        utf8(JSON.stringify({ iss: sg.clientId, aud: AUD, iat: now, exp: now + 30, jti })),
+      );
     const jti = makeJtiCache();
     const objTok = await mk({ a: 1 });
     await expect(verify(`Bearer ${objTok}`, { jti })).rejects.toThrow(/jti/);

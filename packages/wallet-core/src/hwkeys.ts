@@ -45,8 +45,8 @@ export const ERR_USER_CANCELED = "ERR_USER_CANCELED";
  */
 export const HARDWARE_UNAVAILABLE = "hardware_unavailable";
 export const isHardwareUnavailable = (e: unknown) => (e as { code?: unknown } | null)?.code === HARDWARE_UNAVAILABLE;
-/** a3: kullanım penceresi (yerel modüllerle aynı, 60 sn) — bu süre içinde başarılı doğrulama "yeni" sayılır */
-const AUTH_WINDOW_MS = 60_000;
+/** a3: kullanım penceresi (yerel modüllerle aynı, 15 sn; 0.12.0 ve öncesi 60 sn) — bu süre içinde başarılı doğrulama "yeni" sayılır */
+const AUTH_WINDOW_MS = 15_000;
 
 export interface NativeKeyBackend {
   info(): Promise<{ storage: HardwareStorage; platform: string; userAuth?: DeviceUserAuth }>;

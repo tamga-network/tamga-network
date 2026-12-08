@@ -65,12 +65,20 @@ import {
   renameSync,
 } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { createHash, createPrivateKey, sign as nodeSign, X509Certificate } from "node:crypto";
+import { createHash, X509Certificate } from "node:crypto";
 import { signWrprcCwt } from "@tamga-network/mdoc";
+import {
+  awsKmsClient,
+  resolveSigner,
+  signerAvailable,
+  signingBackend,
+  type ResolvedSigner,
+} from "../../_shared/signing.js";
+import { kmsCsr } from "./kms-csr.js";
 import { X509Certificate as PecX509 } from "@peculiar/x509";
 import { fileURLToPath } from "node:url";
 import {
-  pemSigner,
+  es256Signer,
   signJson,
   pemToDer,
   sha256Tag,
@@ -267,11 +275,23 @@ function keyEntry(name: string, opts: { sharedWalletProvider?: string } = {}) {
   const c = cert(name, opts);
   return { fingerprint_sha256: c.fp, cert_ref: name, status: "ACTIVE" };
 }
+/**
+ * Adı verilen imza anahtarı (ADR-0106 K4): dosya ya da bulut anahtar hizmeti (`TAMGA_SIGNING_BACKEND`); açılışta sertifikayla
+ * karşılaştırılır. Aynı süreçte her ad bir kez çözülür.
+ */
+const resolvedSigners = new Map<string, Promise<ResolvedSigner>>();
+function resolvedSigner(name: string): Promise<ResolvedSigner> {
+  let r = resolvedSigners.get(name);
+  if (!r) {
+    r = resolveSigner(name, { pkiDir: PKI });
+    resolvedSigners.set(name, r);
+    r.catch(() => resolvedSigners.delete(name));
+  }
+  return r;
+}
 async function signer(name = "tl-signer-1") {
-  return pemSigner(
-    readFileSync(resolve(PKI, `${name}.pkcs8.pem`), "utf8"),
-    readFileSync(resolve(PKI, `${name}.cert.pem`), "utf8"),
-  );
+  const r = await resolvedSigner(name);
+  return es256Signer(r.signer, r.certDer);
 }
 /**
  * Önceki yayımlanmış liste — İMZALI `.jws`'den, imzası doğrulanarak (SPEC-TRUST-0001 §1.4: `.json` yalnız insan içindir). Sıradaki
@@ -532,9 +552,12 @@ async function writeTl119612(
   if (errors.length && ENVIRONMENT === "production")
     throw new Error(`TS 119 612 XML yayınlanmadı (ADR-0066): ${errors.join("; ")}`);
   for (const e of errors) console.warn(`[uyarı] TS 119 612 XML: ${e}`);
-  const xml = signTrustedListXml(
+  const xml = await signTrustedListXml(
     buildTrustedListXml(input),
-    { keyPem: readFileSync(resolve(PKI, `${signerName}.pkcs8.pem`), "utf8"), certDer: signerCert.der },
+    {
+      signer: (await resolvedSigner(signerName)).signer,
+      certDer: signerCert.der,
+    },
     now,
   );
   const file = `tl-${cc.toLowerCase()}`;
@@ -655,7 +678,7 @@ async function publishWrprcStatus(
 async function registrarSigner(lotlSrc: Record<string, unknown>, cc: string) {
   const nl = (lotlSrc.national_lists as Array<Record<string, unknown>>).find((n) => n.state_code === cc);
   const ref = (nl?.roles as Record<string, { signing_certs?: string[] }> | undefined)?.registrar?.signing_certs?.[0];
-  return ref && existsSync(resolve(PKI, `${ref}.pkcs8.pem`)) ? signer(ref) : null;
+  return ref && signerAvailable(ref, { pkiDir: PKI }) ? signer(ref) : null;
 }
 /**
  * Heartbeat'te durum listesini yeniden imzalar (ADR-0068 K3: `exp` 24 saat, `ttl` 1 saat; durum değişmez). Ayar ya da anahtar
@@ -834,12 +857,17 @@ async function publishAccessCrls(cfg: AccessCrlConfig, state0: AccessCrlState, n
     const caCertPem = readFileSync(certFile, "utf8");
     const out = resolve(DIST, crlFileOf(c.uri));
     mkdirSync(dirname(out), { recursive: true });
-    const keyFile = resolve(PKI, `${c.ca}.pkcs8.pem`);
-    if (existsSync(keyFile)) {
+    // çevrim içi makam: anahtar dosyada ya da bulutta (ADR-0106 K4). Bulut yolunda kök (kendinden imzalı) hiçbir zaman çevrim içi
+    // değildir (K1): kopyası törende imzalanır
+    const selfSigned = (() => {
+      const x = new X509Certificate(caCertPem);
+      return x.issuer === x.subject && x.verify(x.publicKey);
+    })();
+    if (signerAvailable(c.ca, { pkiDir: PKI }) && !(signingBackend() === "kms" && selfSigned)) {
       s.crl_number += 1;
       const der = await signAccessCrl({
         caCertPem,
-        caKeyPem: readFileSync(keyFile, "utf8"),
+        signer: (await resolvedSigner(c.ca)).signer,
         entries: s.revoked,
         crlNumber: s.crl_number,
         now,
@@ -1041,14 +1069,14 @@ async function writeWrprcs(
   const nl = (lotlSrc.national_lists as Array<Record<string, unknown>>).find((n) => n.state_code === cc);
   const reg = (nl?.roles as Record<string, { signing_certs?: string[] }> | undefined)?.registrar;
   const ref = reg?.signing_certs?.[0];
-  if (!ref || !existsSync(resolve(PKI, `${ref}.pkcs8.pem`))) {
+  if (!ref || !signerAvailable(ref, { pkiDir: PKI })) {
     console.warn("[uyarı] ADR-0026: kayıt kurumu anahtarı yok — kayıt sertifikası üretilmedi (npm run pki)");
     return;
   }
   const regSigner = await signer(ref);
   // ADR-0026 K5 (0.6.0): yakın alan için aynı yükün CBOR biçimi (`rc-wrp+cwt`, ETSI TS 119 475 §5.2.3) — okuyucu
   // `requestInfo.euWrprc` ile gönderir
-  const regKey = createPrivateKey(readFileSync(resolve(PKI, `${ref}.pkcs8.pem`), "utf8"));
+  const regRaw = (await resolvedSigner(ref)).signer;
   const regChain = [pemToDer(readFileSync(resolve(PKI, `${ref}.cert.pem`), "utf8"))];
   const { items, skipped } = buildWrprcPayloads(tl, {
     now,
@@ -1084,7 +1112,7 @@ async function writeWrprcs(
     const cwt = await signWrprcCwt({
       payload: it.payload,
       x5chain: regChain,
-      sign: (tbs) => new Uint8Array(nodeSign("sha256", tbs, { key: regKey, dsaEncoding: "ieee-p1363" })),
+      sign: (tbs) => regRaw.sign(tbs),
     });
     writeFileSync(resolve(DIST, cwtPath), cwt);
     const { payload, ...meta } = it;
@@ -2661,6 +2689,20 @@ const cmd = process.argv[2];
     await wrprcStatusCommand(cmd, process.argv.slice(3));
   } else if (cmd === "history-reset") {
     await withDirLock("registry.lock", () => historyReset(process.argv.slice(3)));
+  } else if (cmd === "kms-csr") {
+    // ADR-0106 K3: bulut anahtarı için sertifika isteği — `kms-csr <ad> --subject "CN=…,O=…,C=…" [--out <dosya>]`
+    const name = process.argv[3];
+    const subject = arg("subject");
+    if (!name || name.startsWith("--") || !subject)
+      throw new Error('kullanım: kms-csr <ad> --subject "CN=…,O=…,C=…" [--out <dosya>]');
+    const pem = await kmsCsr({
+      name,
+      subject,
+      client: await awsKmsClient(process.env.TAMGA_KMS_REGION?.trim() || "eu-central-1"),
+    });
+    const out = arg("out");
+    if (out) writeFileSync(resolve(out), pem);
+    else process.stdout.write(pem);
   } else if (cmd === "verify") await verify();
   else if (cmd === "external-fetch") await externalFetch();
   else if (cmd === "archive") {
@@ -2682,7 +2724,7 @@ const cmd = process.argv[2];
     process.exitCode = await chainCommand(cmd, process.argv.slice(3), { dist: DIST, environment: ENVIRONMENT });
   } else {
     console.error(
-      "kullanım: cli.ts build | anchor ... | heartbeat | verify [--full] | archive | external-fetch | status <slug> <STATUS> | rp-status <dns_name> <STATUS> | end-use <dns_name> <id> | register issuer|rp <dosya> | scope <dns_name> <dosya> | authorize <slug> <vct> [--revoke] | list | history-reset --reason <gerekçe> | chain-submit [--dry-run] | chain-check <dosya> | chain-replay [--dry-run] [--archive <dist>] | chain-sync [--dry-run] [--max-writes <n>] | chain-permissions render|check | chain-gov <alt komut> | chain-health [--monitor]",
+      "kullanım: cli.ts build | anchor ... | heartbeat | verify [--full] | archive | external-fetch | status <slug> <STATUS> | rp-status <dns_name> <STATUS> | end-use <dns_name> <id> | register issuer|rp <dosya> | scope <dns_name> <dosya> | authorize <slug> <vct> [--revoke] | list | history-reset --reason <gerekçe> | kms-csr <ad> --subject <ad> [--out <dosya>] | chain-submit [--dry-run] | chain-check <dosya> | chain-replay [--dry-run] [--archive <dist>] | chain-sync [--dry-run] [--max-writes <n>] | chain-permissions render|check | chain-gov <alt komut> | chain-health [--monitor]",
     );
     process.exit(1);
   }

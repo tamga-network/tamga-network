@@ -10,6 +10,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { IdentifierListRef } from "./identifier-list.js";
 import { p256 } from "@noble/curves/nist.js";
+import type { Es256Signer } from "@tamga-network/core";
 import { clockSkewOption, secondsOrNow, type EpochSeconds } from "@tamga-network/core/time";
 import { encode, decode, CborTag, encodeEmbedded, type CborValue } from "./cbor.js";
 import { coseSign1, coseSign1Async, coseVerify1, parseCoseSign1, coseKeyFromPoint, pointFromCoseKey } from "./cose.js";
@@ -67,7 +68,14 @@ function randomDigestId(randomBytes: (n: number) => Uint8Array, used: Set<number
   return id;
 }
 
-export function issueMdoc(input: IssueMdocInput): IssuedMdoc {
+/** `issueMdoc`'un harici imzacılı biçimi için girdi: özel anahtar yerine imzacı (dosya ya da bulut anahtarı, ADR-0106 K4). */
+export type IssueMdocAsyncInput = Omit<IssueMdocInput, "issuerSk"> & { issuerSigner: Es256Signer };
+
+/** İmzalanacak MSO ve nameSpaces (imza dışındaki bütün ihraç adımları). */
+function buildIssuerSignedParts(input: Omit<IssueMdocInput, "issuerSk">): {
+  nameSpaces: Map<string, CborValue>;
+  msoPayload: Uint8Array;
+} {
   const nameSpaces = new Map<string, CborValue>();
   const valueDigests = new Map<string, CborValue>();
   const usedIds = new Set<number>();
@@ -127,12 +135,37 @@ export function issueMdoc(input: IssueMdocInput): IssuedMdoc {
           : []),
       ]),
     );
-  const issuerAuth = coseSign1(encode(encodeEmbedded(mso)), { sk: input.issuerSk, x5chain: input.x5chain });
-  const issuerSigned = new Map<string, CborValue>([
-    ["nameSpaces", nameSpaces],
-    ["issuerAuth", decode(issuerAuth)],
-  ]);
-  return { issuerSigned: encode(issuerSigned), docType: input.docType };
+  return { nameSpaces, msoPayload: encode(encodeEmbedded(mso)) };
+}
+
+const assembleIssuerSigned = (
+  nameSpaces: Map<string, CborValue>,
+  issuerAuth: Uint8Array,
+  docType: string,
+): IssuedMdoc => ({
+  issuerSigned: encode(
+    new Map<string, CborValue>([
+      ["nameSpaces", nameSpaces],
+      ["issuerAuth", decode(issuerAuth)],
+    ]),
+  ),
+  docType,
+});
+
+export function issueMdoc(input: IssueMdocInput): IssuedMdoc {
+  const { nameSpaces, msoPayload } = buildIssuerSignedParts(input);
+  const issuerAuth = coseSign1(msoPayload, { sk: input.issuerSk, x5chain: input.x5chain });
+  return assembleIssuerSigned(nameSpaces, issuerAuth, input.docType);
+}
+
+/** `issueMdoc` — özel anahtar yerine ES256 imzacısıyla (anahtar bulut anahtar hizmetinden çıkmaz; ADR-0106 K4). */
+export async function issueMdocAsync(input: IssueMdocAsyncInput): Promise<IssuedMdoc> {
+  const { nameSpaces, msoPayload } = buildIssuerSignedParts(input);
+  const issuerAuth = await coseSign1Async(msoPayload, {
+    sign: (tbs) => input.issuerSigner.sign(tbs),
+    x5chain: input.x5chain,
+  });
+  return assembleIssuerSigned(nameSpaces, issuerAuth, input.docType);
 }
 
 /** Seçici açıklama: yalnızca istenen (namespace, elementIdentifier) alanlarını tutan yeni IssuerSigned üretir. */

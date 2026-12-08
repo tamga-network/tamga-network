@@ -4,7 +4,7 @@ title: "Əlavə A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-08
 summary: >
   Tamga ekosisteminin idarəetmə çərçivəsi. World Bank-ın "Digital Wallets: Trust Frameworks" beşqatlı modeli əsasında qurulmuşdur: strategiya (vizyon, prinsiplər, hüquqi kontekst, risk, idarəetmə orqanları), texnologiya (əsas sənədə istinad), sxem qaydaları (rollar, qoşulma qapıları, həyat dövrü, təminat), uyğunluq (rejim, ISO/IEC 17000 rolları, uyğunluq testi, nəzarət, sanksiyalar, insidentlərə cavab) və müqavilələr (müqavilələr toplusu, xidmət səviyyələri, məsuliyyət, müqaviləyə xitam, varislik). eIDAS 2.0 və onun icra aktları qatının Türk dünyasındakı qarşılığıdır və dövlət öz üzərinə götürdükdə ona təhvil veriləcək aktivdir.
 translation_of: FW-TF-0001
@@ -138,7 +138,7 @@ sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxla
 
 | Açar | Tələb |
 |---|---|
-| Siyahının imza açarı | Ən azı iki növbəli sertifikat; KMS və ya HSM; rotasiya ən azı 30 gün əvvəl elan edilir, yeni açar köhnəsi ilə imzalanır |
+| Siyahının imza açarı | Ən azı iki növbəli sertifikat; KMS və ya HSM (real şəbəkədə Aİ regionunda bulud açar xidməti, [[ADR-0106]]); rotasiya ən azı 30 gün əvvəl elan edilir, yeni açar köhnəsi ilə imzalanır |
 | Kök sertifikat | Oflayn mərasim (iki nəfər, protokol); barmaq izi daimi bir səhifədə dərc edilir |
 | Sənədi verən qurumun imza açarı | Qurumun nəzarətindədir; I3-də HSM-də; **Tamga-da saxlanılmır** |
 | Ləğv siyahısının açarı | Ayrı və onlayn |

@@ -6,6 +6,37 @@ published on npm as test releases; `0.12.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- Release workflow: a step to publish `@tamga-network/zk` from CI (not yet run; first a dry run). When zk is selected, a new step builds the three Android
+  prover libraries from `packages/zk/rust` with a pinned NDK (r27c) and the Rust version in `rust-toolchain.toml`; the build
+  script now passes `--locked`, so the libraries are built from the committed `Cargo.lock`. Job timeout 60 minutes.
+- Decisions: ADR-0106 accepted (2026-12-07; tr / en). The production network's signing keys move into hardware: the root CA key
+  on two USB HSMs used only in an offline two-person ceremony, the online keys (list signer, registrar, identity service, reference
+  verifier, access certificate authority) in a non-exportable cloud key service in an EU region; one signer interface in code, file
+  keys refused on the production network once migrated (KH1–KH4). No private enterprise number is needed.
+- `@tamga-network/wallet-core`: the hardware key backend treats a successful device authentication as recent for 15 seconds
+  (was 60), matching wallets whose native key modules open a 15-second use window after the presentation prompt (a window that
+  closed is re-asked with the usual prompt, not straight with the device passcode). Wallets with a longer native window see no
+  change.
+- Signer interface (ADR-0106 K4), first step. `@tamga-network/core`: `Es256Signer` (ES256 → 64-byte r‖s, low S),
+  `fileEs256Signer` (PKCS#8 file key, WebCrypto; development and the sandbox), `kmsEs256Signer` with the `KmsSignClient` interface
+  (the cloud key service receives only the 32-byte SHA-256 digest and returns DER; the client is written in the application, no
+  cloud SDK in the packages), `ecdsaDerToRaw` (strict DER → r‖s), `assertKeyMatchesCert` (startup check that the signer's key is the
+  certificate's), `compactJws`. Core stays free of Node built-ins. `@tamga-network/trust`: `es256Signer`; `pemSigner` is now a thin
+  wrapper. `@tamga-network/sd-jwt`: `es256IssuerSigner`; `pemIssuerSigner` is now a thin wrapper. `@tamga-network/mdoc`:
+  `issueMdocAsync`, `signReaderAuthAsync`, `createAnnexCRequestAsync`, `buildProximityRequestAsync` (signer instead of a raw private
+  key). `@tamga-network/verifier`: `createMdocDcApiRequestAsync`; **breaking:** `RpSigner.key` is replaced by
+  `RpSigner.sign(data)` (request objects, pass grants and RP assertions are signed through it; `pemRpSigner` builds it). The
+  reference verifier's reader identity and the TS 119 612 XML list signature use the signer; the raw-key reads are gone.
+  Not yet connected to a cloud account.
+- Signer interface (ADR-0106 K4), second step — services. `TAMGA_SIGNING_BACKEND` (`file` by default; `kms` reads no key file)
+  selects where each named key lives; cloud keys are addressed as `alias/tamga-<name>` in the region `TAMGA_KMS_REGION`
+  (default `eu-central-1`). Every signer is checked against its certificate at startup. The cloud SDK (`@aws-sdk/client-kms`) is a
+  dependency of the two applications only and is loaded only when `kms` is selected; it is not part of the published packages.
+  Trust publisher: list, LoTE, TS 119 612 XML, registration certificate (JWT and CWT), registration status list and access
+  certificate CRL signatures go through the signer (the CRL via an external-signer bridge for the X.509 library); in `kms` mode a
+  self-signed root is never treated as online. New `kms-csr <name> --subject <name> [--out <file>]` command: a PKCS#10 request for a
+  cloud key, signed by that key, for the root ceremony. Reference verifier: its access certificate signer is resolved the same way.
+
 ## 0.12.0 — 2026-12-07
 
 Published on npm on 2026-12-07.
