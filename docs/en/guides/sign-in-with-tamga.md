@@ -90,9 +90,9 @@ The verifier serves the page kit; add it with a `<script>` tag:
     policy: "site-signup", // "site-signin" for sign-in
     start: () => fetch("/tamga/start", { method: "POST", headers: { "content-type": "application/json" },
                                           body: JSON.stringify({ policy: "site-signup" }) }).then((r) => r.json()),
-    onResult: (presentationId) =>
-      fetch("/oturum", { method: "POST", headers: { "content-type": "application/json" },
-                         body: JSON.stringify({ presentation_id: presentationId }) }).then(() => location.reload()),
+    onResult: () => // the id stays in the server session (flow cookie), never in the body
+      fetch("/oturum", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+        .then(() => location.reload()),
   });
 </script>
 ```

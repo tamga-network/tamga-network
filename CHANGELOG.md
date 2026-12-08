@@ -1,14 +1,17 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.12.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.13.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
 
+- Docs: the "Sign in with Tamga" guide's page snippet (tr / en / az) no longer posts the presentation id; the server already
+  reads it from the flow cookie, and the page now sends an empty JSON body, matching the code examples.
+
 ## 0.13.0 — 2026-12-08
 
-Version set on 2026-12-08 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.
+Published on npm on 2026-12-08 (all ten packages, from CI with provenance, after a green dry run).
 **Breaking:** `@tamga-network/verifier` `RpSigner.key` is replaced by `RpSigner.sign(data)` (see the signer interface below).
 
 - Release workflow: a step to publish `@tamga-network/zk` from CI (not yet run; first a dry run). When zk is selected, a new step builds the three Android

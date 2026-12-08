@@ -84,9 +84,9 @@ Doğrulayıcı sayfa kitini hazır sunar; `<script>` ile ekleyin:
     policy: "site-signup", // giriş için "site-signin"
     start: () => fetch("/tamga/start", { method: "POST", headers: { "content-type": "application/json" },
                                           body: JSON.stringify({ policy: "site-signup" }) }).then((r) => r.json()),
-    onResult: (presentationId) =>
-      fetch("/oturum", { method: "POST", headers: { "content-type": "application/json" },
-                         body: JSON.stringify({ presentation_id: presentationId }) }).then(() => location.reload()),
+    onResult: () => // sunum kimliği sunucu oturumunda (akış çerezi) kalır, gövdeye konmaz
+      fetch("/oturum", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+        .then(() => location.reload()),
   });
 </script>
 ```
