@@ -70,6 +70,9 @@ nitelikli sertifika ve eID ile kimlik doğrulama, elektronik imza, nitelikli gü
 | R13 | Hizmet kesintisi | Bayat ya da erişilemez güven kaynağı "doğrulanamadı" verir, asla kabul; iptal listeleri statik ve toplu çekilir; yük ve kesinti testleri yapılmadı. | Kısmen |
 | R14 | Gözetim | Küresel tanımlayıcı yok; doğrulayıcı başına kopya, site başına takma ad, sıfır bilgi ispatı; iptal listeleri sabit aralıkla ve toplu. | Kısmen |
 
+> **Not (2026-11-25, [[ADR-0098]]):** R1'deki lisanslı uzaktan kimlik doğrulama yolu kaldırıldı; gerçek ağda kimlik belgesi bugün
+> verilmez, sandbox'ta yalnız örnek kişi vardır (TR5 satırına da bakın).
+
 # 4. Sistem riskleri
 
 Tüzüğe göre bu riskler birden çok tehdidin sistem düzeyindeki sonucudur; tehdit senaryolarına bağlanmazlar.

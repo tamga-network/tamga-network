@@ -63,6 +63,9 @@ source_version: "1.0.0"
 | Səlahiyyətli mənbə | Rəqəmsal sənəddəki məlumatın əsl sahibi olan sistem; məsələn, universitetin tələbə informasiya sistemi. |
 | İdarəetmə qurumu | Dövlətlər qoşulduqda yaradılan şura və ya fond; siyahıları və şəbəkə qaydalarını idarə edir. |
 
+> **Qeyd (2026-11-25, [[ADR-0098]]):** "Şəxsiyyət sənədi (Tamga)" tərifindəki məsafədən identifikasiya yolu çıxarıldı; real
+> şəbəkədə bu sənəd bu gün verilmir, sandbox-da nümunə şəxs üçün verilir.
+
 **Termin qeydi — yoxlayan tərəf.** Tamga-da "yoxlayan tərəf (verifier)" Aİ-dəki "Relying Party" deməkdir. Aİ ARF-ində "Verifier"
 yalnız cüzdandan cüzdana qarşılıqlı əlaqədə başqa şəxsdən sənəd tələb edən şəxsdir; Aİ mətni ilə yanaşı oxuyarkən bu fərq nəzərə alınmalıdır.
 

@@ -4,7 +4,7 @@ title: "Sandbox: test şəbəkəsi"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-04
+last_updated: 2026-12-09
 summary: >
   Tamga Network real şəbəkədən tamamilə ayrı bir test şəbəkəsi işlədir: sandbox.tamga.network. Onun öz test kök sertifikatı, öz etibar siyahısı, nümunə qurumları, saxta şəxsləri və hər sənəd növündən nümunə rəqəmsal sənədləri var. Rəqəmsal cüzdan tərtibatçıları, qurumlar və yoxlayan tərəflər bütün axını başdan-sona burada sınaqdan keçirir. Real şəbəkədəki heç bir rəqəmsal cüzdan və ya yoxlayan tərəf sandbox-a etibar etmir; sandbox-da real fərdi məlumatlar olmur və məlumatlar istənilən an sıfırlana bilər.
 domain: Trust
@@ -12,6 +12,9 @@ translation_of: ADR-0038
 source_version: "1.0.0"
 ---
 
+> **[[ADR-0098]] ilə (2026-11-25):** [[ADR-0040]] çıxarıldı; K4 və SB3-ün ilkin mətni yenidən qüvvədədir (sandbox-da şəxsiyyət
+> addımı yalnız saxta provayderlə, nümunə şəxslə aparılır). Aşağıdakı ADR-0040 qeydi tarixidir.
+>
 > **[[ADR-0040]] və [[ADR-0041]] ilə qismən dəyişdirilib (2026-10-04; ADR-0040 2026-10-05-də yenilənib):** sandbox-da
 > real şəxsiyyət yoxlaması addımları hamı üçün açıq şəkildə, real şəbəkənin provayder hesabı ilə, gündəlik/aylıq limitlə və minimum məlumatla
 > sınana bilər (K4 və SB3 dəyişdi); qurumlar öz test qurumunu yaradıb sandbox-da yenidən açılan
@@ -86,7 +89,7 @@ uyğunluq servisi növbəti mərhələlərdir; istifadəyə verilməzdən əvvə
 |---|---|
 | SB1 | Sandbox kök sertifikatı və sandbox siyahı imzalayanları real şəbəkənin heç bir siyahısında yer almır; real şəbəkənin kök və imza açarları sandbox-da heç nə imzalamır. |
 | SB2 | Sandbox siyahılar siyahısı özünü test kimi işarələyir; real şəbəkə üçün konfiqurasiya edilmiş rəqəmsal cüzdan və ya yoxlayan tərəf sandbox siyahısını qəbul etmir. |
-| SB3 | Sandbox-un standart şəxsiyyət yoxlaması saxta provayderdir (sürətli sınaq) və nümunə şəxsiyyət nömrələri etibarsız formatdadır; real şəxsin məlumatları yalnız şəxsin özünün seçdiyi [[ADR-0040]] real yolunda və oradakı məhdudiyyətlərlə daxil edilir (skandan əvvəl xəbərdarlıq və razılıq, gündəlik/aylıq limit, real şəxsiyyət və sənəd nömrəsi rəqəmsal sənədə yazılmır, provayder sessiyası dərhal silinir, hər şey gecə sıfırlamasında silinir). |
+| SB3 | Sandbox-da real şəxsi məlumat yoxdur; şəxsiyyət yoxlaması saxta provayderlə aparılır və nümunə şəxsiyyət nömrələri etibarsız formatdadır. |
 | SB4 | Sandbox-da verilən hər rəqəmsal sənəd və sandbox-a qoşulan hər ekran test olduğunu görünən şəkildə bildirir. |
 | SB5 | Sandbox məlumatları istənilən an sıfırlana bilər; sandbox-a bağlı heç bir proses davamlılıq fərz etmir. |
 
@@ -117,6 +120,9 @@ uyğunluq servisi növbəti mərhələlərdir; istifadəyə verilməzdən əvvə
 şəxsiyyət yoxlaması; 2026-10-05-də hamı üçün açıldı), K1-dəki "qurum konsolu işləmir" və K7-dəki qurumların özünüqeydiyyatı [[ADR-0041]] ilə (qurum test
 hesabları) dəyişdi (2026-10-04). K1/K6-dakı test cüzdan provayderinin şəbəkə tərəfindən işlədilməsi [[ADR-0042]] ilə dəyişdi (2026-10-06):
 sandbox-da cüzdan provayderini rəqəmsal cüzdanın özü işlədir.
+
+**Qeyd (2026-12-09):** [[ADR-0098]] (2026-11-25) [[ADR-0040]]-ı çıxardı; K4 və SB3-ün ilkin mətni geri qayıtdı. Qaydalar
+cədvəlindəki SB3 sətri ilkin mətninə qaytarıldı (layihə rəhbərliyi).
 
 **Qeyd (2026-11-04):** 2026-10-06 qeydindəki real qurum adı və əlaqə ifadəsi çıxarıldı ("nümunə universitet qurumu"); qərarın məzmunu dəyişmədi (layihə rəhbərliyi).
 

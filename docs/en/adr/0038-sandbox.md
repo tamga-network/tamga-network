@@ -4,7 +4,7 @@ title: "Sandbox: the test network"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-04
+last_updated: 2026-12-09
 summary: >
   Tamga Network runs a test network that is completely separate from the real network: sandbox.tamga.network. It has its
   own test root certificate, its own trust list, example institutions, fake people and example credentials of every type.
@@ -15,6 +15,9 @@ translation_of: ADR-0038
 source_version: 1.0.0
 ---
 
+> **By [[ADR-0098]] (2026-11-25):** [[ADR-0040]] was removed; the original text of K4 and SB3 applies again (in the sandbox the
+> identity step uses only the fake provider, with a sample person). The ADR-0040 note below is historical.
+>
 > **Partly changed by [[ADR-0040]] and [[ADR-0041]] (2026-10-04; ADR-0040 updated 2026-10-05):** real identity verification
 > steps can be tried in the sandbox by anyone, with the real network's provider account, under daily/monthly caps and with
 > minimal data (K4 and SB3 changed); institutions can open their own test
@@ -93,7 +96,7 @@ automatically and reports, are later stages; each is decided separately before i
 |---|---|
 | SB1 | The sandbox root certificate and the sandbox list signers appear in no list of the real network; the real network's root and signing keys sign nothing in the sandbox. |
 | SB2 | The sandbox list of trusted lists marks itself as test; a wallet or verifier configured for the real network does not accept the sandbox list. |
-| SB3 | The sandbox's default identity verification is the fake provider (quick trial) and example identity numbers have an invalid form; a real person's data enters only through the real path of [[ADR-0040]] that the person chooses, and within its limits (warning and confirmation before scanning, daily/monthly caps, the real identity and document numbers are not written into the credential, the provider session is deleted at once, everything is deleted at the nightly reset). |
+| SB3 | There is no real personal data in the sandbox; identity verification uses a fake provider and example identity numbers have an invalid form. |
 | SB4 | Every credential issued in the sandbox and every screen connected to the sandbox visibly states that it is a test. |
 | SB5 | Sandbox data can be reset at any time; no process connected to the sandbox assumes persistence. |
 
@@ -124,6 +127,9 @@ automatically and reports, are later stages; each is decided separately before i
 changed with [[ADR-0040]] (real identity verification in the sandbox; open to everyone since 2026-10-05); "no institution console" in K1 and institutions'
 self-registration in K7 changed with [[ADR-0041]] (institution test accounts) (2026-10-04). The network running the test wallet
 provider in K1/K6 changed with [[ADR-0042]] (2026-10-06): in the sandbox the wallet runs its wallet provider.
+
+**Note (2026-12-09):** [[ADR-0098]] (2026-11-25) removed [[ADR-0040]]; the original text of K4 and SB3 is back. The SB3 row in
+the rules table was returned to its original text (project management).
 
 **Note (2026-11-04):** the real institution name and the relationship wording in the 2026-10-06 note were removed ("an example university institution"); the decision content is unchanged (project management).
 

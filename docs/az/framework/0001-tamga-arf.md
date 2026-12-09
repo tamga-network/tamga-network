@@ -180,6 +180,9 @@ təqdimat adi qaydada aparılır.
 | Bir giriş tokeni ilə bir neçə sənəd sorğusu, cüzdan nümunəsinin açarına bağlı yeniləmə tokeni, ayrıca konfiqurasiya ilə təxəllüs toxumu ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | İstifadəyə verilib (paketlər npm-də 0.7.2-dən bəri) |
 | Cüzdan provayderinin qeydiyyatı | Tamga Wallet-ın provayderi (`TAMGA-WP-1`) real və sandbox etibar siyahılarında `ACTIVE` |
 
+> **Qeyd (2026-11-25, [[ADR-0098]]):** sandbox-da şəxsiyyət addımı yalnız nümunə şəxslə aparılır; yuxarıdakı "hamı üçün açıq,
+> gündəlik/aylıq limitlə" real şəxsiyyət təsdiqi çıxarıldı.
+
 ---
 
 # 3. Rollar
@@ -202,6 +205,10 @@ Tamga-nın bu gün üzərinə götürdüyü dövlət rolları müvəqqətidir v�
 | Vasitəçi yoxlayan tərəf (Intermediary) | Yoxlayan tərəf adından sənəd tələb edir və yoxlayır | Tamga Verify | Eyni |
 | Sənəd sahibi (Holder) | Sənədi rəqəmsal cüzdanında saxlayır və kimə göstərəcəyinə qərar verir | Tələbə, məzun, istifadəçi | Vətəndaş |
 | Reyestr operatoru | Ortaq reyestrin bir qovşağını idarə edir | Yoxdur | Ən azı iki müstəqil qurum |
+
+> **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə Tamga şəxsiyyət xidməti bu gün şəxsiyyət sənədi vermir; müvəqqəti
+> şəxsiyyət sənədi provayderi rolu real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya
+> şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açılana qədər faktiki olaraq boşdur. Sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır.
 
 Rolların ayrılması qaydası: Tamga yerləşdirdiyi heç bir xidmətdə qurumların imzalama açarını saxlamır. Sənəd vermə xidməti Tamga-da
 işləsə də, sənədin imza açarı quruma məxsusdur. Hər rolun nə etdiyi, öhdəlikləri və nəyə ehtiyac duyduğu **Rollar**

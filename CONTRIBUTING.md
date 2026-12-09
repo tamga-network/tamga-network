@@ -19,7 +19,7 @@ CI runs the same checks.
 
 ## Code
 
-- **Where:** `packages/` (the `@tamga-network/*` packages) and `apps/` (`verify`, `trust-publisher`). The network does not
+- **Where:** `packages/` (the `@tamga-network/*` packages) and `apps/` (`verify`, `trust-publisher`, `chain-indexer`). The network does not
   operate a wallet; changes to a particular wallet belong in that wallet's own repository.
 - **Style:** TypeScript `strict`, ESM, relative imports with the `.js` extension. Prettier (120 columns, double quotes, LF).
   Identifiers in English.

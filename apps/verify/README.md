@@ -42,7 +42,7 @@ INDETERMINATE döner (RED değil). Yerelde (http) ayar verilmezse sınır gevşe
 mağaza inceleme (`review-age-over-18` — `mso_mdoc`, kayıtlı `age-over-18-1` kullanımıyla aynı biçim; `review-site-signup`;
 ADR-0033). **Sandbox** (`TAMGA_NETWORK=sandbox`) = hepsi; kurgusal senaryolar (kampüs, bilet, indirim, işe alım, araç
 kiralama), ana sayfa paneli, `/sample-site` ve `/terminal` yalnız orada.
-Gerçek ağda `/sample-site` (ve eski `/demo-site`) sandbox'taki örnek siteye 302 yönlenir; `TAMGA_SANDBOX_LIVE=0` ise
+Gerçek ağda `/sample-site` sandbox'taki örnek siteye 302 yönlenir; `TAMGA_SANDBOX_LIVE=0` ise
 docs sandbox rehberine. Kapı politikası olmayan ağda `/terminal` ve `/terminal/verify` 404 (nötr).
 
 Status list'ler doğrulama başına **çekilmez**; güven çapalarındaki liste URI'leri periyodik toplu çekilir (S12).

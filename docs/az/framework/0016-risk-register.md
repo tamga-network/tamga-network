@@ -75,6 +75,9 @@ nüsxə, istifadəçi hesabı).
 | R13 | Xidmətin pozulması | Köhnəlmiş və ya əlçatmaz etibar mənbəyi "yoxlanıla bilmədi" verir, heç vaxt qəbul deyil; ləğv siyahıları statikdir və toplu yüklənir; yük və kəsinti testləri aparılmayıb. | Qismən |
 | R14 | Müşahidə | Qlobal identifikator yoxdur; hər yoxlayan tərəfə ayrı nüsxə, hər sayta ayrı təxəllüs, sıfır bilik sübutu; ləğv siyahıları sabit intervalla və toplu. | Qismən |
 
+> **Qeyd (2026-11-25, [[ADR-0098]]):** R1-dəki lisenziyalı uzaqdan şəxsiyyət yoxlaması yolu çıxarıldı; real şəbəkədə bu gün
+> şəxsiyyət sənədi verilmir, sandbox-da yalnız nümunə şəxslər var (TR5 sətrinə də baxın).
+
 # 4. Sistem riskləri
 
 Reqlamentə görə bu risklər bir neçə təhdidin sistem səviyyəsindəki nəticəsidir; təhdid ssenarilərinə bağlanmır.

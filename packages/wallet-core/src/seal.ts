@@ -5,8 +5,7 @@
  * Biçim "tws2." (2026-11-18, ECCG Agreed Cryptographic Mechanisms v2 §3.5 Note 23/25 — GCM'de IV tekrarı olmamalı): her yazımda
  * rastgele 32 baytlık tuzla ana anahtardan HKDF-SHA-256 ile o yazıma özel alt anahtar türetilir; alt anahtar yalnız bir kez
  * kullanılır, bu yüzden IV sabit (12 sıfır bayt) ve tekrar sorunu yapı gereği yoktur. Biçim: "tws2." + base64url(tuz 32 ||
- * şifreli metin || etiket 16). Eski "tws1." (rastgele IV, ana anahtarla) yalnız OKUNUR — telefonlardaki mevcut kayıtlar için;
- * bir sonraki yazımda tws2'ye geçer.
+ * şifreli metin || etiket 16). Eski "tws1." biçimi okunmaz (geliştirme evresi, geriye uyum yok — ADR-0029).
  */
 import { gcm } from "@noble/ciphers/aes.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
@@ -14,7 +13,6 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { b64u, b64uDecode, concat, utf8, utf8Decode } from "./b64.js";
 
 export const SEAL_PREFIX = "tws2.";
-const LEGACY_PREFIX = "tws1.";
 const SALT_LEN = 32;
 const ZERO_IV = new Uint8Array(12);
 const INFO = utf8("tamga-wallet-store-v2");
@@ -35,11 +33,6 @@ export function openText(key: Uint8Array, sealed: string): string {
     if (raw.length < SALT_LEN + 16) throw new Error("encrypted store corrupted");
     const salt = raw.subarray(0, SALT_LEN);
     return utf8Decode(gcm(subkey(key, salt), ZERO_IV, utf8(SEAL_PREFIX)).decrypt(raw.subarray(SALT_LEN)));
-  }
-  if (sealed.startsWith(LEGACY_PREFIX)) {
-    const raw = b64uDecode(sealed.slice(LEGACY_PREFIX.length));
-    if (raw.length < 12 + 16) throw new Error("encrypted store corrupted");
-    return utf8Decode(gcm(key, raw.subarray(0, 12), utf8(LEGACY_PREFIX)).decrypt(raw.subarray(12)));
   }
   throw new Error("not an encrypted store format");
 }

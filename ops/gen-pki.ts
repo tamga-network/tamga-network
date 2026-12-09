@@ -742,7 +742,7 @@ async function sandboxItems(root: Item, signedByRoot: SignedByRoot, selfSigned: 
 /**
  * ADR-0094 (yalnız sandbox): temsili ulusal kimlik makamları (adlar `apps/trust-publisher/registry-sandbox/pid-providers.source.json`
  * ile aynı). Her makamın kendi test kökü (Tamga sandbox köküne BAĞLANMAZ — PP3),
- * PID imza yaprağı ve iptal listesi yaprağı. Kök, makamın sağlayıcı listesini (ETSI TS 119 602 LoTE, `ops/sandbox-pid-lote.ts`)
+ * PID imza yaprağı ve iptal listesi yaprağı. Kök, makamın sağlayıcı listesini (ETSI TS 119 602 LoTE, `apps/trust-publisher/src/pid-lote.ts`)
  * imzalar ve listede hizmet sertifikası olarak görünür. Kök özel anahtarı sunucuya gitmez (`upload.ps1` dışarıda bırakır); yapraklar
  * sandbox kurumlarınınki gibi sunucuda (S-1). Adlar `pid-<cc>-*`: `issuer-` öneki yok (Tamga kurum profili ADR-0050 uygulanmaz).
  */

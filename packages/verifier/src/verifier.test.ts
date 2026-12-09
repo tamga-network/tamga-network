@@ -24,6 +24,7 @@ import {
   registrationScopesFor,
   MemoryStatusCache,
   createPresentationRequest,
+  createRequestBranch,
   decryptResponse,
   pemRpSigner,
   vpFormatsFor,
@@ -886,31 +887,28 @@ describe.skipIf(!ready)("verifyPresentation (dev PKI + dist)", () => {
       readFileSync(resolve(PKI, "rp-verify.pkcs8.pem"), "utf8"),
       readFileSync(resolve(PKI, "rp-verify.cert.pem"), "utf8"),
     );
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
-      signer,
-      dcql: dcqlFromPolicy(policy),
-      responseUri: "https://verify.tamga.network/vp/response",
-      requestUriBase: "https://verify.tamga.network/vp/req",
-    });
+    const content = { signer, dcql: dcqlFromPolicy(policy), responseUri: "https://verify.tamga.network/vp/response" };
+    const pr = await createPresentationRequest({ ...content, requestUriBase: "https://verify.tamga.network/vp/req" });
     expect(pr.qrPayload.startsWith("openid4vp://?client_id=")).toBe(true);
+    // ADR-0067: cihazlar arası istek nesnesi ve şifreleme anahtarı request_uri çekiminin dalında
+    const br = await createRequestBranch({ ...content, presentationId: pr.presentationId, expiresAt: pr.expiresAt });
     const jwe = encryptJwe(
-      utf8(JSON.stringify({ vp_token: { diploma: ["x~"] }, state: pr.state })),
-      pr.encPublicJwk as never,
+      utf8(JSON.stringify({ vp_token: { diploma: ["x~"] }, state: br.state })),
+      br.encPublicJwk as never,
     );
-    const dec = await decryptResponse(jwe, pr.encPrivateKey);
-    expect(dec.state).toBe(pr.state);
+    const dec = await decryptResponse(jwe, br.encPrivateKey);
+    expect(dec.state).toBe(br.state);
     expect(dec.vp_token.diploma[0]).toBe("x~");
     // vp_token biçimi: her sorgu için boş olmayan dize dizisi; state/pass_key dize
     const bad = async (body: unknown) =>
-      decryptResponse(encryptJwe(utf8(JSON.stringify(body)), pr.encPublicJwk as never), pr.encPrivateKey);
+      decryptResponse(encryptJwe(utf8(JSON.stringify(body)), br.encPublicJwk as never), br.encPrivateKey);
     await expect(bad({ vp_token: { diploma: "x~" } })).rejects.toThrow(/non-empty array/);
     await expect(bad({ vp_token: { diploma: [] } })).rejects.toThrow(/non-empty array/);
     await expect(bad({ vp_token: { diploma: [1] } })).rejects.toThrow(/non-empty array/);
     await expect(bad({ vp_token: ["x~"] })).rejects.toThrow(/vp_token missing/);
     await expect(bad({ vp_token: { diploma: ["x~"] }, state: 5 })).rejects.toThrow(/state/);
     // istek nesnesi yalnız DCQL'de geçen biçimleri ilan eder (OpenID4VP §5.1): bu politika yalnız dc+sd-jwt
-    const reqPayload = JSON.parse(Buffer.from(pr.requestJwt.split(".")[1], "base64url").toString("utf8"));
+    const reqPayload = JSON.parse(Buffer.from(br.requestJwt.split(".")[1], "base64url").toString("utf8"));
     expect(Object.keys(reqPayload.client_metadata.vp_formats_supported)).toEqual(["dc+sd-jwt"]);
     // mdoc / ZK sorgusu varsa yalnız onlar (ADR-0032); hiç sunum biçimi yoksa (yalnız takma ad) zorunlu alan dc+sd-jwt ile dolar
     expect(
@@ -1038,18 +1036,18 @@ describe.skipIf(!ready)("verifyPresentation (dev PKI + dist)", () => {
       readFileSync(resolve(PKI, "rp-verify.pkcs8.pem"), "utf8"),
       readFileSync(resolve(PKI, "rp-verify.cert.pem"), "utf8"),
     );
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+    const content = {
       signer,
       dcql: dcqlFromPolicy(policy),
       responseUri: "https://verify.tamga.network/vp/response",
-      requestUriBase: "https://verify.tamga.network/vp/req",
       registrationCert: "a.b.c",
-    });
-    const payload = JSON.parse(Buffer.from(pr.requestJwt.split(".")[1], "base64url").toString("utf8"));
+    };
+    const pr = await createPresentationRequest({ ...content, requestUriBase: "https://verify.tamga.network/vp/req" });
+    const br = await createRequestBranch({ ...content, presentationId: pr.presentationId, expiresAt: pr.expiresAt });
+    const payload = JSON.parse(Buffer.from(br.requestJwt.split(".")[1], "base64url").toString("utf8"));
     expect(payload.verifier_info).toEqual([{ format: "registration_cert", data: "a.b.c" }]);
     // REDIRECTS_RO-03: iat korumalı başlıkta da (gövdedekiyle aynı); RO-02: kökçe doğrudan verilen yaprakta x5c = [yaprak]
-    const header = JSON.parse(Buffer.from(pr.requestJwt.split(".")[0], "base64url").toString("utf8"));
+    const header = JSON.parse(Buffer.from(br.requestJwt.split(".")[0], "base64url").toString("utf8"));
     expect(typeof header.iat).toBe("number");
     expect(header.iat).toBe(payload.iat);
     expect(header.x5c).toHaveLength(1);

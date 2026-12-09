@@ -1,8 +1,8 @@
 // Ön bilgideki durum değerinin okunur karşılığı ve rengi (sayfa diline göre). ADR'lerde "Active" = kabul edilmiş karar.
 const LABELS = {
-  en: { accepted: "Accepted", inForce: "In force", proposed: "Proposed", draft: "Draft", superseded: "Superseded", archived: "Archived" },
-  tr: { accepted: "Kabul edildi", inForce: "Yürürlükte", proposed: "Öneri", draft: "Taslak", superseded: "Yerini aldı", archived: "Arşivlendi" },
-  az: { accepted: "Qəbul edilib", inForce: "Qüvvədədir", proposed: "Təklif", draft: "Qaralama", superseded: "Əvəz edilib", archived: "Arxivləşdirilib" },
+  en: { accepted: "Accepted", inForce: "In force", proposed: "Proposed", draft: "Draft", superseded: "Superseded", archived: "Archived", withdrawn: "Withdrawn" },
+  tr: { accepted: "Kabul edildi", inForce: "Yürürlükte", proposed: "Öneri", draft: "Taslak", superseded: "Yerini aldı", archived: "Arşivlendi", withdrawn: "Geri çekildi" },
+  az: { accepted: "Qəbul edilib", inForce: "Qüvvədədir", proposed: "Təklif", draft: "Qaralama", superseded: "Əvəz edilib", archived: "Arxivləşdirilib", withdrawn: "Geri çəkilib" },
 };
 
 export function statusLabel(status: string, kind: "adr" | "doc" = "doc", lang = "tr"): { text: string; tone: string } {
@@ -13,5 +13,6 @@ export function statusLabel(status: string, kind: "adr" | "doc" = "doc", lang = 
   if (s === "draft" || s === "proposed") return { text: kind === "adr" ? L.proposed : L.draft, tone: "draft" };
   if (s === "superseded" || s === "deprecated") return { text: L.superseded, tone: "old" };
   if (s === "archived") return { text: L.archived, tone: "old" };
+  if (s === "withdrawn") return { text: L.withdrawn, tone: "old" };
   return { text: status, tone: "draft" };
 }

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-18
-last_updated: 2026-11-18
+last_updated: 2026-12-09
 summary: >
   Four decision-level outcomes of a clause-by-clause mapping against the EU technical specifications (TS3, TS7, TS8, TS10, TS11),
   ARF 3.0.0 §4.4.3 and ECCG Agreed Cryptographic Mechanisms v2. K1: each schema catalogue entry links its human-readable rulebook under
@@ -125,3 +125,6 @@ e-mail subjects) needed no decision. Four outcomes touch closed decisions or add
 # Status
 
 **Accepted — 2026-11-18.**
+
+**Note (2026-12-09):** reading old `tws1.` records (K2) was removed from the wallet core (development phase, no backward
+compatibility — [[ADR-0029]]; project management). The decision content is unchanged.

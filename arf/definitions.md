@@ -69,6 +69,9 @@ ARF; the EU name and the Tamga equivalent are given together.
 | Zero-knowledge proof                                   | A proof that a statement is true without revealing the data itself; for example "I am over 18" without showing the date of birth.                                                                                                                                                                                                                                                                                                                                       |
 | Attestation Scheme Provider                            | The body that writes, publishes and maintains the rulebook and machine-readable schema of a credential type. In Tamga: the network for network-level credential types, and the state of the type for national credential types.                                                                                                                                                                                                                                         |
 
+> **Note (2026-11-25, [[ADR-0098]]):** the remote identity verification path in the "Identity credential (Tamga)" definition was
+> removed; on the real network this credential is not issued today, and in the sandbox it is issued for a sample person.
+
 **Terminology note — relying party.** In Tamga, "verifier" means the EU "Relying Party". In the EU ARF, "Verifier" is only the
 person who requests a credential from another person in a wallet-to-wallet interaction; keep this difference in mind when
 reading alongside EU texts.

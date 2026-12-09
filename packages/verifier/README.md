@@ -120,8 +120,8 @@ A complete, tested version: [`examples/02-verify-own-server`](https://github.com
 - `createPresentationRequest` no longer produces the shared cross-device request object by default: `initialRequestObject`
   defaults to `false` and the result is a `PresentationSession` (no `requestJwt`, `encPrivateKey`, `encPublicJwk`,
   `encJwkThumbprint`); a response whose `kid` names no branch is rejected. Code that served `req.requestJwt` must move to
-  `BranchSet` — see "Migrating from one shared request object" below. `initialRequestObject: true` keeps the old behaviour for
-  one release and is deprecated. See the CHANGELOG section "Breaking / behaviour changes in 0.8.0".
+  `BranchSet` — see "Migrating from one shared request object" below. The `initialRequestObject: true` compatibility option
+  and the `PresentationRequest` type were removed in the release after 0.13.0. See the CHANGELOG section "Breaking / behaviour changes in 0.8.0".
 - `BranchSet.fetch` evicts a victim branch only after the new branch is signed, and `BranchRegistry` counts branches being
   minted in its budget (no API change).
 - Tamga Verify rate-limits `/vp/response` per request branch, not per presentation: a flood on one branch cannot starve the
@@ -141,15 +141,14 @@ A complete, tested version: [`examples/02-verify-own-server`](https://github.com
   presentation.
 - `createPresentationRequest` returns a `PresentationSession` without the shared cross-device request object (`requestJwt`,
   `encPrivateKey`, `encPublicJwk`, `encJwkThumbprint`): one signature and one key generation less per presentation. **Since 0.8.0
-  this is the default** (`initialRequestObject` defaults to `false`); `initialRequestObject: true` still returns the old
-  `PresentationRequest` for one release and is deprecated.
+  this is the default**; the old shared object (`initialRequestObject: true`, `PresentationRequest`) is removed in the release after 0.13.0.
 - `openPresentationResponse` / `decryptPresentationResponse` accept any branch with `branchId`, `encPrivateKey`,
   `encJwkThumbprint` (`BranchKeys`), so `BranchSet` branches work directly; without the shared request object (the default), a
   response whose `kid` names no branch is rejected.
 
 ### Migrating from one shared request object (0.7.3 and earlier)
 
-1. Open presentations with `createPresentationRequest` (drop any `initialRequestObject: true`) and create one `BranchSet` per
+1. Open presentations with `createPresentationRequest` (the `initialRequestObject` option no longer exists) and create one `BranchSet` per
    presentation (one `BranchRegistry` per process).
 2. Serve `GET` and `POST /vp/req/:id` with `branches.fetch(walletNonce)`; never serve `req.requestJwt`. Rate-limit this route per
    client address.
@@ -162,7 +161,7 @@ A complete, tested version: [`examples/02-verify-own-server`](https://github.com
 
 ## Status
 
-Published on npm as the `0.10.0` test release; the stable `1.0.0` comes when everything is ready. In test releases the API
+Published on npm as a `0.x` test release (the current version is on the npm page and in the CHANGELOG); the stable `1.0.0` comes when everything is ready. In test releases the API
 may change. Every release is built from this repository by GitHub Actions and carries npm provenance (verifiable link to
 the source commit).
 

@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-04
+last_updated: 2026-12-09
 summary: >
   Bir belgenin cüzdandan doğrulayıcıya nasıl gösterildiğini tanımlar. OpenID4VP
   1.0 Final üzerine Tamga profili: DCQL sorguları (Presentation Exchange
@@ -715,7 +715,8 @@ sorgusu da sayıya girer; referans doğrulayıcı istek kurarken sınırı denet
 `createPresentationRequest`'in kullanımdan kaldırılmış `initialRequestObject: true` seçeneğidir (yalnız 0.7.x uyumu için): bu
 seçenekle sunumla birlikte üretilen tek cihazlar arası istek nesnesi, onu çeken herkese aynı `state`, `nonce` ve şifreleme
 anahtarını verir ve dalsız yanıt bu nesnenin anahtarıyla açılır. Varsayılan (`false`) ve barındırılan doğrulayıcı bu nesneyi
-üretmez; seçenek bir sürüm sonra kaldırılır.
+üretmez; seçenek bir sürüm sonra kaldırılır. **2026-12-09:** seçenek paketten kaldırıldı (0.13.0'dan sonraki sürüm); PV15'in
+istisnası kalmadı.
 
 ---
 
@@ -772,6 +773,10 @@ anahtarına ihtiyaç duyar.
 # Durum
 
 **Yürürlükte** — sürüm 1.0.0 (2026-10-02).
+
+**Sürüm notu (2026-12-09 — sürüm 1.0 kalır).** PV15'in tek istisnası olan `initialRequestObject: true` uyum seçeneği
+`@tamga-network/verifier`'dan kaldırıldı (geliştirme evresinde geriye uyum yok, [[ADR-0029]]); değişmezler altındaki uygulama
+notu buna göre güncellendi.
 
 **Sürüm notu (2026-12-04; proje yönetimi onayıyla) — [[ADR-0100]], [[ADR-0101]], [[ADR-0103]], [[ADR-0104]].** §7.5: onay
 kapısı kayıt sertifikası denetiminin sonucunu ister, atlamak yalnız açık değerle (UR1–UR3); aracılı kayıt sertifikası asıl

@@ -198,6 +198,9 @@ prover package; the Android native library is ready, the iOS library is pending;
 | Wallet provider registration | Tamga Wallet's provider (`TAMGA-WP-1`) is `ACTIVE` in the production and sandbox trust lists |
 | Sandbox (open to everyone; identity verification with daily/monthly caps) | Live                                                                                                      |
 
+> **Note (2026-11-25, [[ADR-0098]]):** in the sandbox the identity step uses a sample person only; the real identity
+> verification "open to everyone, with daily/monthly caps" above was removed.
+
 ---
 
 ## 3. Roles
@@ -220,6 +223,11 @@ when empty. The state roles Tamga holds today are provisional and carried out on
 | Intermediary                                       | Requests and verifies credentials on behalf of a relying party                                | Tamga Verify                                                                                                                                      | The same                                           |
 | Holder                                             | Carries the credential in the wallet and decides whom to show it to                           | Students, graduates, users                                                                                                                        | Citizens                                           |
 | Ledger operator                                    | Runs a node of the shared ledger                                                              | None                                                                                                                                              | At least two independent institutions              |
+
+> **Note (2026-11-25, [[ADR-0098]]):** on the real network the Tamga identity service issues no identity credential today;
+> the provisional identity credential provider role is in practice empty until a real identity path (the state PID, identity
+> from a qualified e-signature certificate, or the ID card chip) is opened by a separate decision. In the sandbox the identity
+> step uses a sample person.
 
 Separation rule: Tamga does not hold institutions' signing keys in any service it hosts. Even when the issuing service runs
 at Tamga, the signing key of the credential belongs to the institution. What each role does, its obligations and what it

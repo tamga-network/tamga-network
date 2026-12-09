@@ -76,6 +76,9 @@ accounts).
 | R13  | Service disruption                                 | A stale or unreachable trust source yields "indeterminate", never acceptance; status lists are static and fetched in bulk; no load or outage testing yet.                                                                  | Partly |
 | R14  | Surveillance                                       | No global identifier; a copy per verifier, a pseudonym per site, zero-knowledge proofs; status lists at a fixed interval and in bulk.                                                                                      | Partly |
 
+> **Note (2026-11-25, [[ADR-0098]]):** the licensed remote identity proofing path in R1 was removed; on the real network no
+> identity credential is issued today, and the sandbox has sample persons only (see also row TR5).
+
 ## 4. System-related risks
 
 Under the regulation these risks are the system-level result of several threats; they are not mapped to threat scenarios.

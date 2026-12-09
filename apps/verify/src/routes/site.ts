@@ -2,15 +2,15 @@
  * D11 v1 — "Tamga ile Kayıt Ol / Giriş Yap" örnek sitesi + site kiti.
  *  GET  /tamga-verifier.js        site kiti: `@tamga-network/verifier/web` paketlenmiş hâli (window.TamgaVerifier; <script> ile)
  *  GET  /presentations/:id/qr.png istek QR'ı (kişisel veri yok; yalnızca request_uri)
- *  GET  /demo-site                örnek site: kayıt (site-signup) / giriş (site-signin); oturum çerezi
- *  POST /demo-site/start          {policy} → sunumu SİTE SUNUCUSU açar (ADR-0017 K5: örnek site de RP kuralına uyar) ve sunumu,
+ *  GET  /sample-site              örnek site: kayıt (site-signup) / giriş (site-signin); oturum çerezi
+ *  POST /sample-site/start        {policy} → sunumu SİTE SUNUCUSU açar (ADR-0017 K5: örnek site de RP kuralına uyar) ve sunumu,
  *                                 başlatan tarayıcıya bir akış çereziyle bağlar
- *  POST /demo-site/session        doğrulanmış sunumun onaylanan alanları (bir kez) → hesap → çerez. Sunum kimliği akış çerezinden
+ *  POST /sample-site/session      doğrulanmış sunumun onaylanan alanları (bir kez) → hesap → çerez. Sunum kimliği akış çerezinden
  *                                 çözülür: sunumu başlatmamış tarayıcı, kimliği bilse de (QR'da açıktır) oturum açamaz
- *  POST /demo-site/logout
+ *  POST /sample-site/logout
  * D11 adım 2 — passkey (WebAuthn; ARF Topic 11 "pseudonym" yaklaşımı):
- *  POST /demo-site/passkey/register/options|verify   oturum açıkken bu cihaza passkey ekle
- *  POST /demo-site/passkey/login/options|verify      telefonsuz giriş: yalnızca passkey — belge sunumu YOK, hiçbir alan açıklanmaz
+ *  POST /sample-site/passkey/register/options|verify  oturum açıkken bu cihaza passkey ekle
+ *  POST /sample-site/passkey/login/options|verify     telefonsuz giriş: yalnızca passkey — belge sunumu YOK, hiçbir alan açıklanmaz
  * Hesap anahtarı (ADR-0031): cüzdanın BU SİTEYE özel takma adı — kimlik belgesinin özeti ya da kimlik numarası siteye hiç gitmez (PS4).
  * Takma ad başka bir sitede farklıdır (siteler eşleştiremez); yeni telefonda kimlik yeniden doğrulanınca aynısı döner (hesap
  * kaybolmaz). Site yine de takma adın site-anahtarlı özetini (`HMAC(siteSırrı, takma ad)`) tutar. Kayıt: ad + soyad + takma ad;
@@ -174,7 +174,7 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
         sandboxSampleSiteUrl(ctx.cfg.sandboxLive, langOf(String(req.headers["accept-language"] ?? ""))),
         302,
       );
-    for (const path of ["/sample-site", "/sample-site/*", "/demo-site", "/demo-site/*", "/ornek-site"]) {
+    for (const path of ["/sample-site", "/sample-site/*"]) {
       app.get(path, toSandbox as never);
       if (path.endsWith("*")) app.post(path, toSandbox as never);
     }
@@ -197,9 +197,6 @@ export function registerSiteRoutes(app: FastifyInstance, ctx: VerifyContext) {
     return accounts.get(sess.key);
   };
 
-  // eski adresler
-  for (const old of ["/demo-site", "/ornek-site"])
-    app.get(old, async (_req, reply) => reply.redirect("/sample-site", 301));
   app.get("/sample-site", async (req, reply) => {
     const acc = currentAccount(req as never);
     return reply.type("text/html").send(

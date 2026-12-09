@@ -1,11 +1,11 @@
 ---
 document_id: ADR-0096
 title: "When an identity credential is renewed, the earlier record is revoked once the new credential is reported as added to the wallet"
-status: Proposed
+status: Withdrawn
 review_status: Draft
 version: 0.1.0
 created: 2026-11-23
-last_updated: 2026-11-23
+last_updated: 2026-12-09
 summary: >
   Today, when the identity service issues a new identity credential for the same ID card or passport, it immediately revokes the
   earlier active record (and the driving licence information tied to it, ADR-0039). If the person chooses "Don't add" in the
@@ -74,6 +74,11 @@ same access token.
 | SA3 | `credential_deleted` / `credential_failure` revokes the new record and leaves the earlier record active. |
 
 # Status
+
+**Withdrawn — 2026-12-09** (project management). The proposal's premise — the identity service issuing a new identity
+credential for the same document — no longer holds after [[ADR-0098]]: no identity credential is issued on the real network,
+and the sandbox has sample persons only. If a real identity path is opened by a separate decision, the topic is taken up in a
+new ADR if needed. The text below is historical.
 
 **Proposed — 2026-11-23.** Written after a review finding (declining a new credential revokes the old identity); project
 management approved the direction, the rule details await acceptance. Implementation: identity service (notification endpoint,

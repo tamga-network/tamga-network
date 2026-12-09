@@ -27,8 +27,9 @@ These are deliberate and recorded; there is no need to report them, but a findin
 - While the status server is up, a revocation reaches verifiers within a few minutes (2-minute publication interval plus
   the verifier's prefetch interval); a status list token is valid for 6 hours.
 - The revocation of an identity credential presented with a zero-knowledge proof cannot be checked in the presentation.
-  The decision is short-lived copies valid for at most 24 hours (ADR-0044); until that is implemented, verifiers accept such
-  a presentation only when their policy explicitly sets `accept_unrevocable_zk`.
+  The answer is short-lived copies valid for at most 24 hours (ADR-0044, implemented): a proof over such a copy shows the short
+  lifetime to the verifier; any other zero-knowledge presentation is accepted only when the verifier's policy explicitly sets
+  `accept_unrevocable_zk`.
 - Presentations of the same credential can be linked if verifiers collude; zero-knowledge age proofs are live on the
   verifier side and arrive on the wallet side with the phone builds.
 - No independent security audit has been performed yet.
@@ -39,6 +40,5 @@ Keys under `ops/pki/` are for development only and are never used in production.
 
 ## Supply chain
 
-The packages have no `postinstall` scripts. npm releases of eight packages are published only from CI, with OIDC trusted
-publishing and provenance; `@tamga-network/zk` is published manually without provenance, because its Android native
-libraries cannot yet be built in CI. Dependency advisories are tracked with `npm audit`.
+The packages have no `postinstall` scripts. npm releases of all ten packages are published only from CI, with OIDC trusted
+publishing and provenance (the Android native libraries of `@tamga-network/zk` are built in CI too). Dependency advisories are tracked with `npm audit`.

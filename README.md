@@ -19,7 +19,8 @@ sources of the documentation and framework sites.
 
 ## Packages
 
-Published on npm as the **0.13.0 test release** — the API may change until the stable 1.0.0.
+Published on npm as **0.x test releases** (the current version is on the npm page and in [CHANGELOG.md](CHANGELOG.md)) — the API
+may change until the stable 1.0.0.
 
 | Package                      | What it does                                                                                                            |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -42,8 +43,9 @@ npm install @tamga-network/verifier @tamga-network/trust
 
 ```
 packages/      the @tamga-network/* packages
-apps/          verify (reference verifier, verify.tamga.network) · trust-publisher (trust.tamga.network)
-examples/      four runnable examples, run with the test suite
+apps/          verify (reference verifier, verify.tamga.network) · trust-publisher (trust.tamga.network) ·
+               chain-indexer (chain phase: list archive replay and indexer; off in production)
+examples/      five runnable examples, run with the test suite
 conformance/   conformance vectors
 tools/         zk-circuit: reproducible build of the zero-knowledge circuits referenced in the trust list
 docs/          sources of docs.tamga.network (guides, concepts, specifications, decision records, API)

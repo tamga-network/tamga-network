@@ -126,6 +126,8 @@ const PKG = [
     "Kurumlar için katılım aracı: başvuru denetimi, anahtar + CSR, kurulum ve liste denetimi (komut satırı + MCP)",
   ],
 ];
+// Paketlerin sürümü elle yazılmaz: yayın betiği (release:version) bütün paketlere aynı sürümü yazar; burada core'dan okunur.
+const PKG_VERSION = JSON.parse(readFileSync(join(repo, "packages", "core", "package.json"), "utf8")).version;
 for (const lang of ["en", "tr"]) {
   const out = join(L[lang], "packages");
   if (existsSync(out)) rmSync(out, { recursive: true });
@@ -147,7 +149,7 @@ for (const lang of ["en", "tr"]) {
           "# Packages",
           "",
           "Tamga's open-source packages (`@tamga-network/*`, Apache-2.0). Each page is the package's own README — the same text",
-          "as on npm. The packages are published on npm as the **0.9.0** test release; the stable 1.0.0 comes when everything is",
+          `as on npm. The packages are published on npm as the **${PKG_VERSION}** test release; the stable 1.0.0 comes when everything is`,
           "ready. In test releases the API may change.",
           "Working examples: [Code examples](/guides/code-examples).",
         ]
@@ -155,7 +157,7 @@ for (const lang of ["en", "tr"]) {
           "# Paketler",
           "",
           "Tamga'nın açık kaynak paketleri (`@tamga-network/*`, Apache-2.0). Her sayfa paketin kendi README'sidir — npm'deki",
-          "metinle aynı, İngilizce. Paketler npm'de **0.9.0** deneme sürümüyle yayımlanır; kararlı 1.0.0 hazır olunca gelir.",
+          `metinle aynı, İngilizce. Paketler npm'de **${PKG_VERSION}** deneme sürümüyle yayımlanır; kararlı 1.0.0 hazır olunca gelir.`,
           "Deneme sürümünde arayüz değişebilir.",
           "Çalışan örnekler: [Kod örnekleri](/guides/code-examples).",
         ];

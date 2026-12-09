@@ -38,14 +38,10 @@ institution issuer service, institution console, sandbox portal, server configur
 Tamga Wallet, its provider service and app — separate project and operator), third-party dependencies (pinned, see
 `package-lock.json`).
 
-**Version under review.** Packages at version `0.9.0` (published on npm 2026-11-22). The commit to review is fixed
-with the reviewer and tagged `audit-1` in the repository when the engagement starts; until then use the head of `main`.
-Eight packages are published only from CI with npm provenance (`.github/workflows/release.yml`); `@tamga-network/zk` is
-so far published manually from a maintainer machine without provenance, because its Android native libraries were not built in CI
-(the release workflow now has a step that builds them from source with a pinned toolchain; once that step has passed a dry run, the next
-zk release is made from CI with provenance);
-`@tamga-network/onboard` had its first release (0.8.2) made the same way, because trusted publishing can only be set up for a package
-that already exists on npm.
+**Version under review.** Packages at the current version on npm (the latest release section of `CHANGELOG.md`). The commit to
+review is fixed with the reviewer and tagged `audit-1` in the repository when the engagement starts; until then use the head of `main`.
+All ten packages are published only from CI with npm provenance (`.github/workflows/release.yml`); the Android native libraries of
+`@tamga-network/zk` are built in that workflow from source with a pinned toolchain.
 
 ## 2. What we would like you to look at (ranked)
 

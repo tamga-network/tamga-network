@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-18
-last_updated: 2026-11-18
+last_updated: 2026-12-09
 summary: >
   AB teknik şartnameleri (TS3, TS7, TS8, TS10, TS11), ARF 3.0.0 §4.4.3 ve ECCG Agreed Cryptographic Mechanisms v2 ile madde madde
   eşlemenin karar gerektiren dört sonucu. K1: şema kataloğu girdisi insan okunur kural kitabına AB TS11 adıyla (`rulebookURI`) bağlanır;
@@ -128,3 +128,6 @@ gerektirmedi. Dört sonuç kapalı kararlara dokunduğu ya da yeni kural getirdi
 # Durum
 
 **Accepted — 2026-11-18.** DECISIONS: D-ID-18, D-PROTO-6.
+
+**Not (2026-12-09):** K2'deki eski `tws1.` kayıtlarının okunması cüzdan çekirdeğinden kaldırıldı (geliştirme evresi, geriye uyum yok —
+[[ADR-0029]]; proje yönetimi). Karar içeriği değişmedi.

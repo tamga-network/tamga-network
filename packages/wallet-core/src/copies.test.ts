@@ -190,7 +190,7 @@ describe("depo şifrelemesi", () => {
     expect(() => openText(k, s.slice(0, i) + (s[i] === "A" ? "B" : "A") + s.slice(i + 1))).toThrow();
   });
 
-  it("tws2: her yazım ayrı alt anahtar (ECCG ACM v2 GCM IV); eski tws1 kayıtları okunur", async () => {
+  it("tws2: her yazım ayrı alt anahtar (ECCG ACM v2 GCM IV); eski tws1 biçimi okunmaz (ADR-0029)", async () => {
     const { sealText, openText } = await import("./seal.js");
     const { gcm } = await import("@noble/ciphers/aes.js");
     const { b64u, concat, utf8 } = await import("./b64.js");
@@ -201,10 +201,10 @@ describe("depo şifrelemesi", () => {
     expect(a.startsWith("tws2.")).toBe(true);
     expect(a).not.toBe(b);
     expect(openText(k, a)).toBe("aynı metin");
-    // eski biçim: rastgele IV + ana anahtar, AAD "tws1."
+    // eski biçim (rastgele IV + ana anahtar, AAD "tws1.") artık tanınmaz
     const iv = rnd(12);
     const legacy = "tws1." + b64u(concat(iv, gcm(k, iv, utf8("tws1.")).encrypt(utf8("eski kayıt"))));
-    expect(openText(k, legacy)).toBe("eski kayıt");
+    expect(() => openText(k, legacy)).toThrow(/not an encrypted store/);
     expect(() => openText(k, "xyz.abc")).toThrow(/not an encrypted store/);
   });
 });

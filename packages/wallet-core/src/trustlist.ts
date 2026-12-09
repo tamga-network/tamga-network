@@ -124,15 +124,6 @@ export async function fetchTrustSource(
   }
 }
 
-/** Geriye uyum: doğrulanmış ham listeler. Yeni kod `fetchTrustSource(...).source` sorgularını kullanır. */
-export async function fetchVerifiedTrust(
-  trustBase: string,
-  http: Http,
-  opts: { pins: TrustPins; stateCode?: string; now?: number; externalLists?: boolean },
-): Promise<VerifiedTrust> {
-  return (await fetchTrustSource(trustBase, http, opts)).lists;
-}
-
 /**
  * ADR-0103 (YO1, YO2): yakın alan denetiminin (`presentProximity` `relyingParties`) okuyucu kaydını aradığı doğrulayıcı kayıtları —
  * imzası doğrulanmış KENDİ ülke listesinden (`lists.tl.relying_parties`; ağ isteği yok). Yalnız kendi liste: okuyucunun güven

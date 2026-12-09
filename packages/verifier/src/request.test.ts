@@ -86,6 +86,13 @@ beforeAll(async () => {
 const headerOf = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[0], "base64url").toString("utf8"));
 const payloadOf = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8"));
 const dcql = { credentials: [{ id: "q", format: "dc+sd-jwt", meta: { vct_values: ["urn:x:1"] } }] } as never;
+/** Sunum + ilk çekim dalı (ADR-0067: cihazlar arası istek nesnesi `request_uri` çekiminin dalıdır). */
+async function withBranch(p: Parameters<typeof createPresentationRequest>[0]) {
+  const pr = await createPresentationRequest(p);
+  const { requestUriBase: _base, dcApi: _dc, ...content } = p;
+  const b = await createRequestBranch({ ...content, presentationId: pr.presentationId, expiresAt: pr.expiresAt });
+  return { pr, b };
+}
 
 describe("istek nesnesi x5c ve başlık iat (REDIRECTS_RO-02/03)", () => {
   it("zincir dosyası (yaprak + ara + kök): x5c = yaprak + ara, kök atılır; client_id yalnız yapraktan", async () => {
@@ -93,34 +100,32 @@ describe("istek nesnesi x5c ve başlık iat (REDIRECTS_RO-02/03)", () => {
     expect(signer.clientId).toBe(x509HashClientId(Buffer.from(leafDerB64, "base64")));
     expect(signer.chainDer).toHaveLength(1);
     const now = 1_800_000_000;
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+    const { b } = await withBranch({
       signer,
       dcql,
       responseUri: "https://rp.example.test/vp/response",
       requestUriBase: "https://rp.example.test/vp/req",
       now,
     });
-    const h = headerOf(pr.requestJwt);
+    const h = headerOf(b.requestJwt);
     expect(h.x5c).toEqual([leafDerB64, caDerB64]);
     expect(h.iat).toBe(now);
     // OpenID uyum öz-testi (V4): gövdede `aud` (OpenID4VP 1.0 §5, statik yapılandırma) ve `iat`; başlıktaki `iat` de kalır
-    expect(payloadOf(pr.requestJwt).iat).toBe(now);
-    expect(payloadOf(pr.requestJwt).aud).toBe("https://self-issued.me/v2");
-    expect(payloadOf(pr.requestJwt).exp).toBe(now + 300);
-    expect(payloadOf(pr.requestJwt).verifier_info).toBeUndefined(); // kayıt sertifikası yoksa alan yok
+    expect(payloadOf(b.requestJwt).iat).toBe(now);
+    expect(payloadOf(b.requestJwt).aud).toBe("https://self-issued.me/v2");
+    expect(payloadOf(b.requestJwt).exp).toBe(now + 300);
+    expect(payloadOf(b.requestJwt).verifier_info).toBeUndefined(); // kayıt sertifikası yoksa alan yok
   });
 
   it("ara sertifika ayrı verilebilir; kök ayrı verilse de x5c'ye girmez", async () => {
     const signer = await pemRpSigner(leafKeyPem, leafPem, [caPem, rootPem]);
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+    const { b } = await withBranch({
       signer,
       dcql,
       responseUri: "https://rp.example.test/vp/response",
       requestUriBase: "https://rp.example.test/vp/req",
     });
-    expect(headerOf(pr.requestJwt).x5c).toEqual([leafDerB64, caDerB64]);
+    expect(headerOf(b.requestJwt).x5c).toEqual([leafDerB64, caDerB64]);
   });
 });
 
@@ -130,17 +135,16 @@ describe("DC API açıkken iki istek nesnesi (0.6.0)", () => {
       .setProtectedHeader({ alg: "ECDH-ES", enc: "A128GCM", kid: String(jwk.kid) })
       .encrypt(await importJWK(jwk as never, "ECDH-ES"));
 
-  it("QR nesnesi direct_post.jwt + response_uri; DC nesnesi dc_api.jwt + expected_origins; anahtar ayrı, nonce/state ortak", async () => {
+  it("QR dalı direct_post.jwt + response_uri; DC nesnesi dc_api.jwt + expected_origins; anahtar, nonce ve state ayrı", async () => {
     const signer = await pemRpSigner(leafKeyPem, leafPem);
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+    const { pr, b } = await withBranch({
       signer,
       dcql,
       responseUri: "https://rp.example.test/vp/response",
       requestUriBase: "https://rp.example.test/vp/req",
       dcApi: { expectedOrigins: ["https://shop.example"] },
     });
-    const qr = payloadOf(pr.requestJwt);
+    const qr = payloadOf(b.requestJwt);
     expect(qr.response_mode).toBe("direct_post.jwt");
     expect(qr.response_uri).toBe("https://rp.example.test/vp/response");
     expect(qr.expected_origins).toBeUndefined();
@@ -149,27 +153,31 @@ describe("DC API açıkken iki istek nesnesi (0.6.0)", () => {
     expect(dc.response_mode).toBe("dc_api.jwt");
     expect(dc.expected_origins).toEqual(["https://shop.example"]);
     expect(dc.response_uri).toBeUndefined();
-    expect([dc.nonce, dc.state]).toEqual([qr.nonce, qr.state]);
-    expect(qr.client_metadata.jwks.keys[0].kid).toBe(`enc-${pr.presentationId}`);
+    expect([dc.nonce, dc.state]).toEqual([pr.nonce, pr.state]);
+    expect([qr.nonce, qr.state]).toEqual([b.nonce, b.state]);
+    expect(qr.state).not.toBe(dc.state);
+    expect(qr.client_metadata.jwks.keys[0].kid).toBe(`enc-${pr.presentationId}.${b.branchId}`);
     expect(dc.client_metadata.jwks.keys[0].kid).toBe(`enc-dc-${pr.presentationId}`);
     expect(dc.client_metadata.jwks.keys[0].x).not.toBe(qr.client_metadata.jwks.keys[0].x);
 
-    const body = { vp_token: { q: ["x"] }, state: pr.state };
+    const body = { vp_token: { q: ["x"] }, state: b.state };
+    const find = (id: string) => (id === b.branchId ? b : undefined);
     const viaQr = await decryptPresentationResponse(
-      await seal(body, pr.encPublicJwk),
+      await seal(body, b.encPublicJwk as never),
       pr,
       "https://rp.example.test/vp/response",
+      find,
     );
     expect(viaQr.path).toBe("cross_device");
     expect(viaQr.binding).toEqual({
       responseUri: "https://rp.example.test/vp/response",
-      encJwkThumbprint: pr.encJwkThumbprint,
+      encJwkThumbprint: b.encJwkThumbprint,
     });
     const viaDc = await decryptPresentationResponse(await seal(body, pr.dcApi!.encPublicJwk), pr, "unused");
     expect(viaDc.path).toBe("dc_api");
     expect(viaDc.binding).toEqual({ origin: "https://shop.example", encJwkThumbprint: pr.dcApi!.encJwkThumbprint });
     // yolun kid'i öteki yolun anahtarıyla şifrelenmiş yanıtı açmaz
-    const forged = await seal(body, { ...pr.encPublicJwk, kid: `enc-dc-${pr.presentationId}` });
+    const forged = await seal(body, { ...b.encPublicJwk, kid: `enc-dc-${pr.presentationId}` });
     expect(responseKidOf(forged)).toEqual({ presentationId: pr.presentationId, path: "dc_api" });
     await expect(decryptPresentationResponse(forged, pr, "x")).rejects.toThrow();
   });
@@ -202,10 +210,9 @@ describe("DC API açıkken iki istek nesnesi (0.6.0)", () => {
     expect(opened.binding).toMatchObject({ origin: "https://m.shop.example" });
   });
 
-  it("DC API olmadan tek nesne; DC kid'li yanıt reddedilir", async () => {
+  it("DC API olmadan DC nesnesi yok; DC kid'li yanıt reddedilir", async () => {
     const signer = await pemRpSigner(leafKeyPem, leafPem);
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+    const { pr, b } = await withBranch({
       signer,
       dcql,
       responseUri: "https://rp.example.test/vp/response",
@@ -213,7 +220,7 @@ describe("DC API açıkken iki istek nesnesi (0.6.0)", () => {
     });
     expect(pr.dcApi).toBeUndefined();
     expect(pr.dcApiRequest).toBeUndefined();
-    const forged = await seal({ vp_token: { q: ["x"] } }, { ...pr.encPublicJwk, kid: `enc-dc-${pr.presentationId}` });
+    const forged = await seal({ vp_token: { q: ["x"] } }, { ...b.encPublicJwk, kid: `enc-dc-${pr.presentationId}` });
     await expect(decryptPresentationResponse(forged, pr, "x")).rejects.toThrow(/no Digital Credentials API/);
   });
 });
@@ -225,8 +232,7 @@ describe("yanıt şifreleme anahtarı istek başına yeni", () => {
     const signer = await pemRpSigner(leafKeyPem, leafPem);
     const reqs = await Promise.all(
       Array.from({ length: 5 }, () =>
-        createPresentationRequest({
-          initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+        withBranch({
           signer,
           dcql,
           responseUri: "https://rp.example.test/vp/response",
@@ -235,8 +241,8 @@ describe("yanıt şifreleme anahtarı istek başına yeni", () => {
         }),
       ),
     );
-    const keys = reqs.flatMap((pr) => [
-      payloadOf(pr.requestJwt).client_metadata.jwks.keys,
+    const keys = reqs.flatMap(({ pr, b }) => [
+      payloadOf(b.requestJwt).client_metadata.jwks.keys,
       payloadOf(pr.dcApiRequest!.data.request).client_metadata.jwks.keys,
     ]);
     for (const k of keys) {
@@ -262,7 +268,6 @@ describe("çekim dalları (ADR-0067)", () => {
     const signer = await pemRpSigner(leafKeyPem, leafPem);
     const responseUri = "https://rp.example.test/vp/response";
     const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
       signer,
       dcql,
       responseUri,
@@ -328,11 +333,10 @@ describe("çekim dalları (ADR-0067)", () => {
     await expect(decryptPresentationResponse(dec, pr, responseUri, find)).rejects.toThrow(/error response/);
   });
 
-  it("varsayılan (0.8, kontrol 2026-11-03): ilk nesne ve anahtarı üretilmez; dalsız kid'li yanıt açılmaz; BranchSet'in sıkıştırılmış dalıyla açılır", async () => {
+  it("sunumla cihazlar arası nesne ve anahtarı üretilmez; dalsız kid'li yanıt açılmaz; BranchSet'in sıkıştırılmış dalıyla açılır", async () => {
     const signer = await pemRpSigner(leafKeyPem, leafPem);
     const responseUri = "https://rp.example.test/vp/response";
     const content = { signer, dcql, responseUri };
-    // seçenek verilmez: güvenli varsayılan (eski tek nesne yalnız `initialRequestObject: true` ile)
     const pr = await createPresentationRequest({ ...content, requestUriBase: "https://rp.example.test/vp/req" });
     const r = pr as unknown as Record<string, unknown>;
     for (const k of ["requestJwt", "encPrivateKey", "encPublicJwk", "encJwkThumbprint"]) expect(r[k]).toBeUndefined();

@@ -78,9 +78,9 @@ as the verifier (`packages/verifier/zk`).
 
 ## Status
 
-Published on npm as the `0.10.0` test release; the stable `1.0.0` comes when everything is ready. In test releases the API
-may change. Unlike the other eight packages, `zk` is published by hand without npm provenance: its Android native libraries
-cannot yet be built in CI.
+Published on npm as a `0.x` test release (the current version is on the npm page and in the CHANGELOG); the stable `1.0.0` comes when everything is ready. In test releases the API
+may change. Like the other packages, every release is built from this repository by GitHub Actions (including the Android
+native libraries) and carries npm provenance (verifiable link to the source commit).
 
 ## License
 

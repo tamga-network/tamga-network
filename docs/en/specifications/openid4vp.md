@@ -4,7 +4,7 @@ title: "OpenID4VP profile"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-04
+last_updated: 2026-12-09
 summary: >
   Defines how a credential is presented from the wallet to the verifier. The Tamga profile on top of OpenID4VP 1.0 Final:
   DCQL queries (Presentation Exchange is NOT used), a signed request object, response encryption, the Digital Credentials API
@@ -708,7 +708,8 @@ and a pseudonym query counts; the reference verifier does not check the limit wh
 is the deprecated `initialRequestObject: true` option of `@tamga-network/verifier` `createPresentationRequest` (for 0.7.x
 compatibility only): the single cross-device request object it creates with the presentation gives everyone who fetches it the
 same `state`, `nonce` and encryption key, and a branchless response is opened with that object's key. The default (`false`) and
-the hosted verifier do not create this object; the option is removed one release later.
+the hosted verifier do not create this object; the option is removed one release later. **2026-12-09:** the option was removed
+from the package (the release after 0.13.0); PV15 has no exception left.
 
 ---
 
@@ -759,6 +760,10 @@ verifier — it would need the private key of the certificate.
 # Status
 
 **In force** — version 1.0.0 (2026-10-02).
+
+**Version note (2026-12-09 — the version stays 1.0).** The `initialRequestObject: true` compatibility option, the only
+exception to PV15, was removed from `@tamga-network/verifier` (no backward compatibility in the development phase, [[ADR-0029]]);
+the implementation note under the invariants was updated accordingly.
 
 **Version note (2026-12-04; approved by project management) — [[ADR-0100]], [[ADR-0101]], [[ADR-0103]], [[ADR-0104]].** §7.5:
 the approval gate requires the result of the registration certificate check, skipping only with an explicit value (UR1–UR3); an

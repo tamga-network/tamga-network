@@ -194,7 +194,7 @@ describe.skipIf(!prodReady)("gerçek ağ kipi (uygulama)", () => {
 
   it("/sample-site: sandbox yayında değilse rehbere, yayındaysa sandbox örnek sitesine 302", async () => {
     const off = await buildVerifyApp(cfgFor(PROD_DIST, PROD_PKI, { sandboxLive: false }));
-    for (const url of ["/sample-site", "/demo-site", "/ornek-site", "/sample-site/session"]) {
+    for (const url of ["/sample-site", "/sample-site/session"]) {
       const r = await off.inject({ method: "GET", url });
       expect(r.statusCode, url).toBe(302);
       expect(r.headers.location, url).toBe("https://docs.tamga.network/guides/sandbox");

@@ -12,13 +12,13 @@ Rows without a test are either enforced by construction (types, schemas, data fi
 that do not cite the code, process rules (governance, documentation), or genuinely untested. Reviewers should treat
 untested rows in the parsing, signature, status and trust-list areas as priority questions.
 
-**Summary:** 478 invariants in 85 documents · 128 with at least one test reference (27%) · 26 with a direct reference.
+**Summary:** 558 invariants in 106 documents · 164 with at least one test reference (29%) · 52 with a direct reference.
 
 ## ADR-0013 — Kimlik belgesi için mdoc
 
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
-| `MD1` | mdoc yalnızca SD-JWT VC'nin ikinci temsilidir; SD-JWT VC birincil kalır (ADR-0006 değişmez). Bir tipin mdoc'u varsa alanları (veri; ad ve… | `apps/verify/test/verify-app.test.ts`<br>`packages/wallet-core/src/pid-names.test.ts` | unique |
+| `MD1` | mdoc yalnızca SD-JWT VC'nin ikinci temsilidir; SD-JWT VC birincil kalır (ADR-0006 değişmez). Bir tipin mdoc'u varsa alanları (veri; ad ve… | `apps/verify/test/verify-app.test.ts`<br>`packages/wallet-core/src/pid-names.test.ts`<br>`packages/wallet-core/src/wallet-core.test.ts` | unique |
 | `MD2` | mdoc `deviceKey` = SD-JWT `cnf.jwk` (aynı belge sahibi anahtarı, aynı cihaz bağlaması). Ayrı anahtar üretilmez. | `apps/verify/test/verify-app.test.ts`<br>`packages/wallet-core/src/zk-copies.test.ts` | unique |
 | `MD3` | mdoc issuerAuth (COSE_Sign1) yalnızca ES256; belge veren sertifikası x5chain'de taşınır ve SPEC-TRUST-0001 güven listesiyle (issuer_id) e… | `apps/verify/test/verify-app.test.ts`<br>`packages/wallet-core/src/zk-copies.test.ts` | unique |
 | `MD4` | Doğrulama üç değerli sonucu (SPEC-API-0001) korur; digest uyuşmazlığı/süre/iptal REJECTED, altyapı erişilemezliği INDETERMINATE. Sonuç ne… | `apps/verify/test/verify-app.test.ts` | unique |
@@ -37,7 +37,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
 | `TS1` | Her istemci ve servis güven sorusunu yalnızca `TrustSource` arayüzünden sorar; liste/zincir biçimi arayüz dışında yorumlanmaz (BT4'ün ist… | — | none |
-| `TS2` | Liste doğrulama kuralları tek gerçeklemededir (`trust/core`); başka paket kopyasını tutmaz. | `packages/trust/src/core.test.ts` | direct |
+| `TS2` | Liste doğrulama kuralları tek gerçeklemededir (`trust/core`); başka paket kopyasını tutmaz. | `packages/trust/src/core.test.ts`<br>`apps/trust-publisher/test/source-checks.test.ts` | direct |
 | `TS3` | İstemci güven sorusu için Tamga'ya kullanıcıya bağlanabilir çağrı yapmaz; listeler toplu çekilir. | `packages/issuer/src/attestation-maintenance.test.ts`<br>`packages/trust/src/wallet-attestation.test.ts`<br>`packages/wallet-core/src/attestation-prefs.test.ts` | unique |
 
 ## ADR-0016 — Barındırılan belge vermeye erişim
@@ -52,7 +52,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
-| `HV1` | Barındırılan doğrulayıcı değer döndüren her ucu yalnızca K1 beyanını doğrulanmış RP'ye açar. | `apps/verify/test/verify-app.test.ts` | scoped |
+| `HV1` | Barındırılan doğrulayıcı değer döndüren her ucu yalnızca K1 beyanını doğrulanmış RP'ye açar. | `apps/verify/test/sandbox-verifiers.test.ts`<br>`apps/verify/test/verify-app.test.ts` | scoped |
 | `HV2` | Sunum oluşturan `client_id` dışındaki bir RP sonuç ya da değer alamaz; cevap varlığı sızdırmaz (`404`). | `apps/verify/test/session-replay.test.ts`<br>`apps/verify/test/verify-app.test.ts` | scoped |
 | `HV3` | Değerler en fazla bir kez okunur ve sonuçtan en geç 5 dakika sonra bellekten silinir. | `apps/verify/test/session-replay.test.ts` | scoped |
 | `HV4` | Tarayıcıya giden hiçbir jeton ya da adres değer okuma yetkisi taşımaz. | `apps/verify/test/verify-app.test.ts` | scoped |
@@ -109,6 +109,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `AR2` | Yenileme belirteci belge verme işlemindeki istemci örneği anahtarına (WIA `cnf`; ADR-0060 RT1) bağlıdır, tek kullanımlıktır ve her kullan… | — | none |
 | `AR3` | Kurum yenilemede öznitelikleri yetkili kaynaktan yeniden okur; kaynakta kayıt yoksa belge verilmez ve belirteç iptal edilir. | — | none |
 | `AR4` | Kişi alanlarını saklamayan servisler (kimlik, iletişim) yenileme belirteci vermez. Tek istisna ZK kopyası belirtecidir (ADR-0044 ZC3: kiş… | — | none |
+| `AR5` | Kurum belgesinin sessiz yenilemesinde (kimlik belgesi yenilemesi, ADR-0089, bu kuralın dışındadır) kullanıcı alanlarından biri değiştiyse… | `packages/wallet-core/src/autorefresh.test.ts` | scoped |
 
 ## ADR-0024 — Katılımcı kayıt verisi
 
@@ -116,7 +117,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 |---|---|---|---|
 | `RPR1` | Yeni ya da güncellenen her doğrulayıcı kaydı, her kullanım kapsamı için bir gizlilik politikası bağlantısı ve en az bir iletişim yolu taşır. | — | none |
 | `RPR2` | Doğrulayıcı ve belge veren kayıtları yalnız kurumlar içindir; kayıtta kişi adı ya da kişisel iletişim bilgisi bulunmaz. | — | none |
-| `RPR3` | Her doğrulayıcı kaydı yetkili veri koruma kurumunu ve ona ulaşma yolunu belirtir. | — | none |
+| `RPR3` | Her doğrulayıcı kaydı yetkili veri koruma kurumunu ve ona ulaşma yolunu belirtir. | `apps/trust-publisher/test/registration.test.ts` | direct |
 
 ## ADR-0025 — Cüzdan ve anahtar kanıtı
 
@@ -231,7 +232,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 |---|---|---|---|
 | `SB1` | Sandbox kök sertifikası ve sandbox liste imzacıları gerçek ağın hiçbir listesinde yer almaz; gerçek ağın kök ve imza anahtarları sandbox'… | `apps/trust-publisher/test/chain.test.ts`<br>`apps/trust-publisher/test/sandbox-institutions.test.ts`<br>`apps/trust-publisher/test/wallet-provider.test.ts` | unique |
 | `SB2` | Sandbox listelerin listesi kendini test olarak işaretler; gerçek ağ için yapılandırılmış bir cüzdan ya da doğrulayıcı sandbox listesini k… | `packages/trust/src/trust-source.test.ts`<br>`apps/chain-indexer/test/replay-plan.test.ts` | scoped |
-| `SB3` | Sandbox'ın varsayılan kimlik doğrulaması sahte sağlayıcıdır (hızlı deneme) ve örnek kimlik numaraları geçersiz biçimdedir; gerçek kişinin… | — | none |
+| `SB3` | Sandbox'ta gerçek kişisel veri bulunmaz; kimlik doğrulama sahte sağlayıcıyla yapılır ve örnek kimlik numaraları geçersiz biçimdedir. | — | none |
 | `SB4` | Sandbox'ta verilen her belge ve sandbox'a bağlı her ekran test olduğunu görünür biçimde belirtir. | `apps/verify/test/policy-sets.test.ts` | direct |
 | `SB5` | Sandbox verileri her an sıfırlanabilir; sandbox'a bağlı hiçbir süreç kalıcılık varsaymaz. | — | none |
 
@@ -245,18 +246,6 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `DL4` | Bir ülkenin yetkili makamı dijital sürücü belgesi vermeye başlayınca Tamga o ülke için bu türü yeniden vermez. | — | none |
 | `DL5` | Belge yalnız cüzdandaki etkin Tamga kimlik belgesinin sunumu üzerine ve karttaki ad ile doğum tarihi o kimlikle eşleşirse verilir; sınıfl… | — | none |
 
-## ADR-0040 — Sandbox'ta gerçek kimlik doğrulama
-
-| Code | Rule (truncated) | Tests | Match |
-|---|---|---|---|
-| `RI1` | Sandbox'ta kimlik akışı iki seçenek sunar (gerçek kimlikle sağlayıcı ya da hızlı deneme); seçim yapılmayan akış sahte sağlayıcıyla yapılı… | — | none |
-| `RI2` | Sandbox'ın gerçek yolu gerçek ağın sağlayıcı hesabını yalnız ayrı adlı sandbox değişkenleriyle kullanır; bu değerler yalnız sandbox kulla… | — | none |
-| `RI3` | Gerçek yolda kişi, sağlayıcıya yönlendirilmeden önce test ortamı uyarısını açıkça onaylar. | — | none |
-| `RI4` | Sandbox belgesine gerçek kimlik numarası ve belge numarası yazılmaz; kişiden yalnız ad, soyad ve doğum tarihi (ve türetilen yaş bilgisi)… | — | none |
-| `RI5` | Sağlayıcıdaki doğrulama oturumu belge verildiğinde ya da akış belgeyle sonuçlanmadığında hemen silinir, açık kalan oturum en geç gece sıf… | — | none |
-| `RI6` | Davet kodları yalnız anahtarlı özetle saklanır; düz kod, ad, doğum tarihi ve sağlayıcı yanıtı hiçbir günlüğe yazılmaz; hepsi gece sıfırla… | — | none |
-| `RI7` | Sandbox'ta açılan her gerçek sağlayıcı oturumu (açık ya da davetli) günlük ve aylık tavana sayılır; tavan dolunca gerçek oturum açılmaz,… | — | none |
-
 ## ADR-0041 — Sandbox'ta kurum test hesapları
 
 | Code | Rule (truncated) | Tests | Match |
@@ -266,7 +255,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `TI3` | Sandbox'ta Kurum Konsolu yalnız test kurumlarına hizmet verir; gerçek ağda deneme kayıt defteri kipi açılamaz. | — | none |
 | `TI4` | Kimlik numarası sağlama kuralını geçen 11 haneli bir sayı taşıyan test kaydı reddedilir; her kayıt ekranı gerçek kişi verisi girilmemesi… | — | none |
 | `TI5` | Test kurumları ve onlara ait hesap, kayıt, belge kaydı ve sertifikalar gece sıfırlamasında silinir ve sandbox listesinden çıkar. | — | none |
-| `TI6` | Test kurumu açma ve kullanma sınırları IP adresi kullanılmadan uygulanır. | — | none |
+| `TI6` | Test kurumu açma ve kullanma sınırları IP adresi kullanılmadan uygulanır. 2026-12-04'ten (ADR-0105 SY2): uygulama katmanında IP adresi ku… | — | none |
 
 ## ADR-0042 — Ağ ve cüzdanlar: ağ cüzdan işletmez
 
@@ -346,7 +335,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
-| `CH1` | Zincir imzalı listelerin ve çapa günlüğünün projeksiyonudur; çelişkide imzalı liste geçerlidir; zincir cevabı doğrulama için gerekli deği… | `apps/trust-publisher/test/chain.test.ts`<br>`apps/verify/test/chain-health.test.ts` | scoped |
+| `CH1` | Zincir imzalı listelerin ve çapa günlüğünün projeksiyonudur; çelişkide imzalı liste geçerlidir; zincir cevabı doğrulama için gerekli deği… | `apps/trust-publisher/test/chain-health.test.ts`<br>`apps/trust-publisher/test/chain.test.ts`<br>`apps/verify/test/chain-health.test.ts` | direct |
 | `CH2` | Liste çapası kaydına yalnız liste sürümünün ve çapa günlüğü satırının özeti (hash, sürüm/sıra, zaman) yazılır; liste içeriği, kayıt, belg… | `apps/trust-publisher/test/chain.test.ts` | scoped |
 | `CH3` | Bir çapa ancak onay eşiği kadar farklı yetkili yazıcı birebir aynı veriyi gönderince onaylıdır; üretimde eşik en az 2'dir. | `apps/trust-publisher/test/chain.test.ts` | scoped |
 | `CH4` | Liste başına sürüm monoton artar; açılmış sürüm için farklı özet ayrı aday olarak kaydedilir ve çift-konuşma işareti olarak olay yayar (A… | `apps/trust-publisher/test/chain.test.ts`<br>`packages/trust/src/anchor-kinds.test.ts` | scoped |
@@ -391,7 +380,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
-| `MR1` | Kabul kararını etkileyen bir güvenlik girdisi (güven çapası, dönüş adresi listesi, iptal sorgusu, RP kaydı, iptal listesi imzacısı) veril… | — | none |
+| `MR1` | Kabul kararını etkileyen bir güvenlik girdisi (güven çapası, dönüş adresi listesi, iptal sorgusu, RP kaydı, iptal listesi imzacısı) veril… | `apps/verify/test/pid-presentation.test.ts`<br>`packages/wallet-core/src/dc-mdoc.test.ts`<br>`packages/wallet-core/src/registration-gate.test.ts` +1 | direct |
 | `MR2` | İptal durumunu denetlemeyen başarılı sonuç bunu açıkça taşır (`statusChecked: false`, `clientStatus: "NOT_CHECKED"`). | — | none |
 | `MR3` | Cüzdan, `checkRp`'nin bu isteğe bağlı onayı olmadan sunum yanıtı göndermez. | — | none |
 | `MR4` | Geçiş kartı yalnız doğrulama hattının kabul çıktısından ve doğrulanan sunumun anahtarına verilir. | — | none |
@@ -499,7 +488,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `WRS1` | Kayıt sertifikası Tamga'nın kendi politika OID'ini ve politika belgesinin adresini taşır; ETSI'nin AB politika OID'i (`0.4.0.19475.3.1`)… | — | none |
 | `WRS2` | Kayıt kurumu kayıt sertifikaları için herkese açık, imzalı, 1 bitlik bir Token Status List yayımlar; liste LOTL'deki kayıt kurumu anahtar… | — | none |
 | `WRS3` | Kayıt ya da kullanım sona erince, askıya alınınca, iptal edilince veya sertifika içeriği değişince eski kayıt sertifikası aynı yayında ip… | `apps/trust-publisher/test/wrprc-status.test.ts` | scoped |
-| `WRS4` | Cüzdan iptal edilmiş kayıt sertifikası taşıyan isteğe veri göndermez ve iptal edilmiş sertifikalı belge verenden belge istemez; durum den… | `packages/wallet-core/src/wrprc-status.test.ts` | scoped |
+| `WRS4` | Cüzdan iptal edilmiş kayıt sertifikası taşıyan isteğe veri göndermez ve iptal edilmiş sertifikalı belge verenden belge istemez; durum den… | `packages/wallet-core/src/proximity-wrprc.test.ts`<br>`packages/wallet-core/src/wrprc-status.test.ts` | direct |
 
 ## ADR-0069 — Kapı grupları güven listesinde: kurum, politika, sertifika; terminal anahtarı kurum adına
 
@@ -538,7 +527,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `CE2` | Sert iptal tarihi (`invalidatesFrom`) kurumun geçerlilik başlangıcı ile iptal anı arasındadır; yazıldıktan sonra silinmez, yalnız geriye… | `apps/chain-indexer/test/chain-trust-source.test.ts` | scoped |
 | `CE3` | Şemanın `vctURI`'si ve yazılmış her içerik özeti değiştirilmez ve silinmez; yeni sürüm özeti yalnız eklenir. | — | none |
 | `CE4` | Doğrulayıcının zincir ve liste kimliği `keccak256(dns_name)`'dir; erişim sertifikasının yenilenmesi kimliği değiştirmez. | — | none |
-| `CE5` | Kontrat C1/C2/C3'ü belgenin `iat` anındaki duruma göre, yarı açık aralıklarla değerlendirir (askıdaki kurumun askıdan önceki belgeleri ge… | `apps/chain-indexer/test/chain-trust-source.test.ts` | scoped |
+| `CE5` | Kontrat C1/C2/C3'ü belgenin `iat` anındaki duruma göre, yarı açık aralıklarla değerlendirir (askı kalkınca askıdan önceki belgeler geçerl… | `apps/chain-indexer/test/chain-trust-source.test.ts` | scoped |
 | `CE6` | Göç, `trust:chain-replay` eşdeğerlik testinde C1/C2/C3/D5 cevaplarında ACCEPTED/REJECTED farkı kalmadan kapanmaz. | — | none |
 
 ## ADR-0074 — Projeksiyon kapsamı 0.8: imzalı listelerdeki bütün güven kayıtları zincirde
@@ -546,7 +535,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
 | `PJ1` | İmzalı listelerde güven kararını etkileyen her kayıt zincirde bir kayda ya da çapaya eşlenir; liste kaynak kalır ve çelişkide liste geçer… | — | none |
-| `PJ2` | Zincire kişisel veri ve serbest metin yazılmaz; kayıt ayrıntıları yalnız kanonik JSON özeti ve mevcut `metadataURI` ile temsil edilir; ye… | `apps/chain-indexer/test/replay-plan.test.ts` | scoped |
+| `PJ2` | Zincire kişisel veri ve serbest metin yazılmaz; kayıt ayrıntıları yalnız kanonik JSON özeti ve mevcut `metadataURI` ile temsil edilir; ye… | `apps/chain-indexer/test/replay-plan.test.ts`<br>`apps/trust-publisher/test/chain-sync.test.ts` | scoped |
 | `PJ3` | Ağ düzeyi kayıtlar (cüzdan sağlayıcı, ZK devresi, dış liste, belge kategorisi, liste imzacısı, liste işletmecisi, slot) yalnız Governance… | — | none |
 | `PJ4` | Sandbox listeleri ve çapa günlüğü üretim zincirine yazılmaz ve yeniden oynatılmaz. | `apps/trust-publisher/test/chain.test.ts`<br>`apps/verify/test/chain-health.test.ts` | scoped |
 | `PJ5` | Liste görünümleri ve kayıt sertifikası durum listesi çapa günlüğüne satır olarak girer ve zincirde kaynak sürümüyle çapalanır; görünüm ka… | `packages/trust/src/anchor-kinds.test.ts` | scoped |
@@ -601,7 +590,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 |---|---|---|---|
 | `RR1` | Gerçek ağın güven listesinden kayıt silinmez: belge veren, doğrulayıcı, kapı grubu, kök CA ve şema kaydı kapanınca durumu değişir, geçmiş… | — | none |
 | `RR2` | Listeden yalnız sınama kaydı çıkarılabilir: kurum katılımından önce sınama amacıyla konmuş, hiçbir gerçek kişiye belge vermemiş ve hiçbir… | — | none |
-| `RR3` | İstisna, ilk katılımcı kurum (sınama amacıyla konmamış ve ağın geçici işletmecisinin kendi servisi olmayan belge veren ya da doğrulayıcı)… | — | none |
+| `RR3` | İstisna, ilk katılımcı kurum (sınama amacıyla konmamış ve ağın geçici işletmecisinin kendi servisi olmayan belge veren ya da doğrulayıcı)… | `apps/trust-publisher/test/removals.test.ts` | direct |
 | `RR4` | Çıkarılan kayıtları taşıyan imzalı liste sürümleri arşivde kalır ve değiştirilmez; çıkarma sürüm numarasını ve özet zincirini kesmez. | — | none |
 
 ## ADR-0082 — Düzeltilebilir kurum halefi ve devlet başına delege anahtarı
@@ -624,6 +613,202 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `CV5` | Ham çip verisi ve DG2 fotoğrafı belge verme anından sonra tutulmaz, günlüğe ve denetim kaydına yazılmaz. | — | none |
 | `CV6` | Yüz ve canlılık sağlayıcısı kimlik servisinde bir bağdaştırıcının arkasındadır; kimlik belgesine, güven listesine ve cüzdana sağlayıcıya… | — | none |
 | `CV7` | Çip yolu hukuki görüş olumlu gelmeden hiçbir ortamda açılmaz. Kodu yazılabilir, ama varsayılanı kapalı bir anahtarın arkasında durur: kim… | — | none |
+
+## ADR-0084 — Liste kaynak, zincir tanık
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `LS1` | İmzalı güven listeleri ve çapa günlüğü ağın tek ve asıl güven kaynağıdır; zincir tanıktır. Bu yön bütün zincir aşamalarında geçerlidir; z… | — | none |
+| `LS2` | Doğrulama kararı (C1, C2, C3, D5 ve kayıtlara bakan öteki adımlar) yalnız imzalı listeden verilir; zincirden okuyan güven kaynağı hiçbir… | — | none |
+| `LS3` | Zincir okuması yalnız çapraz denetim ve şeffaflık içindir; doğrulama sonucunu hiçbir yönde değiştirmez ve doğrulama için hiçbir zaman ger… | — | none |
+| `LS4` | Zincirin durması, erişilememesi, geride kalması ya da zincire yazımın düşmesi liste yayınını, iptal listelerini, doğrulamayı ve cüzdanlar… | `apps/trust-publisher/test/chain-sync.test.ts` | direct |
+| `LS5` | Zincir ile liste arasındaki her fark alarm üretir ve şeffaflık raporuna girer; düzeltme listeden zincire doğrudur, zincir kaydı silinmez. | `apps/trust-publisher/test/chain-health.test.ts` | direct |
+| `LS6` | Zincire geçiş sırası test ağı, sonra gerçek ağdır; gerçek ağ ikinci bağımsız işletmecinin yazılı kabulü, eşik ≥ 2, test ağında farksız eş… | `apps/trust-publisher/test/chain-gov.test.ts` | direct |
+
+## ADR-0085 — Zincire sürekli projeksiyon
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `SP1` | Göç penceresi kapandıktan sonra her liste yayınından ve çapa satırından sonra son yansıtılan nokta ile şimdiki liste arasındaki fark, göç… | `apps/trust-publisher/test/chain-sync.test.ts` | scoped |
+| `SP2` | Pencere dışında zincir tarihi blok anıdır (sert iptal ve iptal listesi yayın anı hariç); liste tarihi ile zincir tarihi arasındaki aralık… | `apps/trust-publisher/test/chain-health.test.ts` | direct |
+| `SP3` | Aynı kayda aynı koşuda düşen ara durumlardan yalnız son hâl yazılır; ileri tarihli kayıt zamanı geldikten sonraki ilk koşuda yazılır. | `apps/trust-publisher/test/chain-sync.test.ts` | scoped |
+| `SP4` | Ağ düzeyi kayıtlar ve ağ şemaları pencere dışında yalnız Governance oyuyla yazılır; araç oyu atlamaz; oy bekleyen kayıt ulusal kayıtların… | — | none |
+| `SP5` | Zincire yazım hatası liste yayınını durdurmaz ve yayın komutunun sonucunu değiştirmez; alarm üretir. Yalnız tam koşu projeksiyon noktasın… | `apps/trust-publisher/test/chain-health.test.ts`<br>`apps/trust-publisher/test/chain-sync.test.ts` | scoped |
+| `SP6` | Bir koşu yazım bütçesini aşmaz ve bir iptal listesi için en çok bir yayın yazar; kalan sonraki koşuya kalır. | — | none |
+| `SP7` | Sürekli projeksiyon yalnız `TAMGA_CHAIN_ENABLED=1` iken, göç farksız bittikten ve göç penceresi kapandıktan sonra çalışır; bayrak kapalıy… | `apps/trust-publisher/test/chain-sync.test.ts` | scoped |
+
+## ADR-0086 — Yönetişim ve düğüm anahtarı ayrımı
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `KG1` | Her üyenin kaydında iki adres vardır: düğüm (QBFT) adresi ve yönetişim adresi; ikisi sıfır değildir ve farklıdır. Bir adres yalnız bir de… | — | none |
+| `KG2` | Zincirdeki bütün yetki (öneri, oy, oy ve öneri geri çekme, delege listesi, çıkış, SchemaRegistry bağı) yalnız üyenin bugünkü yönetişim ad… | — | none |
+| `KG3` | Düğüm adresini üye kendi yönetişim anahtarıyla, oy gerekmeden değiştirir; doğrulayıcı kümesindeki değişiklik QBFT düzeyinde doğrulayıcıla… | — | none |
+| `KG4` | Yönetişim anahtarı yalnız Governance önerisiyle değişir: etkin üyelerin 2/3'ü (en az 2) ve değişen üyenin bugünkü anahtarla verdiği deste… | — | none |
+| `KG5` | İki üyeli dönemde her üye yönetişim anahtarının ayrı yerde saklanan, sınanmış bir yedeğini tutar (geri yüklenen anahtarın adresi Governan… | — | none |
+
+## ADR-0087 — Erişim sertifikası iptal listesi
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `AR1` | Doğrulayıcının kaydı askıya alınınca, iptal edilince ya da sona erince erişim sertifikası aynı yayında CRL'e girer; askı için de kesin ip… | `apps/trust-publisher/test/access-crl.test.ts` | scoped |
+| `AR2` | Bu karardan sonra verilen erişim sertifikası verenin CRL'ini gösteren CRL Distribution Points uzantısını taşır; çevrim içi makamın CRL'i… | — | none |
+| `AR3` | Etkin bir doğrulayıcı kaydı iptal edilmiş bir erişim sertifikasını gösteremez; yayıncı bu durumda liste imzalanmadan yayını durdurur. | `apps/trust-publisher/test/access-crl.test.ts` | scoped |
+| `AR4` | Kayıt sertifikası CRL'e girmez; her sertifika türünün tek iptal yolu vardır (erişim sertifikası CRL, kayıt sertifikası ADR-0068 durum lis… | — | none |
+| `AR5` | Tamga cüzdan çekirdeği ve doğrulayıcı erişim sertifikasının güvenini imzalı listeden alır; CRL onlar için ek ya da alternatif bir güven k… | — | none |
+
+## ADR-0088 — Askıdaki kurumun belgeleri
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `SI1` | Belge veren kurum doğrulama anında güven listesinde `SUSPENDED` ise o kurumun verdiği hiçbir belge kabul edilmez (C1 `NO`; doğrulayıcı so… | `apps/chain-indexer/test/chain-trust-source.test.ts`<br>`packages/trust/src/trust-source.test.ts`<br>`packages/verifier/src/verifier.test.ts` | direct |
+| `SI2` | Askı belgeleri iptal etmez: kurum yeniden `ACTIVE` olunca askıdan önce verilmiş belgeler yeniden kabul edilir; askı süresinde verilmiş be… | `packages/trust/src/trust-source.test.ts`<br>`apps/chain-indexer/test/chain-trust-source.test.ts` | direct |
+| `SI3` | İptal edilmiş (`REVOKED`), emekli (`RETIRED`) ve kayıt süresi dolmuş kurum için verilme anı kuralı sürer: önceden verilmiş belgeler kabul… | — | none |
+| `SI4` | Liste kaynağı, zincir kontratı ve zincir güven kaynağı askıda aynı cevabı verir. | — | none |
+
+## ADR-0089 — Kimlik belgesi: standart mdoc yapılandırması, kopyaların düzenli yenilenmesi, cüzdan sağlayıcısı askısı
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `IR1` | Kimlik belgesinin mdoc kopyası metadata'da ilan edilen ayrı `mso_mdoc` yapılandırmasıyla standart belge isteğinden verilir; belge yanıtın… | — | none |
+| `IR2` | Yenileme belirteciyle verilen kimlik belgesinde her kopyanın teknik geçerliliği en çok 30 gündür ve kaydın idari bitişini aşmaz; idari bi… | — | none |
+| `IR3` | Kimlik belgesinin yenilenmesi kişi alanlarını sunucuda saklamadan yapılır: alanlar cüzdanın bu kayda ait, bütün alanları açık ve belge sa… | — | none |
+| `IR4` | Yenileme yalnız kayıt iptal edilmemiş, idari süresi dolmamış, bütün iptal bitleri 0 ve sağlayıcısı askıda değilken; aynı istemci örneği a… | — | none |
+| `IR5` | Yenilenen kopyada yaş alanları doğum tarihinden yenileme anında yeniden hesaplanır; öteki kişi alanları sunulan kopyadakiyle aynıdır. | — | none |
+| `IR6` | Cüzdan sağlayıcısı güven listesinde `REVOKED`, `RETIRED` ya da listede yoksa kimlik servisi o sağlayıcının birimlerine bağlı kayıtları ip… | — | none |
+| `IR7` | Aynı erişim belirteciyle aynı anahtara verilen iki biçimin kopyası aynı iptal indeksini taşır; eşleşme yalnız belirtecin ömrü içinde bell… | — | none |
+
+## ADR-0090 — CRL için ayrı alan adı: crl.tamga.network, http ve https
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `CH1` | Erişim sertifikası ve makam sertifikasındaki dağıtım noktası iki adres taşır: önce `http://crl.<ağ>/<makam>.crl`, sonra aynı yolun `https… | `apps/trust-publisher/test/access-crl.test.ts` | direct |
+| `CH2` | CRL alan adı iki şemada aynı dosyayı yönlendirmesiz sunar ve CRL dışında içerik yayımlamaz; `https` sertifikası Tamga PKI'ından gelmez. | — | none |
+
+## ADR-0091 — AB uyum eşlemesi 2026-11: kural kitabı bağlantısı, uzun ömürlü anahtarla şifreleme, PID alanları, işlem verisi
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `EA1` | Katalogdaki her türün `rulebookURI`'si vardır; alan tür metadata'sına girmez. | — | none |
+| `EA2` | Aynı uzun ömürlü anahtarla AES-GCM şifrelemesi yapılmaz: her şifreleme tek kullanımlık (türetilmiş ya da sarılmış) anahtarla yapılır. | — | none |
+| `EA3` | `place_of_birth` yalnız kaynak belgeden gelir, tahmin edilmez; `issuing_authority` her kimlik belgesi kopyasında bulunur. | — | none |
+| `EA4` | İşlem verisi taşıyan istekte cüzdan tanımadığı türü reddeder; kişiye gösterilmemiş işlem verisi imzalanmaz; ağ işlem türü tanımlamaz. | — | none |
+
+## ADR-0092 — Yaş eşiği `age_over_21`: kimlik belgesi ve sürücü belgesi bilgisi
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `YE4` | Kimlik belgesinin yaş eşik kümesi {15, 18, 21}, sürücü belgesi bilgisininki {18, 21}'dir; ikisi de kapalıdır ve yalnız ADR ile değişir. A… | — | none |
+
+## ADR-0093 — Birden çok ülke listesi: kurum kimliği kurumun ülkesiyle, cüzdan bütün etkin listeleri yükler, sandbox'ta temsili AZ ve KZ
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `UL1` | `issuerId` belgenin imza sertifikasından ve kurumun kayıtlı olduğu ülke listesinin ülke kodundan türetilir; yüklenen listelerde tam bir e… | `apps/trust-publisher/test/multi-state.test.ts`<br>`packages/trust/src/multi-state.test.ts`<br>`packages/verifier/src/verifier.test.ts` +2 | direct |
+| `UL2` | Kendi ülkesi dışındaki bir ülke listesinin eksik, bayat ya da doğrulanamaz olması yalnız o ülkenin kurumlarına dair soruları UNKNOWN yapa… | `packages/trust/src/multi-state.test.ts`<br>`packages/verifier/src/verifier.test.ts` | direct |
+| `UL3` | Temsili ülke listeleri yalnız sandbox'tadır; her biri kendi imzacısıyla imzalanır ve devlet katılımı olmadığını işletici alanında belirti… | `apps/trust-publisher/test/multi-state.test.ts` | direct |
+
+## ADR-0094 — Sandbox'ta temsili PID sağlayıcıları: AB PID biçimi, ülke başına dış sağlayıcı listesi
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `PP1` | PID sağlayıcısı yalnız sandbox'ta bulunur; gerçek ağın LOTL'ında dış PID listesi, ulusal listelerinde `pid_providers[]` kaydı yoktur (TL8). | `apps/trust-publisher/test/source-checks.test.ts` | scoped |
+| `PP2` | Temsili PID sağlayıcısı sandbox LOTL'ında yalnız bir ETSI TS 119 602 sağlayıcı listesiyle (ADR-0036 K1) gösterilir; kaydında devletin kat… | — | none |
+| `PP3` | Temsili makamın sertifikaları Tamga sandbox köküne bağlanmaz; kendi test köküne bağlanır. | `packages/verifier/src/pid-sandbox-e2e.test.ts` | scoped |
+| `PP4` | PID AB PID kural kitabı biçimindedir (`urn:eudi:pid:1`, `eu.europa.ec.eudi.pid.1`); değerler uydurmadır, kişisel yönetim numarası geçersi… | — | none |
+| `PP5` | PID Tamga kimlik belgesinin yerine geçmez; sandbox politikaları ikisini seçenek olarak kabul eder. | — | none |
+
+## ADR-0095 — Sandbox'ta iletişim belgesinin kaynağı: operatör telefon, e-posta sağlayıcısı e-posta belgesi verir
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `CS1` | Kaynak kurumun iletişim belgesi yalnız sandbox'ta verilir; gerçek ağda iletişim belgesini yalnız kimlik servisi verir. | — | none |
+| `CS2` | Kaynak kurum belgeye yalnız kendi kaydındaki numarayı ya da adresi yazar; kişi başka değer yazdıramaz. | — | none |
+| `CS3` | Kaynak kurumun belgesi ADR-0021'in biçim, süre, iptal ve gizlilik kurallarına (CT2, CT3) uyar. | — | none |
+
+## ADR-0097 — Kayıt sertifikası: hizmet kimliğinin AB adı (serviceIdentifier) ve kayıt kurumuna zincirle güven
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `RG1` | Kayıt sertifikası ve durum listesi imzacısı yalnız LOTL'deki ülkenin etkin kayıt kurumu anahtarlarına bağlanır (sabit ya da zincir); başk… | — | none |
+| `RG2` | Zincir yolunda yaprağın üstündeki her sertifika CA'dır (`cA=TRUE`, `keyCertSign`, `pathLen`); çapa dışındaki her sertifika süresi içinded… | — | none |
+| `RG4` | Listeye kayıt kurumu CA'sı olarak yalnız kayıt kurumu imzacılarına ayrılmış bir CA girer (başka sertifika veren CA girmez). | — | none |
+| `RG3` | Kayıt sertifikasındaki hizmet kimliği `serviceIdentifier` adıyla taşınır. | — | none |
+
+## ADR-0098 — Ticari uzaktan kimlik doğrulama sağlayıcısı kaldırılır; gerçek ağda kimlik belgesi verilmez
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `IDR1` | Kimlik servisi ticari bir uzaktan kimlik doğrulama sağlayıcısıyla konuşmaz; yeniden bağlamak ADR ister. | — | none |
+| `IDR2` | Gerçek ağda kimlik servisi `IdentityAttestation`, `PseudonymSeed` ve sürücü belgesi bilgisi vermez; açılış yalnız gerçek bir kimlik yolu… | — | none |
+| `IDR3` | Sandbox'ta kimlik akışı yalnız sahte sağlayıcıyla çalışır; gerçek kişinin belgesi ya da yüzü işlenmez. | — | none |
+| `IDR4` | Çip yolu, hukuki görüş ve seçilmiş bir yüz eşleştirme yöntemi olmadan açılmaz. | — | none |
+
+## ADR-0099 — Güven kararlarının zaman tabanı: belgenin kendi tarihi ve ele geçirilmiş anahtar
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `VT1` | Ele geçirilme nedeniyle sert iptal edilmiş (`invalidates_from` yazılı `REVOKED`) kurum kaydının hiçbir belgesi kabul edilmez; belgenin ve… | `packages/trust/src/verification-time.test.ts` | direct |
+| `VT2` | Yumuşak iptal, emeklilik, kayıt süresinin dolması, tür yetkisinin geri alınması ve sertifika süresinin dolmasında verilme anı kuralı süre… | `packages/trust/src/verification-time.test.ts` | direct |
+| `VT3` | Liste kaynağı, zincir kontratı ve zincir güven kaynağı VT1'de aynı cevabı verir. | — | none |
+
+## ADR-0100 — Kayıt sertifikası olmayan doğrulayıcı: ret cüzdan çekirdeğinin onay kapısında
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `UR1` | Cüzdan çekirdeği uzaktan ve Ek C yollarında, isteğe ait geçerli bir kayıt sertifikası denetimi sonucu olmadan sunum onayı vermez (cüzdand… | `apps/verify/test/pid-presentation.test.ts`<br>`apps/verify/test/site-signin-registration.test.ts`<br>`apps/verify/test/verify-app.test.ts` +1 | direct |
+| `UR2` | Kayıt sertifikası denetimini atlamak yalnız açık bir değerle mümkündür; bu değer yayımlanan cüzdan sürümlerinde kullanılmaz. | `apps/verify/test/second-review.test.ts`<br>`apps/verify/test/session-replay.test.ts`<br>`apps/verify/test/verify-app.test.ts` +7 | direct |
+| `UR3` | Güven listesinde kaydı olmayan ama geçerli kayıt sertifikası taşıyan istek kırmızı uyarıyla kişiye sorulur. | `packages/wallet-core/src/registration-gate.test.ts` | direct |
+
+## ADR-0101 — Tarayıcıdan (DC API) yürüyen sunumu QR'ı gören biri reddettiremez
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `BD1` | Dalsız bir yanıt yolu (DC API, Ek C) da olan sunumda bir QR dalının reddi ya da deneme sınırı yalnız o dalı kapatır; sunumu REJECTED yapmaz. | `apps/verify/test/session-replay.test.ts`<br>`apps/verify/test/verify-app.test.ts`<br>`packages/verifier/src/branches.test.ts` | direct |
+| `BD2` | Dalsız yolun kendi reddi sunumu REJECTED yapar. | `apps/verify/test/verify-app.test.ts`<br>`packages/verifier/src/branches.test.ts`<br>`packages/verifier/src/web/web.test.ts` | scoped |
+
+## ADR-0102 — Kayıt makamı rolü denetimi her ülke listesinde
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `LR1` | Bir ülke listesi doğrulayıcı kaydı ya da kapı grubu taşıyorsa o ülkenin LOTL'daki kayıt makamı rolü ACTIVE ya da PROVISIONAL'dır; bu, lis… | `apps/trust-publisher/test/multi-state.test.ts`<br>`apps/trust-publisher/test/source-checks.test.ts`<br>`packages/trust/src/multi-state.test.ts` | direct |
+| `LR2` | Kuralı çiğneyen isteğe bağlı liste yüklenmez (o ülke UNKNOWN); zorunlu liste yüklemeyi durdurur. | `packages/trust/src/multi-state.test.ts` | scoped |
+| `LR3` | LOTL kaydında `roles` yoksa kayıt makamı rolü etkin değildir. | `packages/trust/src/multi-state.test.ts`<br>`apps/trust-publisher/test/multi-state.test.ts`<br>`apps/trust-publisher/test/source-checks.test.ts` | direct |
+| `LR4` | Ülke listesindeki kurum yalnız o listenin kendi kök CA'sına bağlanır; her listede denetlenir. | `packages/trust/src/multi-state.test.ts` | scoped |
+
+## ADR-0103 — Yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden: askıdaki doğrulayıcı çevrimdışı da reddedilir
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `YO1` | Yakın alanda cüzdan okuyucunun ait olduğu doğrulayıcı kaydını imzalı listeden bulur; kayıt yoksa ya da ACTIVE değilse veri göndermez. | `packages/wallet-core/src/proximity-wrprc.test.ts` | scoped |
+| `YO2` | Bu denetim ağ isteği yapmaz; cüzdanın son doğruladığı imzalı liste kullanılır. | — | none |
+| `YO3` | Okuyucu sertifikasının listedeki bir köke bağlanması tek başına kayıtlı sayılmak için yetmez; okuyucunun ACTIVE bir doğrulayıcı kaydı olm… | `packages/wallet-core/src/proximity-wrprc.test.ts` | scoped |
+| `YO4` | Yakın alanda kendi okuyucu sertifikasını kullanan doğrulayıcının kaydı, okuyucu sertifikasındaki biçimle aynı kurum kimliğini taşır. | `apps/trust-publisher/test/registration.test.ts` | direct |
+
+## ADR-0104 — Aracılı istekte kayıt sertifikasının asıl doğrulayıcıya bağlanması
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `IB1` | Aracılı kayıt sertifikası yalnız `sub`'ı isteğin adına yapıldığı doğrulayıcının güven listesindeki kimlik numarasından türetilen kimliğe… | `apps/verify/test/pid-presentation.test.ts`<br>`packages/wallet-core/src/disclosure-policy.test.ts`<br>`packages/wallet-core/src/registration-gate.test.ts` | direct |
+| `IB2` | Kimlik numarası olmayan doğrulayıcı adına yapılan aracılı istekte kayıt sertifikası geçersizdir. | `packages/wallet-core/src/registration-gate.test.ts`<br>`packages/wallet-core/src/disclosure-policy.test.ts` | direct |
+
+## ADR-0105 — Sandbox'ta adil pay: test kurumu yerleri, teklif ve örnek doğrulama sayfaları
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `SY1` | Sandbox'ta ortak kota harcayan herkese açık her uçta adres başına sınır ortak sınırın en çok üçte biridir. | — | none |
+| `SY2` | İstemci adresi yalnız vekilin belleğindeki sayaçta kullanılır; uygulamaya geçmez ve hiçbir günlüğe (reddedilen istek satırları dahil) yaz… | — | none |
+| `SY3` | 30 yer doluyken en eski boş test kurumu, yoksa 2 saattir etkinliği olmayan en eski test kurumu yer açmak için kaldırılır. | — | none |
+| `SY4` | Sandbox portalı bekleyen teklif ve sunum sayısını sınırlar; durum sorgusu üst üste binmez. | — | none |
+
+## ADR-0106 — Ağın imza anahtarları donanımda: kök iki USB HSM'de, çevrim içi anahtarlar AB bölgesinde bulut anahtar hizmetinde
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `KH1` | Gerçek ağın kök CA özel anahtarı yalnız HSM içinde bulunur; yalnız çevrim dışı bir törende, iki kişiyle ve tutanakla kullanılır. | — | none |
+| `KH2` | Gerçek ağın çevrim içi imza anahtarları dışarı aktarılamayan bir anahtar hizmetinde (AB bölgesi) ya da HSM'de bulunur; dosya olarak bulun… | — | none |
+| `KH3` | Servisin kimliği anahtar hizmetinde yalnız kendi anahtarlarıyla imzalayabilir ve açık anahtar okuyabilir; anahtar oluşturamaz, silemez, y… | — | none |
+| `KH4` | Gerçek ağda servisler dosya anahtarı başvurusunu reddeder; dosya anahtarı yalnız geliştirme ve sandbox içindir. | — | none |
 
 ## ARCH-0003 — Bileşen mimarisi
 
@@ -662,17 +847,17 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
 | `AP1` | Adım kodunun anlamı asla değişmez; kaldırılan kod yeniden kullanılmaz. | — | none |
-| `AP2` | `INDETERMINATE`, `REJECTED` ile aynı kovaya konmaz. | `packages/verifier/src/verifier.test.ts`<br>`apps/verify/test/second-review.test.ts`<br>`packages/verifier/src/second-review.test.ts` +2 | scoped |
-| `AP3` | Sonuç nesnesi claim değerlerini değil adlarını taşır. | `packages/sd-jwt/src/sd-jwt.test.ts`<br>`packages/verifier/src/verifier.test.ts`<br>`apps/verify/test/second-review.test.ts` +2 | scoped |
+| `AP2` | `INDETERMINATE`, `REJECTED` ile aynı kovaya konmaz. | `packages/verifier/src/verifier.test.ts`<br>`apps/verify/test/second-review.test.ts`<br>`packages/trust/src/verification-time.test.ts` +3 | scoped |
+| `AP3` | Sonuç nesnesi claim değerlerini değil adlarını taşır. | `apps/verify/test/verify-app.test.ts`<br>`packages/sd-jwt/src/sd-jwt.test.ts`<br>`packages/verifier/src/verifier.test.ts` +2 | scoped |
 | `AP4` | `idx` hiçbir API yanıtında veya kayıtta bulunmaz. | `packages/verifier/src/verifier.test.ts`<br>`apps/verify/test/second-review.test.ts`<br>`packages/verifier/src/second-review.test.ts` | scoped |
 | `AP5` | HTTP durum kodu doğrulama sonucunu kodlamaz. | — | none |
-| `AP6` | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. | `packages/verifier/src/verifier.test.ts`<br>`apps/verify/test/verify-app.test.ts` | scoped |
+| `AP6` | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. | `apps/verify/test/verify-app.test.ts`<br>`packages/verifier/src/verifier.test.ts`<br>`apps/verify/test/sandbox-verifiers.test.ts` | scoped |
 | `AP7` | Hata `detail` alanı kişisel veri içermez. | — | none |
 | `AP8` | `C2` (şema yetkisi) hiçbir yapılandırmayla atlanamaz. | — | none |
 | `AP11` | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgeni… | — | none |
 | `AP12` | `issuerId` `x5c` yaprak parmak izinden türetilir, `iss` claim'inden değil. | — | none |
 | `AP13` | Geçiş kartı jetonu doğrulaması (ADR-0012 B): imza `pass_grant`'taki kopya anahtarıyla, `aud` = doğrulayıcının kalıcı kimliği (güven liste… | `packages/verifier/src/pass.test.ts` | unique |
-| `AP9` | `E4` (denetim kaydı) reddedilen doğrulamalarda da çalışır (denetim kaydı yeri olan doğrulayıcıda; barındırılan doğrulayıcıda her zaman). | `apps/verify/test/second-review.test.ts`<br>`apps/verify/test/verify-app.test.ts` | unique |
+| `AP9` | `E4` (denetim kaydı) reddedilen doğrulamalarda da çalışır (denetim kaydı yeri olan doğrulayıcıda; barındırılan doğrulayıcıda her zaman). | `apps/verify/test/verify-app.test.ts`<br>`apps/verify/test/second-review.test.ts` | scoped |
 | `AP10` | `tx_code` yanıt dışında hiçbir yerde saklanmaz. | — | none |
 
 ## SPEC-BC-0001 — Güven katmanı kontratları
@@ -680,7 +865,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
 | `N1` | Namespace sahibi olmayan çağıran yazamaz; tek istisna `Governance` yürütmesi (NETWORK şeması, yükseltme, kayıt yönetimi önerileri). | — | none |
-| `GV1` | Çıkarma/çıkış mevcut kayıtları ve credential'ları geçersiz kılmaz. | `packages/trust/src/trust-source.test.ts` | unique |
+| `GV1` | Çıkarma/çıkış mevcut kayıtları ve credential'ları geçersiz kılmaz. | — | none |
 | `GV2` | NETWORK şeması yalnızca `Governance` üzerinden kaydedilir. | — | none |
 | `CA1` | `certFingerprint` bir kez yazılır; yeni sertifika = yeni `caId`. | — | none |
 | `CA2` | `RETIRED` CA: operasyon ve eski credential'lar sürer; `REVOKED` CA: credential'lar düşer, operasyon sürer. | — | none |
@@ -782,7 +967,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `IDP7` | T3 hiçbir uzaktan IDV sonucuyla verilmez; T3 imza (NES/mobil imza) veya PID gerektirir ve pre-authorized akışla bağdaşmaz. | `packages/issuer/src/protocol-review.test.ts` | unique |
 | `IDP8` | Sağlayıcı kesintisi seviyeyi düşürmez; o seviyeyi gerektiren belge verme durur. | — | none |
 | `IDP9` | Kimlik servisi IDV sonucundan kişi alanlarını yalnızca belge verme anına kadar tutar; belge verildikten sonra yalnızca opak `subject_ref`… | — | none |
-| `IDP10` | Ulusal kimlik numarası (`personal_administrative_number`) yalnızca `urn:tamga:id:IdentityAttestation:1` tipinde ve selective disclosure i… | `packages/wallet-core/src/driving.test.ts` | unique |
+| `IDP10` | Ulusal kimlik numarası (`personal_administrative_number`) yalnızca `urn:tamga:id:IdentityAttestation:1` tipinde ve selective disclosure i… | — | none |
 | `IDP11` | Kimlik attestation'ı verilmeden önce aydınlatma metni gösterilir ve açık rıza alınır; rıza verilmeyen oturumda IDV başlatılmaz (`access_d… | — | none |
 
 ## SPEC-PROTO-0001 — OpenID4VCI profili
@@ -807,7 +992,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `PR17` | Erişim belirteci DPoP'a bağlıdır (RFC 9449): `/token` geçerli bir DPoP kanıtı olmadan belirteç vermez; `/credential` yalnızca `Authorizat… | — | none |
 | `PR18` | Yenileme belirteci tek kullanımlıktır, her kullanımda yenilenir, belge verme işlemindeki istemci örneği anahtarına (WIA `cnf`) bağlıdır,… | — | none |
 | `PR19` | WIA ile gelen istekte `client_status` iptal edilmişse belge verilmez; KA'lı proof'ta KA sağlayıcı imzalı, iptal edilmemiş, proof `atteste… | — | none |
-| `PR16` | Kimlik attestation'ı yanıtında her `credentials[]` nesnesi, `credential` (SD-JWT VC) ile **aynı proof anahtarına bağlı** bir `mso_mdoc` (… | — | none |
+| `PR16` | ~~Kimlik attestation'ının mdoc'u SD-JWT yanıtında standart dışı `mso_mdoc` alanıyla~~ — **2026-11-16'da kalktı (ADR-0089 IR1):** kimlik b… | — | none |
 
 ## SPEC-PROTO-0002 — OpenID4VP profili
 
@@ -882,7 +1067,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | Code | Rule (truncated) | Tests | Match |
 |---|---|---|---|
 | `TL1` | Her listede `operator.status` vardır ve liste aşaması boyunca `"provisional"`dır; `on_behalf_of` boş bırakılmaz. | `apps/trust-publisher/test/cli.test.ts`<br>`packages/trust/src/trust-source.test.ts`<br>`apps/trust-publisher/test/source-checks.test.ts` | scoped |
-| `TL2` | Liste ve çapa günlüğü sürümleri monoton artar; her sürüm bir öncekinin hash'ini taşır; hiçbir satır/kayıt silinmez (statü değişikliği `st… | `apps/trust-publisher/test/withdraw.test.ts`<br>`apps/trust-publisher/test/cli.test.ts`<br>`packages/trust/src/trust-source.test.ts` +3 | direct |
+| `TL2` | Liste ve çapa günlüğü sürümleri monoton artar; her sürüm bir öncekinin hash'ini taşır; hiçbir satır/kayıt silinmez (statü değişikliği `st… | `apps/trust-publisher/test/withdraw.test.ts`<br>`apps/trust-publisher/test/cli.test.ts`<br>`packages/trust/src/trust-source.test.ts` +4 | direct |
 | `TL3` | Liste ve çapa imzası ≥2 kaydırmalı sertifikayla yapılır; rotasyon ≥30 gün önce duyurulur; yeni anahtar eskisiyle imzalanır. (Demo sapması… | — | none |
 | `TL4` | `TrustSource` dışında hiçbir bileşen liste dosyalarını yorumlamaz. | — | none |
 | `TL5` | `next_update` geçmiş veya erişilemeyen liste ile doğrulama **INDETERMINATE** üretir; asla ACCEPTED, asla REJECTED. | — | none |
@@ -904,7 +1089,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `WL4` | `presentation_log` sunucuya ve otomatik olarak hiçbir koşulda çıkmaz; yalnız kişinin başlattığı, kişinin parolasıyla şifreli dışa aktarma… | `packages/wallet-core/src/ts10.test.ts` | unique |
 | `WL5` | Bir doğrulayıcıya her zaman aynı kopya; farklı doğrulayıcıya farklı kopya. | `packages/wallet-core/src/copies.test.ts`<br>`packages/wallet-core/src/proximity.test.ts`<br>`packages/wallet-core/src/second-review.test.ts` +2 | scoped |
 | `WL6` | Aynı doğrulayıcı + aynı `vct` için disclosure seti tutarlıdır. | `packages/wallet-core/src/shared-with.test.ts` | unique |
-| `WL7` | Kullanıcı eylemi olmadan yenileme yalnızca ADR-0023 AR1–AR4 koşullarında yapılır. | `packages/wallet-core/src/copies.test.ts` | scoped |
+| `WL7` | Kullanıcı eylemi olmadan yenileme yalnızca ADR-0023 AR1–AR5 koşullarında yapılır. | `packages/wallet-core/src/copies.test.ts` | scoped |
 | `WL8` | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. | — | none |
 | `WL9` | Sunum anında şema sunucusuna istek yapılmaz. | — | none |
 | `WL10` | Tamga kullanıcı adına kurtarma anahtarı tutmaz. | — | none |

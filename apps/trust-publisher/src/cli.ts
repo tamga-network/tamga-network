@@ -2724,7 +2724,7 @@ const cmd = process.argv[2];
     process.exitCode = await chainCommand(cmd, process.argv.slice(3), { dist: DIST, environment: ENVIRONMENT });
   } else {
     console.error(
-      "kullanım: cli.ts build | anchor ... | heartbeat | verify [--full] | archive | external-fetch | status <slug> <STATUS> | rp-status <dns_name> <STATUS> | end-use <dns_name> <id> | register issuer|rp <dosya> | scope <dns_name> <dosya> | authorize <slug> <vct> [--revoke] | list | history-reset --reason <gerekçe> | kms-csr <ad> --subject <ad> [--out <dosya>] | chain-submit [--dry-run] | chain-check <dosya> | chain-replay [--dry-run] [--archive <dist>] | chain-sync [--dry-run] [--max-writes <n>] | chain-permissions render|check | chain-gov <alt komut> | chain-health [--monitor]",
+      "kullanım: cli.ts build | anchor ... | heartbeat | verify [--full] | archive | external-fetch | status <slug> <STATUS> | rp-status <dns_name> <STATUS> | end-use <dns_name> <id> | register issuer|rp <dosya> | scope <dns_name> <dosya> | authorize <slug> <vct> [--revoke] | list | wallet-provider <alt komut> | sandbox-institution (stdin JSON; yalnız sandbox) | wrprc-status [--reset --reason <gerekçe>] | wrprc-revoke <yol> --reason <kod> | crl-status | crl-revoke <access_cert> --reason <kod> | history-reset --reason <gerekçe> | kms-csr <ad> --subject <ad> [--out <dosya>] | chain-submit [--dry-run] | chain-check <dosya> | chain-replay [--dry-run] [--archive <dist>] | chain-sync [--dry-run] [--max-writes <n>] | chain-permissions render|check | chain-gov <alt komut> | chain-health [--monitor]",
     );
     process.exit(1);
   }

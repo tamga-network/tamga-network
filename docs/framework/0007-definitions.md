@@ -62,6 +62,9 @@ summary: >
 | Yetkili kaynak | Belgedeki bilginin asıl sahibi olan sistem; örneğin üniversitenin öğrenci bilgi sistemi. |
 | Yönetişim kurumu | Devletler katıldığında kurulan konsey ya da vakıf; listeleri ve ağ kurallarını yönetir. |
 
+> **Not (2026-11-25, [[ADR-0098]]):** "Kimlik belgesi (Tamga)" tanımındaki uzaktan kimlik doğrulama yolu kaldırıldı; gerçek ağda
+> bu belge bugün verilmez, sandbox'ta örnek kişiyle verilir.
+
 **Terim notu — doğrulayıcı.** Tamga'da "doğrulayıcı (verifier)" AB'deki "Relying Party" demektir. AB ARF'sinde "Verifier"
 yalnız cüzdandan cüzdana etkileşimde başka bir kişiden belge isteyen kişidir; AB metniyle yan yana okurken bu fark gözetilmelidir.
 

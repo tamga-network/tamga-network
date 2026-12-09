@@ -4,7 +4,7 @@ title: "Bileşen mimarisi"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-10-16
+last_updated: 2026-12-09
 summary: >
   Zincirin üstünde çalışan uygulama bileşenlerini tanımlar. Merkezî bulgu:
   doğrulama okuma seti 3'ten 5'e çıktığı için indeksleyici artık opsiyonel bir
@@ -14,7 +14,8 @@ summary: >
   (birleşik doğrulama hattı, zorunlu ön çekim), şema ve status dağıtımı, cüzdan,
   bileşenler arası güven sınırları, hangi anahtarın nerede durduğu envanteri ve
   bir DEGRADASYON MATRİSİ — hangi bileşen düştüğünde neyin çalışmaya devam
-  ettiği.
+  ettiği. ADR-0084 (2026-11-15) ile doğrulama kararı her aşamada yalnız imzalı
+  listeden verilir; indeksleyici zincir aşamasında yalnız çapraz denetim içindir.
 ---
 
 # Kapsam
@@ -22,6 +23,11 @@ summary: >
 > **Bugün:** Tamga Network zincirsiz çalışır; güven verisi imzalı [[t:trust-list|güven listelerinden]] ve çapa günlüğünden gelir
 > ([[ADR-0009]], [[SPEC-TRUST-0001]]). Bu belge zincir aşamasının bileşenlerini de anlatır; liste aşamasında indeksleyicinin
 > yerini `TrustSource` alır ([[ADR-0015]]), doğrulama hattı ([[SPEC-API-0001]]) aynıdır.
+>
+> **[[ADR-0084]] ile (2026-11-15):** imzalı listeler zincir aşamasında da tek ve asıl kaynaktır; doğrulama kararı yalnız listeden
+> verilir, zincir ve indeksleyici okuması yalnız çapraz denetimdir (fark alarm üretir, kararı değiştirmez). Aşağıdaki "indeksleyici
+> ZORUNLU" tezi ve doğrulayıcının indeksleyiciden okuması (§2, CMP1/CMP4) zincirin projeksiyon değil kaynak sayıldığı döneme aittir;
+> o hükümler ADR-0084 ile değişti.
 
 [[ARCH-0001]] zincirin **topolojisini**, [[ARCH-0002]] **kurulumunu** anlatır.
 Bu doküman zincirin **üstünde** çalışan uygulama bileşenlerini tanımlar: ne

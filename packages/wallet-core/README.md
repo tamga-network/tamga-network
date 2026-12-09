@@ -41,8 +41,8 @@ npm install @tamga-network/wallet-core
 
 ## New in 0.8.8
 
-- **Wallet store encryption `tws2`** (ADR-0091 K2): each write uses its own HKDF-SHA-256 subkey; `tws1` records are still read
-  and move to `tws2` on the next write.
+- **Wallet store encryption `tws2`** (ADR-0091 K2): each write uses its own HKDF-SHA-256 subkey. Old `tws1` records are no
+  longer read (removed in the release after 0.13.0; development phase, no backward compatibility).
 - **Transaction data** (OpenID4VP `transaction_data`, ADR-0091 K4) (behaviour change): a request carrying transaction data is
   rejected (`invalid_transaction_data`) unless its type is listed in `transactionDataTypes` (empty by default); `respond`
   signs it only after `confirmTransactionData(approval, shownItems)`.
@@ -163,7 +163,7 @@ cache, offline })` fetches each registrar status list once (signer must be a lis
 
 ## Status
 
-Published on npm as the `0.10.0` test release; the stable `1.0.0` comes when everything is ready. In test releases the API
+Published on npm as a `0.x` test release (the current version is on the npm page and in the CHANGELOG); the stable `1.0.0` comes when everything is ready. In test releases the API
 may change. Every release is built from this repository by GitHub Actions and carries npm provenance (verifiable link to
 the source commit).
 

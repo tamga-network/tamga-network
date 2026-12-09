@@ -6,6 +6,17 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+**Breaking (development phase, no backward compatibility):** pre-beta compatibility code removed.
+
+- `@tamga-network/verifier`: the `initialRequestObject` option of `createPresentationRequest` and the `PresentationRequest` type
+  are removed (deprecated since 0.8.0). `createPresentationRequest` always returns a `PresentationSession`; the cross-device
+  request object is a `request_uri` fetch branch (`BranchSet` / `createRequestBranch`), and a cross-device response whose `kid`
+  names no branch is rejected. Drop any `initialRequestObject: false` from calls (it no longer type-checks).
+- `@tamga-network/wallet-core`: `fetchVerifiedTrust` is removed — use `(await fetchTrustSource(...)).lists`. The old `tws1.` wallet
+  store format is no longer read (`openText` accepts `tws2.` only).
+- Reference verifier: the old `/demo-site` and `/ornek-site` redirects are removed (use `/sample-site`).
+- Binding rules (docs site `/rules`): rules of superseded or withdrawn decision records are no longer listed (the generator skips
+  them); the sandbox rule SB3 is back to its original text.
 - Docs: the "Sign in with Tamga" guide's page snippet (tr / en / az) no longer posts the presentation id; the server already
   reads it from the flow cookie, and the page now sends an empty JSON body, matching the code examples.
 
@@ -14,7 +25,7 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
 Published on npm on 2026-12-08 (all ten packages, from CI with provenance, after a green dry run).
 **Breaking:** `@tamga-network/verifier` `RpSigner.key` is replaced by `RpSigner.sign(data)` (see the signer interface below).
 
-- Release workflow: a step to publish `@tamga-network/zk` from CI (not yet run; first a dry run). When zk is selected, a new step builds the three Android
+- Release workflow: a step to publish `@tamga-network/zk` from CI (first used for this release, after a dry run). When zk is selected, a new step builds the three Android
   prover libraries from `packages/zk/rust` with a pinned NDK (r27c) and the Rust version in `rust-toolchain.toml`; the build
   script now passes `--locked`, so the libraries are built from the committed `Cargo.lock`. Job timeout 60 minutes.
 - Decisions: ADR-0106 accepted (2026-12-07; tr / en). The production network's signing keys move into hardware: the root CA key

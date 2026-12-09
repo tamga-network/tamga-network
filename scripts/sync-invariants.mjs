@@ -3,7 +3,7 @@
  * Kural: kod DOKÜMAN KAPSAMLIDIR; çapraz atıf `DOC-ID/KOD`. Bu betik içerik yazmaz; yalnızca derler ve sayar.
  * Kaynak: docs/{specifications,architecture,background,ledger}/**.md — başlığında "Değişmez" geçen bölümlerdeki `| **KOD** | metin |`
  * satırları + önceki INVARIANTS.md'de zaten indekslenmiş (doküman, kod) çiftleri (W1–W3, SEV1–3, SG1–7 gibi bölüm dışı tablolar) —
- * kaynak dokümanda hâlâ varsa korunur, yoksa düşer. Çıktı: INVARIANTS.md (aynı biçim) + stdout özeti. `--check` yalnızca karşılaştırır.
+ * kaynak dokümanda hâlâ varsa korunur, yoksa düşer. `status: Superseded | Withdrawn` belgeler atlanır. Çıktı: INVARIANTS.md (aynı biçim) + stdout özeti. `--check` yalnızca karşılaştırır.
  * Public kapsam: .publicignore varsa (geliştirme deposu) ayrıca .publicoverride/INVARIANTS.md yazılır — public depoya girmeyen
  * belgeler (.publicignore) çıkarılmış hâli; yayın betiği onu public ağaçta INVARIANTS.md olarak koyar (docs sitesi /rules).
  */
@@ -73,6 +73,8 @@ for (const f of walk(DOCS)) {
   const txt = readFileSync(f, "utf8");
   const meta = fm(txt);
   if (!meta.document_id) continue;
+  // Yerini başka karara bırakmış ya da geri çekilmiş belgenin kuralları bağlayıcı değildir: dizine girmez (belgede tarihsel kalır).
+  if (/^(Superseded|Withdrawn)$/i.test(meta.status ?? "")) continue;
   const lines = txt.split(/\r?\n/);
   const codes = new Map();
   const rowsAll = new Map();

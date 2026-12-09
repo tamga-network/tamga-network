@@ -183,6 +183,9 @@ gösterme olağan yolla yapılır.
 | Bir erişim belirteciyle birden çok belge isteği, cüzdan örneği anahtarına bağlı yenileme belirteci, ayrı yapılandırmayla takma ad tohumu ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | Yayında (paketler npm'de 0.7.2'den beri) |
 | Cüzdan sağlayıcısı kaydı | Tamga Wallet'ın sağlayıcısı (`TAMGA-WP-1`) gerçek ve sandbox güven listelerinde `ACTIVE` |
 
+> **Not (2026-11-25, [[ADR-0098]]):** sandbox'ta kimlik adımı yalnız örnek kişiyle yapılır; yukarıdaki "herkese açık,
+> günlük/aylık tavanlı" gerçek kimlik doğrulaması kaldırıldı.
+
 ---
 
 # 3. Roller
@@ -205,6 +208,10 @@ Tamga'nın bugün üstlendiği devlet rolleri geçicidir ve devlet adına yürü
 | Aracı doğrulayıcı (Intermediary) | Bir doğrulayıcı adına belge ister ve doğrular | Tamga Verify | Aynı |
 | Belge sahibi (Holder) | Belgeyi cüzdanında taşır ve kime göstereceğine karar verir | Öğrenci, mezun, kullanıcı | Vatandaş |
 | Defter işletmecisi | Ortak defterin bir düğümünü işletir | Yok | En az iki bağımsız kurum |
+
+> **Not (2026-11-25, [[ADR-0098]]):** gerçek ağda Tamga kimlik servisi bugün kimlik belgesi vermez; geçici kimlik belgesi
+> sağlayıcısı rolü, gerçek bir kimlik yolu (devletin PID'i, nitelikli e-imza sertifikasıyla kimlik ya da kimlik kartı çipi) ayrı
+> bir kararla açılana kadar fiilen boştur. Sandbox'ta kimlik adımı örnek kişiyle yapılır.
 
 Rol ayrımı kuralı: Tamga barındırdığı hiçbir hizmette kurumların imzalama anahtarını tutmaz. Belge verme hizmeti Tamga'da
 çalışsa da belgenin imza anahtarı kuruma aittir. Her rolün ne yaptığı, yükümlülükleri ve neye ihtiyaç duyduğu **Roller**

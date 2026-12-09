@@ -38,8 +38,8 @@ jobs:
         env:
           TAMGA_PACK_PACKAGES: core mdoc schemas sd-jwt trust issuer verifier wallet-core
         run: npm run release:check
-  # Trust-layer contracts (SPEC-BC-0001): compile + unit tests on an in-process chain. The contracts folder exists only in the
-  # development repository (no production chain yet, ADR-0009 K4); the job is skipped where it is absent.
+  # Trust-layer contracts (SPEC-BC-0001): compile + unit tests on an in-process chain (no production chain yet, ADR-0009 K4;
+  # the contracts folder is public since ADR-0074 K6).
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -48,23 +48,14 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
-      - name: contracts present?
-        id: present
-        run: if [ -f contracts/package.json ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
       # root packages: the chain–list equivalence test (contracts/test/chain-equivalence.test.ts) replays a signed list archive
       # with apps/chain-indexer and compares TrustSource(list) with TrustSource(chain) (ADR-0073 K6)
-      - if: steps.present.outputs.yes == '1'
-        run: npm ci --no-audit --no-fund
-      - if: steps.present.outputs.yes == '1'
-        run: npm run contracts:install
-      - if: steps.present.outputs.yes == '1'
-        run: npm run contracts:compile
-      - if: steps.present.outputs.yes == '1'
-        run: npm run contracts:test
-      - if: steps.present.outputs.yes == '1'
-        run: npm run contracts:check
+      - run: npm ci --no-audit --no-fund
+      - run: npm run contracts:install
+      - run: npm run contracts:compile
+      - run: npm run contracts:test
+      - run: npm run contracts:check
   # Static analysis of the trust-layer contracts (Slither). Excluded detectors and their reasons: contracts/slither.config.json.
-  # Like the job above, it is skipped where the contracts folder is absent.
   contracts-slither:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -73,17 +64,11 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
-      - name: contracts present?
-        id: present
-        run: if [ -f contracts/package.json ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.present.outputs.yes == '1'
-        name: install slither + solc 0.8.24
+      - name: install slither + solc 0.8.24
         run: |
           pipx install slither-analyzer==0.11.6
           pipx install solc-select==1.2.0
           solc-select install 0.8.24
           solc-select use 0.8.24
-      - if: steps.present.outputs.yes == '1'
-        run: npm run contracts:install
-      - if: steps.present.outputs.yes == '1'
-        run: npm run contracts:slither
+      - run: npm run contracts:install
+      - run: npm run contracts:slither

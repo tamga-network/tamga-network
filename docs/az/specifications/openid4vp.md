@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-19
+last_updated: 2026-12-09
 summary: >
   Rəqəmsal sənədin rəqəmsal cüzdandan yoxlayan tərəfə necə təqdim edildiyini müəyyən edir. OpenID4VP 1.0 Final üzərində Tamga profili: DCQL sorğuları (Presentation Exchange İSTİFADƏ EDİLMİR), imzalı sorğu obyekti, cavabın şifrələnməsi, brauzerdə Digital Credentials API. Əsas tapıntı: HAIP-in məcburi etdiyi `x509_hash` client identifier prefiksi base64url(SHA-256(DER)) dəyəridir — bu, zəncirdəki `RelyingParty.accessCertFingerprint` ilə TAM EYNİ BAYTLARDIR. Buna görə rəqəmsal cüzdan sorğudakı client identifier-dən birbaşa zəncir qeydini tapa və həddindən artıq tələb nəzarətini ([[SPEC-BC-0001]] §6) protokol səviyyəsində tətbiq edə bilər. Bundan əlavə, istənilməyən sahələrin aşkarlanması, təqdimatdan sonra istifadəçi jurnalı və cavabın şifrələnməsi qaydaları.
 translation_of: SPEC-PROTO-0002
@@ -688,7 +688,8 @@ sorğusu da sayıya daxildir; istinad yoxlayıcısı sorğu qurarkən həddi yox
 `@tamga-network/verifier` `createPresentationRequest`-in istifadədən çıxarılmış `initialRequestObject: true` seçimidir (yalnız
 0.7.x uyğunluğu üçün): bu seçimlə təqdimatla birlikdə yaradılan tək cihazlararası sorğu obyekti onu çəkən hər kəsə eyni `state`,
 `nonce` və şifrələmə açarını verir və qolsuz cavab bu obyektin açarı ilə açılır. Defolt (`false`) və yerləşdirilmiş yoxlayıcı bu
-obyekti yaratmır; seçim bir versiya sonra çıxarılır.
+obyekti yaratmır; seçim bir versiya sonra çıxarılır. **2026-12-09:** seçim paketdən çıxarıldı (0.13.0-dan sonrakı versiya);
+PV15-in istisnası qalmadı.
 
 ---
 

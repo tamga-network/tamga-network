@@ -53,7 +53,13 @@ import {
   toPidMdocElements,
   type CborValue,
 } from "@tamga-network/mdoc";
-import { createPresentationRequest, createRpAssertion, dcqlFromPolicy, pemRpSigner } from "@tamga-network/verifier";
+import {
+  createPresentationRequest,
+  createRequestBranch,
+  createRpAssertion,
+  dcqlFromPolicy,
+  pemRpSigner,
+} from "@tamga-network/verifier";
 import { buildVerifyApp } from "../src/app.js";
 import { jsLit } from "../src/html.js";
 import type { VerifyConfig } from "../src/config.js";
@@ -2029,8 +2035,7 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
       readFileSync(resolve(PKI, "rp-verify.cert.pem"), "utf8"),
     );
     const SITE = `x509_hash:${"S".repeat(43)}`; // ADR-0034
-    const pr = await createPresentationRequest({
-      initialRequestObject: true, // eski tek nesne (0.7.x); yeni varsayılan false (kontrol 2026-11-03)
+    const content = {
       signer: rpSigner,
       dcql: dcqlFromPolicy({
         policy_id: "t",
@@ -2038,11 +2043,17 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
         credentials: [{ id: "diploma", format: "dc+sd-jwt", vct_values: [VCT], required_claims: ["is_graduate"] }],
       } as never),
       responseUri: `${BASE}/vp/response`,
-      requestUriBase: `${BASE}/vp/req`,
       onBehalfOf: SITE,
       allowLocalDevHost: true, // sınama yayın adresi http://verify.local
+    };
+    const pr = await createPresentationRequest({ ...content, requestUriBase: `${BASE}/vp/req` });
+    // ADR-0067: cihazlar arası istek nesnesi request_uri çekiminin dalıdır
+    const branch = await createRequestBranch({
+      ...content,
+      presentationId: pr.presentationId,
+      expiresAt: pr.expiresAt,
     });
-    const req = verifyRequestObject(pr.requestJwt, cfg.clientId, LAN);
+    const req = verifyRequestObject(branch.requestJwt, cfg.clientId, LAN);
     expect(req.onBehalfOf).toBe(SITE);
     expect(req.rpKey).toBe(SITE); // kayıt çözülmeden önce asıl sitenin client_id'si
     // K7: aracı ilişkisi iki kayıtta da yazılı (aracı asıl siteyi, site aracıyı listeler)

@@ -1,7 +1,7 @@
 ---
 document_id: ADR-0040
 title: "Sandbox-da real şəxsiyyətin yoxlanılması"
-status: Active
+status: Superseded
 version: 1.0.0
 created: 2026-10-04
 last_updated: 2026-11-04

@@ -10,7 +10,6 @@ import { certHasDnsName, fetchRpRecord, rpRecordOf } from "./oid4vp.js";
 import { fetchRegistrarKeys, registrarKeysOf } from "./wrprc.js";
 import {
   fetchTrustSource,
-  fetchVerifiedTrust,
   resetTrustSeen,
   type ListMark,
   type ListVersionMemory,
@@ -24,6 +23,8 @@ const PKI = resolve(ROOT, "ops/pki");
 const DIST = resolve(ROOT, "apps/trust-publisher/dist-test"); // test listesi (test/fixtures/registry; npm run setup)
 const ready = existsSync(resolve(DIST, "lotl.jws")) && existsSync(resolve(PKI, "rp-verify.cert.pem"));
 const BASE = "https://trust.test";
+/** Doğrulanmış ham listeler (`fetchTrustSource(...).lists`). */
+const verifiedLists = (...a: Parameters<typeof fetchTrustSource>) => fetchTrustSource(...a).then((r) => r.lists);
 // ADR-0034: doğrulayıcının listedeki client_id'si x509_hash (erişim sertifikasından)
 const VERIFY_CID = () =>
   `x509_hash:${Buffer.from(createHash("sha256").update(derOf("rp-verify")).digest()).toString("base64url")}`;
@@ -73,7 +74,7 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
   beforeEach(() => resetTrustSeen());
 
   it("sabitlenmiş LOTL imzacısıyla doğrulanır; RP kaydı ve kurum dizini imzalı listeden gelir", async () => {
-    const v = await fetchVerifiedTrust(BASE, httpFor(), { pins: pins() });
+    const v = await verifiedLists(BASE, httpFor(), { pins: pins() });
     expect(v.tl.state_code).toBe("TR");
     const rp = await fetchRpRecord(BASE, VERIFY_CID(), httpFor(), pins());
     expect(rp?.legal_name).toContain("Verification");
@@ -84,9 +85,9 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
 
   it("yanlış pin → reddedilir; RP kaydı null (onay ekranı 'bulunamadı' uyarısı verir)", async () => {
     const bad = { lotlSigners: ["00".repeat(32)] };
-    await expect(fetchVerifiedTrust(BASE, httpFor(), { pins: bad })).rejects.toThrow(/pinned/);
+    await expect(verifiedLists(BASE, httpFor(), { pins: bad })).rejects.toThrow(/pinned/);
     expect(await fetchRpRecord(BASE, VERIFY_CID(), httpFor(), bad)).toBeNull();
-    await expect(fetchVerifiedTrust(BASE, httpFor(), { pins: { lotlSigners: [] } })).rejects.toThrow(/pin/);
+    await expect(verifiedLists(BASE, httpFor(), { pins: { lotlSigners: [] } })).rejects.toThrow(/pin/);
   });
 
   it("kurcalanmış ulusal liste (sahte RP eklenmiş) → imza geçersiz", async () => {
@@ -101,18 +102,16 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
       scopes: [],
     });
     const forged = [h, Buffer.from(JSON.stringify(payload)).toString("base64url"), sgn].join(".");
-    await expect(fetchVerifiedTrust(BASE, httpFor({ "tl-tr.jws": forged }), { pins: pins() })).rejects.toThrow(
-      /signature/,
-    );
+    await expect(verifiedLists(BASE, httpFor({ "tl-tr.jws": forged }), { pins: pins() })).rejects.toThrow(/signature/);
     expect(
       await fetchRpRecord(BASE, `x509_hash:${"E".repeat(43)}`, httpFor({ "tl-tr.jws": forged }), pins()),
     ).toBeNull();
   });
 
   it("bayat liste (next_update geçmiş) → reddedilir", async () => {
-    await expect(
-      fetchVerifiedTrust(BASE, httpFor(), { pins: pins(), now: Date.now() + 400 * 86400_000 }),
-    ).rejects.toThrow(/stale/);
+    await expect(verifiedLists(BASE, httpFor(), { pins: pins(), now: Date.now() + 400 * 86400_000 })).rejects.toThrow(
+      /stale/,
+    );
   });
 
   describe("C6-K2: kaynağın saati yükleme anında donmaz (güvenlik incelemesi 2026-11-18)", () => {
@@ -132,7 +131,7 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
   });
 
   it("geri sarma: güncel sürüm görüldükten sonra arşivdeki eski (imzası geçerli) sürüm reddedilir", async () => {
-    await fetchVerifiedTrust(BASE, httpFor(), { pins: pins() });
+    await verifiedLists(BASE, httpFor(), { pins: pins() });
     // en az iki liste sürümü gerekir (CI listeyi iki kez derler: geri sarma denetimi için eski ama imzası geçerli sürüm)
     const olds = readdirSync(resolve(DIST, "archive"))
       .filter((f) => /^tl-tr\.v\d+\.jws$/.test(f))
@@ -142,7 +141,7 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
     const older = olds.filter((f) => ver(f) < current).sort((a, b) => ver(b) - ver(a))[0];
     expect(older).toBeTruthy();
     const oldJws = readFileSync(resolve(DIST, "archive", older!), "utf8");
-    await expect(fetchVerifiedTrust(BASE, httpFor({ "tl-tr.jws": oldJws }), { pins: pins() })).rejects.toThrow(
+    await expect(verifiedLists(BASE, httpFor({ "tl-tr.jws": oldJws }), { pins: pins() })).rejects.toThrow(
       /rollback|stale|older than/,
     );
   });
@@ -150,7 +149,7 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
   it("geri sarma, uygulama yeniden açıldıktan sonra: kalıcı bellek (pins.versionMemory) eski sürümü yine reddeder", async () => {
     const saved = new Map<string, ListMark>(); // cüzdan deposu taklidi — süreç belleğinden bağımsız
     const memory: ListVersionMemory = { get: (k) => saved.get(k) ?? null, set: (k, m) => void saved.set(k, m) };
-    await fetchVerifiedTrust(BASE, httpFor(), { pins: { ...pins(), versionMemory: memory } });
+    await verifiedLists(BASE, httpFor(), { pins: { ...pins(), versionMemory: memory } });
     expect(saved.get("tl-TR")?.version).toBeGreaterThan(0);
     resetTrustSeen(); // uygulama yeniden açıldı: süreç içi bellek boş
     const current = JSON.parse(readFileSync(resolve(DIST, "tl-tr.json"), "utf8")).version as number;
@@ -160,7 +159,7 @@ describe.skipIf(!ready)("S-13: imzalı güven listesi (cüzdan)", () => {
     expect(older).toBeTruthy();
     const oldJws = readFileSync(resolve(DIST, "archive", older!), "utf8");
     await expect(
-      fetchVerifiedTrust(BASE, httpFor({ "tl-tr.jws": oldJws }), { pins: { ...pins(), versionMemory: memory } }),
+      verifiedLists(BASE, httpFor({ "tl-tr.jws": oldJws }), { pins: { ...pins(), versionMemory: memory } }),
     ).rejects.toThrow(/rollback|older than/);
   });
 });

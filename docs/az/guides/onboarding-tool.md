@@ -51,9 +51,8 @@ Lazımdır: Node.js 22 və ya daha yeni. `openssl` lazım deyil.
 npm install -g @tamga-network/onboard     # və ya: npx -p @tamga-network/onboard tamga-onboard --help
 ```
 
-Paket npm-də 0.9.0 sınaq versiyası ilə dərc olunur (sabit 1.0.0 hazır olduqda gələcək — sınaq versiyasında əmrlər
-və seçimlər dəyişə bilər). Bu paket hələlik əl ilə və mənşə sübutu (provenance) olmadan dərc olunur (0.8.2–0.9.0);
-avtomatik dərc axınına keçəndə versiyalar mənşə sübutu daşıyacaq.
+Paket npm-də 0.x sınaq versiyası ilə dərc olunur (cari versiya npm səhifəsindədir; sabit 1.0.0 hazır olduqda gələcək — sınaq
+versiyasında əmrlər və seçimlər dəyişə bilər). Digər paketlər kimi GitHub Actions ilə, mənşə sübutu (provenance) ilə dərc olunur.
 
 ::: tip Mənbə kodundan işlətmə (istəyə bağlı)
 Repozitoriyanın surətində alət yığım addımı olmadan da işləyir: `npm install`, sonra `tamga-onboard` əvəzinə

@@ -39,7 +39,7 @@ export interface VerifyConfig {
    */
   zkNativeBin?: string;
   /**
-   * Sandbox yayında mı (`TAMGA_SANDBOX_LIVE=1`; tamga-web SANDBOX_LIVE ile aynı anlam). Gerçek ağdaki "Denemek için sandbox"
+   * Sandbox yayında mı (`TAMGA_SANDBOX_LIVE=1`). Gerçek ağdaki "Denemek için sandbox"
    * bağlantıları ve /sample-site yönlendirmesi: açıksa sandbox.tamga.network, değilse geliştirici belgelerindeki sandbox rehberi.
    */
   sandboxLive?: boolean;

@@ -1,11 +1,11 @@
 ---
 document_id: ADR-0096
 title: "Kimlik belgesi yenilenince eski kaydın iptali, yeni belgenin cüzdana eklendiği bildirilince"
-status: Proposed
+status: Withdrawn
 review_status: Draft
 version: 0.1.0
 created: 2026-11-23
-last_updated: 2026-11-23
+last_updated: 2026-12-09
 summary: >
   Bugün kimlik servisi aynı kimlik kartı ya da pasaport için yeni bir kimlik belgesi verdiği anda önceki etkin kaydı (ve ona bağlı
   sürücü belgesi bilgisini, ADR-0039) iptal eder. Kişi cüzdanın önizlemesinde "Ekleme" derse yeni belge silinir, eskisi de
@@ -68,6 +68,10 @@ gönderir.
 | SA3 | `credential_deleted` / `credential_failure` yeni kaydı iptal eder, önceki kaydı etkin bırakır. |
 
 # Durum
+
+**Withdrawn — 2026-12-09** (proje yönetimi). Önerinin öncülü — kimlik servisinin aynı belge için yeni kimlik belgesi vermesi
+— [[ADR-0098]]'den sonra kalmadı: gerçek ağda kimlik belgesi verilmez, sandbox'ta yalnız örnek kişi vardır. Gerçek bir kimlik yolu
+ayrı bir kararla açılınca konu gerekirse yeni bir ADR ile ele alınır. Aşağıdaki metin tarihseldir.
 
 **Proposed — 2026-11-23.** Kontrol bulgusu (yeni belgeyi reddetmek eski kimliği iptal ettiriyor) üzerine yazıldı; proje yönetimi
 yönü onayladı, kural ayrıntıları kabul bekliyor. Uygulama: kimlik servisi (bildirim ucu, devralma bekleyen kayıt, 24 saat işi),
