@@ -12,9 +12,19 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brandHead, gitLastmod, pageHead } from "./seo";
+import { brandHead, gitLastmod, pageHead, seoPageData } from "./seo";
 import { withScriptHashCsp } from "./csp";
-import { ARF_BASE, ARF_PAGES, buildDocIndex, docLinks, docsLangOf, localeLinks, type Lang } from "./doc-index";
+import {
+  ARF_BASE,
+  ARF_PAGES,
+  UNPUBLISHED,
+  buildDocIndex,
+  docLinks,
+  docsLangOf,
+  isPublished,
+  localeLinks,
+  type Lang,
+} from "./doc-index";
 import { termTips } from "./terms";
 
 const DOCS = __dirname.replace(/[\\/]\.vitepress$/, "");
@@ -31,35 +41,7 @@ function isAzPage(file: string): boolean {
   return existsSync(file) && !/^az_fallback:\s*true/m.test(readFileSync(file, "utf8"));
 }
 
-/**
- * Yayın kapsamı: geliştiriciye bugün gereken belgeler yayında; arka plan, zincir aşaması, iç kayıtlar ve arşiv depoda kalır.
- * Çoğu public depoya da girmez (.publicignore; zincir aşaması `ledger/` ve `audit/` depoda açık ama sitede yok); yayında olmayan
- * belgeye verilen [[DOC-ID]] atfı bağlantısız kod olarak görünür.
- */
-const UNPUBLISHED = [
-  "framework/**", // Tamga ARF sitesinde
-  "_archive/**",
-  "_internal/**",
-  "ledger/**", // public depoda (ADR-0074 K6), sitede değil
-  "background/**",
-  "audit/**", // dış denetçi paketi: GitHub'da okunur (İngilizce, Mermaid GitHub'da çizilir), sitede değil
-  "architecture/servers.md", // işletim içi
-  "architecture/package-publishing.md",
-  "architecture/index.md",
-];
-const unpublishedRe = UNPUBLISHED.map(
-  (g) =>
-    new RegExp(
-      "^(en/|az/)?" +
-        g
-          .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-          .replace(/\*\*/g, "\u0000")
-          .replace(/\*/g, "[^/]*")
-          .replace(/\u0000/g, ".*") +
-        "$",
-    ),
-);
-const isPublished = (src: string) => !unpublishedRe.some((re) => re.test(src));
+// Yayın kapsamı (UNPUBLISHED, isPublished): doc-index.ts — ARF sitesi de aynı listeyle bağlantı verir.
 
 const PACKAGES = ["core", "trust", "schemas", "sd-jwt", "mdoc", "issuer", "verifier", "wallet-core", "onboard"];
 
@@ -433,8 +415,10 @@ export default defineConfig({
   outDir: "./.vitepress/dist",
   // Satır içi betikler yalnız özetleriyle (meta CSP; csp.ts, CL40)
   transformHtml: (code) => withScriptHashCsp(code),
-  // Düzenleme bağlantısı için kaynak yolu (yukarıdaki editPath; istemciye yalnız dizge gider)
+  // Sayfa açıklaması ve az robots etiketi (seo.ts; kaynak yolu gerekir, önce çalışır), sonra düzenleme bağlantısı için kaynak
+  // yolu (yukarıdaki editPath; istemciye yalnız dizge gider)
   transformPageData: (pageData) => {
+    seoPageData(pageData, join(DOCS, pageData.filePath));
     pageData.filePath = editPath(pageData.filePath);
   },
   cleanUrls: true,
@@ -469,13 +453,14 @@ export default defineConfig({
       },
     ),
   },
-  // Dil eşleri: kök (en) ↔ /tr/ (↔ /az/ varsa) — yalnız en ve tr'de sayfa varsa.
+  // Dil eşleri: kök (en) ↔ /tr/ (↔ /az/ varsa; seo.ts AZ_INDEXABLE) — yalnız en ve tr'de sayfa varsa ve ikisi de başka dildeki
+  // sayfanın kopyası değilse (`canonical_path`, docs-sync-root.mjs).
   transformHead: (ctx) =>
     pageHead("docs.tamga.network", ctx, (rel) => {
       const en = rel.replace(/^(tr|az)\//, "");
       const src = (base: string) => {
-        const f = en === "" || en.endsWith("/") ? `${en}index` : en;
-        return existsSync(join(DOCS, base, `${f}.md`));
+        const f = join(DOCS, base, `${en === "" || en.endsWith("/") ? `${en}index` : en}.md`);
+        return existsSync(f) && !/^canonical_path:/m.test(readFileSync(f, "utf8"));
       };
       if (!src("en") || !src("")) return undefined;
       const az = isAzPage(join(DOCS, "az", `${en === "" || en.endsWith("/") ? `${en}index` : en}.md`));

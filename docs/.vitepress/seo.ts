@@ -3,10 +3,100 @@
  * Open Graph / Twitter kartı, dil eşleri (ARF: İngilizce kök ↔ /tr/) ve JSON-LD. Simge dosyaları tek kaynaktan
  * (`ops/brand/icons/`) `copyBrandPublic` ile sitenin `public/` klasörüne kopyalanır (gitignore).
  */
-import type { HeadConfig, TransformContext } from "vitepress";
+import type { HeadConfig, PageData, TransformContext } from "vitepress";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { TERMS } from "./terms";
+
+/**
+ * Azerbaycanca sayfalar (iki sitede de /az/) arama motoruna açık mı. Azerbaycanca metin makine çevirisidir; anadil okuması
+ * bitene kadar kapalı: sayfalar yayında kalır (dil seçici ve bağlantılar çalışır) ama `noindex, follow` taşır, site
+ * haritasına ve hiçbir sayfanın dil eşlerine (hreflang) girmez. Okuma bitince `true` yapılır; başka değişiklik gerekmez.
+ */
+export const AZ_INDEXABLE = false;
+const isAz = (rel: string) => /^az(\/|$)/.test(rel);
+const langOfRel = (rel: string) => (rel.startsWith("tr/") ? "tr" : isAz(rel) ? "az" : "en");
+
+/**
+ * Sayfa açıklaması (meta description): ön bilgideki `summary`, yoksa sayfanın ilk düz paragrafı. Sade metne çevrilir, en çok
+ * 155 karakter, mümkünse cümle sınırında kesilir. Bulunamazsa undefined (sitenin açıklaması kalır).
+ */
+export function pageDescription(
+  file: string,
+  frontmatter: Record<string, unknown>,
+  lang: "en" | "tr" | "az" = "en",
+): string | undefined {
+  let raw = typeof frontmatter.summary === "string" ? frontmatter.summary : undefined;
+  if (!raw) {
+    let body: string;
+    try {
+      body = readFileSync(file, "utf8")
+        .replace(/\r\n/g, "\n")
+        .replace(/^---\n[\s\S]*?\n---\n/, "");
+    } catch {
+      return undefined;
+    }
+    raw = body
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<div class="arf-meta">[\s\S]*?<\/div>/g, "")
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      // başlık, HTML, tablo, kod, kutu, görsel, alıntı, liste ve "**Durum:** …" gibi künye satırları paragraf sayılmaz
+      .find((p) => p && !/^(#|<|\||```|:::|!\[|>|[-*+]\s|\d+\.\s|\*\*[^*\n]+:\*\*)/.test(p));
+  }
+  return raw ? plainDescription(raw, lang) : undefined;
+}
+
+/** Açıklama metnini sade metne çevirir (atıf, terim, bağlantı, HTML, vurgu işaretleri kalkar) ve 155 karaktere kısaltır. */
+export function plainDescription(raw: string, lang: "en" | "tr" | "az" = "en"): string | undefined {
+  const term = (key: string) => {
+    const t = TERMS[key];
+    if (!t) return key;
+    return (lang === "tr" ? t.tr_label : lang === "az" ? (t.az_label ?? t.tr_label) : undefined) ?? t.label;
+  };
+  const text = raw
+    .replace(/\[\[t:([A-Za-z0-9_.-]+)(?:\|([^\]]+))?\]\]/g, (_m, key: string, label?: string) => label ?? term(key))
+    .replace(/\[\[([A-Z][A-Z0-9_-]+)\]\](\/[A-Za-z0-9.-]+)?/g, "$1$2")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\*\*|__|`/g, "")
+    // VitePress <meta name="description"> satırını kaçışsız yazar (content="…"): tırnak ve açılı ayraç HTML'i bozar,
+    // `&` bir karakter başvurusu gibi okunabilir. og/twitter etiketleri ayrıca kaçışlanır; çift kaçış olmasın diye burada
+    // HTML varlığı yazılmaz, karakterler değiştirilir.
+    .replace(/"/g, "'")
+    .replace(/[<>]/g, " ")
+    .replace(/&/g, " & ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return undefined;
+  if (text.length <= 155) return text;
+  const cut = text.slice(0, 155);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
+  return end >= 80 ? cut.slice(0, end + 1) : cut.slice(0, 154).replace(/\s+\S*$/, "") + "…";
+}
+
+/**
+ * `transformPageData` için ortak adım (docs ve ARF): sayfa açıklaması ve Azerbaycanca sayfalarda robots etiketi. Robots ön
+ * bilginin `head`'ine yazılır: sitenin `index,follow` etiketinin yerine geçer (VitePress aynı adlı meta'yı birleştirir) ve
+ * sayfa içi gezinmede de geçerli kalır. `file`: sayfanın kaynak dosyasının tam yolu.
+ */
+export function seoPageData(pageData: PageData, file: string): void {
+  const rel = pageData.relativePath;
+  // Ana sayfa (layout: home) sitenin açıklamasını taşır.
+  const d = pageData.description
+    ? plainDescription(pageData.description, langOfRel(rel))
+    : pageData.frontmatter.layout === "home"
+      ? undefined
+      : pageDescription(file, pageData.frontmatter, langOfRel(rel));
+  if (d) pageData.description = d;
+  if (!AZ_INDEXABLE && isAz(rel)) {
+    const head = ((pageData.frontmatter.head ?? []) as HeadConfig[]).filter(
+      ([tag, attrs]) => !(tag === "meta" && (attrs as Record<string, string>)?.name === "robots"),
+    );
+    pageData.frontmatter.head = [...head, ["meta", { name: "robots", content: "noindex, follow" }]];
+  }
+}
 
 export const BRAND_FILES = ["favicon.ico", "icon.svg", "mark.svg", "apple-touch-icon.png", "og.png"];
 
@@ -33,7 +123,11 @@ export function brandHead(siteName: string): HeadConfig[] {
 
 const ogLocale = (lang: string) => (lang.startsWith("tr") ? "tr_TR" : lang.startsWith("az") ? "az_AZ" : "en_US");
 
-/** Sayfa başına etiketler. `alternates` verilirse dil eşleri (hreflang) de yazılır. */
+/**
+ * Sayfa başına etiketler. `alternates` verilirse dil eşleri (hreflang) de yazılır; `AZ_INDEXABLE` kapalıyken Azerbaycanca eş
+ * yazılmaz, Azerbaycanca sayfa da dil eşi taşımaz. Ön bilgide `canonical_path` olan sayfa (başka dildeki asıl sayfanın kopyası;
+ * scripts/docs-sync-root.mjs) canonical'ı oraya verir, dil eşi taşımaz.
+ */
 export function pageHead(
   host: string,
   ctx: TransformContext,
@@ -41,7 +135,8 @@ export function pageHead(
 ): HeadConfig[] {
   const rel = ctx.pageData.relativePath.replace(/\.md$/, "").replace(/(^|\/)index$/, "$1");
   if (ctx.pageData.isNotFound || rel === "404") return [["meta", { name: "robots", content: "noindex" }]];
-  const url = `https://${host}/${rel}`;
+  const canonicalPath = ctx.pageData.frontmatter.canonical_path as string | undefined;
+  const url = `https://${host}${canonicalPath ?? `/${rel}`}`;
   // Paylaşım başlığı sayfanın kendi başlığı (site adı og:site_name'de); ana sayfada site adı.
   const title = rel === "" || rel === "tr/" || rel === "az/" ? ctx.siteData.title : ctx.pageData.title || ctx.title;
   const description = ctx.description;
@@ -59,7 +154,8 @@ export function pageHead(
     ["meta", { name: "twitter:description", content: description }],
     ["meta", { name: "twitter:image", content: image }],
   ];
-  const alt = alternates?.(rel);
+  const alt = canonicalPath || (!AZ_INDEXABLE && isAz(rel)) ? undefined : alternates?.(rel);
+  if (alt && !AZ_INDEXABLE) delete alt.az;
   if (alt) {
     for (const [lang, p] of Object.entries(alt))
       head.push(["link", { rel: "alternate", hreflang: lang, href: `https://${host}/${p}` }]);
@@ -126,8 +222,11 @@ function headOf(file: string): string {
  *    adresini (ör. "tr/adr/0001-…", "index") depo köküne göre .md yoluna çevirir. Sayfa üretilmişse (gitignore) dosyanın
  *    "ÜRETİLDİ … Kaynak:" işaretindeki kaynak, o da yoksa `fallback`'in verdiği kaynaklar denenir. Tarih bulunamazsa lastmod
  *    yazılmaz (uydurma "bugün" yok; Google her derlemede değişen lastmod'a güvenmez).
- * 2. noindex sayfalar (Azerbaycanca yedek sayfalar, `az_fallback: true`) haritadan ve dil eşlerinden çıkarılır — haritada
- *    noindex adres olması Search Console'da hata sayılır.
+ * 2. noindex sayfalar (Azerbaycanca yedek sayfalar `az_fallback: true`, ön bilgide robots `noindex`, `AZ_INDEXABLE` kapalıyken
+ *    bütün /az/ sayfaları) ve başka dildeki sayfanın kopyası olanlar (`canonical_path`) haritadan ve dil eşlerinden çıkarılır —
+ *    haritada noindex ya da canonical'ı başka adrese giden adres olması Search Console'da hata sayılır.
+ * 3. Dil kodları sayfadaki hreflang ile aynı: VitePress haritaya yerel ayarın `lang` değerini (`tr-TR`) yazar, sayfa `tr`
+ *    kullanır; sayfadaki gibi İngilizce eş `x-default` olarak da eklenir.
  */
 export function gitLastmod(repo: string, toSource: (page: string) => string, fallback?: (src: string) => string[]) {
   const dates = gitDates(repo);
@@ -137,7 +236,11 @@ export function gitLastmod(repo: string, toSource: (page: string) => string, fal
       const page = it.url === "" || it.url.endsWith("/") ? `${it.url}index` : it.url;
       const src = toSource(page);
       const head = headOf(join(repo, src));
-      const noindex = /^az_fallback:\s*true/m.test(head) || /name:\s*"robots",\s*content:\s*"noindex"/.test(head);
+      const noindex =
+        (!AZ_INDEXABLE && isAz(it.url)) ||
+        /^az_fallback:\s*true/m.test(head) ||
+        /^canonical_path:/m.test(head) ||
+        /name:\s*"robots",\s*content:\s*"noindex/.test(head);
       const gen = dates.has(src) ? undefined : head.match(/ÜRETİLDİ[^\n]*?[Kk]aynak:\s*([^\s()]+)/)?.[1];
       const candidates = [src, ...(gen ? [gen] : []), ...(fallback?.(src) ?? [])];
       info.set(it.url, { lastmod: candidates.map((c) => dates.get(c)).find(Boolean), noindex });
@@ -146,11 +249,15 @@ export function gitLastmod(repo: string, toSource: (page: string) => string, fal
       .filter((it) => !info.get(it.url)?.noindex)
       .map((it) => {
         const { lastmod } = info.get(it.url) ?? {};
-        const links = it.links?.filter((l) => !info.get(l.url)?.noindex);
+        const kept = it.links
+          ?.filter((l) => !info.get(l.url)?.noindex)
+          .map((l) => ({ ...l, lang: l.lang.split("-")[0] }));
+        const en = kept?.find((l) => l.lang === "en");
+        const links = kept && kept.length > 1 ? [...kept, ...(en ? [{ lang: "x-default", url: en.url }] : [])] : undefined;
         return {
           ...it,
           ...(lastmod ? { lastmod } : {}),
-          ...(links ? { links: links.length > 1 ? links : undefined } : {}),
+          ...(it.links ? { links } : {}),
         };
       });
   };

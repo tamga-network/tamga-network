@@ -22,6 +22,14 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
   published `package.json`.
 - Docs: the "Sign in with Tamga" guide's page snippet (tr / en / az) no longer posts the presentation id; the server already
   reads it from the flow cookie, and the page now sends an empty JSON body, matching the code examples.
+- docs.tamga.network and arf.tamga.network (search engines): each page has its own meta description (the `summary` front
+  matter, else the first paragraph). Generated pages that copy another language (Turkish release notes and package pages,
+  English binding rules) point their canonical to the original and leave the sitemap. The Azerbaijani machine-translated
+  pages stay online but are `noindex, follow`, out of the sitemap and out of the language alternates until a native-speaker
+  review (one switch, `AZ_INDEXABLE` in `docs/.vitepress/seo.ts`). The language switch no longer leads to a 404 on decision
+  records that have no Azerbaijani page (a short page links to the English one). The ARF site no longer links to developer
+  pages that are not published. Sitemap language codes match the pages (`tr`, `x-default`). The ARF "What changed" page is
+  `noindex` while there is a single release.
 
 ## 0.13.0 — 2026-12-08
 

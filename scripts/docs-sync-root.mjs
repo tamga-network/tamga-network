@@ -5,6 +5,9 @@
 //   sözlük         docs/.vitepress/terms.json → docs/glossary.md, docs/en/glossary.md (TERMS:BEGIN…END arası; giriş elle)
 //   API başvurusu  docs/api/*.openapi.yaml → docs/api/<slug>.md, docs/en/api/<slug>.md + docs/public/api/ (indirme)
 //   marka simgeleri → docs/public/
+// Başka dildeki sayfanın birebir kopyası olan üretilen sayfalar (Türkçe sürüm notları ve paketler İngilizce metin, İngilizce
+// bağlayıcı kurallar Türkçe metin) `canonical_path` taşır: canonical asıl sayfaya gider, dil eşi yazılmaz, site haritasına
+// girmez (docs/.vitepress/seo.ts). Sayfa yayında kalır, gezinme bozulmaz.
 import { mkdirSync, copyFileSync, readdirSync, rmSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +45,7 @@ const L = { en: join(docs, "en"), tr: docs };
     [
       "---",
       "title: Sürüm notları",
+      "canonical_path: /changelog",
       "outline: [2, 3]",
       "---",
       "",
@@ -59,13 +63,24 @@ const L = { en: join(docs, "en"), tr: docs };
   const body = inv.replace(/^---[\s\S]*?\n---\n/, "").replace(/^# .*\n/m, "");
   write(
     join(L.tr, "rules.md"),
-    ["---", "title: Bağlayıcı kurallar", "outline: [2, 2]", "---", "", "# Bağlayıcı kurallar", body].join("\n"),
+    [
+      "---",
+      "title: Bağlayıcı kurallar",
+      "description: Tamga Network şartnamelerinin ve kararlarının bütün bağlayıcı kuralları (değişmezler), belgeye göre.",
+      "outline: [2, 2]",
+      "---",
+      "",
+      "# Bağlayıcı kurallar",
+      body,
+    ].join("\n"),
   );
   write(
     join(L.en, "rules.md"),
     [
       "---",
       "title: Binding rules",
+      "canonical_path: /tr/rules",
+      "description: Every binding rule (invariant) of the Tamga Network specifications and decisions, by document.",
       "outline: [2, 2]",
       "---",
       "",
@@ -139,7 +154,7 @@ for (const lang of ["en", "tr"]) {
     const body = readFileSync(readme, "utf8").replace(/\r\n/g, "\n");
     writeFileSync(
       join(out, `${name}.md`),
-      `---\ntitle: "@tamga-network/${name}"\n---\n\n<!-- ÜRETİLDİ — kaynak: packages/${name}/README.md (npm run docs:sync) -->\n\n${body}`,
+      `---\ntitle: "@tamga-network/${name}"\n${lang === "tr" ? `canonical_path: /packages/${name}\n` : ""}---\n\n<!-- ÜRETİLDİ — kaynak: packages/${name}/README.md (npm run docs:sync) -->\n\n${body}`,
     );
     rows.push(`| [\`@tamga-network/${name}\`](./${name}) | ${lang === "en" ? en : tr} |`);
   }
@@ -362,8 +377,19 @@ console.log("docs/public: marka simgeleri + robots.txt");
 // Azerbaycanca yedek sayfalar (docs/az, gitignore): üretilen sayfalar (sürüm notları, bağlayıcı kurallar, paketler, API
 // başvurusu) yalnız en/tr'de var. Dil seçici /az/<aynı yol>'a gittiği için o adreste kısa bir sayfa İngilizcesine yönlendirir
 // (`az_fallback: true`: arama motoruna kapalı, çeviri notu ve dil eşi yok, metin içi bağlantılar İngilizceye gider).
+// Azerbaycancası olmayan karar kayıtları (ADR) da aynı yedek sayfayı alır: yoksa dil seçici 404'e gider. Bu yedekler gerçek
+// çevirilerin yanında (docs/az/adr/) durduğu için klasörün kendi .gitignore'u her docs:sync'te yeniden yazılır; çeviri
+// eklenince dosya yedek olmaktan çıkar ve bir sonraki docs:sync'te listeden düşer.
 {
   const en = join(docs, "en");
+  const azAdrDir = join(docs, "az", "adr");
+  const isFallback = (f) => existsSync(f) && /^az_fallback:\s*true/m.test(readFileSync(f, "utf8"));
+  const enAdr = readdirSync(join(en, "adr")).filter((f) => f.endsWith(".md") && f !== "index.md");
+  // Kaynağı kalkmış eski yedekler silinir
+  for (const f of readdirSync(azAdrDir))
+    if (f.endsWith(".md") && !enAdr.includes(f) && isFallback(join(azAdrDir, f))) rmSync(join(azAdrDir, f));
+  const azAdr = enAdr.filter((f) => !existsSync(join(azAdrDir, f)) || isFallback(join(azAdrDir, f)));
+  write(join(azAdrDir, ".gitignore"), ["/.gitignore", ...azAdr.map((f) => `/${f}`), ""].join("\n"));
   const generated = [
     "changelog.md",
     "rules.md",
@@ -373,6 +399,7 @@ console.log("docs/public: marka simgeleri + robots.txt");
     ...readdirSync(join(en, "api"))
       .filter((f) => f.endsWith(".md") && f !== "index.md")
       .map((f) => `api/${f}`),
+    ...azAdr.map((f) => `adr/${f}`),
   ];
   for (const rel of generated) {
     const src = readFileSync(join(en, rel), "utf8");
@@ -396,5 +423,5 @@ console.log("docs/public: marka simgeleri + robots.txt");
       ].join("\n"),
     );
   }
-  console.log(`docs: az yedek sayfaları (${generated.length}, İngilizceye bağlanır)`);
+  console.log(`docs: az yedek sayfaları (${generated.length}, ${azAdr.length} karar kaydı; İngilizceye bağlanır)`);
 }

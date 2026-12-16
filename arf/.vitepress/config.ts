@@ -8,9 +8,9 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
 import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
-import { ARF_PAGES, DOCS_BASE, buildDocIndex, docLinks } from "../../docs/.vitepress/doc-index";
+import { ARF_PAGES, DOCS_BASE, buildDocIndex, docLinks, isPublished } from "../../docs/.vitepress/doc-index";
 import { termTips } from "../../docs/.vitepress/terms";
-import { brandHead, gitLastmod, pageHead } from "../../docs/.vitepress/seo";
+import { brandHead, gitLastmod, pageHead, seoPageData } from "../../docs/.vitepress/seo";
 import { withScriptHashCsp } from "../../docs/.vitepress/csp";
 
 const REPO = join(__dirname, "..", "..");
@@ -218,6 +218,8 @@ export default defineConfig({
   outDir: "./.vitepress/dist",
   // Satır içi betikler yalnız özetleriyle (meta CSP; csp.ts, CL40)
   transformHtml: (code) => withScriptHashCsp(code),
+  // Sayfa açıklaması ve az robots etiketi (docs/.vitepress/seo.ts)
+  transformPageData: (pageData) => seoPageData(pageData, join(__dirname, "..", pageData.filePath)),
   cleanUrls: true,
   ignoreDeadLinks: true,
   lastUpdated: false,
@@ -234,7 +236,7 @@ export default defineConfig({
       },
     ),
   },
-  // Dil eşleri: İngilizce kök ↔ /tr/ — yalnız iki dilde de sayfa varsa (eski yayınlar yalnız Türkçe olabilir: v0.1).
+  // Dil eşleri: İngilizce kök ↔ /tr/ (↔ /az/; seo.ts AZ_INDEXABLE) — yalnız iki dilde de sayfa varsa (eski yayınlar yalnız Türkçe olabilir: v0.1).
   transformHead: (ctx) =>
     pageHead("arf.tamga.network", ctx, (rel) => {
       const en = rel.replace(/^(tr|az)\//, "");
@@ -263,7 +265,8 @@ export default defineConfig({
         const lang = rel.startsWith("tr/") ? "tr" : rel.startsWith("az/") ? "az" : "en";
         const e = IDX[lang].get(id);
         if (page) return { href: `${prefix}${page}`, title: e?.title ?? id };
-        if (!e) return undefined;
+        // Geliştirici belgeleri sitesinde yayında olmayan belge (ör. zincir aşaması, arka plan): bağlantı verilmez, kod görünür.
+        if (!e || !isPublished(e.src)) return undefined;
         return { href: e.path.startsWith("http") ? e.path : `${DOCS_BASE}${e.path}`, title: e.title };
       });
       termTips(md, (rel) => (rel.startsWith("tr/") ? "tr" : rel.startsWith("az/") ? "az" : "en"));

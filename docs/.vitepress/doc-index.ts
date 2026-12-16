@@ -18,6 +18,38 @@ export const docsLangOf = (rel: string): Lang => (rel.startsWith("en/") ? "en" :
 /** Türkçe kaynağın yanında duran çeviri klasörleri (Türkçe indeksine girmez). */
 export const TRANSLATION_DIRS = ["en", "az"];
 
+/**
+ * Geliştirici belgeleri sitesinin yayın kapsamı (docs ve ARF ortak): geliştiriciye bugün gereken belgeler yayında; arka plan,
+ * zincir aşaması, iç kayıtlar ve arşiv depoda kalır. Çoğu public depoya da girmez (.publicignore; zincir aşaması `ledger/` ve
+ * `audit/` depoda açık ama sitede yok); yayında olmayan belgeye verilen [[DOC-ID]] atfı iki sitede de bağlantısız kod olarak
+ * görünür.
+ */
+export const UNPUBLISHED = [
+  "framework/**", // Tamga ARF sitesinde
+  "_archive/**",
+  "_internal/**",
+  "ledger/**", // public depoda (ADR-0074 K6), sitede değil
+  "background/**",
+  "audit/**", // dış denetçi paketi: GitHub'da okunur (İngilizce, Mermaid GitHub'da çizilir), sitede değil
+  "architecture/servers.md", // işletim içi
+  "architecture/package-publishing.md",
+  "architecture/index.md",
+];
+const unpublishedRe = UNPUBLISHED.map(
+  (g) =>
+    new RegExp(
+      "^(en/|az/)?" +
+        g
+          .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+          .replace(/\*\*/g, "\u0000")
+          .replace(/\*/g, "[^/]*")
+          .replace(/\u0000/g, ".*") +
+        "$",
+    ),
+);
+/** `src`: docs/'a göre kaynak yolu (`Entry.src`). */
+export const isPublished = (src: string) => !unpublishedRe.some((re) => re.test(src));
+
 /** Tamga ARF sayfaları: document_id → yayın yolu (her iki dilde aynı; Türkçe `/tr/` önekli). */
 export const ARF_PAGES: Record<string, string> = {
   "FW-ARF-0001": "architecture",

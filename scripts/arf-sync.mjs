@@ -427,6 +427,9 @@ function changesPage(lang) {
     "---",
     `title: ${JSON.stringify(tr ? "Ne değişti" : "What changed")}`,
     "outline: [2, 3]",
+    // Tek yayın varken karşılaştırılacak bir şey yok (ince sayfa): arama motoruna kapalı, site haritasına girmez.
+    // İkinci yayın kaydedilince kendiliğinden açılır.
+    ...(REL.releases.length < 2 ? ['head: [["meta", { name: "robots", content: "noindex, follow" }]]'] : []),
     "---",
     "",
     `<!-- ÜRETİLDİ — elle düzenlemeyin (npm run arf:sync) -->`,
