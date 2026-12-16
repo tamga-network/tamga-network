@@ -4,7 +4,18 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "ISO/IEC 18013-5 mdoc (mobile document) minimal profili: deterministik CBOR, COSE_Sign1, MobileSecurityObject ihracı ve doğrulaması, cihaz imzası, OpenID4VP/DC API oturum dökümü (18013-7) ve yakın alan sunumu (cihaz tanıtımı, oturum şifrelemesi, BLE ileti çerçeveleme). Saf @noble (RN uyumlu); BLE/NFC radyosu kapsam dışı (taşıyıcıyı uygulama sağlar).",
+  "description": "ISO/IEC 18013-5 mdoc in pure TypeScript: CBOR, COSE_Sign1, MSO issuing and verification, device auth, OpenID4VP and proximity presentation.",
+  "keywords": [
+    "mdoc",
+    "iso-18013-5",
+    "iso-18013-7",
+    "mdl",
+    "cbor",
+    "cose",
+    "openid4vp",
+    "eudi",
+    "tamga-network"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts"
@@ -24,6 +35,9 @@
     "url": "https://github.com/tamga-network/tamga-network.git",
     "directory": "packages/mdoc"
   },
-  "homepage": "https://docs.tamga.network",
+  "homepage": "https://docs.tamga.network/packages/mdoc",
+  "bugs": {
+    "url": "https://github.com/tamga-network/tamga-network/issues"
+  },
   "sideEffects": false
 }

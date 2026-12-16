@@ -3,7 +3,17 @@
   "version": "0.13.0",
   "private": true,
   "type": "module",
-  "description": "TrustSource(list): imzalı güven listelerini (lotl/tl/anchors) doğrular, yansıtır ve SPEC-BC-0001 §11.2 okuma setini sunar. Zincire geçişte aynı arayüzü TrustSource(chain) sağlar.",
+  "description": "Fetch and verify signed trust lists (list of lists, national lists, anchor log) and check issuers, verifiers and wallet attestations.",
+  "keywords": [
+    "trust-list",
+    "lotl",
+    "trusted-list",
+    "eidas",
+    "eudi",
+    "wallet-attestation",
+    "verifiable-credentials",
+    "tamga-network"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -19,7 +29,10 @@
     "url": "https://github.com/tamga-network/tamga-network.git",
     "directory": "packages/trust"
   },
-  "homepage": "https://docs.tamga.network",
+  "homepage": "https://docs.tamga.network/packages/trust",
+  "bugs": {
+    "url": "https://github.com/tamga-network/tamga-network/issues"
+  },
   "sideEffects": false,
   "dependencies": {
     "@noble/hashes": "^2.0.0",

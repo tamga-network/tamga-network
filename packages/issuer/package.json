@@ -4,7 +4,17 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Issuer kütüphanesi: credential fabrikası (şema doğrulama + türetilmiş claim + batch), OpenID4VCI sunucu yardımcıları (offer, tx_code, c_nonce, proof), Token Status List yayıncısı (bits=2, rastgele idx, sabit aralık) ve çapa isteği. Servis (tamga-platform) bunu kullanır. Alt yol `./client`: barındırılan ihraç servisini kullanan kurumun bağımlılıksız istemcisi (teklif, bilet satışı, iptal/askı).",
+  "description": "Credential issuer toolkit: OpenID4VCI offers, tx_code, nonces and proofs, SD-JWT VC credential factory and Token Status List publisher.",
+  "keywords": [
+    "openid4vci",
+    "credential-issuer",
+    "sd-jwt-vc",
+    "token-status-list",
+    "revocation",
+    "verifiable-credentials",
+    "eudi",
+    "tamga-network"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -28,6 +38,9 @@
     "url": "https://github.com/tamga-network/tamga-network.git",
     "directory": "packages/issuer"
   },
-  "homepage": "https://docs.tamga.network",
+  "homepage": "https://docs.tamga.network/packages/issuer",
+  "bugs": {
+    "url": "https://github.com/tamga-network/tamga-network/issues"
+  },
   "sideEffects": false
 }

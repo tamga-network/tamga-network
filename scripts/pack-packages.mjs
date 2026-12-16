@@ -151,6 +151,7 @@ for (const p of PKGS) {
     name: src.name,
     version: src.version,
     description: src.description,
+    ...(src.keywords ? { keywords: src.keywords } : {}),
     license: src.license,
     type: "module",
     main: exportsOut["."].default,
@@ -165,6 +166,7 @@ for (const p of PKGS) {
     ...(src.peerDependenciesMeta ? { peerDependenciesMeta: src.peerDependenciesMeta } : {}),
     repository: src.repository,
     homepage: src.homepage,
+    ...(src.bugs ? { bugs: src.bugs } : {}),
     publishConfig: src.publishConfig ?? { access: "public", provenance: true },
   };
   writeFileSync(join(dest, "package.json"), JSON.stringify(out, null, 2) + "\n");

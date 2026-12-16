@@ -17,6 +17,9 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
 - Reference verifier: the old `/demo-site` and `/ornek-site` redirects are removed (use `/sample-site`).
 - Binding rules (docs site `/rules`): rules of superseded or withdrawn decision records are no longer listed (the generator skips
   them); the sandbox rule SB3 is back to its original text.
+- npm metadata (all ten packages): plain English `description`, `keywords`, `bugs` (GitHub issues) and a `homepage` that
+  points to the package's docs page (`zk`: the SDK page). The release script now carries `keywords` and `bugs` into the
+  published `package.json`.
 - Docs: the "Sign in with Tamga" guide's page snippet (tr / en / az) no longer posts the presentation id; the server already
   reads it from the flow cookie, and the page now sends an empty JSON body, matching the code examples.
 

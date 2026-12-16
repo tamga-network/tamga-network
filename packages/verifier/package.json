@@ -4,7 +4,19 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Tamga doğrulama çekirdeği (SPEC-API-0001): kanonik hat T0 + A–E, üç değerli sonuç, checks_performed/skipped (P5/P6), politika → DCQL, OpenID4VP istek nesnesi üretimi ve yanıt çözme, status list ön çekim önbelleği (S12). Ekosistemin en kritik paketi (ARCH-0005 §3). Alt yol `./web`: sitenin sayfasındaki kit (düğme, QR, cüzdanda aç, passkey) — doğrulama yapmaz.",
+  "description": "Verifier for SD-JWT VC and ISO mdoc: signed OpenID4VP requests with DCQL, encrypted responses, trust list and Token Status List checks.",
+  "keywords": [
+    "verifier",
+    "openid4vp",
+    "dcql",
+    "haip",
+    "sd-jwt-vc",
+    "mdoc",
+    "trust-list",
+    "token-status-list",
+    "eudi",
+    "tamga-network"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -31,7 +43,10 @@
     "url": "https://github.com/tamga-network/tamga-network.git",
     "directory": "packages/verifier"
   },
-  "homepage": "https://docs.tamga.network",
+  "homepage": "https://docs.tamga.network/packages/verifier",
+  "bugs": {
+    "url": "https://github.com/tamga-network/tamga-network/issues"
+  },
   "sideEffects": false,
   "scripts": {
     "zk:build": "node scripts/zk-build.mjs"

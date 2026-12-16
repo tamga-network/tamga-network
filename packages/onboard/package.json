@@ -4,7 +4,17 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Tamga Network katılım aracı (kurumun bilgi işlem ekibi için): başvuru dosyası ve girdi doğrulama, kurumun kendi tarafında anahtar + CSR, kurulum ve güven listesi denetimi (yalnız okur); devlet / işletmeci Besu düğümü için anahtar, yapılandırma şablonu, düğüm bildirimi ve salt-okur düğüm denetimi (`tamga-onboard node`). Komut `tamga-onboard`; `tamga-onboard mcp` aynı işlemleri yerel MCP sunucusu (stdio) olarak sunar. Ağa ve listeye yazmaz.",
+  "description": "CLI and MCP server for institutions joining Tamga Network: application checks, local key and CSR generation, trust list checks.",
+  "keywords": [
+    "onboarding",
+    "cli",
+    "mcp-server",
+    "csr",
+    "x509",
+    "trust-list",
+    "eudi",
+    "tamga-network"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -30,6 +40,9 @@
     "url": "https://github.com/tamga-network/tamga-network.git",
     "directory": "packages/onboard"
   },
-  "homepage": "https://docs.tamga.network",
+  "homepage": "https://docs.tamga.network/packages/onboard",
+  "bugs": {
+    "url": "https://github.com/tamga-network/tamga-network/issues"
+  },
   "sideEffects": false
 }

@@ -4,7 +4,18 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Cüzdan tarafında sıfır bilgi ispatı (ADR-0032, Longfellow ZK): ISO mdoc belgesi hakkında \"şu öğe şu değerdedir\" ispatını cihazda üretir (ilk kullanım: 18 yaş üstü). Çekirdek saf TS (React Native uyumlu); /react-native yerel ispatçı (Expo modülü, Rust), /node masaüstü ispatçı. Doğrulama: @tamga-network/verifier/zk.",
+  "description": "On-device zero-knowledge proofs for ISO mdoc credentials (Longfellow ZK), e.g. prove age over 18 without showing the credential.",
+  "keywords": [
+    "zero-knowledge",
+    "zk-proof",
+    "longfellow-zk",
+    "mdoc",
+    "age-verification",
+    "selective-disclosure",
+    "react-native",
+    "eudi",
+    "tamga-network"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
@@ -46,6 +57,9 @@
     "url": "https://github.com/tamga-network/tamga-network.git",
     "directory": "packages/zk"
   },
-  "homepage": "https://docs.tamga.network",
+  "homepage": "https://tamga.network/en/sdk",
+  "bugs": {
+    "url": "https://github.com/tamga-network/tamga-network/issues"
+  },
   "sideEffects": false
 }
