@@ -4,7 +4,7 @@ title: "No age limit: the EU approach"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-11-04
+last_updated: 2026-12-22
 summary: >
   Tamga Network sets no age limit: neither for wallets listed on the network nor for the network's identity service (the
   identity credential). eIDAS 2.0 sets no minimum age for the European Digital Identity Wallet; the network follows the EU
@@ -16,6 +16,10 @@ domain: Identity
 translation_of: ADR-0043
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-22, [[ADR-0107]]):** K2 has changed: a wallet on the network may set its own minimum user age even where its law
+> does not require one; that is the wallet's own rule and is stated clearly to its users. The network sets no age limit (K1, YS1) —
+> this has not changed.
 
 # In short
 

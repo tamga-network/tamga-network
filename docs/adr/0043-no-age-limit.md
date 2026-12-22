@@ -4,7 +4,7 @@ title: "Yaş sınırı yok: AB yaklaşımı"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-11-04
+last_updated: 2026-12-22
 summary: >
   Tamga Network yaş sınırı koymaz: ne ağda listelenen cüzdanlar için ne de ağın kimlik servisi (kimlik belgesi) için.
   eIDAS 2.0 Avrupa Dijital Kimlik Cüzdanı için asgari yaş öngörmez; ağ AB çerçevesine uyar. Cüzdanı ağda kullanmanın şartı
@@ -13,6 +13,9 @@ summary: >
   veli onayı akışı (GDPR m. 8, Türk hukuku) ve kimlik doğrulama sağlayıcısının sınırları sonraki iş olarak kaydedilir.
 domain: Identity
 ---
+
+> **Not (2026-12-22, [[ADR-0107]]):** K2 değişti: ağdaki bir cüzdan, hukuku gerektirmese de kendi en düşük kullanıcı yaşını
+> belirleyebilir; bu onun kendi kuralıdır ve kullanıcılarına açıkça yazılır. Ağ yaş sınırı koymaz (K1, YS1) — bu değişmedi.
 
 # Kısaca
 

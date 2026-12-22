@@ -17,6 +17,8 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
 - Reference verifier: the old `/demo-site` and `/ornek-site` redirects are removed (use `/sample-site`).
 - Binding rules (docs site `/rules`): rules of superseded or withdrawn decision records are no longer listed (the generator skips
   them); the sandbox rule SB3 is back to its original text.
+- Decisions: ADR-0107 accepted (2026-12-22; tr / en). A wallet listed on the network may set its own minimum user age, stated as its
+  own rule; the network itself still sets no age limit (ADR-0043 K2 changed, K1 unchanged). No code change.
 - npm metadata (all ten packages): plain English `description`, `keywords`, `bugs` (GitHub issues) and a `homepage` that
   points to the package's docs page (`zk`: the SDK page). The release script now carries `keywords` and `bugs` into the
   published `package.json`.

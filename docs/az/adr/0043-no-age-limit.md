@@ -4,13 +4,16 @@ title: "Yaş həddi yoxdur: Aİ yanaşması"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-11-04
+last_updated: 2026-12-22
 summary: >
   Tamga Network yaş həddi qoymur: nə şəbəkədə siyahıya alınan rəqəmsal cüzdanlar üçün, nə də şəbəkənin şəxsiyyət xidməti (şəxsiyyət sənədi) üçün. eIDAS 2.0 Avropa Rəqəmsal Şəxsiyyət Cüzdanı üçün minimum yaş nəzərdə tutmur; şəbəkə Avropa İttifaqı (Aİ) çərçivəsinə uyğun hərəkət edir. Rəqəmsal cüzdandan şəbəkədə istifadənin şərti yaş deyil, yoxlayan tərəfin şəxsiyyəti etibarlı şəxsiyyət sənədi ilə təsdiqləməsidir. Şəbəkədəki rəqəmsal cüzdanlar öz hüquqları başqa cür tələb etmədikcə eyni yanaşmanı izləyir; öz rəqəmsal sənədlərində uyğunluğu (məs. tələbə kartı) sənədi verən qurum müəyyən edir. Uşaqlar üçün valideyn razılığı axını (GDPR m. 8, Türkiyə hüququ) və şəxsiyyəti yoxlayan tərəfin (provayderin) hədləri sonrakı iş kimi qeydə alınır.
 domain: Identity
 translation_of: ADR-0043
 source_version: "1.0.0"
 ---
+
+> **Qeyd (2026-12-22, [[ADR-0107]]):** K2 dəyişdi: şəbəkədəki cüzdan, hüququ tələb etməsə də, öz minimum istifadəçi yaşını müəyyən
+> edə bilər; bu onun öz qaydasıdır və istifadəçilərinə açıq yazılır. Şəbəkə yaş həddi qoymur (K1, YS1) — bu dəyişməyib.
 
 # Qısaca
 
