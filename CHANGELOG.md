@@ -19,6 +19,7 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
   them); the sandbox rule SB3 is back to its original text.
 - Decisions: ADR-0107 accepted (2026-12-22; tr / en). A wallet listed on the network may set its own minimum user age, stated as its
   own rule; the network itself still sets no age limit (ADR-0043 K2 changed, K1 unchanged). No code change.
+- Dependencies: `vite` 6.4.6 (docs build and tests only; GHSA-p4f5-76q4-ffq7), `hono` and `semver` security patches (lockfile).
 - npm metadata (all ten packages): plain English `description`, `keywords`, `bugs` (GitHub issues) and a `homepage` that
   points to the package's docs page (`zk`: the SDK page). The release script now carries `keywords` and `bugs` into the
   published `package.json`.
