@@ -1,10 +1,14 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.13.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.14.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
+
+## 0.14.0 — 2026-12-24
+
+Version set on 2026-12-24 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.
 
 **Breaking (development phase, no backward compatibility):** pre-beta compatibility code removed.
 
@@ -19,6 +23,10 @@ published on npm as test releases; `0.13.0` is the current one on npm (the API m
   them); the sandbox rule SB3 is back to its original text.
 - Decisions: ADR-0107 accepted (2026-12-22; tr / en). A wallet listed on the network may set its own minimum user age, stated as its
   own rule; the network itself still sets no age limit (ADR-0043 K2 changed, K1 unchanged). No code change.
+- Tests: the two registry-lock tests of the list publisher no longer depend on machine speed (the lock is marked as held by a
+  live owner). No change to the publisher.
+- `@tamga-network/mdoc`: `encode()` throws a `RangeError` for an integer (`number` or `bigint`) outside ±(2^53 − 1). Such values used to
+  wrap modulo 2^64 or produce bytes that `decode()` rejects (GitHub issue #3). `decode()` is unchanged.
 - Dependencies: `vite` 6.4.6 (docs build and tests only; GHSA-p4f5-76q4-ffq7), `hono` and `semver` security patches (lockfile).
 - npm metadata (all ten packages): plain English `description`, `keywords`, `bugs` (GitHub issues) and a `homepage` that
   points to the package's docs page (`zk`: the SDK page). The release script now carries `keywords` and `bugs` into the

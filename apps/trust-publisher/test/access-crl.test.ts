@@ -5,7 +5,17 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { webcrypto } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -462,6 +472,10 @@ describe.skipIf(!ready)("ADR-0087 yayıncı (geçici klasörde)", { timeout: 240
     const n = crlNumberOf(crl())!;
     const lock = join(DIST, "registry.lock");
     mkdirSync(lock);
+    // Yaşayan sahip kilidi tazeler (dir-lock.ts). Burada tazeleyen süreç yok: değişiklik zamanı ileri alınır, yoksa yavaş makinede
+    // komut beklerken kilit 30 sn sonra bayat sayılıp devralınıyordu.
+    const alive = new Date(Date.now() + 10 * 60_000);
+    utimesSync(lock, alive, alive);
     try {
       const r = run(["heartbeat"]);
       expect(r.code).not.toBe(0);

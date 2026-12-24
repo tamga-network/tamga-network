@@ -27,6 +27,10 @@ export type CborValue =
   | CborTag;
 
 // ---------- encode
+/** decode ile aynı sınır: bu aralığın dışı eskiden 2^64'e göre sessizce sarılıyordu (GitHub #3) — yanlış değer imzalamaktansa hata. */
+function assertSafe(v: number | bigint): void {
+  if (!Number.isSafeInteger(Number(v))) throw new RangeError("CBOR: integer outside the safe range");
+}
 function head(major: number, len: number | bigint, out: number[]) {
   const mt = major << 5;
   const n = typeof len === "bigint" ? len : BigInt(len);
@@ -48,6 +52,7 @@ function encodeInto(v: CborValue, out: number[]): void {
   if (v === false) return void out.push(0xf4);
   if (typeof v === "number") {
     if (Number.isInteger(v)) {
+      assertSafe(v);
       if (v >= 0) head(0, v, out);
       else head(1, -v - 1, out);
     } else {
@@ -59,6 +64,7 @@ function encodeInto(v: CborValue, out: number[]): void {
     return;
   }
   if (typeof v === "bigint") {
+    assertSafe(v);
     if (v >= 0n) head(0, v, out);
     else head(1, -v - 1n, out);
     return;

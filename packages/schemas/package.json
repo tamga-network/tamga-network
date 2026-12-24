@@ -1,6 +1,6 @@
 {
   "name": "@tamga-network/schemas",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "description": "Credential type catalogue for SD-JWT VC: type metadata, JSON Schema and integrity hashes for each vct, as published by Tamga Network.",

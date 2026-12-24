@@ -64,6 +64,29 @@ describe("CBOR", () => {
     expect(roundtrip(1700000000)).toBe(1700000000);
   });
 
+  it("güvenli aralık dışındaki tamsayı sessizce sarılmaz: encode reddeder (decode ile aynı sınır; GitHub #3)", () => {
+    const outside = [
+      2 ** 53,
+      -(2 ** 53) - 2,
+      1e19,
+      2 ** 64,
+      -(2 ** 64),
+      1e300,
+      2n ** 53n,
+      -(2n ** 53n) - 1n,
+      2n ** 64n,
+    ];
+    for (const v of outside) expect(() => encode(v), String(v)).toThrow(RangeError);
+    expect(() => encode({ a: [2n ** 64n] })).toThrow(RangeError);
+  });
+
+  it("güvenli aralığın iki ucu round-trip (number ve bigint aynı baytlar)", () => {
+    for (const v of [Number.MAX_SAFE_INTEGER, Number.MIN_SAFE_INTEGER]) {
+      expect(roundtrip(v)).toBe(v);
+      expect(encode(BigInt(v))).toEqual(encode(v));
+    }
+  });
+
   it("hexToBytes yardımcıları erişilebilir (test altyapısı)", () => {
     expect(bytesToHex(hexToBytes("deadbeef"))).toBe("deadbeef");
   });

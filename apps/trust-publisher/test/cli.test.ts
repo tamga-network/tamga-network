@@ -8,7 +8,17 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { deflateSync } from "node:zlib";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sha256Tag, utf8 } from "@tamga-network/trust";
@@ -466,6 +476,8 @@ describe.skipIf(!ready)("trust-publisher CLI — yayın öncesi denetimler (0.8.
 
     // kayıt komutu `registry.lock` alır: kilit başka süreçteyken (taze) yazmaz
     mkdirSync(join(DIST, "registry.lock"));
+    const alive = new Date(Date.now() + 10 * 60_000); // yaşayan sahip gibi: yavaş makinede bayat sayılmasın (dir-lock.ts)
+    utimesSync(join(DIST, "registry.lock"), alive, alive);
     const locked = run(["status", slug, "SUSPENDED", "--reason", "test"], { TAMGA_CONFIRM_PROD: slug });
     rmSync(join(DIST, "registry.lock"), { recursive: true, force: true });
     expect(locked.code).not.toBe(0);

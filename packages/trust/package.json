@@ -1,6 +1,6 @@
 {
   "name": "@tamga-network/trust",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "description": "Fetch and verify signed trust lists (list of lists, national lists, anchor log) and check issuers, verifiers and wallet attestations.",
