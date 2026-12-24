@@ -6,6 +6,11 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- Sandbox registry: the fictional shop verifier (`kampuskart.example`) gains three registered uses — shop membership (given name,
+  family name; `site-signup-1`), the over-18 check (`age-over-18-1`) and the same check with a zero-knowledge proof
+  (`age-over-18-zk-1`) — so the sandbox demo shop can run sign-up, sign-in, an age check and the student discount under one
+  registered name. Sandbox list only; no package or protocol change.
+
 ## 0.14.0 — 2026-12-24
 
 Version set on 2026-12-24 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.

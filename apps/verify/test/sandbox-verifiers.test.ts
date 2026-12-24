@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { X509Certificate } from "node:crypto";
-import { createRpAssertion, pemRpSigner, policyScopeViolations } from "@tamga-network/verifier";
+import { createRpAssertion, pemRpSigner, policyScopeViolations, registrationPicksFor } from "@tamga-network/verifier";
 import { checkRp, parseVpUri, rpRecordOf, verifyRequestObject, type RpRecord } from "@tamga-network/wallet-core";
 import { certFingerprintSha256Hex, epochMillis, pemToDer } from "@tamga-network/core";
 import { buildVerifyApp } from "../src/app.js";
@@ -37,6 +37,11 @@ const CASES: Array<[string, string]> = [
   // ADR-0094: PID ile seçenek senaryoları (kayıtta ayrı kullanım)
   ["rp-sikkebank", "bank-account-opening-pid"],
   ["rp-gecekonak", "hotel-check-in-pid"],
+  // demo dükkân (sandbox portalı `/shop`): aynı mağaza üyelik, giriş ve 18+ sorusunu da kendi kaydıyla sorar
+  ["rp-kampuskart", "site-signup"],
+  ["rp-kampuskart", "site-signin"],
+  ["rp-kampuskart", "age-over-18-mdoc"],
+  ["rp-kampuskart", "age-over-18-zk"],
 ];
 const ready =
   CASES.every(([n]) => existsSync(resolve(PKI, `${n}.pkcs8.pem`))) &&
@@ -104,14 +109,17 @@ describe.skipIf(!ready)("sandbox kurgusal doğrulayıcılar (aracı istek, ADR-0
       expect(req.onBehalfOf).toBe(owner.clientId);
       const signerRec = rpRecordOf(app.trust(), req.clientId) as RpRecord;
       const ownerRec = rpRecordOf(app.trust(), req.onBehalfOf!) as RpRecord;
+      // yalnız takma adla giriş (`site-signin`) belge istemez: eşleşecek belge yok, kayıt denetimi belgeli politikalarda yapılır
       const pc = POLICIES.find((p) => p.policy_id === policyId)!.credentials[0];
-      const match = { queryId: pc.id, credential: { vct: pc.vct_values[0] } as never, requested: pc.required_claims };
-      const chk = checkRp(signerRec, req, match, epochMillis(Date.now()), ownerRec);
-      const src = SOURCE.relying_parties.find((r) => r.access_cert === name)!;
-      expect(chk.registered).toBe(true);
-      expect(chk.legalName).toBe(src.legal_name);
-      expect(chk.via).toBe(signerRec.legal_name);
-      expect(chk.overAsk).toEqual([]);
+      if (pc) {
+        const match = { queryId: pc.id, credential: { vct: pc.vct_values[0] } as never, requested: pc.required_claims };
+        const chk = checkRp(signerRec, req, match, epochMillis(Date.now()), ownerRec);
+        const src = SOURCE.relying_parties.find((r) => r.access_cert === name)!;
+        expect(chk.registered).toBe(true);
+        expect(chk.legalName).toBe(src.legal_name);
+        expect(chk.via).toBe(signerRec.legal_name);
+        expect(chk.overAsk).toEqual([]);
+      }
 
       // HV1: sonucu yalnız sunumu açan RP okur — doğrulayıcının kendi kaydının beyanı bile 404 alır
       const verifyAuth = `Bearer ${await createRpAssertion(await signerOf("rp-verify"), BASE)}`;
@@ -200,5 +208,20 @@ describe("sandbox kurgusal doğrulayıcılar — kayıt, sertifika ve politika t
       const rec = SRC.relying_parties.find((r) => r.dns_name === dns);
       expect(rec?.uses_intermediaries, dns).toContain(verify.dns_name);
     }
+  });
+
+  it("demo dükkân: her politika kayıttaki beklenen kullanımı seçer (biçim dahil); belgesiz girişte ilk kullanım üyeliktir", () => {
+    const rec = SOURCE.relying_parties.find((r) => r.access_cert === "rp-kampuskart") as never;
+    const picks = (id: string) =>
+      registrationPicksFor(
+        POLICIES.find((p) => p.policy_id === id)!,
+        rec,
+      ).map((x) => x.scopeId);
+    expect(picks("site-signup")).toEqual(["site-signup-1"]);
+    expect(picks("age-over-18-mdoc")).toEqual(["age-over-18-1"]);
+    expect(picks("age-over-18-zk")).toEqual(["age-over-18-zk-1"]);
+    expect(picks("student-discount")).toEqual(["student-discount-1"]);
+    // belgesiz istek bütün geçerli kullanımları aday verir; isteğe ilki girer
+    expect(picks("site-signin")[0]).toBe("site-signup-1");
   });
 });

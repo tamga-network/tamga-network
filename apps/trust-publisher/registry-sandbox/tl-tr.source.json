@@ -1462,6 +1462,23 @@
       ],
       "scopes": [
         {
+          "scope_id": "site-signup-1",
+          "service_id": "membership",
+          "purpose": "Shop membership — given name, family name (the shop gets its own pseudonym)",
+          "purpose_localized": {
+            "tr-TR": "Mağaza üyeliği — ad, soyad (mağaza kendine özel takma adı alır)",
+            "tk-TM": "Dükana agza bolmak — ady, familiýasy (dükan özüne degişli lakamy alýar)"
+          },
+          "vct": "urn:tamga:id:IdentityAttestation:1",
+          "claims": [
+            "given_name",
+            "family_name"
+          ],
+          "valid_from": "2026-12-24T00:00:00Z",
+          "valid_until": "2027-11-19T00:00:00Z",
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+        },
+        {
           "scope_id": "student-discount-1",
           "service_id": "discount",
           "purpose": "Student discount",
@@ -1477,6 +1494,42 @@
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
           "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+        },
+        {
+          "scope_id": "age-over-18-1",
+          "service_id": "age-check",
+          "format": "mso_mdoc",
+          "mdoc_namespace": "tamga.id.1",
+          "purpose": "Over-18 check for age-restricted products — yes/no only",
+          "purpose_localized": {
+            "tr-TR": "Yaş sınırlı ürünlerde 18 yaş üstü doğrulaması — yalnızca evet/hayır",
+            "tk-TM": "Ýaş çäkli harytlar üçin 18 ýaşdan ulydygyny barlamak — diňe hawa/ýok"
+          },
+          "vct": "urn:tamga:id:IdentityAttestation:1",
+          "claims": [
+            "age_over_18"
+          ],
+          "valid_from": "2026-12-24T00:00:00Z",
+          "valid_until": "2027-11-19T00:00:00Z",
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+        },
+        {
+          "scope_id": "age-over-18-zk-1",
+          "service_id": "age-check",
+          "format": "mso_mdoc_zk",
+          "mdoc_namespace": "tamga.id.1",
+          "purpose": "Over-18 check with a zero-knowledge proof for age-restricted products — yes/no only",
+          "purpose_localized": {
+            "tr-TR": "Yaş sınırlı ürünlerde sıfır bilgi ispatıyla 18 yaş üstü doğrulaması — yalnızca evet/hayır",
+            "tk-TM": "Ýaş çäkli harytlar üçin hawa/ýok subutnamasy bilen 18 ýaşdan ulydygyny barlamak — diňe hawa/ýok"
+          },
+          "vct": "urn:tamga:id:ShortLivedIdentityAttestation:1",
+          "claims": [
+            "age_over_18"
+          ],
+          "valid_from": "2026-12-24T00:00:00Z",
+          "valid_until": "2027-11-19T00:00:00Z",
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
         }
       ],
       "trade_name": "Kampüskart İndirim Mağazası (TEST)",
@@ -1486,8 +1539,8 @@
         "email": "info@tamga.network"
       },
       "service_description": {
-        "en-US": "Shop: student discounts. Fictional sandbox verifier (ADR-0038).",
-        "tr-TR": "Mağaza: öğrenci indirimi. Kurgusal sandbox doğrulayıcısı (ADR-0038)."
+        "en-US": "Shop: membership, age-restricted products and student discounts. Fictional sandbox verifier (ADR-0038).",
+        "tr-TR": "Mağaza: üyelik, yaş sınırlı ürünler ve öğrenci indirimi. Kurgusal sandbox doğrulayıcısı (ADR-0038)."
       },
       "is_public_sector_body": false,
       "entitlements": [
