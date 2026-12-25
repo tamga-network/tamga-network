@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Registration certificates (WRPRC, ETSI TS 119 475) carry three fields: `policy_id` (Tamga's own policy OID; ETSI's EU OID is
   not used), `certificate_policy` (the address of the policy document) and `status` (the entry in the registrar's status list).
@@ -68,6 +68,8 @@ certificate.
   network), `certificate_policy` = `https://arf.tamga.network/policies/registration-certificate`.
 - **Real network:** the OID (the PEN application is made in the organisation's name) and the address enter the registry once
   approved; the code does not change.
+  **Note (2026-12-25):** the approval was given on 2026-10-29 (a UUID-based OID; no PEN is awaited); see the implementation
+  note below, which is the current state.
 - The values are in the registry's registrar role configuration (`roles.registrar.wrprc`); without it the certificate carries
   neither these fields nor `status`. The configuration is not written to the LOTL.
 
@@ -127,7 +129,8 @@ certificate.
 
 - Sandbox: enabled today (registry configuration, status list, nginx response type).
 - Real network: the registry configuration is added once the names in K1 are approved. The change is backward-safe: older
-  wallets ignore the new fields; without the configuration the real network's certificates do not change.
+  wallets ignore the new fields; without the configuration the real network's certificates do not change. **Note (2026-12-25):** the
+  names were approved and the configuration was added; see the implementation note below, which is the current state.
 
 # Options considered
 
@@ -163,7 +166,8 @@ certificate.
   statuses as an optional last parameter; the `registrationStatuses` option in proximity. In the packages' 0.7.4 release.
 - Documents: [[FW-POL-0003]] (new), [[FW-TF-0001]] (registration certificate paragraph), [[SPEC-TRUST-0001]] (published files).
 - Operator: the response type of `/status/` in the sandbox nginx.
-- Next: the registry configuration once the real network names (K1) are approved; the PEN application.
+- Next: the registry configuration once the real network names (K1) are approved; the PEN application. **Note (2026-12-25):** both are
+  closed; see the implementation note just below, which is the current state.
 - **Implementation note (real network, 2026-10-29):** project management approved a UUID-based OID for the real network (no PEN
   wait): `policy_id` = `2.25.338612186327611064481769354006034529929` (UUID `febe55bd-3449-434d-ab41-7097b21a3e89`, generated once), `certificate_policy` =
   `https://arf.tamga.network/policies/registration-certificate`, status list `https://trust.tamga.network/status/wrprc/1`.

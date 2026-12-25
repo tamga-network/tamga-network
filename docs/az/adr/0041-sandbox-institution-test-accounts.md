@@ -4,7 +4,7 @@ title: "Sandbox-da qurum test hesabları"
 status: Active
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Qurum sandbox səhifəsindən e-poçt təsdiqi olmadan öz test qurumunu açır və passkey ilə daxil olduğu konsolda öz uydurma qeydlərini daxil edir və ya CSV ilə yükləyir. Test qurumunun rəqəmsal sənəd imza sertifikatlarını sandbox-dakı ayrıca aralıq sertifikat mərkəzi avtomatik verir (sandbox kökünün şəxsi açarı serverdə deyil), qurum sandbox etibar siyahısına "test qurumu" işarəsi ilə avtomatik əlavə olunur; qurum rəqəmsal sənəd verir və Tamga Verify onu sandbox-da yoxlayır. Hər şey hər gecə silinir. Real şəxs məlumatlarına qarşı xəbərdarlıq və şəxsiyyət nömrəsi şablon yoxlaması, sui-istifadəyə qarşı say və sürət limitləri mövcuddur. ADR-0038-in K1 (sandbox-da konsol yoxdur) və K7 (özünüqeydiyyat növbəti mərhələdir) bəndlərini qurumlar üçün dəyişir.
 domain: Services
@@ -75,6 +75,9 @@ hər qurum üçün ən çox 200 qeyd; bir CSV yükləməsində ən çox 200 sət
 IP ünvanından istifadə etmədən tətbiq olunur; təklif limiti konsol, API açarı və daxili son nöqtə üçün vahid sayğacdır. 30 qurum dolduqda ən köhnə
 **boş** test qurumu (qeydi və verilmiş rəqəmsal sənədi olmayan, ən azı 30 dəqiqəlik) yer açmaq üçün silinir; boş qurum yoxdursa, istifadəçiyə
 gözləməsi bildirilir (limit hamı tərəfindən tükənib kilidlənmir).
+
+> **Qeyd (2026-12-25, [[ADR-0105]]):** yuxarıdakı "10 dəqiqədə ən çox 10 yeni qurum" rəqəmi bu gün qüvvədə deyil: ümumi açılış
+> limiti 10 dəqiqədə 30-dur; 30 yer dolu olanda boş qurum yoxdursa, son fəaliyyəti 2 saatdan köhnə olan ən köhnə test qurumu silinir.
 
 **K8 — Mərhələlər.** Mərhələ 1: təhsil qurumu (tələbə sənədi, diplom), konsol, bir-bir və CSV ilə qeyd, yerində (masada) təklif,
 sandbox-ın yoxlayan tərəfində yoxlama. Mərhələ 2: tədbir bileti qurumu (konsolda tədbir yaratma), rəqəmsal cüzdanın başlatdığı sənəd verilməsi

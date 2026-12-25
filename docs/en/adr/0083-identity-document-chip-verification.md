@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-13
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Today the identity service has a person verified entirely by an external remote identity verification provider (document
   photo, liveness, face match). Decision: the chip of the identity card or passport is read over NFC on the person's phone, in the
@@ -21,6 +21,8 @@ summary: >
   is opened neither in the sandbox nor on the live network; its code (by the 2026-11-13 amendment) is written now, but sits behind
   a switch that is off by default and runs only in local tests with fake document data. The qualified electronic signature /
   mobile signature path is the next step after this decision.
+  Under ADR-0098 the provider was removed and no identity credential is issued on the real network; the flow runs only in the
+  sandbox, with a sample person; the chip path is closed.
 domain: Identity
 related: ["[[ADR-0011]]", "[[ADR-0022]]", "[[ADR-0040]]", "[[ADR-0042]]", "[[ADR-0080]]", "[[SPEC-ID-0003]]", "[[SPEC-PROTO-0001]]", "[[SPEC-WALLET-0001]]"]
 translation_of: ADR-0083

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-13
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Bu gün şəxsiyyət xidməti şəxsi tamamilə kənar uzaqdan şəxsiyyət yoxlaması provayderinə yoxlatdırır (sənəd fotoşəkli, canlılıq,
   üz uyğunluğu). Qərar: şəxsiyyət vəsiqəsinin və ya pasportun çipi şəxsin telefonunda, axını başladan cüzdanda NFC ilə oxunur;
@@ -20,6 +20,8 @@ summary: >
   məlumat və xaricə ötürmə müddəaları) çip yolu nə sandbox-da, nə də real şəbəkədə açılır; kodu (2026-11-13 dəyişikliyi ilə)
   indi yazılır, lakin standart olaraq bağlı açarın arxasında durur və yalnız yerli testlərdə saxta sənəd məlumatı ilə işləyir.
   Təhlükəsiz elektron imza / mobil imza yolu bu qərarın növbəti addımıdır.
+  ADR-0098 ilə provayder ləğv edildi və real şəbəkədə şəxsiyyət sənədi verilmir; axın yalnız sandbox-da, nümunə şəxslə işləyir;
+  çip yolu bağlıdır.
 domain: Identity
 related: ["[[ADR-0011]]", "[[ADR-0022]]", "[[ADR-0040]]", "[[ADR-0042]]", "[[ADR-0080]]", "[[SPEC-ID-0003]]", "[[SPEC-PROTO-0001]]", "[[SPEC-WALLET-0001]]"]
 translation_of: ADR-0083

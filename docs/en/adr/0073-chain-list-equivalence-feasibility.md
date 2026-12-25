@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-04
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   ADR-0009 K7 ties the move from signed lists to the chain to a replay of the list history into the contracts and an equivalence
   test. With today's contracts that history cannot be replayed faithfully: dates come from block time, there is no hard
@@ -106,6 +106,8 @@ void. An open window is the time during which the executor key can write dated h
   invalidatesFrom ≤ revokedAt`. The date may be in the past (compromise is discovered later); it is the only field that can carry a
   past date outside the migration mode, and it is bounded by the issuer's own validity.
 - C1: a credential with `iat ≥ invalidatesFrom` fails (in the list `invalidates_from ≤ iat` → NO, today's `TrustSource` rule).
+  **Note (2026-12-25, [[ADR-0099]]):** this item no longer holds: on compromise `iat` is not looked at and no credential of the
+  registration is accepted (VT1; the current text of CE2). The contract is adapted to this rule when the chain opens (VT3).
 - Once written, the date is never removed; it can only be moved earlier (the revocation widens, never narrows).
 - Revoking a root CA already invalidates everything beneath it (CA2); unchanged.
 

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-04
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   ADR-0009 K7, imzalı listelerden zincire geçişi liste geçmişinin kontratlara yeniden oynatılmasına ve eşdeğerlik testine bağlar.
   Bugünkü kontratlarla bu geçmiş birebir oynatılamaz: tarihler blok zamanından gelir, sert iptal yoktur, şemanın tek içerik özeti
@@ -97,6 +97,8 @@ dağıtım geçersiz sayılır. Açık pencere, yürütücü anahtarının geçm
   kabul edilen belge kümesini yalnız daraltır. (Düzeltme 2026-11-11: şema kaydının geçerlilik başlangıcı da kip dışında geçmiş tarih
   kabul ediyordu; artık öteki kayıtlarla aynı kuraldan geçer — "tek alan" ifadesi bu düzeltmeyle doğrudur.)
 - C1: `iat ≥ invalidatesFrom` olan belge düşer (listede `invalidates_from ≤ iat` → NO, `TrustSource`'un bugünkü kuralı).
+  **Not (2026-12-25, [[ADR-0099]]):** bu madde bugün geçerli değildir: ele geçirilmede `iat`'a bakılmaz, kaydın hiçbir belgesi
+  kabul edilmez (VT1; CE2'nin güncel metni). Kontrat zincir açılınca bu kurala uyarlanır (VT3).
 - Bir kez yazılan tarih silinmez; yalnız daha geriye çekilebilir (iptal kapsamı genişler, daralmaz).
 - Kök CA iptali bugün zaten bütün altını düşürür (CA2); değişmez.
 

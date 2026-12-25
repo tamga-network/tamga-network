@@ -4,7 +4,7 @@ title: "Institution test accounts in the sandbox"
 status: Active
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   An institution opens its own test institution from the sandbox page without email verification and, in the console it signs
   in to with a passkey, enters its own made-up records or uploads them as CSV. The test institution's signing certificates are
@@ -87,6 +87,10 @@ this is the only exception to the "records are never deleted" rule; there is no 
 are applied without using IP addresses; the offer limit is a single counter for the console, API keys and the internal endpoint.
 When 30 institutions are reached, the oldest **empty** test institution (no records, no issued credentials, at least 30 minutes
 old) is removed to make room; if there is none, the user is told to wait (the limit cannot be used up by anyone to lock others out).
+
+> **Note (2026-12-25, [[ADR-0105]]):** the figure "at most 10 new institutions per 10 minutes" above no longer holds: the shared
+> opening quota is 30 per 10 minutes; when the 30 places are full and none is empty, the oldest test institution whose last
+> activity is more than 2 hours old is removed.
 
 **K8 — Phases.** Phase 1: education institution (student credential, diploma), console, records one by one and by CSV, offers
 at the desk, verification in the sandbox verifier. Phase 2: event ticket institution (creating events in the console),

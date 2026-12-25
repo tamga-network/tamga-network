@@ -4,7 +4,7 @@ title: "Serverdə yoxlama"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-12
+last_updated: 2026-12-25
 summary: >
   Tamga rəqəmsal sənədini öz serverinizdə yoxlamaq: etibar mənbəyinin yüklənməsi, ləğv siyahısının əvvəlcədən alınması, siyasət → imzalı OpenID4VP sorğusu, şifrələnmiş cavabın deşifrəsi və kanonik yoxlama xətti (T0 + A–E). İstinad tətbiqi: apps/verify.
 translation_of: GUIDE-0002

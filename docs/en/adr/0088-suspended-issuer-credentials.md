@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   While an issuer is suspended in the trust list, the credentials it issued are not accepted in verification, regardless of when
   they were issued (C1 REJECTED, reason "issuer suspended"); when the suspension is lifted, credentials issued before it are
@@ -76,6 +76,9 @@ again, the credentials it issued before the suspension are accepted again.
 | `REVOKED` + `invalidates_from` (compromise) | Unchanged: credentials issued from that moment REJECTED | aligned |
 | `RETIRED` (voluntary exit) | Unchanged: earlier credentials accepted | no ARF counterpart |
 | Registration expired (`valid_until`) | Unchanged: credentials issued within the period accepted | no ARF counterpart |
+
+> **Note (2026-12-25, [[ADR-0099]]):** the `REVOKED` + `invalidates_from` row of this table no longer holds: no credential of a
+> registration hard revoked for compromise is accepted, whatever its issuance time (VT1). The other rows hold as written.
 
 Rationale for the difference on revocation: most Tamga credentials (diplomas, study certificates) are permanent, and the closing
 of an institution or its exit from the network should not invalidate a credential that was correctly issued in the past; in the

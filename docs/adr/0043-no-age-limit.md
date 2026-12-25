@@ -11,6 +11,7 @@ summary: >
   geçerli bir kimlik belgesiyle kimlik doğrulamasıdır, yaş değil. Ağdaki cüzdanlar kendi hukukları başka türlüsünü
   gerektirmedikçe aynı yaklaşımı izler; kendi belgelerinde uygunluğu (ör. öğrenci kartı) belge veren belirler. Çocuklar için
   veli onayı akışı (GDPR m. 8, Türk hukuku) ve kimlik doğrulama sağlayıcısının sınırları sonraki iş olarak kaydedilir.
+  Cüzdanı kullanmanın şartını kimlik doğrulaması olarak yazan şart cümlesi ADR-0098 K5 ile bugün geçerli değildir.
 domain: Identity
 ---
 

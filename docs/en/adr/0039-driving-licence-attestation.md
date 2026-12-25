@@ -4,7 +4,7 @@ title: "Verified driving licence information"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   The Tamga identity service inspects a person's physical driving licence with its remote identity verification provider
   (document + liveness + face match) and issues the driving information printed on the card (categories, validity, issuing
@@ -13,6 +13,8 @@ summary: >
   and says so plainly on the card. The prerequisite is the identity credential in the wallet; SD-JWT VC only; no national ID
   number, restriction or health information; validity is the card's expiry or one year. Once a competent authority starts
   issuing digital driving licences, new issuance stops.
+  Under ADR-0098 neither the identity credential nor this credential is issued on the real network; the flow runs only in the
+  sandbox, with a sample person.
 domain: Credentials
 translation_of: ADR-0039
 source_version: 1.0.0

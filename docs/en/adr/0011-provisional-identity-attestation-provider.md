@@ -4,7 +4,7 @@ title: "Provisional identity attestation provider"
 status: Active
 version: 1.0.0
 created: 2026-09-25
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   As long as there is no PID Provider appointed by the state, Tamga issues an identity attestation it signs itself
   (urn:tamga:id:IdentityAttestation:1) to people it has verified by remote identity verification (a remote identity verification provider: document +
@@ -13,6 +13,7 @@ summary: >
   documents and match it against their own records. The identity proofing integration lives in Tamga's identity service,
   not at the university; Tamga becomes the data controller for this data under the Turkish data protection law (KVKK). TL8
   is kept (pid_providers[] empty), IDP3 is reworded.
+  Under ADR-0098 no identity credential is issued on the real network; the flow runs only in the sandbox, with a sample person.
 domain: Identity
 translation_of: ADR-0011
 source_version: 1.0.0

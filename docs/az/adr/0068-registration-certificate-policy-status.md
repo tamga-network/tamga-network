@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Qeydiyyat sertifikatları (WRPRC, ETSI TS 119 475) üç sahə daşıyır: `policy_id` (Tamga-nın öz siyasət OID-i; ETSI-nin Aİ OID-i istifadə edilmir), `certificate_policy` (siyasət sənədinin ünvanı) və `status` (qeydiyyat orqanının status siyahısındakı qeyd). Qeydiyyat orqanı IETF Token Status List formatında, qeydiyyat sertifikatlarını imzalayan açarla imzalanmış 1 bitlik status siyahısı saxlayır; qeydiyyat və ya istifadə bitəndə, dayandırılanda və ya məzmun dəyişəndə köhnə sertifikat avtomatik ləğv edilir, əl ilə ləğv də mümkündür. Cüzdan nüvəsi ləğv edilmiş sertifikatlı sorğunu rədd edir, status yoxlana bilmirsə xəbərdarlıq edir. Siyasət sənədi Tamga ARF-in siyasətlərinə əlavə olunur (FW-POL-0003). Sandbox-da və (2026-10-29-dan) real şəbəkədə qüvvədədir (FW-POL-0003 §5). Qəbul: 2026-10-29.
 domain: Trust
@@ -61,6 +61,8 @@ qəbul etmir.
 - **Sandbox (bu gün):** `policy_id` = `2.25.220506472418443381081254370400837050484` (yalnız sandbox; real şəbəkədə keçərli deyil),
   `certificate_policy` = `https://arf.tamga.network/policies/registration-certificate`.
 - **Real şəbəkə:** OID (PEN müraciəti təşkilatın adından edilir) və ünvan təsdiqlənəndə reyestrə daxil olur; kod dəyişmir.
+  **Qeyd (2026-12-25):** təsdiq 2026-10-29-da verildi (UUID əsaslı OID; PEN gözlənilmir); aşağıdakı tətbiq qeydinə baxın, bugünkü
+  vəziyyət odur.
 - Dəyərlər reyestrin qeydiyyat orqanı rolunun parametrlərindədir (`roles.registrar.wrprc`); parametr yoxdursa sertifikata bu
   sahələr və `status` daxil olmur. Parametr LOTL-a yazılmır.
 
@@ -118,7 +120,8 @@ qəbul etmir.
 
 - Sandbox: bu gün açıqdır (reyestr parametri, status siyahısı, nginx cavab tipi).
 - Real şəbəkə: K1-dəki adlar təsdiqlənəndə reyestr parametri əlavə olunur. Dəyişiklik geriyə doğru təhlükəsizdir: köhnə cüzdanlar yeni
-  sahələri nəzərə almır; parametr əlavə olunmadan real şəbəkənin sertifikatları dəyişmir.
+  sahələri nəzərə almır; parametr əlavə olunmadan real şəbəkənin sertifikatları dəyişmir. **Qeyd (2026-12-25):** adlar təsdiqləndi və parametr
+  əlavə olundu; aşağıdakı tətbiq qeydinə baxın, bugünkü vəziyyət odur.
 
 # Nəzərdən keçirilən seçimlər
 
@@ -154,7 +157,8 @@ qəbul etmir.
   istəyə bağlı son parametr kimi qəbul edir; yaxın sahədə `registrationStatuses` seçimi. Paketlərin 0.7.4 buraxılışında.
 - Sənədlər: [[FW-POL-0003]] (yeni), [[FW-TF-0001]] (qeydiyyat sertifikatı abzası), [[SPEC-TRUST-0001]] (dərc faylları).
 - Operator: sandbox nginx-ində `/status/` cavab tipi.
-- Növbəti iş: real şəbəkə adları (K1) təsdiqlənəndə reyestr parametri; PEN müraciəti.
+- Növbəti iş: real şəbəkə adları (K1) təsdiqlənəndə reyestr parametri; PEN müraciəti. **Qeyd (2026-12-25):** hər ikisi bağlandı; dərhal
+  aşağıdakı tətbiq qeydinə baxın, bugünkü vəziyyət odur.
 - **Tətbiq qeydi (real şəbəkə, 2026-10-29):** layihə rəhbərliyi real şəbəkə üçün UUID əsaslı OID-i təsdiqlədi (PEN gözlənilmir):
   `policy_id` = `2.25.338612186327611064481769354006034529929` (UUID `febe55bd-3449-434d-ab41-7097b21a3e89`, bir dəfə yaradıldı), `certificate_policy` =
   `https://arf.tamga.network/policies/registration-certificate`, status siyahısı `https://trust.tamga.network/status/wrprc/1`.

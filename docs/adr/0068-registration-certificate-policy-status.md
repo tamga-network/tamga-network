@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Kayıt sertifikaları (WRPRC, ETSI TS 119 475) üç alanı taşır: `policy_id` (Tamga'nın kendi politika OID'i; ETSI'nin AB OID'i
   kullanılmaz), `certificate_policy` (politika belgesinin adresi) ve `status` (kayıt kurumunun durum listesindeki girdi). Kayıt
@@ -64,6 +64,8 @@ kimliğini ve adresini taşır, kayıt kurumu da bir iptal listesi yayımlar. C�
 - **Sandbox (bugün):** `policy_id` = `2.25.220506472418443381081254370400837050484` (yalnız sandbox; gerçek ağda geçmez),
   `certificate_policy` = `https://arf.tamga.network/policies/registration-certificate`.
 - **Gerçek ağ:** OID (PEN başvurusu kuruluş adına yapılır) ve adres onaylanınca kayıt defterine girer; kod değişmez.
+  **Not (2026-12-25):** onay 2026-10-29'da verildi (UUID tabanlı OID; PEN beklenmez); bkz. aşağıdaki uygulama notu, bugünkü
+  durum odur.
 - Değerler kayıt defterinin kayıt kurumu rolü ayarındadır (`roles.registrar.wrprc`); ayar yoksa sertifikaya bu alanlar ve
   `status` girmez. Ayar LOTL'e yazılmaz.
 
@@ -121,7 +123,8 @@ kimliğini ve adresini taşır, kayıt kurumu da bir iptal listesi yayımlar. C�
 
 - Sandbox: bugün açık (kayıt defteri ayarı, durum listesi, nginx yanıt türü).
 - Gerçek ağ: K1'deki adlar onaylanınca kayıt defteri ayarı eklenir. Değişiklik geriye dönük güvenlidir: eski cüzdanlar yeni
-  alanları yok sayar; ayar eklenmeden gerçek ağın sertifikaları değişmez.
+  alanları yok sayar; ayar eklenmeden gerçek ağın sertifikaları değişmez. **Not (2026-12-25):** adlar onaylandı ve ayar eklendi; bkz.
+  aşağıdaki uygulama notu, bugünkü durum odur.
 
 # Değerlendirilen seçenekler
 
@@ -157,7 +160,8 @@ kimliğini ve adresini taşır, kayıt kurumu da bir iptal listesi yayımlar. C�
   isteğe bağlı son parametre olarak alır; yakın alanda `registrationStatuses` seçeneği. Paketlerin 0.7.4 sürümünde.
 - Belgeler: [[FW-POL-0003]] (yeni), [[FW-TF-0001]] (kayıt sertifikası paragrafı), [[SPEC-TRUST-0001]] (yayın dosyaları).
 - Operatör: sandbox nginx'inde `/status/` yanıt türü.
-- Sonraki iş: gerçek ağ adları (K1) onaylanınca kayıt defteri ayarı; PEN başvurusu.
+- Sonraki iş: gerçek ağ adları (K1) onaylanınca kayıt defteri ayarı; PEN başvurusu. **Not (2026-12-25):** ikisi de kapandı; bkz. hemen
+  aşağıdaki uygulama notu, bugünkü durum odur.
 - **Uygulama notu (gerçek ağ, 2026-10-29):** proje yönetimi gerçek ağ için UUID tabanlı OID'i onayladı (PEN beklenmez):
   `policy_id` = `2.25.338612186327611064481769354006034529929` (UUID `febe55bd-3449-434d-ab41-7097b21a3e89`, bir kez üretildi), `certificate_policy` =
   `https://arf.tamga.network/policies/registration-certificate`, durum listesi `https://trust.tamga.network/status/wrprc/1`.

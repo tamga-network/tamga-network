@@ -145,6 +145,9 @@ sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxla
 | Sənəd sahibinin açarı | Cihazın təhlükəsiz zonasında; ixrac edilə bilməz; bərpa toxumundan törədilmir |
 | Yoxlayan tərəfin giriş sertifikatı | Giriş sertifikatı orqanından; müştəri identifikatoru sertifikatın heşidir (`x509_hash`), daimi identifikator sertifikatdakı domen adıdır (`dns_name`) |
 
+Bu gün real şəbəkədə siyahını imzalayanın tək sertifikatı var; ikinci növbəli sertifikat ilk qurum şəbəkəyə qoşulmazdan əvvəl
+istifadəyə verilir ([[SPEC-TRUST-0001]] TL3-dəki bəyan edilmiş kənarlaşma).
+
 ## 2.4 Sertifikasiya yanaşması
 
 Siyahı mərhələsində və reyestr mərhələsində **yüngül uyğunluq** tətbiq olunur: açıq uyğunluq test vektorları və öhdəlik testləri hər buraxılışdan

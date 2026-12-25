@@ -4,7 +4,7 @@ title: "Sandbox'ta kurum test hesapları"
 status: Active
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Bir kurum, sandbox sayfasından e-posta doğrulaması olmadan kendi test kurumunu açar ve passkey ile girdiği konsolda kendi
   uydurma kayıtlarını girer ya da CSV ile yükler. Test kurumunun belge imza sertifikaları sandbox'taki ayrı bir ara sertifika
@@ -78,6 +78,9 @@ kurum başına en çok 200 kayıt; bir CSV yüklemesinde en çok 200 satır; kur
 IP adresi kullanmadan uygulanır; teklif sınırı konsol, API anahtarı ve iç uç için tek sayaçtır. 30 kurum dolunca en eski
 **boş** test kurumu (kaydı ve verilmiş belgesi olmayan, en az 30 dakikalık) yer açmak için kaldırılır; boş kurum yoksa kullanıcıya
 beklemesi söylenir (sınır herkesçe tüketilip kilitlenmez).
+
+> **Not (2026-12-25, [[ADR-0105]]):** yukarıdaki "10 dakikada en çok 10 yeni kurum" sayısı bugün geçerli değildir: ortak açılış
+> kotası 10 dakikada 30'dur; 30 yer doluyken boş kurum yoksa son etkinliği 2 saatten eski en eski test kurumu kaldırılır.
 
 **K8 — Aşamalar.** Aşama 1: eğitim kurumu (öğrenci belgesi, diploma), konsol, tek tek ve CSV ile kayıt, masada teklif,
 sandbox doğrulayıcısında doğrulama. Aşama 2: etkinlik bileti kurumu (konsolda etkinlik oluşturma), cüzdanın başlattığı ihraç

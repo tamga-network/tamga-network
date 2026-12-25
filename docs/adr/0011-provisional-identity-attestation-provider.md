@@ -4,7 +4,7 @@ title: "Geçici kimlik belgesi sağlayıcısı"
 status: Active
 version: 1.0.0
 created: 2026-09-25
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Devlet tarafından atanmış bir PID Provider bulunmadığı sürece Tamga, uzaktan
   kimlik doğrulama (uzaktan kimlik doğrulama sağlayıcısı: belge + canlılık + yüz eşleştirme; ileride NFC çip
@@ -15,6 +15,7 @@ summary: >
   kendi kayıtlarıyla eşler. Kimlik ispatı entegrasyonu üniversitede değil,
   Tamga'nın kimlik servisindedir; Tamga bu veri için KVKK veri sorumlusu olur.
   TL8 korunur (pid_providers[] boş), IDP3 yeniden ifade edilir.
+  ADR-0098 ile gerçek ağda kimlik belgesi verilmez; akış yalnız sandbox'ta, örnek kişiyle.
 domain: Identity
 ---
 

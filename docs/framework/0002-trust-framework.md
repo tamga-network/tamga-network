@@ -148,6 +148,9 @@ kanıtını (Apple App Attest, Android anahtar kanıtı, Play Integrity) doğrul
 | Belge sahibinin anahtarı | Cihazın güvenli bölgesinde; dışa aktarılamaz; bir kurtarma tohumundan türetilmez |
 | Doğrulayıcının erişim sertifikası | Erişim sertifikası makamından; istemci kimliği sertifikanın özetidir (`x509_hash`), kalıcı kimlik sertifikadaki alan adıdır (`dns_name`) |
 
+Bugün gerçek ağda liste imzacısı tek sertifikadır; ikinci kaydırmalı sertifika ilk kurum ağa girmeden önce devreye alınır
+([[SPEC-TRUST-0001]] TL3'teki beyanlı sapma).
+
 ## 2.4 Sertifikasyon yaklaşımı
 
 Liste aşaması ve defter aşamasında **hafif uygunluk** uygulanır: açık uyum test vektörleri ve taahhüt testleri her yayından

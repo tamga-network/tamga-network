@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-04
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   ADR-0009 K7 imzalanmış siyahılardan zəncirə keçidi siyahı tarixçəsinin kontraktlarda yenidən icrasına və ekvivalentlik testinə bağlayır. Bugünkü kontraktlarla bu tarixçə dəqiq yenidən icra edilə bilmir: tarixlər blok vaxtından gəlir, sərt ləğv yoxdur, sxemin bir məzmun xülasəsi var, yoxlayan tərəfin identifikatoru sertifikata bağlıdır və dayandırmadan qayıda bilmir, status dəstləri və sərhədləri fərqlidir, gündəlik kvotalar toplu yazını dayandırır. Qərar: hər reyestr kontraktında Governance-in bir dəfə açdığı, bağlandıqdan sonra yenidən açıla bilməyən birdəfəlik miqrasiya rejimi (keçmiş tarix yalnız blok vaxtına qədər, kvota yoxdur); `invalidatesFrom` ilə sərt ləğv; sxem versiya xülasələri yalnız əlavə oluna bilən massiv; `rpId = keccak256(dns_name)`, sertifikatın yenilənməsi, dayandırmadan qayıdış və incə əhatə dairələri (xülasələrlə); status uyğunlaşdırma cədvəli və sənədin `iat` anındakı statusa görə yarımaçıq intervallarla qiymətləndirmə. Yenidən icra komandası `trust:chain-replay`. Qəbul edildi (2026-11-04): dayandırılmış qurumun dayandırmadan əvvəlki sənədləri etibarlıdır, miqrasiya pəncərəsi ən çoxu 30 gündür.
 domain: Trust
@@ -94,6 +94,8 @@ bildiyi müddətdir; lazım olduğundan uzun saxlanmır.
   qəbul edilən sənəd çoxluğunu yalnız daraldır. (Düzəliş 2026-11-11: sxem qeydinin etibarlılıq başlanğıcı da rejimdən kənarda keçmiş tarix
   qəbul edirdi; indi digər qeydlərlə eyni qaydadan keçir — "yeganə sahə" ifadəsi bu düzəlişlə doğrudur.)
 - C1: `iat ≥ invalidatesFrom` olan sənəd düşür (siyahıda `invalidates_from ≤ iat` → NO, `TrustSource`-un bugünkü qaydası).
+  **Qeyd (2026-12-25, [[ADR-0099]]):** bu bənd bu gün qüvvədə deyil: ələ keçirilmədə `iat`-a baxılmır, qeydin heç bir sənədi
+  qəbul edilmir (VT1; CE2-nin cari mətni). Kontrakt zəncir açılanda bu qaydaya uyğunlaşdırılır (VT3).
 - Bir dəfə yazılmış tarix silinmir; yalnız daha geriyə çəkilə bilər (ləğvin əhatəsi genişlənir, daralmır).
 - Kök CA-nın ləğvi bu gün artıq bütün altını düşürür (CA2); dəyişmir.
 

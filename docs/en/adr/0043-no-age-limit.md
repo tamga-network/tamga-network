@@ -12,6 +12,7 @@ summary: >
   age. Wallets on the network follow the same approach unless their own law requires otherwise; the issuer decides
   eligibility for its own credentials (e.g. a student card). A guardian-consent flow for children (GDPR Art. 8, Turkish law)
   and the identity verification provider's limits are recorded as follow-up work.
+  The sentence that makes identity verification the condition for using a wallet no longer holds today, under ADR-0098 K5.
 domain: Identity
 translation_of: ADR-0043
 source_version: 1.0.0

@@ -160,6 +160,9 @@ attestation, Play Integrity) at activation and before every key attestation that
 | The holder's key                  | In the device's secure area; not exportable; not derived from a recovery seed                                                                                                     |
 | The verifier's access certificate | From the access certificate authority; the client identifier is the certificate digest (`x509_hash`), the permanent identifier is the domain name in the certificate (`dns_name`) |
 
+Today the list signer on the real network has a single certificate; the second rolling certificate is brought into service
+before the first institution joins the network (the declared deviation in TL3 of [[SPEC-TRUST-0001]]).
+
 ### 2.4 Certification approach
 
 In the list stage and the ledger stage **light conformity** applies: open conformance test vectors and commitment tests are

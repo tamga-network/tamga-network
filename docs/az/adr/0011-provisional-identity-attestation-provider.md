@@ -4,9 +4,10 @@ title: "Müvəqqəti şəxsiyyət sənədi provayderi"
 status: Active
 version: 1.0.0
 created: 2026-09-25
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Dövlət tərəfindən təyin edilmiş PID Provider olmadığı müddətdə Tamga uzaqdan şəxsiyyət yoxlaması (uzaqdan şəxsiyyət yoxlaması provayderi: sənəd + canlılıq yoxlaması + üz uyğunlaşdırması; gələcəkdə NFC çipinin oxunması) ilə yoxladığı şəxslərə özünün imzaladığı şəxsiyyət attestasiyası (urn:tamga:id:IdentityAttestation:1) verir. Bu, PID deyil, Tamga-nın sənədi verən qurum kimi verdiyi EAA-dır; dövlət PID-i gəldikdə onunla əvəz olunur (supersede). Qurumlar (universitet) rəqəmsal sənəd verərkən bu attestasiyanı təqdimat kimi qəbul edir və öz qeydləri ilə uyğunlaşdırır. Şəxsiyyətin sübutu inteqrasiyası universitetdə deyil, Tamga-nın şəxsiyyət xidmətindədir; Tamga bu məlumatlar üçün KVKK üzrə məlumat nəzarətçisi olur. TL8 qorunur (pid_providers[] boş), IDP3 yenidən ifadə edilir.
+  ADR-0098 ilə real şəbəkədə şəxsiyyət sənədi verilmir; axın yalnız sandbox-da, nümunə şəxslə işləyir.
 domain: Identity
 translation_of: ADR-0011
 source_version: "1.0.0"

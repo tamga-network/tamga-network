@@ -4,7 +4,7 @@ title: "Doğrulanmış sürücü belgesi bilgisi"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Tamga kimlik servisi, kişinin fiziksel sürücü belgesini uzaktan kimlik doğrulama sağlayıcısıyla (belge + canlılık + yüz
   eşleştirme) inceler ve kartın üzerindeki sürücü bilgisini (sınıflar, geçerlilik, veren ülke) nitelikli olmayan bir EAA olarak
@@ -12,6 +12,7 @@ summary: >
   değildir, mobil sürücü belgesi (mDL) de değildir: trafik denetiminde geçmez ve bunu kartta açıkça yazar. Ön koşul cüzdandaki
   kimlik belgesidir; yalnız SD-JWT VC; kimlik numarası, kısıtlama ve sağlık bilgisi taşımaz; süre kartın bitişi ya da 1 yıl.
   Yetkili makam dijital sürücü belgesi vermeye başlayınca yeni ihraç durur.
+  ADR-0098 ile gerçek ağda kimlik belgesi ve bu belge verilmez; akış yalnız sandbox'ta, örnek kişiyle.
 domain: Credentials
 ---
 

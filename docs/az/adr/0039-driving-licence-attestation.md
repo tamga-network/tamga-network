@@ -4,9 +4,10 @@ title: "Təsdiqlənmiş sürücülük vəsiqəsi məlumatı"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Tamga şəxsiyyət xidməti şəxsin fiziki sürücülük vəsiqəsini məsafədən şəxsiyyət yoxlaması provayderi vasitəsilə (sənəd + canlılıq yoxlaması + üz uyğunlaşdırması) yoxlayır və kartdakı sürücü məlumatlarını (kateqoriyalar, etibarlılıq müddəti, verən ölkə) qeyri-kvalifikasiyalı EAA kimi verir: `urn:tamga:id:DrivingLicenceAttestation:1`, görünən adı "Sürücülük vəsiqəsi məlumatı". Bu rəqəmsal sənəd rəsmi sürücülük vəsiqəsi deyil, mobil sürücülük vəsiqəsi (mDL) də deyil: yol hərəkəti nəzarətində keçərli deyil və bunu kartda açıq şəkildə yazır. İlkin şərt rəqəmsal cüzdandakı şəxsiyyət sənədidir; yalnız SD-JWT VC; şəxsiyyət nömrəsi, məhdudiyyət və sağlamlıq məlumatı daşımır; müddət kartın bitmə tarixi və ya 1 il. Səlahiyyətli orqan rəqəmsal sürücülük vəsiqəsi verməyə başladıqda yeni buraxılış dayandırılır.
+  ADR-0098 ilə real şəbəkədə nə şəxsiyyət sənədi, nə də bu sənəd verilir; axın yalnız sandbox-da, nümunə şəxslə işləyir.
 domain: Credentials
 translation_of: ADR-0039
 source_version: "1.0.0"

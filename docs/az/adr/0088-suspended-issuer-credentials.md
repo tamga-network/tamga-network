@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Sənəd verən qurum etibar siyahısında dayandırıldığı müddətdə onun verdiyi sənədlər, verilmə anından asılı olmayaraq yoxlamada
   qəbul edilmir (C1 RƏDD, səbəb "issuer suspended"); dayandırma qaldırılanda ondan əvvəl verilmiş sənədlər yenidən qəbul edilir,
@@ -74,6 +74,9 @@ dayandırmadan əvvəl verdiyi sənədlər yenidən qəbul edilir.
 | `REVOKED` + `invalidates_from` (ələ keçirilmə) | Dəyişmədi: o andan verilmiş sənədlər RƏDD | uyğun |
 | `RETIRED` (könüllü çıxış) | Dəyişmədi: əvvəlki sənədlər qəbul | ARF-də qarşılığı yoxdur |
 | Qeydiyyat müddəti bitib (`valid_until`) | Dəyişmədi: müddət ərzində verilmiş sənədlər qəbul | ARF-də qarşılığı yoxdur |
+
+> **Qeyd (2026-12-25, [[ADR-0099]]):** cədvəlin `REVOKED` + `invalidates_from` sətri bu gün qüvvədə deyil: ələ keçirilmə səbəbi
+> ilə sərt ləğv edilmiş qeydin heç bir sənədi verilmə anına baxılmadan qəbul edilmir (VT1). Digər sətirlər olduğu kimi qüvvədədir.
 
 Ləğvdəki fərqin səbəbi: Tamga sənədlərinin çoxu (diplom, təhsil sənədi) daimidir və qurumun bağlanması və ya şəbəkədən
 çıxması keçmişdə düzgün verilmiş sənədi etibarsız etməməlidir; Aİ-də bu halda sənəd verənin sənədlərini bir-bir ləğv etməsi

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Belge veren kurum güven listesinde askıdayken o kurumun verdiği belgeler, verilme anından bağımsız olarak doğrulamada kabul
   edilmez (C1 RED, neden "issuer suspended"); askı kalkınca askıdan önce verilmiş belgeler yeniden kabul edilir, askı süresinde
@@ -71,6 +71,9 @@ verdiği belgeler yeniden kabul edilir.
 | `REVOKED` + `invalidates_from` (ele geçirilme) | Değişmedi: o andan itibaren verilmiş belgeler RED | uyumlu |
 | `RETIRED` (gönüllü çıkış) | Değişmedi: önceden verilmiş belgeler kabul | ARF'de karşılığı yok |
 | Kayıt süresi doldu (`valid_until`) | Değişmedi: süre içinde verilmiş belgeler kabul | ARF'de karşılığı yok |
+
+> **Not (2026-12-25, [[ADR-0099]]):** tablonun `REVOKED` + `invalidates_from` satırı bugün geçerli değildir: ele geçirilme
+> nedeniyle sert iptal edilmiş kaydın hiçbir belgesi, verilme anına bakılmadan kabul edilmez (VT1). Öteki satırlar aynen geçerlidir.
 
 İptalde farkın gerekçesi: Tamga'daki belgelerin çoğu (diploma, öğrenim belgesi) kalıcıdır ve kurumun kapanması ya da ağdan
 çıkması geçmişte doğru verilmiş belgeyi geçersiz kılmamalıdır; AB'de bu durumda belge verenin belgelerini tek tek iptal etmesi
