@@ -4,7 +4,7 @@ title: "Identity Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Tamga'nın kimlik servisinin verdiği kişi belgelerinin rulebook'u (Tamga Rulebook'tan dallanır), AB Attestation Rulebook
   şablonunun bölüm yapısıyla: Tamga kimlik belgesi (`urn:tamga:id:IdentityAttestation:1`; SD-JWT VC + ISO/IEC 18013-5 mdoc),
@@ -365,7 +365,7 @@ kişiyi eşleştirmek için PID'i de kabul etmesi ayrı bir kararla açılır.
 | Kategori · sınıf | `IDENTITY` · `EAA` · I2 ([[ADR-0022]]) | aynı |
 | Tür yetkisi | Yalnız kimlik servisinin kaydında (izin listesi) | aynı |
 | Anahtar | Kimlik servisinin belge imza anahtarı; iptal listesi anahtarı ayrı (RB-AP-03) | aynı |
-| Ön koşul | Kimlik doğrulaması (§4.3); ZK kopyası ve tohum yalnız kimlik belgesiyle birlikte ya da onun yenileme belirteciyle | Cüzdandaki **etkin Tamga kimlik belgesi** sunulur (ad, soyad, doğum tarihi); karttaki ad ve doğum tarihi onunla eşleşmeli (RB-AP-ID-09) |
+| Ön koşul | Kimlik doğrulaması (§4.3): gerçek ağda bugün bu yol yoktur ve kimlik belgesi verilmez, sandbox'ta örnek kişiyle yapılır ([[ADR-0098]], [[ADR-0108]]); ZK kopyası ve tohum yalnız kimlik belgesiyle birlikte ya da onun yenileme belirteciyle | Cüzdandaki **etkin Tamga kimlik belgesi** sunulur (ad, soyad, doğum tarihi); karttaki ad ve doğum tarihi onunla eşleşmeli (RB-AP-ID-09) |
 | Kopyalar | Kimlik belgesi 10 kopya, her biri ayrı cihaz anahtarına; doğrulayıcı başına ayrı kopya (ARF yöntem D). ZK kopyası küçük paketler hâlinde (en çok 3) | 10 kopya |
 | Cüzdan | Belge vermeden önce cüzdan örneği kanıtı (WIA) ve anahtar kanıtı (KA) `wallet_providers[]` listesine göre doğrulanır (RB-AP-10) | aynı |
 | Uygulama mağazası incelemesi | Ayrı deneme imzacısı `tamga-id-review` (I1; `verification_method: review-demo`, en çok 7 gün); yalnız tek kullanımlık inceleme koduyla; I2 isteyen hiçbir politikada geçmez | — |
@@ -376,33 +376,51 @@ kişiyi eşleştirmek için PID'i de kabul etmesi ayrı bir kararla açılır.
 > **Not (2026-11-25, [[ADR-0098]]):** belge fotoğrafı + canlılık + yüz yolunu yürüten sağlayıcı kaldırıldı; aşağıdaki ilk satır
 > bugün kullanılmaz (`remote-document-liveness-face` değeri yalnız daha önce verilmiş belgelerde ve sandbox'ın örnek kişilerinde
 > görülür). Çip yolu kapalıdır; açılması hukuki görüşe ve seçilmiş bir yüz eşleştirme yöntemine bağlıdır (`ADR-0098/IDR4`).
+>
+> **Tasarım (bugün yalnız sandbox) — [[ADR-0108]]:** gerçek ağda bugün kimlik belgesi verilmez ve kimlik servisi hiçbir kimlik
+> doğrulama sağlayıcısına bağlı değildir. Aşağıdaki yollar tasarımdır; sandbox'ta kimlik adımı örnek kişiyle yapılır. Gerçek ağda
+> bugün çalışan akış ve daha önce verilmiş kimlik belgeleri için geçerli kurallar [[SPEC-ID-0003]]'tedir ("Bugün (gerçek ağ)", §9.4).
 
 | Yol | Seviye | Not |
 |---|---|---|
-| Uzaktan: belge, canlılık ve yüz eşleştirmesi | **T2** | `verification_method: remote-document-liveness-face`; ETSI TS 119 461'e göre standart dışı yedek yol (çipsiz belgeler, NFC'si olmayan telefonlar); TS 119 461 düzeyi iddia edilmez |
+| Uzaktan: belge, canlılık ve yüz eşleştirmesi *(kaldırıldı)* | **T2** | `verification_method: remote-document-liveness-face`; ETSI TS 119 461'e göre standart dışı yedek yoldu (çipsiz belgeler, NFC'si olmayan telefonlar); TS 119 461 düzeyi iddia edilmedi |
 | Uzaktan ve NFC çip | T2; `document_chip_verified: true` | TS 119 461 uyum hedefi (tam otomatik, çip doğrulamalı kullanım durumu, TS 119 461 §9.2.3.4; ADR-0083, açılışı hukuki görüşten sonra); hukuken T3 nitelikli elektronik imzadır |
 | Yüz yüze | T2 | `in-person` |
 
 ETSI TS 119 461 V2.1.1 yalnız Baseline ve Extended kimlik doğrulama düzeylerini tanımlar; Uygulama Tüzüğü (AB) 2026/798 bunlarla
 eIDAS güvence düzeyleri arasında denklik kurmaz. Bu yüzden T düzeyleri bir TS 119 461 düzeyine eşlenmez. Belge fotoğrafı yolu
-standardın hiçbir kullanım durumuna oturmaz; uyum hedefi çip yoludur (ADR-0083 eki, 2026-11-24).
+standardın hiçbir kullanım durumuna oturmuyordu; uyum hedefi çip yoludur (ADR-0083 eki, 2026-11-24).
 
 Kurallar: kimlik doğrulama yalnız kimlik servisinde yapılır; kurum [[t:issuer|belge verenleri]], cüzdan ve doğrulayıcılar uzaktan
 kimlik doğrulama sağlayıcısıyla konuşmaz (RB-AP-ID-01); cüzdan yalnız kimlik belgesi çipini okuyup ham veriyi değiştirmeden kimlik
 servisine iletebilir, doğrulamayı kimlik servisi yapar (ADR-0083; çip yolu hukuki görüşten sonra açılır). Doğrulama başlamadan **aydınlatma metni gösterilir ve açık rıza alınır**
-(RB-AP-ID-02). Sağlayıcının kararı her zaman sağlayıcının karar ucundan teyit edilir; bildirim (webhook) yalnız tetikleyicidir.
-Sağlayıcı kesintisi seviyeyi düşürmez, belge verme durur. Seviye belgeye yazılmaz (RB-AP-14).
+(RB-AP-ID-02). Seviye belgeye yazılmaz (RB-AP-14).
 
-**Yaş sınırı yoktur** ([[ADR-0043]]): kimlik belgesi için asgari yaş aranmaz; şart geçerli bir kimlik belgesiyle kimlik
-doğrulamasıdır. Çocuklar için veli onayı akışı hukuki inceleme sonrası ayrı kararla ele alınır.
+Sağlayıcılı yolun iki kuralı bugün askıdadır ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): sağlayıcının kararı her
+zaman sağlayıcının karar ucundan teyit edilir, bildirim (webhook) yalnız tetikleyicidir; sağlayıcı kesintisi seviyeyi düşürmez,
+belge verme durur. Metinleri ve kodları kalır; bağlı bir sağlayıcı olmadığı için bugün uygulanmazlar. Sandbox'ta karar, örnek kişi
+sağlayıcısının karar ucundan teyit edilir. Bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar bu kuralları yeniden
+yürürlüğe alır ya da değiştirir.
+
+**Yaş sınırı yoktur** ([[ADR-0043]]): kimlik belgesi için asgari yaş aranmaz. Cüzdan kimlik belgesi olmadan kurulur ve kullanılır;
+ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz ([[ADR-0108]] K1). Çocuklar için veli onayı akışı hukuki inceleme
+sonrası ayrı kararla ele alınır.
 
 ## 4.4 Veri koruma
 
 - Tamga bu veri için **veri sorumlusudur**.
 - Belge verildikten sonra kişi alanları tutulmaz; kalıcı kayıt yalnız opak `subject_ref`, belge numarası özeti, süre ve iptal
   listesi konumlarıdır. Belge görüntüsü, özçekim, video ve OCR ham verisi Tamga'da hiç saklanmaz (RB-AP-ID-03).
-- Silme talebi belgeyi iptal eder.
+- Kişinin silme isteği kaydın bütün kopyalarını iptal eder, kaydı ve ona bağlı günlük satırlarını siler ([[SPEC-ID-0003]] §9.1).
 - Aynı belge numarası için ikinci etkin kimlik belgesi verilmez; yeniden doğrulama eskisini iptal eder (RB-AP-ID-05).
+
+**Daha önce verilmiş kimlik belgeleri ([[ADR-0108]] K4).** Gerçek ağda [[ADR-0098]]'den önce verilmiş, süresi dolmamış kimlik
+belgeleri için: belge, kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez, kaydın kopyaları kayıt bitişine kadar
+yenilenmeye devam eder; kimlik doğrulama yeniden yapılmaz. Sağlayıcıdaki oturumun silinmesi artık servis üzerinden istenemez;
+kaldırılan sağlayıcıda kalan oturum verisinin silinmesi, sağlayıcıyla hesap ve sözleşme ilişkisi sonlandırılırken sağlayıcıdan
+yazılı olarak istenir. Süresi dolan ya da iptal edilen kayıt en geç 30 gün sonra, olay günlüğü satırları 365 gün sonra silinir.
+Güven listesindeki kimlik servisi kaydı yerinde kalır; süresi dolmamış belgeler doğrulanmaya devam eder. Kuralların tam listesi
+[[SPEC-ID-0003]] §9.4'tedir.
 
 ## 4.5 Gösterim ve doğrulayıcının yükümlülükleri
 
@@ -594,6 +612,10 @@ değişmedi: `date_of_expiry` zorunlu öznitelik, mdoc ve SD-JWT VC tablolarına
 (§2.4); uyruğun belgeden okunduğu ve `QU` / `QS`'nin bugün yazılmadığı yazıldı (§2.2); ZK kopyasında `age_over_15`'in zorunlu
 olmadığı yazıldı (§2.3, §7.2); iptal listesi adresi `https://id.tamga.network/status/` (§2.5, §3, §6.2); §4.6'daki karşılığı olmayan
 PID alanları notu [[ADR-0091]]'e göre güncellendi.
+
+**Karar notu (2026-12-25; sürüm 1.0 kalır).** [[ADR-0108]]: §4.2 "Ön koşul" satırı, §4.3 (yollar tasarım olarak işaretlendi;
+sağlayıcılı yolun iki kuralı askıda; "şart kimlik doğrulamasıdır" cümlesi kalktı) ve §4.4 (silme isteğinin etkisi ve daha önce
+verilmiş kimlik belgeleri için geçerli kurallar) bugünkü duruma göre yeniden yazıldı; davranış değişmedi.
 
 **Karar notu (2026-11-20; sürüm 1.0 kalır).** [[ADR-0092]]: kimlik belgesine ve sürücü belgesi bilgisine `age_over_21`; kimlik
 belgesinin yaş eşikleri {15, 18, 21}, sürücü belgesi bilgisininki {18, 21}.

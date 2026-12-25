@@ -32,7 +32,7 @@ da değişmez değildir; kaynak koda atıf verirler (D-GOV-6).
 **Bu dosya üretilir.** Bir değişmezi değiştirmek için kaynak dokümanı
 değiştir, sonra `node scripts/sync-invariants.mjs` ile bu indeksi yeniden üret. Elle düzenleme yapılmaz.
 
-**Toplam: 560 kodlanmış değişmez, 107 dokümanda.** Ayrıca bir Draft spec
+**Toplam: 564 kodlanmış değişmez, 108 dokümanda.** Ayrıca bir Draft spec
 (SPEC-ID-0001) doküman-kapsamlı **kısa kod atanmamış** numaralı değişmez listesi
 taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 "Kodlanmamış Değişmez Listeleri" altında not olarak izlenir (sayıya dahil değil).
@@ -1116,6 +1116,18 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `ADR-0107/YS4` | Bir kişinin belli bir cüzdanı kullanması yaşının kanıtı sayılmaz. |
 
 
+## ADR-0108
+
+*"Kimlik doğrulama metinlerinin ADR-0098 sonrası hâle getirilmesi"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0108/IDT1` | Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz. |
+| `ADR-0108/IDT2` | Askıya alınan bir kural silinmez ve kodu yeniden kullanılmaz; yalnız bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar onu yeniden yürürlüğe alır ya da değiştirir. |
+| `ADR-0108/IDT3` | Askı, yasakları ve veri koruma kurallarını kapsamaz: kimlik doğrulama yalnız kimlik servisinde yapılır, görüntü ve ham veri saklanmaz, kimlik numarası yalnız kimlik belgesinde taşınır. |
+| `ADR-0108/IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
+
+
 ## ARCH-0003
 
 *"Bileşen mimarisi"*
@@ -1294,10 +1306,10 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `SPEC-ID-0003/IDP2` | Tipin asgari seviyesi sağlanmadan teklif üretilmez; seviye tahminle yükseltilmez. |
 | `SPEC-ID-0003/IDP3` | IDV sağlayıcı entegrasyonu yalnızca **Tamga kimlik attestation servisindedir** (`id.tamga.network`, [[ADR-0011]]); kurumların belge verme servisleri, cüzdan ve doğrulayıcı sağlayıcıyla konuşmaz. Cüzdan, akışı başlatan cihazda belge çipini okuyup ham veriyi değiştirmeden kimlik servisine iletebilir ([[ADR-0083]]); çip verisini doğrulamaz ve kimlik doğrulama kararı vermez. |
 | `SPEC-ID-0003/IDP4` | Belge veren, IDV sonucundan yalnızca özet kaydı saklar; belge görüntüsü, portre, video, OCR ham verisi saklanmaz. |
-| `SPEC-ID-0003/IDP5` | Webhook imza ve zaman damgası doğrulanmadan işlenmez; karar her zaman decision API'den teyit edilir. |
+| `SPEC-ID-0003/IDP5` | Webhook imza ve zaman damgası doğrulanmadan işlenmez; karar her zaman decision API'den teyit edilir. *Askıda ([[ADR-0108]]).* |
 | `SPEC-ID-0003/IDP6` | `vendor_data`/`metadata` alanlarına kişisel veri yazılmaz; yalnızca opak referans. |
 | `SPEC-ID-0003/IDP7` | T3 hiçbir uzaktan IDV sonucuyla verilmez; T3 imza (NES/mobil imza) veya PID gerektirir ve pre-authorized akışla bağdaşmaz. |
-| `SPEC-ID-0003/IDP8` | Sağlayıcı kesintisi seviyeyi düşürmez; o seviyeyi gerektiren belge verme durur. |
+| `SPEC-ID-0003/IDP8` | Sağlayıcı kesintisi seviyeyi düşürmez; o seviyeyi gerektiren belge verme durur. *Askıda ([[ADR-0108]]).* |
 | `SPEC-ID-0003/IDP9` | Kimlik servisi IDV sonucundan kişi alanlarını yalnızca belge verme anına kadar tutar; belge verildikten sonra yalnızca opak `subject_ref`, belge numarası hash'i, süre ve status indeksleri kalır; görüntü, selfie, video, OCR ham verisi Tamga'da hiç saklanmaz (K4). |
 | `SPEC-ID-0003/IDP10` | Ulusal kimlik numarası (`personal_administrative_number`) yalnızca `urn:tamga:id:IdentityAttestation:1` tipinde ve selective disclosure ile taşınır; başka hiçbir tipe yazılmaz; kurum eşleştirmeden sonra saklamaz ve loglamaz. |
 | `SPEC-ID-0003/IDP11` | Kimlik attestation'ı verilmeden önce aydınlatma metni gösterilir ve açık rıza alınır; rıza verilmeyen oturumda IDV başlatılmaz (`access_denied`). |
@@ -1468,12 +1480,12 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 
 # Kod Çakışmaları
 
-Şu an **çakışma yok**. 560 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
+Şu an **çakışma yok**. 564 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
 (üretici aynı dokümanda aynı kodu iki kez kabul etmez). Prefix uzayı (doküman kapsamlı):
-AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IR, IS, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
+AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IDT, IR, IS, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
 
 ---
 
 # Durum
 
-**Üretilen dosya** — 2026-12-25 (`scripts/sync-invariants.mjs`). Toplam 560 kodlanmış değişmez, 107 dokümanda.
+**Üretilen dosya** — 2026-12-25 (`scripts/sync-invariants.mjs`). Toplam 564 kodlanmış değişmez, 108 dokümanda.

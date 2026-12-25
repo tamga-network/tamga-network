@@ -4,7 +4,7 @@ title: "Identity Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Tamga-nın şəxsiyyət xidmətinin verdiyi şəxsi rəqəmsal sənədlərin rulebook-u (Tamga Rulebook-dan törəyir), Aİ Attestation Rulebook şablonunun bölmə strukturu ilə: Tamga şəxsiyyət sənədi (`urn:tamga:id:IdentityAttestation:1`; SD-JWT VC + ISO/IEC 18013-5 mdoc), onun ZK nüsxəsi (`urn:tamga:id:ShortLivedIdentityAttestation:1`), psevdonim toxumu (`urn:tamga:id:PseudonymSeed:1`) və sürücülük vəsiqəsi məlumatı (`urn:tamga:id:DrivingLicenceAttestation:1`; rəsmi sürücülük vəsiqəsi deyil). Atributlar və metaməlumatlar, hüquqi kateqoriya, format üzrə kodlaşdırma, istifadə, etibar lövbərləri, etibarlılıq və ləğv, Aİ ilə uyğunluq. Şəxsiyyət sənədi PID deyil; kvalifikasiyalı olmayan EAA-dır və Aİ PID adlarından və kodlaşdırmasından istifadə edir.
 translation_of: FW-RB-0003
@@ -363,7 +363,7 @@ açıqlamadır. Kodlaşdırılmış sənəd və açıqlama nümunələri uyğunl
 | Kateqoriya · sinif | `IDENTITY` · `EAA` · I2 ([[ADR-0022]]) | eyni |
 | Növ səlahiyyəti | Yalnız şəxsiyyət xidmətinin qeydiyyatında (icazə siyahısı) | eyni |
 | Açar | Şəxsiyyət xidmətinin sənəd imza açarı; ləğv siyahısı açarı ayrıdır (RB-AP-03) | eyni |
-| İlkin şərt | Şəxsiyyətin doğrulanması (§4.3); ZK nüsxəsi və toxum yalnız şəxsiyyət sənədi ilə birlikdə və ya onun yeniləmə tokeni ilə | Rəqəmsal cüzdandakı **aktiv Tamga şəxsiyyət sənədi** təqdim olunur (ad, soyad, doğum tarixi); kartdakı ad və doğum tarixi onunla uyğun gəlməlidir (RB-AP-ID-09) |
+| İlkin şərt | Şəxsiyyətin doğrulanması (§4.3): real şəbəkədə bu gün bu yol yoxdur və şəxsiyyət sənədi verilmir, sandbox-da nümunə şəxslə aparılır ([[ADR-0098]], [[ADR-0108]]); ZK nüsxəsi və toxum yalnız şəxsiyyət sənədi ilə birlikdə və ya onun yeniləmə tokeni ilə | Rəqəmsal cüzdandakı **aktiv Tamga şəxsiyyət sənədi** təqdim olunur (ad, soyad, doğum tarixi); kartdakı ad və doğum tarixi onunla uyğun gəlməlidir (RB-AP-ID-09) |
 | Nüsxələr | Şəxsiyyət sənədi 10 nüsxə, hər biri ayrı cihaz açarına; hər yoxlayan tərəf üçün ayrı nüsxə (ARF metod D). ZK nüsxəsi kiçik paketlər şəklində (ən çoxu 3) | 10 nüsxə |
 | Rəqəmsal cüzdan | Sənəd verilməzdən əvvəl cüzdan instansiyası sübutu (WIA) və açar attestasiyası (KA) `wallet_providers[]` siyahısına əsasən yoxlanılır (RB-AP-10) | eyni |
 | Tətbiq mağazası yoxlaması | Ayrıca test imzalayıcısı `tamga-id-review` (I1; `verification_method: review-demo`, ən çoxu 7 gün); yalnız birdəfəlik yoxlama kodu ilə; I2 tələb edən heç bir siyasətdə keçərli deyil | — |
@@ -374,34 +374,53 @@ açıqlamadır. Kodlaşdırılmış sənəd və açıqlama nümunələri uyğunl
 > **Qeyd (2026-11-25, [[ADR-0098]]):** sənəd fotoşəkli + canlılıq + üz yolunu aparan provayder çıxarıldı; aşağıdakı ilk sətir bu
 > gün istifadə edilmir (`remote-document-liveness-face` dəyəri yalnız əvvəl verilmiş sənədlərdə və sandbox-un nümunə şəxslərində
 > görünür). Çip yolu bağlıdır; onun açılması hüquqi rəydən və seçilmiş üz uyğunlaşdırma üsulundan asılıdır (`ADR-0098/IDR4`).
+>
+> **Dizayn (bu gün yalnız sandbox) — [[ADR-0108]]:** real şəbəkədə bu gün şəxsiyyət sənədi verilmir və şəxsiyyət xidməti heç bir
+> şəxsiyyət yoxlaması provayderinə bağlı deyil. Aşağıdakı yollar dizayndır; sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır.
+> Real şəbəkədə bu gün işləyən axın və əvvəl verilmiş şəxsiyyət sənədləri üçün qüvvədə olan qaydalar [[SPEC-ID-0003]]-dədir
+> ("Bu gün (real şəbəkə)", §9.4).
 
 | Yol | Səviyyə | Qeyd |
 |---|---|---|
-| Məsafədən: sənəd, canlılıq yoxlaması və üz uyğunlaşdırması | **T2** | `verification_method: remote-document-liveness-face`; ETSI TS 119 461-ə görə standartdan kənar ehtiyat yol (çipsiz sənədlər, NFC-si olmayan telefonlar); TS 119 461 səviyyəsi iddia edilmir |
+| Məsafədən: sənəd, canlılıq yoxlaması və üz uyğunlaşdırması *(ləğv edildi)* | **T2** | `verification_method: remote-document-liveness-face`; ETSI TS 119 461-ə görə standartdan kənar ehtiyat yol idi (çipsiz sənədlər, NFC-si olmayan telefonlar); TS 119 461 səviyyəsi iddia edilmədi |
 | Məsafədən və NFC çip | T2; `document_chip_verified: true` | TS 119 461 uyğunluq hədəfi (tam avtomatik, çip yoxlamalı istifadə halı, TS 119 461 §9.2.3.4; ADR-0083, hüquqi rəydən sonra açılır); hüquqi baxımdan T3 kvalifikasiyalı elektron imzadır |
 | Üz-üzə | T2 | `in-person` |
 
 ETSI TS 119 461 V2.1.1 şəxsiyyətin yoxlanılmasının yalnız Baseline və Extended səviyyələrini müəyyən edir; İcra Reqlamenti (Aİ)
 2026/798 bunlarla eIDAS təminat səviyyələri arasında bərabərlik qurmur. Buna görə T səviyyələri heç bir TS 119 461 səviyyəsinə
-uyğunlaşdırılmır. Sənəd fotoşəkli yolu standartın heç bir istifadə halına uyğun gəlmir; uyğunluq hədəfi çip yoludur (ADR-0083
+uyğunlaşdırılmır. Sənəd fotoşəkli yolu standartın heç bir istifadə halına uyğun gəlmirdi; uyğunluq hədəfi çip yoludur (ADR-0083
 əlavəsi, 2026-11-24).
 
 Qaydalar: şəxsiyyətin doğrulanması yalnız şəxsiyyət xidmətində aparılır; qurum [[t:issuer|sənədi verənləri]], rəqəmsal cüzdan və yoxlayan tərəflər məsafədən
 şəxsiyyət doğrulama provayderi ilə əlaqə qurmur (RB-AP-ID-01); cüzdan yalnız şəxsiyyət sənədinin çipini oxuyub xam məlumatı
 dəyişdirmədən şəxsiyyət xidmətinə ötürə bilər, yoxlamanı şəxsiyyət xidməti aparır (ADR-0083; çip yolu hüquqi rəydən sonra açılır). Doğrulama başlamazdan əvvəl **məlumatlandırma mətni göstərilir və açıq razılıq alınır**
-(RB-AP-ID-02). Provayderin qərarı həmişə provayderin qərar son nöqtəsindən təsdiqlənir; bildiriş (webhook) yalnız işə salıcıdır.
-Provayderdə fasilə səviyyəni aşağı salmır, sənəd vermə dayanır. Səviyyə sənədə yazılmır (RB-AP-14).
+(RB-AP-ID-02). Səviyyə sənədə yazılmır (RB-AP-14).
 
-**Yaş həddi yoxdur** ([[ADR-0043]]): şəxsiyyət rəqəmsal sənədi üçün minimum yaş tələb olunmur; şərt yoxlayan tərəfin etibarlı şəxsiyyət sənədi ilə
-şəxsiyyəti yoxlamasıdır. Uşaqlar üçün valideyn razılığı axını hüquqi araşdırmadan sonra ayrıca qərarla həll ediləcək.
+Provayderli yolun iki qaydası bu gün dayandırılıb ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): provayderin qərarı
+həmişə provayderin qərar son nöqtəsindən təsdiqlənir, bildiriş (webhook) yalnız işə salıcıdır; provayderdə fasilə səviyyəni aşağı
+salmır, sənəd vermə dayanır. Mətnləri və kodları qalır; bağlı provayder olmadığı üçün bu gün tətbiq edilmir. Sandbox-da qərar
+nümunə şəxs provayderinin qərar son nöqtəsindən təsdiqlənir. Provayderi və ya real bir şəxsiyyət yolunu açan qərar bu qaydaları
+yenidən qüvvəyə mindirir və ya dəyişdirir.
+
+**Yaş həddi yoxdur** ([[ADR-0043]]): şəxsiyyət rəqəmsal sənədi üçün minimum yaş tələb olunmur. Cüzdan şəxsiyyət sənədi olmadan
+qurulur və istifadə edilir; şəbəkə cüzdanı istifadə etmək üçün şəxsiyyət yoxlaması şərti qoymur ([[ADR-0108]] K1). Uşaqlar üçün
+valideyn razılığı axını hüquqi araşdırmadan sonra ayrıca qərarla həll ediləcək.
 
 ## 4.4 Məlumatların qorunması
 
 - Tamga bu məlumatlar üçün **məlumat nəzarətçisidir**.
 - Rəqəmsal sənəd verildikdən sonra şəxsi sahələr saxlanılmır; daimi qeyd yalnız qeyri-şəffaf `subject_ref`, sənəd nömrəsinin heşi, müddət və ləğv
   siyahısındakı mövqelərdir. Sənədin təsviri, selfi, video və OCR xam məlumatları Tamga-da ümumiyyətlə saxlanılmır (RB-AP-ID-03).
-- Silinmə tələbi rəqəmsal sənədi ləğv edir.
+- Şəxsin silmə sorğusu qeydin bütün nüsxələrini ləğv edir, qeydi və ona bağlı jurnal sətirlərini silir ([[SPEC-ID-0003]] §9.1).
 - Eyni sənəd nömrəsi üçün ikinci aktiv şəxsiyyət rəqəmsal sənədi verilmir; yoxlayan tərəfin təkrar yoxlaması əvvəlkini ləğv edir (RB-AP-ID-05).
+
+**Əvvəl verilmiş şəxsiyyət sənədləri ([[ADR-0108]] K4).** Real şəbəkədə [[ADR-0098]]-dən əvvəl verilmiş, müddəti bitməmiş
+şəxsiyyət sənədləri üçün: sənəd şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; qeyd yenilənmir, qeydin nüsxələri qeydin
+bitməsinə qədər yenilənməyə davam edir; şəxsiyyət yoxlaması yenidən aparılmır. Provayderdəki sessiyanın silinməsi artıq xidmət
+vasitəsilə tələb edilə bilmir; ləğv edilmiş provayderdə qalan sessiya məlumatının silinməsi provayderlə hesab və müqavilə
+münasibəti bitirilərkən provayderdən yazılı şəkildə tələb edilir. Müddəti bitmiş və ya ləğv edilmiş qeyd ən gec 30 gün sonra,
+hadisə jurnalı sətirləri 365 gün sonra silinir. Etibar siyahısındakı şəxsiyyət xidməti qeydi yerində qalır; müddəti bitməmiş
+sənədlər yoxlanılmağa davam edir. Qaydaların tam siyahısı [[SPEC-ID-0003]] §9.4-dədir.
 
 ## 4.5 Təqdimat və yoxlayan tərəfin öhdəlikləri
 
@@ -594,6 +613,11 @@ dəyişmədi: `date_of_expiry` məcburi atributlara, mdoc və SD-JWT VC cədvəl
 köçürüldü (§2.4) və `issuing_authority` cədvəllərə daxil edildi ([[ADR-0091]]); vətəndaşlığın sənəddən oxunduğu və `QU` / `QS`-in
 bu gün yazılmadığı yazıldı (§2.2); ZK nüsxəsində `age_over_15`-in məcburi olmadığı yazıldı (§2.3, §7.2); ləğv siyahısının ünvanı
 `https://id.tamga.network/status/` (§2.5, §3, §6.2); §4.6-dakı PID sahələri qeydi [[ADR-0091]]-ə görə yeniləndi.
+
+**Qərar qeydi (2026-12-25; versiya 1.0 qalır).** [[ADR-0108]]: §4.2 "İlkin şərt" sətri, §4.3 (yollar dizayn kimi işarələndi;
+provayderli yolun iki qaydası dayandırılıb; "şərt şəxsiyyətin yoxlanılmasıdır" cümləsi qüvvədən düşdü) və §4.4 (silmə sorğusunun
+təsiri və əvvəl verilmiş şəxsiyyət sənədləri üçün qüvvədə olan qaydalar) bugünkü vəziyyətə görə yenidən yazıldı; davranış
+dəyişmədi.
 
 **Qərar qeydi (2026-11-20; versiya 1.0 qalır).** [[ADR-0092]]: şəxsiyyət sənədinə və sürücülük vəsiqəsi məlumatına `age_over_21`;
 şəxsiyyət sənədinin yaş həddləri {15, 18, 21}, sürücülük vəsiqəsi məlumatınınkı {18, 21}.

@@ -155,6 +155,9 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 
 > **Qeyd (2026-11-25, [[ADR-0098]]):** Tamga şəxsiyyət xidməti bu gün məsafədən şəxsiyyət yoxlaması provayderindən istifadə
 > etmir. Aşağıdakı qaydalar belə provayderdən istifadə edən sənəd verənlərə və gələcəkdə ayrıca qərarla seçiləcək üsula aiddir.
+>
+> **Qeyd (2026-12-25, [[ADR-0108]]):** bu gün bağlı provayder yoxdur. RB-AP-23 qüvvədədir, dayandırılmayıb: əvvəl verilmiş
+> sənədlərin nəticə xülasələri üçün qüvvədədir.
 
 | # | Qayda |
 |---|---|
@@ -166,6 +169,10 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 
 > **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə bu gün şəxsiyyət sənədi verilmir; aşağıdakı qaydalar real şəxsiyyət yolu
 > açıldıqda və sandbox-da (nümunə şəxslərlə) tətbiq edilir.
+>
+> **Qeyd (2026-12-25, [[ADR-0108]]):** bu gün bağlı provayder yoxdur. Bu bölmənin qaydaları (RB-AP-ID-01…13) qüvvədədir,
+> dayandırılmayıb: real şəbəkədə yeni şəxsiyyət sənədi verilmədiyi üçün əvvəl verilmiş sənədlərə və sandbox-a tətbiq edilir.
+> RB-AP-ID-01-in qadağası olduğu kimi qüvvədədir: provayderi və ya real bir şəxsiyyət yolunu bağlamaq ayrıca qərar tələb edir.
 
 | # | Qayda |
 |---|---|

@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-RB-0003 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-11-25 · **Licence** CC BY 4.0
+**Document** FW-RB-0003 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -369,7 +369,7 @@ for matching, once one exists, is opened by a separate decision.
 | Category · class           | `IDENTITY` · `EAA` · I2 ([[ADR-0022]])                                                                                                                                 | same                                                                                                                                                                     |
 | Type authorisation         | Only in the identity service's registration (allow-list)                                                                                                               | same                                                                                                                                                                     |
 | Key                        | The identity service's credential signing key; the status list key is separate (RB-AP-03)                                                                              | same                                                                                                                                                                     |
-| Prerequisite               | Identity proofing (§4.3); the ZK copy and the seed only together with the identity credential or with its refresh token                                                | The wallet presents an **active Tamga identity credential** (given name, family name, date of birth); the name and date of birth on the card must match it (RB-AP-ID-09) |
+| Prerequisite               | Identity proofing (§4.3): on the real network this path does not exist today and no identity credential is issued, in the sandbox it uses a sample person ([[ADR-0098]], [[ADR-0108]]); the ZK copy and the seed only together with the identity credential or with its refresh token | The wallet presents an **active Tamga identity credential** (given name, family name, date of birth); the name and date of birth on the card must match it (RB-AP-ID-09) |
 | Copies                     | Identity credential: 10 copies, each bound to a separate device key; a separate copy per verifier (ARF method D). ZK copy in small batches (at most 3)                 | 10 copies                                                                                                                                                                |
 | Wallet                     | Before issuance the wallet instance attestation (WIA) and key attestation (KA) are verified against `wallet_providers[]` (RB-AP-10)                                    | same                                                                                                                                                                     |
 | App store review           | Separate demo signer `tamga-id-review` (I1; `verification_method: review-demo`, at most 7 days); only with a single-use review code; passes no policy that requires I2 | —                                                                                                                                                                        |
@@ -381,28 +381,37 @@ for matching, once one exists, is opened by a separate decision.
 > row below is not used today (the value `remote-document-liveness-face` appears only in credentials issued earlier and for the
 > sandbox's sample persons). The chip path is closed; opening it depends on the legal opinion and a chosen face matching method
 > (`ADR-0098/IDR4`).
+>
+> **Design (sandbox only today) — [[ADR-0108]]:** on the real network no identity credential is issued today and the identity
+> service is connected to no identity verification provider. The routes below are a design; in the sandbox the identity step uses
+> a sample person. The flow that runs on the real network today and the rules that apply to identity credentials issued earlier
+> are in [[SPEC-ID-0003]] ("Today (real network)", §9.4).
 
 | Route                                        | Level                              | Note                                                                                                                                                                                                    |
 | -------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Remote: document, liveness and face matching | **T2**                             | `verification_method: remote-document-liveness-face`; a non-standard fallback path under ETSI TS 119 461 (documents without a chip, phones without NFC); no TS 119 461 level is claimed                 |
+| Remote: document, liveness and face matching _(removed)_ | **T2**                 | `verification_method: remote-document-liveness-face`; it was a non-standard fallback path under ETSI TS 119 461 (documents without a chip, phones without NFC); no TS 119 461 level was claimed        |
 | Remote with NFC chip                         | T2; `document_chip_verified: true` | The TS 119 461 conformance target (fully automated use case with chip verification, TS 119 461 §9.2.3.4; ADR-0083, opened only after the legal opinion); legally T3 is a qualified electronic signature |
 | In person                                    | T2                                 | `in-person`                                                                                                                                                                                             |
 
 ETSI TS 119 461 V2.1.1 defines only the Baseline and Extended levels of identity proofing; Implementing Regulation (EU) 2026/798
 draws no equivalence between them and the eIDAS assurance levels. The T levels are therefore not mapped to any TS 119 461 level.
-The document photo path fits none of the standard's use cases; the conformance target is the chip path (ADR-0083 addendum,
+The document photo path fitted none of the standard's use cases; the conformance target is the chip path (ADR-0083 addendum,
 2026-11-24).
 
 Rules: identity proofing happens only in the identity service; institutional [[t:issuer|issuers]], wallets and verifiers do not talk
 to the remote identity proofing provider (RB-AP-ID-01); a wallet may only read the identity document chip and relay the raw
 data unchanged to the identity service, which does the verification (ADR-0083; the chip path opens after a legal opinion). Before proofing starts, **the privacy notice is shown and explicit consent
-is obtained** (RB-AP-ID-02). The provider's decision is always confirmed at the provider's decision endpoint; a notification
-(webhook) is only a trigger. A provider outage does not lower the level; issuance stops. The level is not written into the
-credential (RB-AP-14).
+is obtained** (RB-AP-ID-02). The level is not written into the credential (RB-AP-14).
 
-**There is no age limit** ([[ADR-0043]]): no minimum age is required for the identity credential; the requirement is identity
-proofing with a valid identity document. A parental consent flow for children is handled by a separate decision after legal
-review.
+Two rules of the provider-based path are suspended today ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): the provider's
+decision is always confirmed at the provider's decision endpoint and a notification (webhook) is only a trigger; a provider outage
+does not lower the level and issuance stops. Their text and codes stay; they are not applied today because no provider is
+connected. In the sandbox the decision is confirmed at the decision endpoint of the sample-person provider. A decision that opens
+a provider or a real identity path brings these rules back into force or changes them.
+
+**There is no age limit** ([[ADR-0043]]): no minimum age is required for the identity credential. A wallet is set up and used
+without an identity credential; the network sets no identity verification condition for using a wallet ([[ADR-0108]] K1). A
+parental consent flow for children is handled by a separate decision after legal review.
 
 ### 4.4 Data protection
 
@@ -410,8 +419,17 @@ review.
 - Personal attributes are not kept after issuance; the only persistent record is an opaque `subject_ref`, the document number
   digest, the validity period and the status list positions. Document images, selfies, video and raw OCR data are never stored by
   Tamga (RB-AP-ID-03).
-- An erasure request revokes the credential.
+- The person's erasure request revokes all copies of the record and deletes the record and the log lines tied to it
+  ([[SPEC-ID-0003]] §9.1).
 - No second active identity credential is issued for the same document number; re-verification revokes the old one (RB-AP-ID-05).
+
+**Identity credentials issued earlier ([[ADR-0108]] K4).** For identity credentials issued on the real network before [[ADR-0098]]
+and not yet expired: the credential is valid until the end of the identity record; the record is not renewed, the record's copies
+continue to be renewed until the end of the record; identity verification is not repeated. Deleting the session at the provider
+can no longer be requested through the service; deletion of the session data left at the removed provider is requested from the
+provider in writing when the account and contract with the provider are ended. An expired or revoked record is deleted after 30
+days at the latest, event log lines after 365 days. The identity service's entry in the trusted list stays in place; credentials
+that have not expired continue to verify. The full list of rules is in [[SPEC-ID-0003]] §9.4.
 
 ### 4.5 Presentation and the verifier's obligations
 
@@ -607,6 +625,11 @@ moved to the conditional attributes (§2.4) and `issuing_authority` joined the t
 the document and `QU` / `QS` are not written today (§2.2); `age_over_15` is not mandatory in the ZK copy (§2.3, §7.2); the status
 list address is `https://id.tamga.network/status/` (§2.5, §3, §6.2); the §4.6 note on PID attributes was updated for
 [[ADR-0091]].
+
+**Decision note (2026-12-25; the version stays 1.0).** [[ADR-0108]]: the "Prerequisite" row of §4.2, §4.3 (the routes are marked
+as a design; two rules of the provider-based path are suspended; the sentence "the requirement is identity proofing" is withdrawn)
+and §4.4 (the effect of an erasure request and the rules that apply to identity credentials issued earlier) were rewritten to match
+today's state; no change in behaviour.
 
 **Decision note (2026-11-20; the version stays 1.0).** [[ADR-0092]]: `age_over_21` in the identity credential and in the driving
 licence information; the identity credential's age thresholds are {15, 18, 21}, the driving licence information's {18, 21}.

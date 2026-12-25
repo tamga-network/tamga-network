@@ -156,6 +156,9 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 
 > **Not (2026-11-25, [[ADR-0098]]):** Tamga kimlik servisi bugün bir uzaktan kimlik doğrulama sağlayıcısı kullanmaz. Aşağıdaki
 > kurallar böyle bir sağlayıcı kullanan belge verenler ve ileride ayrı bir kararla seçilecek yöntem için geçerlidir.
+>
+> **Not (2026-12-25, [[ADR-0108]]):** bugün bağlı sağlayıcı yoktur. RB-AP-23 yürürlüktedir, askıya alınmamıştır: daha önce
+> verilmiş belgelerin sonuç özetleri için geçerlidir.
 
 | # | Kural |
 |---|---|
@@ -167,6 +170,10 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 
 > **Not (2026-11-25, [[ADR-0098]]):** gerçek ağda kimlik belgesi bugün verilmez; aşağıdaki kurallar gerçek bir kimlik yolu
 > açıldığında ve sandbox'ta (örnek kişilerle) geçerlidir.
+>
+> **Not (2026-12-25, [[ADR-0108]]):** bugün bağlı sağlayıcı yoktur. Bu bölümün kuralları (RB-AP-ID-01…13) yürürlüktedir, askıya
+> alınmamıştır: gerçek ağda yeni kimlik belgesi verilmediği için daha önce verilmiş belgelere ve sandbox'a uygulanır. RB-AP-ID-01'in
+> yasağı aynen geçerlidir: bir sağlayıcıyı ya da gerçek bir kimlik yolunu bağlamak ayrı bir karar ister.
 
 | # | Kural |
 |---|---|

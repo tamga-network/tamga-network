@@ -1,30 +1,31 @@
 ---
 document_id: ADR-0108
 title: "Bringing the identity proofing texts into line with ADR-0098"
-status: Proposed
-review_status: Draft
-version: 0.1.0
+status: Active
+review_status: Completed
+version: 1.0.0
 created: 2026-12-25
 last_updated: 2026-12-25
 summary: >
-  DRAFT — not accepted. [[ADR-0098]] removed the identity credential on the real network and provider-based remote identity
-  verification, but the identity proofing specification, the Identity Rulebook and [[ADR-0043]] still describe the old path in the
-  present tense. Proposal: (K1) the sentence of [[ADR-0043]] K1 that makes identity verification the condition is withdrawn; a
+  [[ADR-0098]] removed the identity credential on the real network and provider-based remote identity
+  verification, but the identity proofing specification, the Identity Rulebook and [[ADR-0043]] still described the old path in the
+  present tense. Decision: (K1) the sentence of [[ADR-0043]] K1 that makes identity verification the condition is withdrawn; a
   wallet is set up and used without an identity credential; (K2) the eight rules that have no provider connection to apply to
   today are suspended, not deleted, and their codes are not reused; prohibitions and data protection rules stay in force; (K3) in the
   specification and the rulebook these sections are rewritten as "design (sandbox only today)" and today's real network flow comes
   first; (K4) the rules that still apply to identity credentials issued earlier and not yet expired are listed in one place.
+  Accepted: 2026-12-25.
 domain: Identity
 related: ["[[ADR-0098]]", "[[ADR-0043]]", "[[ADR-0107]]", "[[ADR-0011]]", "[[ADR-0020]]", "[[ADR-0033]]", "[[ADR-0083]]", "[[ADR-0089]]", "[[SPEC-ID-0003]]", "[[FW-RB-0001]]", "[[FW-RB-0003]]", "[[FW-RB-0005]]"]
 translation_of: ADR-0108
-source_version: 0.1.0
+source_version: 1.0.0
 ---
 
 # In short
 
 On the real network no identity credential is issued today and the identity service is connected to no identity verification
-provider ([[ADR-0098]]). Three documents nevertheless describe the old path as if it were running. This draft lists, one by one,
-which sentence is withdrawn, which rule is suspended and which stays in force. Until it is accepted, no rule counts as changed.
+provider ([[ADR-0098]]). Three documents nevertheless described the old path as if it were running. This decision lists, one by
+one, which sentence is withdrawn, which rule is suspended and which stays in force.
 
 # Context
 
@@ -34,14 +35,15 @@ stay valid until they expire (K2); in the sandbox the only path is a sample pers
 is set up and used without an identity credential, and institution credentials are issued meanwhile only by paths that need no
 identity (K5).
 
-After the decision, dated notes were added to the documents concerned, but the body text stayed. A reader who skips the note and
-reads the body reaches the wrong conclusion. The note of 2026-11-25 in [[SPEC-ID-0003]] also says "the general rules of §3 stay
+After the decision, dated notes were added to the documents concerned, but the body text stayed. A reader who skipped the note and
+read the body reached the wrong conclusion. The note of 2026-11-25 in [[SPEC-ID-0003]] also says "the general rules of §3 stay
 valid for every issuer that uses a provider"; yet today neither the identity service nor any other issuer is connected to a
-provider (`ADR-0098/IDR1`, IDP3). K2 replaces that sentence. The places that describe the old path in the present tense:
+provider (`ADR-0098/IDR1`, IDP3). K2 replaces that sentence. The places that described the old path in the present tense before
+this decision (the tables show the text as it stood on the day of acceptance):
 
 **[[SPEC-ID-0003]] (identity proofing specification) — 11 places**
 
-| # | Place | What the text says today |
+| # | Place | What the text said |
 |---|---|---|
 | 1 | Front matter summary | Lists "the protocol-level rules of the remote identity verification provider integration" as the subject of the specification |
 | 2 | §1 table, T2 row | Shows "licensed remote identity verification" as path (a) and the provider as the place |
@@ -57,7 +59,7 @@ provider (`ADR-0098/IDR1`, IDP3). K2 replaces that sentence. The places that des
 
 **[[FW-RB-0003]] (Identity Rulebook) — 3 places**
 
-| # | Place | What the text says today |
+| # | Place | What the text said |
 |---|---|---|
 | 1 | §4.2 "Precondition" row | Gives the identity verification of §4.3 as the precondition of the identity credential |
 | 2 | §4.3 table and "Rules" paragraph | The first row is the document, liveness and face path; the paragraph describes the provider's decision endpoint, notification and outage as rules applied today |
@@ -65,7 +67,7 @@ provider (`ADR-0098/IDR1`, IDP3). K2 replaces that sentence. The places that des
 
 **[[ADR-0043]] (no age limit) — 6 places**
 
-| # | Place | What the text says today |
+| # | Place | What the text said |
 |---|---|---|
 | 1 | Front matter summary | "The condition for using a wallet on the network is identity verification with a valid identity document" |
 | 2 | "In short" | The same condition |
@@ -80,7 +82,7 @@ RB-RP-ID-01). Their state is listed in K2.
 The direction given by project management: identity is issued by the state or by a body the state authorises; until that path
 opens, the documents must describe today correctly, and the rules of the old path must not be lost.
 
-# Proposed decision
+# Decision
 
 **K1 — The condition sentence of [[ADR-0043]] K1 is withdrawn.** The sentence "The condition is identity verification with a valid
 identity document" and the sentences that repeat it ([[ADR-0043]] 1–5 in Context, the "Age" row of [[SPEC-ID-0003]] §9, the last
@@ -94,7 +96,8 @@ the condition for minors itself. The guardian-consent follow-up stays open.
 document and the code is not reused for another rule; the rule is not applied today, because there is no provider connection for
 it to apply to. Suspension loosens no prohibition: connecting a provider or a real identity path again still needs a separate
 decision (`ADR-0098/IDR1`, `IDR2`), and that decision either brings the suspended rules back into force or changes them. There is
-one criterion: does the rule have anything to apply to today? The rules fall into three groups:
+one criterion: does the rule have anything to apply to today? This replaces the sentence "the general rules of §3 stay valid …"
+in the note of 2026-11-25 in [[SPEC-ID-0003]]; the note is corrected accordingly. The rules fall into three groups:
 
 | Group | Codes | State |
 |---|---|---|
@@ -119,9 +122,9 @@ interface is used in the sandbox.
 
 **K3 — The specification and the rulebook are rewritten.** The places listed in Context are rewritten in this order:
 
-1. Today's real network flow comes first: as new credentials the identity service issues only contact credentials on the real
-   network ([[FW-RB-0005]]); apart from that only the store review code path ([[ADR-0033]]) and the copy renewal of identity
-   records issued earlier ([[ADR-0089]] K3) run. Institution credentials are issued by paths that need no identity (the offer with a PIN
+1. Today's real network flow comes first: as a new credential the identity service issues only the e-mail credential on the real
+   network today; the phone credential is defined but not yet opened ([[FW-RB-0005]]). Apart from that only the store review code
+   path ([[ADR-0033]]) and the copy renewal of identity records issued earlier ([[ADR-0089]] K3) run. Institution credentials are issued by paths that need no identity (the offer with a PIN
    and the ticket, [[ADR-0098]] K5); the identity-bound offer and the query path started by the person ([[ADR-0020]] K3, K4) run
    only in the sandbox.
 2. The sections that describe provider-based remote verification and the identity credential flow are placed under a "design
@@ -133,19 +136,19 @@ This is a text correction: the behaviour of the identity service, the wallet and
 needed.
 
 **K4 — Rules that still apply to identity credentials issued earlier.** For identity credentials issued on the real network before
-[[ADR-0098]] and not yet expired, these rules are in force and are listed in one place in the rewritten text:
+[[ADR-0098]] and not yet expired, these rules are in force and are listed in one place in the rewritten text ([[SPEC-ID-0003]]
+§9.4):
 
-1. **Validity.** The credential is valid until the end of the identity record; the record is not renewed ([[ADR-0098]] K2). The
-   technical renewal of the record's copies ([[ADR-0089]] K3) continues until the end of the record; identity verification is not
-   repeated.
+1. **Validity.** The credential is valid until the end of the identity record; the record is not renewed ([[ADR-0098]] K2). "Not
+   renewed" refers to the record: the record's copies continue to be renewed until the end of the record ([[ADR-0089]] K3; today's
+   behaviour); identity verification is not repeated.
 2. **Data controller.** The network is the data controller for this data ([[ADR-0011]] K4, [[FW-RB-0003]] §4.4).
 3. **No images kept.** The document image, selfie, video and raw OCR data are not kept; person attributes are not kept after
    issuance (IP4, IDP4, IDP9, RB-AP-23, RB-AP-ID-03).
 4. **Revocation on an erasure request.** The person's erasure request revokes all copies of the record and deletes the record
    and the log lines tied to it ([[SPEC-ID-0003]] §9.1). Deleting the session at the provider can no longer be requested through
-   the service; in the response this appears as `provider: "partial"`. **Proposal (new):** deletion of the data left at the
-   provider is requested by project management when the account and contract with the provider are ended ([[ADR-0098]] K1); no
-   rule says this today.
+   the service; in the response this appears as `provider: "partial"`. Deletion of the session data left at the removed provider
+   is requested from the provider in writing when the account and contract with the provider are ended ([[ADR-0098]] K1).
 5. **Time-based deletion.** An expired or revoked record is deleted after 30 days at the latest, event log lines after 365 days
    ([[SPEC-ID-0003]] §9, "Data controller" row).
 6. **Revocation and dependent credentials.** When the wallet unit is revoked, the copies tied to the record are revoked within 24
@@ -163,9 +166,9 @@ needed.
 | Do nothing (the dated notes are enough) | rejected | The body contradicts the note; a reader may think remote identity verification is done on the real network. The condition sentence of [[ADR-0043]] plainly contradicts [[ADR-0098]] K5 |
 | Delete the provider rules | rejected | The codes are cited in other documents; a deleted code could be reused and old references would point to the wrong rule. If a real identity path opens, the same rules (notification signature, confirmation from the decision endpoint, opaque reference) are needed again |
 | Suspend all identity rules together | rejected | Prohibitions and data protection rules would be suspended too; they are needed today for credentials issued earlier and for the sandbox |
-| **Suspend only the rules that have no provider connection to apply to today, and rewrite the text for today** | **proposed** | The documents describe today correctly; rules and codes are not lost; prohibitions are not loosened |
+| **Suspend only the rules that have no provider connection to apply to today, and rewrite the text for today** | **accepted** | The documents describe today correctly; rules and codes are not lost; prohibitions are not loosened |
 
-# Proposed rules (moved to the binding table if accepted)
+# Invariants
 
 | Code | Rule |
 |---|---|
@@ -174,28 +177,19 @@ needed.
 | IDT3 | Suspension does not cover prohibitions and data protection rules: identity verification is done only in the identity service, images and raw data are not kept, the national identity number is carried only in the identity credential. |
 | IDT4 | An identity credential issued earlier is valid until the end of the identity record; the person's erasure request revokes all its copies and deletes the record. |
 
-# Implementation order (after acceptance)
+# Implementation order
 
 1. [[ADR-0043]]: a dated note for K1 and the places that repeat the condition (the decision text stays); a closing note on the
    "provider limit" follow-up; the reference in the status note dated 2026-12-25 is pointed to this decision.
-2. [[SPEC-ID-0003]]: front matter summary, §1 (T2 row and ETSI note), §2, §3 and §8 (suspension marks), §7, §9 and its tables,
-   §9.1, §9.3, security and privacy notes, open issues 3 and 4; the K4 list is added to §9.
+2. [[SPEC-ID-0003]]: front matter summary and the note of 2026-11-25, §1 (T2 row and ETSI note), §2, §3 and §8 (suspension
+   marks), §7, §9 and its tables, §9.1, §9.3, security and privacy notes, open issues 3 and 4; the K4 list is added to §9 (§9.4).
 3. [[FW-RB-0003]]: the "Precondition" row of §4.2, §4.3 (table, rules paragraph, age paragraph), §4.4 (the same wording as K4).
 4. [[FW-RB-0001]]: the rule rows stay as they are; a "no provider connected today" note for RB-AP-ID-01 and RB-AP-23.
 5. English and Azerbaijani translations; the English pages of the ARF site and the release archive.
 6. The rule index is regenerated; the changelog and the decision register are updated.
 
-# Open questions (project management)
-
-1. K4 item 1: [[ADR-0098]] K2 says "not renewed"; in today's implementation the copies of a record are renewed until the end of
-   the record and the record itself is not. Is this reading right, or should copy renewal stop too?
-2. K4 item 4: how will deletion of the session data left at the provider be followed up (bulk deletion when the contract ends,
-   or one by one on a person's request)?
-3. K2 replaces the sentence "§3 stays valid" in the note of 2026-11-25 in [[SPEC-ID-0003]]: six rules of §3 (IP3, IP6, IP7, IP8,
-   IP9, IP10) are suspended. Is that right, or should §3 stay in force as a whole?
-4. Are the proposed rule codes (IDT1–IDT4) suitable?
+This is a decision about text; there is no code change.
 
 # Status
 
-**Proposed — 2026-12-25.** Draft; awaits acceptance by project management. Until it is accepted no rule counts as changed and no
-change is made in the documents above.
+**Accepted — 2026-12-25.** DECISIONS: D-ID-23.

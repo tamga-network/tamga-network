@@ -7,7 +7,7 @@ created: 2026-10-08
 last_updated: 2026-12-25
 summary: >
   Tamga Network yaş həddi qoymur: nə şəbəkədə siyahıya alınan rəqəmsal cüzdanlar üçün, nə də şəbəkənin şəxsiyyət xidməti (şəxsiyyət sənədi) üçün. eIDAS 2.0 Avropa Rəqəmsal Şəxsiyyət Cüzdanı üçün minimum yaş nəzərdə tutmur; şəbəkə Avropa İttifaqı (Aİ) çərçivəsinə uyğun hərəkət edir. Rəqəmsal cüzdandan şəbəkədə istifadənin şərti yaş deyil, yoxlayan tərəfin şəxsiyyəti etibarlı şəxsiyyət sənədi ilə təsdiqləməsidir. Şəbəkədəki rəqəmsal cüzdanlar öz hüquqları başqa cür tələb etmədikcə eyni yanaşmanı izləyir; öz rəqəmsal sənədlərində uyğunluğu (məs. tələbə kartı) sənədi verən qurum müəyyən edir. Uşaqlar üçün valideyn razılığı axını (GDPR m. 8, Türkiyə hüququ) və şəxsiyyəti yoxlayan tərəfin (provayderin) hədləri sonrakı iş kimi qeydə alınır.
-  Cüzdandan istifadənin şərtini şəxsiyyət yoxlaması kimi yazan şərt cümləsi ADR-0098 K5 ilə bu gün qüvvədə deyil.
+  Cüzdandan istifadənin şərtini şəxsiyyət yoxlaması kimi yazan şərt cümləsi ADR-0108 K1 ilə qüvvədən düşdü (2026-12-25): cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir; "provayder məhdudiyyəti" növbəti işi bağlandı.
 domain: Identity
 translation_of: ADR-0043
 source_version: "1.0.0"
@@ -16,8 +16,11 @@ source_version: "1.0.0"
 > **Qeyd (2026-12-22, [[ADR-0107]]):** K2 dəyişdi: şəbəkədəki cüzdan, hüququ tələb etməsə də, öz minimum istifadəçi yaşını müəyyən
 > edə bilər; bu onun öz qaydasıdır və istifadəçilərinə açıq yazılır. Şəbəkə yaş həddi qoymur (K1, YS1) — bu dəyişməyib.
 >
-> **Qeyd (2026-12-25, [[ADR-0098]]):** Cüzdandan istifadənin şərtini şəxsiyyətin təsdiqi kimi yazan cümlələr bu gün qüvvədə
-> deyil ([[ADR-0098]] K5: cüzdan şəxsiyyət sənədi olmadan istifadə olunur).
+> **Qeyd (2026-12-25, [[ADR-0108]]):** K1-in "Şərt … şəxsiyyəti etibarlı şəxsiyyət sənədi ilə təsdiqləməsidir" cümləsi və eyni
+> şərti təkrarlayan cümlələr (xülasə, "Qısaca", Kontekstin ikinci bəndi, əsaslandırma cədvəlinin qəbul sətri) [[ADR-0108]] K1 ilə
+> qüvvədən düşdü: cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir ([[ADR-0098]] K5). "Növbəti iş — provayder
+> məhdudiyyəti" bağlandı: bağlı provayder yoxdur. Şəbəkə yaş həddi qoymur (K1-in ilk cümləsi, K3, YS1, YS2) — bu dəyişməyib.
+> Aşağıdakı qərar mətni tarixi qeyd kimi yerində qalır.
 
 # Qısaca
 
@@ -70,6 +73,8 @@ tələbəyə) öz qeydlərinə əsasən müəyyən edir. Yaşdan asılı xidmət
   baxılacaq, bu gün tətbiq edilmir.
 - **Növbəti iş — provayder məhdudiyyəti:** məsafədən şəxsiyyəti təsdiqləmə provayderinin (istinad adapteri) azyaşlı şəxslər üçün öz
   məhdudiyyəti və ya şərti olub-olmadığı hələ təsdiqlənməyib; təsdiqlənəcək və lazım gələrsə, [[SPEC-ID-0003]]-yə daxil ediləcək.
+  *Bağlandı (2026-12-25, [[ADR-0108]] K1): bağlı provayder yoxdur; provayderi və ya real bir şəxsiyyət yolunu açan qərar
+  azyaşlılar üçün şərti özü yazır.*
 
 # Status
 
@@ -78,7 +83,8 @@ tələbəyə) öz qeydlərinə əsasən müəyyən edir. Yaşdan asılı xidmət
 2026-12-22: **K2 [[ADR-0107]] ilə dəyişdi** (D-ID-22) — şəbəkədəki cüzdan öz minimum istifadəçi yaşını müəyyən edə bilər. K1, K3, YS1 və
 YS2 qüvvədədir.
 
-**Qeyd (2026-12-25):** [[ADR-0098]]-dən sonra real şəbəkədə şəxsiyyət sənədi verilmir. Bu qərarın cüzdandan istifadənin şərti kimi
-şəxsiyyətin təsdiqini yazan cümləsinin yenilənməsi ayrıca nəzərdən keçirilir ([[ADR-0107]]); qərarın məzmunu dəyişmədi.
+2026-12-25: **K1-in şərt cümləsi [[ADR-0108]] ilə qüvvədən düşdü; "provayder məhdudiyyəti" növbəti işi bağlandı** (D-ID-23) —
+cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir. K1-in ilk cümləsi (şəbəkə yaş həddi qoymur), K3, YS1 və YS2
+qüvvədədir.
 
 **Qeyd (2026-11-04):** uzaqdan şəxsiyyət yoxlaması provayderinin ticarət adı, mühit dəyişəni və əmr adları açıq mətndən çıxarıldı ("uzaqdan şəxsiyyət yoxlaması provayderi"; parametr adları operatorun konfiqurasiya sənədindədir); qərarın məzmunu dəyişmədi (layihə rəhbərliyi).

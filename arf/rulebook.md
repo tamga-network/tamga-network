@@ -163,6 +163,9 @@ Today: operated by a provisional operator on behalf of Tamga Network (foundation
 
 > **Note (2026-11-25, [[ADR-0098]]):** the Tamga identity service does not use a remote identity verification provider today.
 > The rules below apply to issuers that use such a provider and to a method chosen later by a separate decision.
+>
+> **Note (2026-12-25, [[ADR-0108]]):** no provider is connected today. RB-AP-23 is in force and is not suspended: it applies to
+> the result summaries of credentials issued earlier.
 
 | #        | Rule                                                                                                                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -174,6 +177,11 @@ Today: operated by a provisional operator on behalf of Tamga Network (foundation
 
 > **Note (2026-11-25, [[ADR-0098]]):** no identity credential is issued on the real network today; the rules below apply once a
 > real identity path opens, and in the sandbox (with sample persons).
+>
+> **Note (2026-12-25, [[ADR-0108]]):** no provider is connected today. The rules of this section (RB-AP-ID-01…13) are in force and
+> are not suspended: because no new identity credential is issued on the real network, they apply to credentials issued earlier and
+> to the sandbox. The prohibition of RB-AP-ID-01 stands as it is: connecting a provider or a real identity path needs a separate
+> decision.
 
 | #           | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

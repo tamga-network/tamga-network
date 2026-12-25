@@ -12,7 +12,8 @@ summary: >
   age. Wallets on the network follow the same approach unless their own law requires otherwise; the issuer decides
   eligibility for its own credentials (e.g. a student card). A guardian-consent flow for children (GDPR Art. 8, Turkish law)
   and the identity verification provider's limits are recorded as follow-up work.
-  The sentence that makes identity verification the condition for using a wallet no longer holds today, under ADR-0098 K5.
+  The sentence that makes identity verification the condition for using a wallet was withdrawn by ADR-0108 K1 (2026-12-25): a
+  wallet is set up and used without an identity credential; the "provider limits" follow-up is closed.
 domain: Identity
 translation_of: ADR-0043
 source_version: 1.0.0
@@ -22,8 +23,11 @@ source_version: 1.0.0
 > does not require one; that is the wallet's own rule and is stated clearly to its users. The network sets no age limit (K1, YS1) —
 > this has not changed.
 >
-> **Note (2026-12-25, [[ADR-0098]]):** The sentences that name identity verification as the condition for using a wallet do not
-> apply today ([[ADR-0098]] K5: a wallet is used without an identity credential).
+> **Note (2026-12-25, [[ADR-0108]]):** The sentence of K1 "The condition is identity verification with a valid identity document"
+> and the sentences that repeat it (the summary, "In short", the second item of Context, the accepted row of the rationale table)
+> were withdrawn by [[ADR-0108]] K1: a wallet is set up and used without an identity credential ([[ADR-0098]] K5). The "Follow-up —
+> provider limits" item is closed: no provider is connected. The network sets no age limit (the first sentence of K1, K3, YS1,
+> YS2) — this has not changed. The decision text below stays in place as a historical record.
 
 # In short
 
@@ -77,6 +81,8 @@ information it needs (e.g. `age_over_18`).
   separate decision after legal review and is not implemented today.
 - **Follow-up — provider limits:** whether the remote identity verification provider (reference adapter) has its own limit or
   condition for minors has not yet been confirmed; it will be confirmed and, if needed, added to [[SPEC-ID-0003]].
+  *Closed (2026-12-25, [[ADR-0108]] K1): no provider is connected; a decision that opens a provider or a real identity path writes
+  the condition for minors itself.*
 
 # Status
 
@@ -86,8 +92,8 @@ D-ID-10.
 2026-12-22: **K2 was changed by [[ADR-0107]]** (D-ID-22) — a wallet on the network may set its own minimum user age. K1, K3, YS1 and
 YS2 remain in force.
 
-**Note (2026-12-25):** since [[ADR-0098]] no identity credential is issued on the real network. Updating the sentence of this
-decision that names identity verification as the condition for using a wallet is handled separately ([[ADR-0107]]); the decision
-content is unchanged.
+2026-12-25: **the condition sentence of K1 was withdrawn by [[ADR-0108]]; the "provider limits" follow-up is closed** (D-ID-23) —
+a wallet is set up and used without an identity credential. The first sentence of K1 (the network sets no age limit), K3, YS1 and
+YS2 remain in force.
 
 **Note (2026-11-04):** the trade name of the remote identity verification provider and the environment variable and command names were removed from the public text ("remote identity verification provider"; the setting names are in the operator's configuration document); the decision content is unchanged (project management).

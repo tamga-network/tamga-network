@@ -11,15 +11,19 @@ summary: >
   geçerli bir kimlik belgesiyle kimlik doğrulamasıdır, yaş değil. Ağdaki cüzdanlar kendi hukukları başka türlüsünü
   gerektirmedikçe aynı yaklaşımı izler; kendi belgelerinde uygunluğu (ör. öğrenci kartı) belge veren belirler. Çocuklar için
   veli onayı akışı (GDPR m. 8, Türk hukuku) ve kimlik doğrulama sağlayıcısının sınırları sonraki iş olarak kaydedilir.
-  Cüzdanı kullanmanın şartını kimlik doğrulaması olarak yazan şart cümlesi ADR-0098 K5 ile bugün geçerli değildir.
+  Cüzdanı kullanmanın şartını kimlik doğrulaması olarak yazan şart cümlesi ADR-0108 K1 ile kalktı (2026-12-25): cüzdan kimlik
+  belgesi olmadan kurulur ve kullanılır; "sağlayıcı sınırı" sonraki işi kapandı.
 domain: Identity
 ---
 
 > **Not (2026-12-22, [[ADR-0107]]):** K2 değişti: ağdaki bir cüzdan, hukuku gerektirmese de kendi en düşük kullanıcı yaşını
 > belirleyebilir; bu onun kendi kuralıdır ve kullanıcılarına açıkça yazılır. Ağ yaş sınırı koymaz (K1, YS1) — bu değişmedi.
 >
-> **Not (2026-12-25, [[ADR-0098]]):** Cüzdanı kullanmanın şartını kimlik doğrulaması olarak yazan cümleler bugün geçerli
-> değildir ([[ADR-0098]] K5: cüzdan kimlik belgesi olmadan kullanılır).
+> **Not (2026-12-25, [[ADR-0108]]):** K1'in "Şart, geçerli bir kimlik belgesiyle kimlik doğrulamasıdır" cümlesi ve aynı şartı
+> yineleyen cümleler (özet, "Kısaca", Bağlam'ın ikinci maddesi, gerekçe tablosunun kabul satırı) [[ADR-0108]] K1 ile kalktı: cüzdan
+> kimlik belgesi olmadan kurulur ve kullanılır ([[ADR-0098]] K5). "Sonraki iş — sağlayıcı sınırı" kapandı: bağlı bir sağlayıcı
+> yoktur. Ağ yaş sınırı koymaz (K1'in ilk cümlesi, K3, YS1, YS2) — bu değişmedi. Aşağıdaki karar metni tarihsel kayıt olarak
+> yerinde kalır.
 
 # Kısaca
 
@@ -72,6 +76,8 @@ sınırı koymaz. Bir cüzdanın hukuku sınır gerektiriyorsa o sınır o cüzd
   alınır, bugün uygulanmaz.
 - **Sonraki iş — sağlayıcı sınırı:** uzaktan kimlik doğrulama sağlayıcısının (referans adaptör) küçük yaştaki kişiler için kendi
   sınırı ya da koşulu olup olmadığı henüz teyit edilmedi; teyit edilecek ve gerekiyorsa [[SPEC-ID-0003]]'e işlenecek.
+  *Kapandı (2026-12-25, [[ADR-0108]] K1): bağlı bir sağlayıcı yoktur; bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar
+  küçükler için koşulu kendisi yazar.*
 
 # Durum
 
@@ -80,7 +86,7 @@ sınırı koymaz. Bir cüzdanın hukuku sınır gerektiriyorsa o sınır o cüzd
 2026-12-22: **K2 [[ADR-0107]] ile değişti** (D-ID-22) — ağdaki bir cüzdan kendi en düşük kullanıcı yaşını belirleyebilir. K1, K3, YS1 ve
 YS2 geçerlidir.
 
-**Not (2026-12-25):** [[ADR-0098]]'den sonra gerçek ağda kimlik belgesi verilmez. Bu kararın, cüzdanı kullanmanın şartı olarak
-kimlik doğrulamasını yazan cümlesinin güncellenmesi ayrıca ele alınır ([[ADR-0107]]); karar içeriği değişmedi.
+2026-12-25: **K1'in şart cümlesi [[ADR-0108]] ile kalktı; "sağlayıcı sınırı" sonraki işi kapandı** (D-ID-23) — cüzdan kimlik
+belgesi olmadan kurulur ve kullanılır. K1'in ilk cümlesi (ağ yaş sınırı koymaz), K3, YS1 ve YS2 geçerlidir.
 
 **Not (2026-11-04):** uzaktan kimlik doğrulama sağlayıcısının ticari adı ile ortam değişkeni ve komut adları kamuya açık metinden çıkarıldı ("uzaktan kimlik doğrulama sağlayıcısı"; ayar adları işletmecinin yapılandırma belgesinde); karar içeriği değişmedi (proje yönetimi).

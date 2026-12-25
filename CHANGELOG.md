@@ -6,6 +6,15 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- Decisions: ADR-0108 accepted (2026-12-25; tr / en / az). The identity proofing texts are brought into line with ADR-0098, with no
+  code change: the sentence of ADR-0043 K1 that made identity verification the condition for using a wallet is withdrawn (a wallet
+  is set up and used without an identity credential; the network still sets no age limit) and its "provider limits" follow-up is
+  closed; eight rules of the identity proofing specification that depend on a live provider connection (IP3, IP6, IP7, IP8, IP9,
+  IP10, IDP5, IDP8) are suspended — text and codes stay, prohibitions and data protection rules stay in force; the specification
+  gains a "Today (real network)" section (the identity service issues only the e-mail credential as a new credential; the phone
+  credential is defined but not yet opened) and §9.4 with the rules for identity credentials issued earlier; its provider-based
+  sections and the Identity Rulebook §4.2–§4.4 are marked "design (sandbox only today)". New rules IDT1–IDT4.
+
 - Docs and Tamga ARF text review (2026-12-25): the status tables, guides and specifications now say that the identity credential,
   site sign-in with pseudonyms and the zero-knowledge age proof run in the sandbox only, and that the real network issues the e-mail
   credential; the employer "graduation check" examples disclose degree, level and awarding body only; outdated notes and internal

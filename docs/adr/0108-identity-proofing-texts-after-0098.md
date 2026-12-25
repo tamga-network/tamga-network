@@ -1,19 +1,19 @@
 ---
 document_id: ADR-0108
 title: "Kimlik doğrulama metinlerinin ADR-0098 sonrası hâle getirilmesi"
-status: Proposed
-review_status: Draft
-version: 0.1.0
+status: Active
+review_status: Completed
+version: 1.0.0
 created: 2026-12-25
 last_updated: 2026-12-25
 summary: >
-  TASLAK — kabul edilmedi. [[ADR-0098]] gerçek ağda kimlik belgesini ve sağlayıcılı uzaktan kimlik doğrulamayı kaldırdı, ama
-  kimlik doğrulama şartnamesi, Kimlik kural kitabı ve [[ADR-0043]] eski yolu hâlâ şimdiki zamanda anlatıyor. Öneri: (K1)
-  [[ADR-0043]] K1'in "şart kimlik doğrulamasıdır" cümlesi kalkar, cüzdan kimlik belgesi olmadan kurulur ve kullanılır; (K2)
-  bugün uygulanacağı bir sağlayıcı bağlantısı olmayan sekiz kural askıya alınır, silinmez, kodları yeniden kullanılmaz; yasaklar
-  ve veri koruma kuralları yürürlükte kalır; (K3) şartname ve kural kitabında bu bölümler "tasarım (bugün yalnız sandbox)" diye yeniden
-  yazılır, bugünkü gerçek ağ akışı öne alınır; (K4) daha önce verilmiş, süresi dolmamış kimlik belgeleri için geçerli kalan
-  kurallar tek yerde sayılır.
+  [[ADR-0098]] gerçek ağda kimlik belgesini ve sağlayıcılı uzaktan kimlik doğrulamayı kaldırdı, ama kimlik doğrulama
+  şartnamesi, Kimlik kural kitabı ve [[ADR-0043]] eski yolu şimdiki zamanda anlatıyordu. Karar: (K1) [[ADR-0043]] K1'in "şart
+  kimlik doğrulamasıdır" cümlesi kalkar, cüzdan kimlik belgesi olmadan kurulur ve kullanılır; (K2) bugün uygulanacağı bir
+  sağlayıcı bağlantısı olmayan sekiz kural askıya alınır, silinmez, kodları yeniden kullanılmaz; yasaklar ve veri koruma kuralları
+  yürürlükte kalır; (K3) şartname ve kural kitabında bu bölümler "tasarım (bugün yalnız sandbox)" diye yeniden yazılır, bugünkü
+  gerçek ağ akışı öne alınır; (K4) daha önce verilmiş, süresi dolmamış kimlik belgeleri için geçerli kalan kurallar tek yerde
+  sayılır. Kabul: 2026-12-25.
 domain: Identity
 related: ["[[ADR-0098]]", "[[ADR-0043]]", "[[ADR-0107]]", "[[ADR-0011]]", "[[ADR-0020]]", "[[ADR-0033]]", "[[ADR-0083]]", "[[ADR-0089]]", "[[SPEC-ID-0003]]", "[[FW-RB-0001]]", "[[FW-RB-0003]]", "[[FW-RB-0005]]"]
 ---
@@ -21,8 +21,8 @@ related: ["[[ADR-0098]]", "[[ADR-0043]]", "[[ADR-0107]]", "[[ADR-0011]]", "[[ADR
 # Kısaca
 
 Gerçek ağda bugün kimlik belgesi verilmiyor ve kimlik servisi hiçbir kimlik doğrulama sağlayıcısına bağlı değil ([[ADR-0098]]).
-Buna karşın üç belge eski yolu bugün işliyormuş gibi anlatıyor. Bu taslak hangi cümlenin kalkacağını, hangi kuralın askıya
-alınacağını ve hangisinin yürürlükte kalacağını tek tek sayar. Kabul edilene kadar hiçbir kural değişmiş sayılmaz.
+Buna karşın üç belge eski yolu bugün işliyormuş gibi anlatıyordu. Bu karar hangi cümlenin kalktığını, hangi kuralın askıya
+alındığını ve hangisinin yürürlükte kaldığını tek tek sayar.
 
 # Bağlam
 
@@ -32,13 +32,13 @@ belgesi, takma ad tohumu ve sürücü belgesi bilgisi verilmez, daha önce veril
 belgeleri bu süre içinde yalnız kimlik gerektirmeyen yollarla verilir (K5).
 
 Karardan sonra ilgili belgelere tarihli notlar eklendi, ama gövde metinleri yerinde kaldı. Okur notu atlayıp gövdeyi okursa yanlış
-sonuca varır. [[SPEC-ID-0003]]'ün 2026-11-25 tarihli notu ayrıca "§3'ün genel kuralları bir sağlayıcı kullanan her belge veren için
+sonuca varırdı. [[SPEC-ID-0003]]'ün 2026-11-25 tarihli notu ayrıca "§3'ün genel kuralları bir sağlayıcı kullanan her belge veren için
 geçerli kalır" der; oysa bugün ne kimlik servisi ne de başka bir belge veren bir sağlayıcıya bağlıdır (`ADR-0098/IDR1`, IDP3). K2 bu
-cümlenin yerine geçer. Eski yolu şimdiki zamanda anlatan yerler:
+cümlenin yerine geçer. Bu karardan önce eski yolu şimdiki zamanda anlatan yerler (tablolar kabul günündeki metni gösterir):
 
 **[[SPEC-ID-0003]] (kimlik doğrulama şartnamesi) — 11 yer**
 
-| # | Yer | Bugünkü metin ne diyor |
+| # | Yer | Metin ne diyordu |
 |---|---|---|
 | 1 | Ön bilgi özeti | Şartnamenin konusunu "uzaktan kimlik doğrulama sağlayıcısı entegrasyonunun protokol düzeyi kuralları" diye sayar |
 | 2 | §1 tablo, T2 satırı | (a) yolu olarak "lisanslı uzaktan kimlik doğrulama"yı ve yer olarak sağlayıcıyı gösterir |
@@ -54,7 +54,7 @@ cümlenin yerine geçer. Eski yolu şimdiki zamanda anlatan yerler:
 
 **[[FW-RB-0003]] (Kimlik kural kitabı) — 3 yer**
 
-| # | Yer | Bugünkü metin ne diyor |
+| # | Yer | Metin ne diyordu |
 |---|---|---|
 | 1 | §4.2 "Ön koşul" satırı | Kimlik belgesinin ön koşulunu §4.3'teki kimlik doğrulaması olarak yazar |
 | 2 | §4.3 tablo ve "Kurallar" paragrafı | İlk satır belge, canlılık ve yüz yoludur; paragraf sağlayıcının karar ucunu, bildirimini ve kesintisini bugünkü kural diye anlatır |
@@ -62,7 +62,7 @@ cümlenin yerine geçer. Eski yolu şimdiki zamanda anlatan yerler:
 
 **[[ADR-0043]] (yaş sınırı yok) — 6 yer**
 
-| # | Yer | Bugünkü metin ne diyor |
+| # | Yer | Metin ne diyordu |
 |---|---|---|
 | 1 | Ön bilgi özeti | "Cüzdanı ağda kullanmanın şartı geçerli bir kimlik belgesiyle kimlik doğrulamasıdır" |
 | 2 | "Kısaca" | Aynı şart |
@@ -77,7 +77,7 @@ RB-RP-ID-01). Bunların durumu K2'de sayılır.
 Proje yönetiminin yönü: kimliği devlet ya da devletin yetkilendirdiği kurum verir; o yol açılana kadar belgeler bugünü doğru
 anlatmalı, eski yolun kuralları da kaybolmamalıdır.
 
-# Önerilen karar
+# Karar
 
 **K1 — [[ADR-0043]] K1'in şart cümlesi kalkar.** "Şart, geçerli bir kimlik belgesiyle kimlik doğrulamasıdır" cümlesi ve aynı
 şartı yineleyen cümleler (Bağlam'daki [[ADR-0043]] 1–5, [[SPEC-ID-0003]] §9 "Yaş" satırı, [[FW-RB-0003]] §4.3 son paragraf)
@@ -91,7 +91,8 @@ sonraki işi açık kalır.
 başka bir kural için yeniden kullanılmaz; kural bugün uygulanmaz, çünkü uygulanacağı bir sağlayıcı bağlantısı yoktur. Askı bir
 yasağı gevşetmez: bir sağlayıcıyı ya da gerçek bir kimlik yolunu yeniden bağlamak yine ayrı bir karar ister (`ADR-0098/IDR1`,
 `IDR2`) ve o karar askıdaki kuralları ya yeniden yürürlüğe alır ya da değiştirir. Ölçüt tektir: kuralın bugün uygulanacağı bir şey var mı?
-Kurallar üç kümeye ayrılır:
+Bu, [[SPEC-ID-0003]]'ün 2026-11-25 tarihli notundaki "§3'ün genel kuralları … geçerli kalır" cümlesinin yerine geçer; not buna
+göre düzeltilir. Kurallar üç kümeye ayrılır:
 
 | Küme | Kodlar | Durum |
 |---|---|---|
@@ -114,9 +115,9 @@ kullanıldığı için kalır.
 
 **K3 — Şartname ve kural kitabı yeniden yazılır.** Bağlam'da sayılan yerler şu düzenle yeniden yazılır:
 
-1. Öne bugünkü gerçek ağ akışı gelir: kimlik servisi gerçek ağda yeni belge olarak yalnız iletişim belgelerini verir
-   ([[FW-RB-0005]]); bunun dışında yalnız mağaza inceleme kodu yolu ([[ADR-0033]]) ve daha önce verilmiş kimlik kayıtlarının
-   kopya yenilemesi ([[ADR-0089]] K3) çalışır. Kurum belgeleri kimlik gerektirmeyen yollarla verilir (PIN'li teklif ve bilet, [[ADR-0098]] K5); kimliğe bağlı teklif ve kişinin başlattığı
+1. Öne bugünkü gerçek ağ akışı gelir: kimlik servisi gerçek ağda bugün yeni belge olarak yalnız e-posta belgesini verir; telefon
+   belgesi tanımlıdır, henüz açılmamıştır ([[FW-RB-0005]]). Bunun dışında yalnız mağaza inceleme kodu yolu ([[ADR-0033]]) ve daha
+   önce verilmiş kimlik kayıtlarının kopya yenilemesi ([[ADR-0089]] K3) çalışır. Kurum belgeleri kimlik gerektirmeyen yollarla verilir (PIN'li teklif ve bilet, [[ADR-0098]] K5); kimliğe bağlı teklif ve kişinin başlattığı
    sorgu yolu ([[ADR-0020]] K3, K4) yalnız sandbox'ta çalışır.
 2. Sağlayıcılı uzaktan doğrulamayı ve kimlik belgesi akışını anlatan bölümler "tasarım (bugün yalnız sandbox)" başlığı altına
    alınır ve geçmiş ya da koşullu kiple yazılır.
@@ -126,17 +127,18 @@ kullanıldığı için kalır.
 Bu bir metin düzeltmesidir: kimlik servisinin, cüzdanın ya da doğrulayıcının davranışı aynı kalır; kod değişikliği gerekmez.
 
 **K4 — Daha önce verilmiş kimlik belgeleri için geçerli kalan kurallar.** Gerçek ağda [[ADR-0098]]'den önce verilmiş, süresi
-dolmamış kimlik belgeleri için şu kurallar yürürlüktedir ve yeniden yazılan metinde tek yerde sayılır:
+dolmamış kimlik belgeleri için şu kurallar yürürlüktedir ve yeniden yazılan metinde tek yerde sayılır ([[SPEC-ID-0003]] §9.4):
 
-1. **Geçerlilik.** Belge, kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez ([[ADR-0098]] K2). Kaydın kopyalarının
-   teknik yenilemesi ([[ADR-0089]] K3) kayıt bitişine kadar sürer; kimlik doğrulama yeniden yapılmaz.
+1. **Geçerlilik.** Belge, kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez ([[ADR-0098]] K2). "Yenilenmez" kaydı
+   anlatır: kaydın kopyaları kayıt bitişine kadar yenilenmeye devam eder ([[ADR-0089]] K3; bugünkü davranış); kimlik doğrulama
+   yeniden yapılmaz.
 2. **Veri sorumluluğu.** Bu veri için veri sorumlusu ağdır ([[ADR-0011]] K4, [[FW-RB-0003]] §4.4).
 3. **Görüntü saklamama.** Belge görüntüsü, özçekim, video ve OCR ham verisi saklanmaz; belge verildikten sonra kişi alanları
    tutulmaz (IP4, IDP4, IDP9, RB-AP-23, RB-AP-ID-03).
 4. **Silme talebinde iptal.** Kişinin silme isteği kaydın bütün kopyalarını iptal eder, kaydı ve ona bağlı günlük satırlarını
    siler ([[SPEC-ID-0003]] §9.1). Sağlayıcıdaki oturumun silinmesi artık servis üzerinden istenemez; yanıtta bu `provider:
-   "partial"` olarak görünür. **Öneri (yeni):** sağlayıcıda kalan verinin silinmesi, sağlayıcıyla hesap ve sözleşme ilişkisi
-   sonlandırılırken ([[ADR-0098]] K1) proje yönetimince istenir; bugün bunu yazan bir kural yoktur.
+   "partial"` olarak görünür. Kaldırılan sağlayıcıda kalan oturum verisinin silinmesi, sağlayıcıyla hesap ve sözleşme ilişkisi
+   sonlandırılırken ([[ADR-0098]] K1) sağlayıcıdan yazılı olarak istenir.
 5. **Zaman temelli imha.** Süresi dolan ya da iptal edilen kayıt en geç 30 gün sonra, olay günlüğü satırları 365 gün sonra
    silinir ([[SPEC-ID-0003]] §9 "Veri sorumlusu" satırı).
 6. **İptal ve bağlı belgeler.** Cüzdan birimi iptal edilince kayda bağlı kopyalar en geç 24 saat içinde iptal edilir
@@ -154,9 +156,9 @@ dolmamış kimlik belgeleri için şu kurallar yürürlüktedir ve yeniden yazı
 | Hiçbir şey yapmamak (tarihli notlar yeter) | ret | Gövde ile not çelişiyor; okur gerçek ağda uzaktan kimlik doğrulama yapıldığını sanabilir. [[ADR-0043]]'ün şart cümlesi [[ADR-0098]] K5 ile açıkça çelişiyor |
 | Sağlayıcı kurallarını silmek | ret | Kodlar başka belgelerde anılıyor; silinen kod yeniden kullanılabilir ve eski atıflar yanlış kurala gider. Gerçek bir kimlik yolu açılırsa aynı kurallar (bildirim imzası, karar ucundan teyit, opak referans) yeniden gerekir |
 | Bütün kimlik kurallarını topluca askıya almak | ret | Yasaklar ve veri koruma kuralları da askıya girerdi; bunlar daha önce verilmiş belgeler ve sandbox için bugün de gereklidir |
-| **Yalnız bugün uygulanacağı bir sağlayıcı bağlantısı olmayan kuralları askıya almak, metni bugüne göre yeniden yazmak** | **önerilen** | Belgeler bugünü doğru anlatır; kurallar ve kodlar kaybolmaz; yasaklar gevşemez |
+| **Yalnız bugün uygulanacağı bir sağlayıcı bağlantısı olmayan kuralları askıya almak, metni bugüne göre yeniden yazmak** | **kabul** | Belgeler bugünü doğru anlatır; kurallar ve kodlar kaybolmaz; yasaklar gevşemez |
 
-# Önerilen kurallar (kabul edilirse bağlayıcı tabloya taşınır)
+# Değişmezler
 
 | Kod | Kural |
 |---|---|
@@ -165,28 +167,19 @@ dolmamış kimlik belgeleri için şu kurallar yürürlüktedir ve yeniden yazı
 | IDT3 | Askı, yasakları ve veri koruma kurallarını kapsamaz: kimlik doğrulama yalnız kimlik servisinde yapılır, görüntü ve ham veri saklanmaz, kimlik numarası yalnız kimlik belgesinde taşınır. |
 | IDT4 | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
 
-# Uygulama sırası (kabulden sonra)
+# Uygulama sırası
 
 1. [[ADR-0043]]: K1 ve şartı yineleyen yerler için tarihli not (karar metni yerinde kalır); "sağlayıcı sınırı" sonraki işine
    kapanış notu; 2026-12-25 tarihli durum notundaki atıf bu karara çevrilir.
-2. [[SPEC-ID-0003]]: ön bilgi özeti, §1 (T2 satırı ve ETSI notu), §2, §3 ve §8 (askı işaretleri), §7, §9 ve tabloları, §9.1,
-   §9.3, güvenlik ve mahremiyet notları, açık konular 3 ve 4; K4 listesi §9'a eklenir.
+2. [[SPEC-ID-0003]]: ön bilgi özeti ve 2026-11-25 tarihli not, §1 (T2 satırı ve ETSI notu), §2, §3 ve §8 (askı işaretleri), §7,
+   §9 ve tabloları, §9.1, §9.3, güvenlik ve mahremiyet notları, açık konular 3 ve 4; K4 listesi §9'a eklenir (§9.4).
 3. [[FW-RB-0003]]: §4.2 "Ön koşul" satırı, §4.3 (tablo, kurallar paragrafı, yaş paragrafı), §4.4 (K4 ile aynı sözler).
 4. [[FW-RB-0001]]: kural satırları aynen kalır; RB-AP-ID-01 ve RB-AP-23 için "bugün bağlı sağlayıcı yok" notu.
 5. İngilizce ve Azerbaycanca çeviriler; ARF sitesinin İngilizce sayfaları ve yayın arşivi.
 6. Kural dizini yeniden üretilir; değişiklik günlüğü ve karar kütüğü güncellenir.
 
-# Kararı bekleyen sorular (proje yönetimi)
-
-1. K4 madde 1: [[ADR-0098]] K2 "yenilenmez" der; bugünkü uygulamada kaydın kopyaları kayıt bitişine kadar yenilenir, kayıt
-   yenilenmez. Bu okuma doğru mu, yoksa kopya yenilemesi de dursun mu?
-2. K4 madde 4: sağlayıcıda kalan oturum verisinin silinmesi nasıl izlenecek (sözleşme kapanışında toplu silme mi, kişi isteğinde
-   tek tek mi)?
-3. K2, [[SPEC-ID-0003]]'ün 2026-11-25 tarihli notundaki "§3 geçerli kalır" cümlesinin yerine geçer: §3'ten altı kural (IP3, IP6,
-   IP7, IP8, IP9, IP10) askıya girer. Uygun mu, yoksa §3 bütünüyle yürürlükte mi kalsın?
-4. Önerilen kural kodları (IDT1–IDT4) uygun mu?
+Bu bir metin kararıdır; kod değişikliği yoktur.
 
 # Durum
 
-**Proposed — 2026-12-25.** Taslak; proje yönetiminin kabulünü bekler. Kabul edilene kadar hiçbir kural değişmiş sayılmaz ve
-yukarıdaki belgelerde değişiklik yapılmaz.
+**Accepted — 2026-12-25.** DECISIONS: D-ID-23.
