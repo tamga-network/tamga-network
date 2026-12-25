@@ -14,10 +14,10 @@ source_version: "1.0.0"
 ---
 
 > **Qeyd (2026-11-25, [[ADR-0098]]):** kommersiya xarakterli uzaqdan şəxsiyyət yoxlaması provayderi çıxarıldı. Real şəbəkədə şəxsiyyət xidməti şəxsiyyət
-> sənədi vermir; real şəxsiyyət yolu (dövlətin PID-i, ixtisaslı e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca
+> sənədi vermir; real şəxsiyyət yolu (dövlətin PID-i, kvalifikasiyalı e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca
 > ADR ilə açılanadək. Sandbox-da yalnız saxta şəxs. Aşağıdakı şəxsiyyətin sübutu üsulu tarixi xarakter daşıyır.
 
-> **[[ADR-0022]] ilə qismən dəyişdirilib (2026-09-29):** şəxsiyyət xidmətinin sinfi QUALIFIED / I3 deyil, ixtisaslı olmayan EAA
+> **[[ADR-0022]] ilə qismən dəyişdirilib (2026-09-29):** şəxsiyyət xidmətinin sinfi QUALIFIED / I3 deyil, kvalifikasiyalı olmayan EAA
 > / I2-dir; şəxsiyyət sənədi `category` claim-i daşımır. Müstəqil uyğunluq qiymətləndirməsindən sonra yenidən yüksəldilə bilər.
 > Digər bəndlər qüvvədədir.
 

@@ -9,7 +9,7 @@ last_updated: 2026-11-15
 summary: >
   Miqrasiya pəncərəsi bağlandıqdan sonra imzalı siyahılardakı hər dəyişikliyin zəncirə necə əks olunacağını müəyyən edir. Dərcçi
   hər siyahı dərcindən və hər lövbər sətrindən sonra son əks olunmuş siyahı ilə indiki siyahı arasındakı fərqi (qurum əlavəsi,
-  status dəyişikliyi, səlahiyyət pəncərəsi, status siyahısı versiyası, açar dəyişikliyi, şəbəkə səviyyəli qeyd…) miqrasiyanın
+  status dəyişikliyi, səlahiyyət pəncərəsi, ləğv siyahısı versiyası, açar dəyişikliyi, şəbəkə səviyyəli qeyd…) miqrasiyanın
   istifadə etdiyi eyni uyğunluqla zəncir əməliyyatlarına çevirir və yazır. Zəncir tarixi blok anıdır; siyahı tarixi ilə zəncir
   tarixi arasındakı gecikmə ekvivalentlikdə fərq sayılmır, iki saatı keçərsə həyəcan siqnalı yaradır. Eyni icradakı ara vəziyyətlər
   birləşir; gələcək tarixli qeyd vaxtı çatanda yazılır. Şəbəkə səviyyəli qeydlər Governance səsverməsi ilə axır. Zəncirə yazı
@@ -47,13 +47,13 @@ operator xəbərdar edilir.
 
 ## K1 — Fərq: miqrasiyanın uyğunluğu ilə
 
-Dərcçi hər siyahı dərcindən (yeni siyahı versiyası) və hər lövbər sətrindən (saatlıq sətir, status siyahısı sətri) sonra
+Dərcçi hər siyahı dərcindən (yeni siyahı versiyası) və hər lövbər sətrindən (saatlıq sətir, ləğv siyahısı sətri) sonra
 sinxronlaşdırma icrası aparır. İcra son əks olunmuş nöqtədəki imzalı siyahı arxivinin planını və indiki arxivin planını eyni plan
 mühərriki ilə qurur və **indiki planda olub əvvəlkində olmayan əməliyyatları** yazır. Plan mühərriki miqrasiyanın mühərrikidir
 ([[ADR-0073]] K1, `trust:chain-replay`): qeydin zəncirdəki qarşılığı miqrasiyada və davamlı proyeksiyada fərqli ola bilməz. Fərq
 [[ADR-0074]] PJ1-in bütün qeydlərini əhatə edir: kök sertifikat, qurum (qeydiyyat, status, sərt ləğv, etibarlılıq uzadılması,
 qeydiyyat məlumatı, sxem səlahiyyət pəncərələri, xələf), sxem və versiya xülasələri, yoxlayan tərəf (qeydiyyat, status, sertifikat,
-əhatə, keçid qrupu, qeydiyyat məlumatı, ötürmə və yenidən qeydiyyat), tanınma, status siyahısı qeydiyyatı və versiyası, şəbəkə
+əhatə, keçid qrupu, qeydiyyat məlumatı, ötürmə və yenidən qeydiyyat), tanınma, ləğv siyahısı qeydiyyatı və versiyası, şəbəkə
 səviyyəli qeydlər (cüzdan provayderi və açarları, ZK sxemi, xarici siyahı, sənəd kateqoriyası, siyahı imzalayanı, operator, slot,
 kataloq). Şəxsi məlumat və sərbəst mətn zəncirə getmir (PJ2); sandbox real zəncirə yazılmır (PJ4).
 
@@ -61,7 +61,7 @@ kataloq). Şəxsi məlumat və sərbəst mətn zəncirə getmir (PJ2); sandbox r
 
 - Miqrasiya pəncərəsindən kənarda zəncir tarixi blok anıdır ([[ADR-0073]] CE1): status, qeydiyyat və səlahiyyət yazıları tarixsiz
   edilir; siyahıda keçmiş an yazılı olsa da zəncir həmin anı yazmır. Kontraktın pəncərədən kənarda da keçmiş tarix qəbul etdiyi iki
-  sahə siyahıdakı anla yazılır: sərt ləğv (`invalidatesFrom`, CE2) və status siyahısının dərc anı.
+  sahə siyahıdakı anla yazılır: sərt ləğv (`invalidatesFrom`, CE2) və ləğv siyahısının dərc anı.
 - Siyahıdakı an ilə zəncirdəki yazı anı arasındakı interval **proyeksiya gecikməsidir**. Davamlı ekvivalentlik testi bu intervaldakı
   anları (sənədin `iat`-ı, yoxlayan tərəfin keçmiş andakı statusu) soruşmur; intervaldan kənar hər sualda siyahı ilə zəncir eyni
   cavabı verməlidir. Hələ gəlməmiş anlar da soruşulmur (sənədin `iat`-ı keçmişdədir).
@@ -72,7 +72,7 @@ kataloq). Şəxsi məlumat və sərbəst mətn zəncirə getmir (PJ2); sandbox r
 ## K3 — Birləşdirmə və gözləyən iş
 
 - Eyni qeydə eyni icrada düşən ara vəziyyətlər (dayandırma və bərpa, eyni səlahiyyət pəncərəsinin açılıb bağlanması, qeydiyyat
-  məlumatının iki versiyası, eyni status siyahısının bir neçə versiyası) eyni blok anında sıfır uzunluqlu pəncərə olardı; yalnız
+  məlumatının iki versiyası, eyni ləğv siyahısının bir neçə versiyası) eyni blok anında sıfır uzunluqlu pəncərə olardı; yalnız
   **son vəziyyət** yazılır. Zəncirdə heç olmamış ara vəziyyətin intervalı da gecikmə intervalıdır (K2).
 - Gələcək tarixli qeyd (məsələn, sxem səlahiyyətinin bitməsi) bu gün zəncirə yazıla bilməz (`DateInFuture`). İcranın plan anı icranın
   özüdür; vaxtı çatmamış qeyd bu icrada yazılmır, vaxtı çatdıqdan sonrakı ilk icrada — yeni siyahı versiyası dərc edilməsə də,
@@ -99,7 +99,7 @@ keçmir. Səs gözləyən qeyd hesabata düşür və icranı "natamam" sayır; m
 ## K6 — Yazı büdcəsi və kvota
 
 Bir icra ən çox müəyyən sayda əməliyyat yazır (standart 500); qalanı növbəti icraya qalır və icra natamam sayılır. Birləşdirmə (K3)
-bir status siyahısı üçün icra başına ən çox bir dərc yazdığından siyahı başına gündəlik dərc həddi ([[ADR-0054]] NS3: 48) saatlıq
+bir ləğv siyahısı üçün icra başına ən çox bir dərc yazdığından siyahı başına gündəlik dərc həddi ([[ADR-0054]] NS3: 48) saatlıq
 tezliklə aşılmır. Kvota yenə dolarsa əməliyyat geri qaytarılır, icra natamam sayılır, fərq növbəti icrada sınanır (K5).
 
 ## K7 — Nə vaxt işləyir, hara yazır
@@ -117,7 +117,7 @@ tezliklə aşılmır. Kvota yenə dolarsa əməliyyat geri qaytarılır, icra na
 
 1. **Tarix fərqi:** zəncir tarixi blok anı; gecikmə intervalı ekvivalentlikdə soruşulmur; hədəf bir saat, həyəcan siqnalı iki saat (K2).
 2. **Şəbəkə səviyyəli qeydlər:** Governance təklifi ilə; alət təklifi açır, səs operatorlarındır; milli qeydləri gözlətmir (K4).
-3. **Kvota:** icra başına yazı büdcəsi; status siyahısı başına icra başına bir dərc; kvota dolanda növbəti icra (K6).
+3. **Kvota:** icra başına yazı büdcəsi; ləğv siyahısı başına icra başına bir dərc; kvota dolanda növbəti icra (K6).
 4. **Gələcək tarixli qeydlər:** vaxtı çatanda ilk icrada, ayrıca növbə olmadan (K3).
 5. **Proyeksiya səviyyəsinin dərci:** zəncirə yeni sahə yazılmır; səviyyə vəziyyət faylında və icra hesabatındadır (K5).
 6. **Müstəqil yazıçı rejimi** (ikinci operatorun siyahını ictimai ünvandan endirib özünün yoxlaması və öz səsini verməsi): bu qərardan
@@ -140,11 +140,11 @@ tezliklə aşılmır. Kvota yenə dolarsa əməliyyat geri qaytarılır, icra na
 | Kod | Qayda |
 |---|---|
 | SP1 | Miqrasiya pəncərəsi bağlandıqdan sonra hər siyahı dərcindən və lövbər sətrindən sonra son əks olunmuş nöqtə ilə indiki siyahı arasındakı fərq miqrasiyanın plan mühərriki ilə zəncir əməliyyatlarına çevrilir; fərq siyahılardakı bütün etibar qeydlərini əhatə edir, şəxsi məlumat və sərbəst mətn ehtiva etmir. |
-| SP2 | Pəncərədən kənarda zəncir tarixi blok anıdır (sərt ləğv və status siyahısı dərc anı istisna); siyahı tarixi ilə zəncir tarixi arasındakı interval ekvivalentlikdə soruşulmur; dərcdən zəncirə gecikmə iki saatı keçərsə həyəcan siqnalı yaradır. |
+| SP2 | Pəncərədən kənarda zəncir tarixi blok anıdır (sərt ləğv və ləğv siyahısı dərc anı istisna); siyahı tarixi ilə zəncir tarixi arasındakı interval ekvivalentlikdə soruşulmur; dərcdən zəncirə gecikmə iki saatı keçərsə həyəcan siqnalı yaradır. |
 | SP3 | Eyni qeydə eyni icrada düşən ara vəziyyətlərdən yalnız son vəziyyət yazılır; gələcək tarixli qeyd vaxtı çatdıqdan sonrakı ilk icrada yazılır. |
 | SP4 | Şəbəkə səviyyəli qeydlər və şəbəkə sxemləri pəncərədən kənarda yalnız Governance səsverməsi ilə yazılır; alət səsverməni keçmir; səs gözləyən qeyd milli qeydlərin yazılmasını gözlətmir. |
 | SP5 | Zəncirə yazı xətası siyahı dərcini dayandırmır və dərc əmrinin nəticəsini dəyişmir; həyəcan siqnalı yaradır. Yalnız tam icra proyeksiya nöqtəsini irəli aparır; natamam icranın fərqi növbəti icrada yenidən sınanır; icra zəncirdəki son vəziyyətə baxaraq qaldığı yerdən davam edir. |
-| SP6 | Bir icra yazı büdcəsini aşmır və bir status siyahısı üçün ən çox bir dərc yazır; qalanı növbəti icraya qalır. |
+| SP6 | Bir icra yazı büdcəsini aşmır və bir ləğv siyahısı üçün ən çox bir dərc yazır; qalanı növbəti icraya qalır. |
 | SP7 | Davamlı proyeksiya yalnız `TAMGA_CHAIN_ENABLED=1` ikən, miqrasiya fərqsiz bitdikdən və miqrasiya pəncərəsi bağlandıqdan sonra işləyir; bayraq sönülü ikən heç nə etmir. Yazı yalnız lokal inkişaf və test zəncirinə edilir; real şəbəkəyə yazı yolu real şəbəkənin açar yolu və [[ADR-0084]] LS6 şərtləri qərara bağlanmadan qurulmur. |
 
 # Nəticələr

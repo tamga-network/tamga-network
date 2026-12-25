@@ -4,7 +4,7 @@ title: "Verify on your server"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Verifying Tamga credentials on your own server: loading the trust source, prefetching status lists, policy → signed
   OpenID4VP request, decrypting the encrypted response and the canonical verification pipeline (T0 + A–E). Reference
@@ -39,6 +39,8 @@ your own infrastructure. For a faster start, use the hosted verifier: [[GUIDE-00
    (`dns_name`), your client identifier has the form [[t:x509_hash|x509_hash:…]] (the list publisher computes it from your
    [[t:access-certificate]]), and your X.509 certificate and the scope of the fields you may ask for are registered too. If
    your request goes beyond that scope, the wallet refuses it.
+   **Note (2026-12-26):** a draft decision, [[ADR-0109]], is open for this provision; today's behaviour is a warning (the wallet
+   warns the person and leaves the decision to them; the hosted verifier does not create a request that exceeds the scope).
 2. **Trust source.** Load the trust lists with `@tamga-network/trust`: `loadTrustSourceFromDir(dist)`, or regular download +
    reload (`guardedReload`). Ask every trust question of `TrustSource` only.
 3. **Prefetch the status lists.** `new PrefetchStatusCache()` + a regular `refresh(uris)`. Nothing goes over the network at the

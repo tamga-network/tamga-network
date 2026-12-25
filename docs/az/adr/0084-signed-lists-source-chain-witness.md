@@ -12,7 +12,7 @@ summary: >
   yoxlama aparır, lakin heç bir yoxlama qərarı zəncirdən verilmir. Zəncir dayanarsa siyahılar, yoxlama və cüzdanlar təsirlənmir;
   zəncir ilə siyahı arasındakı hər fərq həyəcan siqnalı yaradır. ADR-0051-in "zəncir mərhələsində siyahılar zəncirin proyeksiyası
   kimi dərc edilir" müddəası bu istiqamətdə dəyişir; ADR-0073-ün ayrıca qərara buraxdığı sual bağlanır. Zəncir kodu söndürülmüş
-  halda tamamlanır; hələlik server və yoxlayıcı qovşaq qurulmur; keçid ardıcıllığı əvvəl test şəbəkəsi, sonra real şəbəkədir. Qəbul
+  halda tamamlanır; hələlik server və validator qurulmur; keçid ardıcıllığı əvvəl test şəbəkəsi, sonra real şəbəkədir. Qəbul
   edildi (2026-11-15).
 domain: Trust
 related: ["[[ADR-0009]]", "[[ADR-0015]]", "[[ADR-0051]]", "[[ADR-0053]]", "[[ADR-0073]]", "[[ADR-0074]]", "[[ADR-0085]]", "[[SPEC-BC-0001]]", "[[SPEC-TRUST-0001]]", "[[FW-ARF-0001]]", "[[ARCH-0002]]"]
@@ -43,7 +43,7 @@ tamamlanır, lakin söndürülmüş qalır; hələlik server qurulmur; zəncirə
   Hansının mənbə olacağı qərara bağlanmadan yoxlayan tərəfin zəncirdən necə istifadə edəcəyi, monitorinq və keçid planı
   dəqiqləşə bilmirdi.
 - **Layihə rəhbərliyinin istiqaməti (2026-11-15):** şəbəkə bu gün AB modeli ilə irəliləyir və bugünkü modeldə zəncirlə bağlı proses
-  aparılmır; zəncir kodu da irəliləyir, struktur qurulur ki, zəncirə keçid günü sıfırdan proses lazım olmasın; yoxlayıcı qovşaq
+  aparılmır; zəncir kodu da irəliləyir, struktur qurulur ki, zəncirə keçid günü sıfırdan proses lazım olmasın; validator qovşağı
   açmaq kimi işlər hazırda əlavə xərcdir və görülmür; zəncirə keçərkən əvvəl test şəbəkəsi, sonra real şəbəkə.
 
 # Qərar
@@ -73,7 +73,7 @@ dəyişmir: `UNKNOWN` nəticəni pisləşdirmir, `YES` yaxşılaşdırmır, `NO`
 
 ## K4 — Zəncir dayanarsa siyahı təsirlənmir
 
-Zəncirin dayanması, əlçatmaz olması, geri qalması və ya zəncirə yazının uğursuz olması siyahı dərcinə, status siyahılarına, yoxlamaya
+Zəncirin dayanması, əlçatmaz olması, geri qalması və ya zəncirə yazının uğursuz olması siyahı dərcinə, ləğv siyahılarına, yoxlamaya
 və cüzdanlara təsir etmir. Siyahı dərcçisi zəncirə yazı xətası səbəbindən dərci dayandırmır; zəncir işləri dərcdən **sonra** və
 dərcdən asılı olmadan işləyir ([[ADR-0085]] SP5). Zəncir bayrağı (`TAMGA_CHAIN_ENABLED`) söndürüləndə sistem bugünkü halına qayıdır;
 geri dönüş yalnız bayraqdır.
@@ -90,7 +90,7 @@ zəncir qeydi silinmir, siyahıya uyğun yeni yazı ilə düzəldilir; siyahı z
 - Zəncir kodu (kontraktlar, dərcçinin zəncir işləri, indeksləyici, ekvivalentlik testləri, operator alətləri) **söndürülmüş**
   halda tamamlanır: istehsalda bayraq sönülüdür, canlı serverdə zəncir ayarı yoxdur, paketlər zəncir müştərisi daşımır
   ([[ADR-0015]] K1).
-- **Hələlik server, yoxlayıcı qovşaq və ya test zənciri serveri qurulmur.** Kod lokal inkişaf zəncirində və davamlı inteqrasiyadakı
+- **Hələlik server, validator qovşağı və ya test zənciri serveri qurulmur.** Kod lokal inkişaf zəncirində və davamlı inteqrasiyadakı
   çoxqovşaqlı test şəbəkəsində sınanır.
 - Keçid ardıcıllığı: (1) söndürülmüş kod; (2) **test şəbəkəsi** — real siyahılar test zəncirinə əks etdirilir və ekvivalentlik bir
   müddət fərqsiz izlənilir; (3) **real şəbəkə**. Real şəbəkə bu şərtlər birlikdə ödənmədən açılmır: ikinci müstəqil operatorun yazılı
@@ -115,7 +115,7 @@ zəncir qeydi silinmir, siyahıya uyğun yeni yazı ilə düzəldilir; siyahı z
 | LS1 | İmzalı etibar siyahıları və lövbər jurnalı şəbəkənin yeganə və əsas etibar mənbəyidir; zəncir şahiddir. Bu istiqamət bütün zəncir mərhələlərində qüvvədədir; zənciri mənbə etmək yeni qərar qeydi tələb edir. |
 | LS2 | Yoxlama qərarı (C1, C2, C3, D5 və qeydlərə baxan digər addımlar) yalnız imzalı siyahıdan verilir; zəncirdən oxuyan etibar mənbəyi heç bir yoxlama qərarında istifadə edilmir. |
 | LS3 | Zəncirin oxunması yalnız çarpaz yoxlama və şəffaflıq üçündür; yoxlama nəticəsini heç bir istiqamətdə dəyişmir və yoxlama üçün heç vaxt lazım deyil. |
-| LS4 | Zəncirin dayanması, əlçatmaz olması, geri qalması və ya zəncirə yazının uğursuz olması siyahı dərcinə, status siyahılarına, yoxlamaya və cüzdanlara təsir etmir; zəncir işləri dərcdən sonra və dərcdən asılı olmadan işləyir. |
+| LS4 | Zəncirin dayanması, əlçatmaz olması, geri qalması və ya zəncirə yazının uğursuz olması siyahı dərcinə, ləğv siyahılarına, yoxlamaya və cüzdanlara təsir etmir; zəncir işləri dərcdən sonra və dərcdən asılı olmadan işləyir. |
 | LS5 | Zəncir ilə siyahı arasındakı hər fərq həyəcan siqnalı yaradır və şəffaflıq hesabatına daxil olur; düzəliş siyahıdan zəncirə doğrudur, zəncir qeydi silinmir. |
 | LS6 | Zəncirə keçid ardıcıllığı test şəbəkəsi, sonra real şəbəkədir; real şəbəkə ikinci müstəqil operatorun yazılı razılığı, hədd ≥ 2, test şəbəkəsində fərqsiz ekvivalentlik, istehsal açar yolu və açar ayrılması qərarları və müstəqil təhlükəsizlik auditi olmadan açılmır. |
 

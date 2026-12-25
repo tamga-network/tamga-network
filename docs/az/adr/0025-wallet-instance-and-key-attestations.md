@@ -124,11 +124,11 @@ qaydası olduğu kimi qüvvədə qalır.
   - vahid qeydi, `/wia`, `/ka`, `/units/revoke`, `/units/delete`,
   - iki ləğv siyahısı,
   - daimi status faylı.
-- `@tamga-network/trust` (`@tamga-network/issuer` yenidən ixrac edir): WIA və KA yoxlanışı, ləğv yoxlanışı. Qurumun sənəd verən xidməti və
+- `@tamga-network/trust` (`@tamga-network/issuer` yenidən ixrac edir): WIA və KA yoxlanışı, ləğv yoxlanışı. Qurumun sənədi verən xidməti və
   şəxsiyyət xidməti bu formatdan istifadə edir.
 - `wallet-core`: vahid açarı, əməliyyat üzrə WIA, KA sorğusu, KA-lı proof. Cüzdan: qeydiyyat, "Bu cüzdanı ləğv et".
 - [[SPEC-PROTO-0001]] §11.1 və D-CRED-6 bu qərara əsasən yazılır.
-- ARF: mövzu 9, 38 və VCR_01a/03a/07 böyük ölçüdə qarşılanır. WSCD və cihaz sübutu Z1-dədir.
+- ARF: mövzu 9, 38 və VCR_01a/03a/07 böyük ölçüdə qarşılanır. WSCD və cihaz attestasiyası Z1-dədir.
 
 # Tətbiq qeydləri (2026-10-04)
 

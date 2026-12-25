@@ -44,9 +44,9 @@ Bu sənəddə adı və ya kodu çəkilən dövlətlər üçün yer ayrılıb; bu
 ## Zəncirin rolu
 
 Zəncir imzalanmış siyahıların və lövbər jurnalının **proyeksiyasıdır**, mənbəyi deyil: ziddiyyət olduqda siyahı üstündür
-([[ADR-0051]]). İki şey əlavə edir: siyahı versiyasının həşi yalnız hədd sayda müstəqil operator eyni həşi göndərdikdə təsdiqlənir
+([[ADR-0051]]). İki şey əlavə edir: siyahı versiyasının heşi yalnız hədd sayda müstəqil operator eyni heşi göndərdikdə təsdiqlənir
 (müstəqil şahidlik), üzvlük, ortaq sənəd növləri və yeniləmələr isə dövlətlərin 2/3 səsi ilə qərarlaşdırılır (kodda idarəetmə).
-Zəncirə şəxsi məlumat, sənəd və ya sənədin həşi yazılmır; ləğv siyahıları zəncirdən kənarda qalır ([[ADR-0008]]). Sandbox zəncirə
+Zəncirə şəxsi məlumat, sənəd və ya sənədin heşi yazılmır; ləğv siyahıları zəncirdən kənarda qalır ([[ADR-0008]]). Sandbox zəncirə
 yazılmır ([[ADR-0074]] K7).
 
 | Rol | Nə edir | Kim |
@@ -198,11 +198,11 @@ npm run trust:chain-permissions -- check --file /var/lib/besu/permissions_config
 | Hesablar | aktiv üzvlərin idarəetmə ünvanları və nümayəndə açarları (Governance; qovşaq ünvanı yox), fəal qurumların nümayəndələri, siyahı lövbərləyiciləri, açıq miqrasiya pəncərəsinin icraçısı |
 | Qovşaqlar | bəyannaməsi Governance-dakı aktiv validator ünvanı ilə uyğun gələn validator qovşaqları; `--operator` ilə operatorun öz oxuma qovşaqları |
 
-- `render` iki həş çap edir: `sha256` (fayl) və `shared_sha256` (operatorun öz oxuma qovşaqları istisna olmaqla). **Bütün
+- `render` iki heş çap edir: `sha256` (fayl) və `shared_sha256` (operatorun öz oxuma qovşaqları istisna olmaqla). **Bütün
   validatorlarda `shared_sha256` eyni olmalıdır** (LP3); fərq əməliyyat hadisəsidir və siyahılar eyni blokda (`--block`) yenidən
   yaradılıb müqayisə olunur.
 - Besu faylı yenidən yükləyərkən öz formatında yenidən yazır (şərhlər itir). Buna görə yaradılmış fayl ayrıca saxlanılır və
-  yoxlama semantikdir (`check`); diskdəki faylın həşi yaradılmış faylın həşi ilə müqayisə olunmur.
+  yoxlama semantikdir (`check`); diskdəki faylın heşi yaradılmış faylın heşi ilə müqayisə olunmur.
 - Siyahı bu hallarda yenidən yaradılır: hər Governance qərarı (üzvün qəbulu və ya çıxarılması, lövbərləyici dəyişikliyi),
   nümayəndə dəyişikliyi, qurum statusunun dəyişməsi, miqrasiya pəncərəsinin açılıb bağlanması, yeni qovşaq bəyannaməsi.
 - İcazə siyahısı ikinci müdafiə xəttidir; yazma səlahiyyətinin əsas nəzarəti kontraktlardadır (LP4).

@@ -72,7 +72,7 @@ daşıyan şifrələnmiş fayl yaradır.
   məsələlər düzəldildi. WL10 (Tamga bərpa açarı saxlamır) olduğu kimi qalır.
 - Kod dəyişikliyi yoxdur: `@tamga-network/wallet-core` ehtiyat nüsxə yaratmır; köçürmə faylı `ts10.ts` ilə yaradılır.
 - Uyğun cüzdanlar üçün qayda eynidir: rəqəmsal sənəd dəyərini cihazdan kənara çıxaran ehtiyat nüsxə funksiyası WL2-yə ziddir.
-- Sayt təxəllüsü toxumu ([[ADR-0031]]) bu qərarın mövzusu deyil: cihazın təhlükəsiz anbarında qalır, köçürmə faylına daxil
+- Sayt psevdonimi toxumu ([[ADR-0031]]) bu qərarın mövzusu deyil: cihazın təhlükəsiz anbarında qalır, köçürmə faylına daxil
   olmur (WL15) və şəxsiyyət yenidən yoxlanılanda eyni dəyər yenidən törəyir.
 
 # Status

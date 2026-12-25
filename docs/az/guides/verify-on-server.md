@@ -4,7 +4,7 @@ title: "Serverdə yoxlama"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga rəqəmsal sənədini öz serverinizdə yoxlamaq: etibar mənbəyinin yüklənməsi, ləğv siyahısının əvvəlcədən alınması, siyasət → imzalı OpenID4VP sorğusu, şifrələnmiş cavabın deşifrəsi və kanonik yoxlama xətti (T0 + A–E). İstinad tətbiqi: apps/verify.
 translation_of: GUIDE-0002
@@ -38,6 +38,8 @@ idarə etmək istədiyiniz zaman. Daha sürətli başlanğıc üçün host edil�
    müştəri identifikatorunuz [[t:x509_hash|x509_hash:…]] formatındadır (siyahı naşiri onu [[t:access-certificate|giriş sertifikatınızdan]]
    hesablayır), bundan əlavə X.509 sertifikatınız
    və tələb edə biləcəyiniz sahələrin əhatə dairəsi qeydə alınır. Sorğunuz bu əhatə dairəsini aşarsa, rəqəmsal cüzdan onu rədd edir.
+   **Qeyd (2026-12-26):** bu müddəa üçün [[ADR-0109]] layihəsi açıqdır; bugünkü davranış xəbərdarlıqdır (cüzdan şəxsi xəbərdar edir və
+   qərarı ona buraxır; host edilən yoxlayan tərəf əhatə dairəsini aşan sorğunu yaratmır).
 2. **Etibar mənbəyi.** `@tamga-network/trust` ilə etibar siyahılarını yükləyin: `loadTrustSourceFromDir(dist)` və ya müntəzəm
    endirmə + yenidən yükləmə (`guardedReload`). Etibarla bağlı hər sualı yalnız `TrustSource`-a verin.
 3. **Ləğv siyahılarını əvvəlcədən alın.** `new PrefetchStatusCache()` + müntəzəm `refresh(uriler)`. Yoxlama zamanı şəbəkəyə müraciət edilmir.
@@ -45,7 +47,7 @@ idarə etmək istədiyiniz zaman. Daha sürətli başlanğıc üçün host edil�
    `freshness.max_anchor_lag_sec` dəyərindən (standart 3600 san) tez-tez, məs. 10 dəqiqədən bir. Lövbərləri yalnız işə salınanda
    yükləyən yoxlayıcı təxminən bir saatdan sonra hər sənədə "yoxlanıla bilmədi" (`STATUS_STALE`, D5) cavabı verir; lövbərləri heç
    yükləməyən yoxlayıcı bir saatdan köhnə hər sənədə eyni cavabı verir. İşlək nümunə: [[GUIDE-0004]] §2 (`refresh()`).
-4. **Qeydiyyat sertifikatınız.** Qeydiyyat qurumu hər qeydə alınmış istifadəniz üçün [[t:registration-certificate|qeydiyyat sertifikatı]]
+4. **Qeydiyyat sertifikatınız.** Qeydiyyat orqanı hər qeydə alınmış istifadəniz üçün [[t:registration-certificate|qeydiyyat sertifikatı]]
    dərc edir (`trust.tamga.network/wrprc/index.json` → `client_id` və `scope_id`-si sizə məxsus olan element). Onu hər sorğuya əlavə edin
    (`registrationCert`): 0.7.0 paketlərindən başlayaraq Tamga Wallet qeydiyyat sertifikatı olmayan sorğunu rədd edir ([[ADR-0026]],
    [[ADR-0056]]). İşlək kod: [[GUIDE-0004]] §2.

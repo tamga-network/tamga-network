@@ -18,7 +18,7 @@ ziddiyyət olduqda o qüvvədədir.
 
 **Terminlər necə yazılır?** Rollar və gündəlik anlayışlar Azərbaycan dilində yazılır, ingiliscə termin ilk istifadədə mötərizədə verilir:
 rəqəmsal sənəd (credential), yoxlayan tərəf (verifier), etibar siyahısı (trust list). Texniki, kriptoqrafik və protokol terminləri, eləcə də
-abbreviaturalar ingiliscə qalır: salted hash, selective disclosure, holder binding, PID, QTSP. Hər terminin yanındakı ⓘ işarəsinin
+abbreviaturalar ingiliscə qalır: salted hash, holder binding, PID, QTSP. Hər terminin yanındakı ⓘ işarəsinin
 üzərinə gəldikdə (telefonda toxunduqda) qısa izah açılır.
 
 <!-- TERMS:BEGIN — docs/.vitepress/terms.json'dan üretilir (npm run docs:sync); bu işaretler arasını elle düzenlemeyin -->
@@ -57,7 +57,7 @@ abbreviaturalar ingiliscə qalır: salted hash, selective disclosure, holder bin
 
 **Yoxlayan tərəf** (verifier) — Təqdim edilən rəqəmsal sənədi yoxlayan tərəf: imza, sənədi verən qurumun etibar siyahısındakı qeydi, status və siyasət. Relying party kimi də adlandırılır.
 
-**Qeydiyyat qurumu** (registrar) — Sənədi verən qurumları və relying party-ləri qeydiyyata alan, etibar siyahısına daxil edilməzdən əvvəl qeydiyyat məlumatlarını yoxlayan struktur.
+**Qeydiyyat orqanı** (registrar) — Sənədi verən qurumları və relying party-ləri qeydiyyata alan, etibar siyahısına daxil edilməzdən əvvəl qeydiyyat məlumatlarını yoxlayan struktur.
 
 **QTSP** (Qualified Trust Service Provider) — eIDAS çərçivəsində milli nəzarət orqanından keyfiyyətli status almış etibar xidməti provayderi.
 
@@ -103,7 +103,7 @@ abbreviaturalar ingiliscə qalır: salted hash, selective disclosure, holder bin
 
 **Refresh token** — Şəxs bütün axını təkrarlamadan rəqəmsal cüzdanın rəqəmsal sənədin yeni nüsxələrini almasına imkan verən uzunömürlü token.
 
-**SD-JWT VC** (Selective Disclosure JWT Verifiable Credential) — Selective disclosure dəstəkləyən JSON əsaslı rəqəmsal sənəd formatı; EUDI Wallet-da və Tamga-da onlayn təqdimat üçün istifadə olunur.
+**SD-JWT VC** (Selective Disclosure JWT Verifiable Credential) — Seçici paylaşımı dəstəkləyən JSON əsaslı rəqəmsal sənəd formatı; EUDI Wallet-da və Tamga-da onlayn təqdimat üçün istifadə olunur.
 
 **Sxem kataloqu** (schema catalogue) — Rəqəmsal sənəd növlərinin (vct), onların sxemlərinin və bütövlük heşlərinin dərc edildiyi kataloq (schemas.tamga.network).
 
@@ -137,7 +137,7 @@ abbreviaturalar ingiliscə qalır: salted hash, selective disclosure, holder bin
 
 **Salted hash** — Dəyərin təsadüfi salt ilə birlikdə hesablanan heşi; dəyəri heşdən təxmin etmək mümkün deyil. SD-JWT sahələri bu üsulla gizlədir.
 
-**Selective disclosure** (seçici açıqlama) — Rəqəmsal sənəddən artıq məlumatın deyil, yalnız yoxlayan tərəfin tələb etdiyi sahələrin göstərilməsi.
+**Seçici paylaşım** (selective disclosure) — Rəqəmsal sənəddən artıq məlumatın deyil, yalnız yoxlayan tərəfin tələb etdiyi sahələrin göstərilməsi.
 
 **Psevdonim** (pseudonym) — Rəqəmsal cüzdanın hər veb-sayt üçün ayrıca törətdiyi sabit hesab identifikatoru; iki sayt eyni şəxsi uyğunlaşdıra bilməz.
 
@@ -153,7 +153,7 @@ abbreviaturalar ingiliscə qalır: salted hash, selective disclosure, holder bin
 
 **Etibar siyahısı** (trust list) — Ölkənin kök sertifikatlarını, sənədi verən qurumları və qeydiyyatdan keçmiş relying party-ləri ehtiva edən imzalı siyahı. Bu gün Tamga-da etibar bu siyahılara əsaslanır; ortaq reyestr sonra gələcək.
 
-**Qeydiyyat sertifikatı** (registration certificate) — Qeydiyyat qurumunun relying party-nin hansı sahələri hansı məqsədlə tələb edə biləcəyini bildirən imzalı rəqəmsal sənədi (ən çox 12 ay).
+**Qeydiyyat sertifikatı** (registration certificate) — Qeydiyyat orqanının relying party-nin hansı sahələri hansı məqsədlə tələb edə biləcəyini bildirən imzalı rəqəmsal sənədi (ən çox 12 ay).
 
 **Şəxsiyyətin təsdiqi** (identity proofing) — Rəqəmsal sənəd verilməzdən əvvəl şəxsin həqiqətən həmin şəxs olduğunun yoxlanılması; məsələn, şəxsiyyət vəsiqəsi və canlılıq testi ilə.
 

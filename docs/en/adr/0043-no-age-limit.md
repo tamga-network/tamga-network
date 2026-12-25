@@ -4,12 +4,12 @@ title: "No age limit: the EU approach"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga Network sets no age limit: neither for wallets listed on the network nor for the network's identity service (the
   identity credential). eIDAS 2.0 sets no minimum age for the European Digital Identity Wallet; the network follows the EU
-  framework. The condition for using a wallet on the network is identity verification with a valid identity document, not
-  age. Wallets on the network follow the same approach unless their own law requires otherwise; the issuer decides
+  framework. There is no age condition for using a wallet on the network.
+  Wallets on the network follow the same approach unless their own law requires otherwise; the issuer decides
   eligibility for its own credentials (e.g. a student card). A guardian-consent flow for children (GDPR Art. 8, Turkish law)
   and the identity verification provider's limits are recorded as follow-up work.
   The sentence that makes identity verification the condition for using a wallet was withdrawn by ADR-0108 K1 (2026-12-25): a
@@ -92,8 +92,6 @@ D-ID-10.
 2026-12-22: **K2 was changed by [[ADR-0107]]** (D-ID-22) — a wallet on the network may set its own minimum user age. K1, K3, YS1 and
 YS2 remain in force.
 
-2026-12-25: **the condition sentence of K1 was withdrawn by [[ADR-0108]]; the "provider limits" follow-up is closed** (D-ID-23) —
-a wallet is set up and used without an identity credential. The first sentence of K1 (the network sets no age limit), K3, YS1 and
-YS2 remain in force.
+2026-12-25: [[ADR-0108]] K1 (D-ID-23); details are in the note at the top of this document.
 
 **Note (2026-11-04):** the trade name of the remote identity verification provider and the environment variable and command names were removed from the public text ("remote identity verification provider"; the setting names are in the operator's configuration document); the decision content is unchanged (project management).

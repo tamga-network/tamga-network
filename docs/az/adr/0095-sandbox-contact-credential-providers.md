@@ -29,13 +29,13 @@ telefon nömrəsi sənədi, uydurma e-poçt xidməti Postakuş istifadəçisinə
 
 - **ADR-0021.** İki əlaqə sənədi müəyyən edilib: `urn:tamga:contact:EmailAddress:1` (`email`) və
   `urn:tamga:contact:PhoneNumber:1` (`phone_number`, E.164). Sahiblik birdəfəlik kodla sübut edilir (CT1); məlumat yalnız axın
-  müddətində yaddaşdadır (CT2); sənəddə şəxsiyyət məlumatı və `category` yoxdur (CT3). Qaydalar kitabı ([[FW-RB-0005]]) sənəd
-  verəni "yalnız Tamga Network şəxsiyyət xidməti" kimi yazır.
+  müddətində yaddaşdadır (CT2); sənəddə şəxsiyyət məlumatı və `category` yoxdur (CT3). Rulebook ([[FW-RB-0005]]) sənədi
+  verən qurumu "yalnız Tamga Network şəxsiyyət xidməti" kimi yazır.
 - **Aİ çərçivəsi.** eIDAS 2.0 və ARF əlaqə məlumatı üçün ayrı növ müəyyən etmir; bu məlumatlar kvalifikasiyalı olmayan EAA kimi
   istənilən provayderdən gələ bilər. Brauzer dünyasındakı e-poçt yoxlaması layihəsində ünvanı e-poçt provayderi imzalayır
   ([[ADR-0021]] Kontekst). Yəni əsl mənbə operator və e-poçt xidmətidir.
 - **Sandbox nümayiş şəbəkəsi.** Ad siyahısında (layihə rəhbərliyinin təsdiqi, 2026-11-19) iki qurum var: Sinyalnet Mobil
-  (`sinyalnet`, telefon nömrəsi sənədi) və Postakuş (`postakus`, e-poçt sənədi). İkisi "sənəd verən xidmətdə kod lazımdır" deyə
+  (`sinyalnet`, telefon nömrəsi sənədi) və Postakuş (`postakus`, e-poçt sənədi). İkisi "sənədi verən xidmətdə kod lazımdır" deyə
   təxirə salınmışdı. Sandbox-dakı uydurma şəxslərin nömrələri bədii istifadə üçün ayrılmış `+44 7700 900xxx` aralığında,
   e-poçtları `@ornek.example`-dadır: bu ünvanlara kod göndərilə bilməz.
 
@@ -44,7 +44,7 @@ telefon nömrəsi sənədi, uydurma e-poçt xidməti Postakuş istifadəçisinə
 ## K1 — Yalnız sandbox
 
 Qərar yalnız sandbox üçündür ([[ADR-0038]]). Real şəbəkədə əlaqə sənədini yenə yalnız Tamga şəxsiyyət xidməti verir; ADR-0021-in
-və qaydalar kitabının real şəbəkə üçün yazdığı hər şey olduğu kimi qalır.
+və rulebook-un real şəbəkə üçün yazdığı hər şey olduğu kimi qalır.
 
 ## K2 — İki uydurma mənbə qurum
 
@@ -53,7 +53,7 @@ və qaydalar kitabının real şəbəkə üçün yazdığı hər şey olduğu ki
 | Sinyalnet Mobil | `sinyalnet` | `urn:tamga:contact:PhoneNumber:1` | abunəçisinə, qeydiyyatdakı nömrəsi üçün |
 | Postakuş | `postakus` | `urn:tamga:contact:EmailAddress:1` | istifadəçisinə, qeydiyyatdakı ünvanı üçün |
 
-İkisi TR ölkə siyahısında birər sənəd verən qeydidir: `category: OTHER` (qapalı çoxluqda telekom və ya e-poçt kateqoriyası
+İkisi TR ölkə siyahısında birər sənədi verən qurum qeydidir: `category: OTHER` (qapalı çoxluqda telekom və ya e-poçt kateqoriyası
 yoxdur; yeni kateqoriya ayrıca qərardır), `class: EAA`, `assurance: I1` (şəxsiyyət yoxlanılması yoxdur). Sxem səlahiyyəti yalnız
 öz növləri üçündür. "(TEST)" işarəsi sistem tərəfindən qoyulur (SB4).
 
@@ -68,11 +68,11 @@ olduğu kimi qalır; mənbə qurum üçün sübut qurumun öz qeydidir.
 
 Növ, sahələr, yalnız SD-JWT VC, müddət ən çox 1 il, ləğv siyahısı, `category` claim-i yoxdur (CT3), ünvan və nömrənin jurnala
 yazılmaması (CT2) olduğu kimi qüvvədədir. Yoxlayan tərəf və cüzdan üçün sənəd şəxsiyyət xidmətinin verdiyindən fərqli deyil;
-yalnız sənəd verən fərqlidir və yoxlama nəticəsində qurumun adı görünür.
+yalnız sənədi verən qurum fərqlidir və yoxlama nəticəsində qurumun adı görünür.
 
 ## K5 — Kod
 
-Host edilən sənəd verən əlaqə növlərini sandbox tenantlarına açır: tenant parametrində növ və qeyd sahəsi (`phone_number` /
+Host edilən sənədi verən əlaqə növlərini sandbox tenantlarına açır: tenant parametrində növ və qeyd sahəsi (`phone_number` /
 `email`) göstərilir, şəxsin qeydi uydurma şəxslərin faylından uyğunlaşdırılır. Şəxsiyyət xidmətinin kod axını dəyişmir.
 
 # Əsaslandırma / alternativlər
@@ -100,14 +100,14 @@ Host edilən sənəd verən əlaqə növlərini sandbox tenantlarına açır: te
 # Status
 
 **Accepted — 2026-11-21** (layihə rəhbərliyinin təsdiqi; hərfi sitat xüsusi təsdiq qeydindədir). DECISIONS: D-CONTACT-2. CS1–CS3
-məcburidir. Tətbiq sırası: sandbox PKI (iki qurum sertifikatı) → TR sandbox siyahısına iki qeyd → host edilən sənəd verəndə
+məcburidir. Tətbiq sırası: sandbox PKI (iki qurum sertifikatı) → TR sandbox siyahısına iki qeyd → host edilən sənədi verəndə
 əlaqə növləri → portal səhifəsi.
 
 **Tətbiq (2026-11-22).** Dörd addım da yerinə yetirildi: sandbox PKI-da iki qurumun sənəd və ləğv siyahısı sertifikatları; TR
-sandbox siyahısında iki qeyd (`OTHER`, `EAA`, `I1`, səlahiyyət yalnız öz növü); host edilən sənəd verəndə tenant parametri
+sandbox siyahısında iki qeyd (`OTHER`, `EAA`, `I1`, səlahiyyət yalnız öz növü); host edilən sənədi verəndə tenant parametri
 `contact_provider` (`claim`: `phone_number` və ya `email`; real şəbəkədə tenant açılmır — CS1; dəyər qurumun qeydindən — CS2;
 yeniləmə tokeni və cüzdanın başlatdığı yol yoxdur, yenidən almaq yeni təklifdir); portalda şəxs səhifəsində "Sinyalnet Mobil
 verir" / "Postakuş verir" düymələri (şəxsiyyət xidməti yolu da qalır; dayandırma yoxdur, yalnız ləğv). Qeyd: kataloqdakı əlaqə
-növlərinin məlumat xarakterli `tamga` bloku sənəd verəni `IDENTITY` və ən azı `I2` kimi göstərir və təsviri SMS/e-poçt kodundan
+növlərinin məlumat xarakterli `tamga` bloku sənədi verən qurumu `IDENTITY` və ən azı `I2` kimi göstərir və təsviri SMS/e-poçt kodundan
 bəhs edir; bu sahələr kodda məcbur edilmir, əlaqə sənədi istəyən bir yoxlama siyasəti yoxdur. Kataloq dəyişdirilmədi (bütövlük
 xülasəsi dəyişərdi); real bir mənbə qurum qoşularsa ayrıca qərarla nəzərdən keçirilir.

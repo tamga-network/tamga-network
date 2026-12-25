@@ -21,7 +21,7 @@ source_version: "1.0.0"
 | Commission Implementing Regulation (EU) 2026/1731 (PID və EAA kodlaşdırılması) | <https://eur-lex.europa.eu/> |
 | Commission Implementing Regulation (EU) 2024/2981 (rəqəmsal cüzdanların sertifikatlaşdırılması; I Əlavə risk reyestri) | <https://eur-lex.europa.eu/eli/reg_impl/2024/2981/oj> |
 | Commission Implementing Regulation (EU) 2025/847 (rəqəmsal cüzdanlarda təhlükəsizlik pozuntularına reaksiya) | <https://eur-lex.europa.eu/> |
-| Commission Implementing Regulation (EU) 2025/848 (rəqəmsal cüzdana etibar edən tərəflərin qeydiyyatı) | <https://eur-lex.europa.eu/> |
+| Commission Implementing Regulation (EU) 2025/848 (rəqəmsal cüzdana yoxlayan tərəflərin qeydiyyatı) | <https://eur-lex.europa.eu/> |
 | Commission Implementing Regulation (EU) 2026/798 (rəqəmsal cüzdana məsafədən qeydiyyat üçün istinad standartları və spesifikasiyalar) | <https://eur-lex.europa.eu/eli/reg_impl/2026/798/oj> |
 | Commission Implementing Regulation (EU) 2026/2266 (mobil sürücülük vəsiqəsi; Directive (EU) 2025/2205-in tətbiqi) | <https://eur-lex.europa.eu/eli/reg_impl/2026/2266/oj> |
 | Directive (EU) 2019/882 (Avropa Əlçatanlıq Aktı — məhsul və xidmətlərin əlçatanlıq tələbləri) | <https://eur-lex.europa.eu/eli/dir/2019/882/oj> |
@@ -51,14 +51,14 @@ sənədlərdən toplanmışdır.
 | Qeydiyyat | [[ADR-0024]] · [[ADR-0026]] · [[ADR-0034]] |
 | Rəqəmsal sənəd formatları və növləri | [[SPEC-CRED-0002]] · [[SPEC-CRED-0003]] · [[ADR-0013]] · [[ADR-0048]] · [[SPEC-SCHEMA-0001]] · [[SPEC-SCHEMA-0002]] |
 | Rəqəmsal sənədin verilməsi | [[SPEC-PROTO-0001]] · [[ADR-0016]] · [[ADR-0020]] · [[ADR-0021]] · [[ADR-0023]] · [[ADR-0046]] |
-| Təqdimetmə və yoxlama | [[SPEC-PROTO-0002]] · [[SPEC-API-0001]] · [[ADR-0012]] · [[ADR-0017]] · [[ADR-0032]] · [[ADR-0044]] |
+| Təqdimat və yoxlama | [[SPEC-PROTO-0002]] · [[SPEC-API-0001]] · [[ADR-0012]] · [[ADR-0017]] · [[ADR-0032]] · [[ADR-0044]] |
 | Rəqəmsal cüzdan | [[SPEC-WALLET-0001]] · [[ADR-0025]] · [[ADR-0027]] · [[ADR-0031]] · [[ADR-0047]] · [[ADR-0049]] |
 | Şəxsiyyət | [[SPEC-ID-0003]] · [[ADR-0011]] · [[ADR-0022]] · [[ADR-0033]] · [[ADR-0039]] · [[ADR-0045]] |
 | Adlar | [[ADR-0030]] |
 
 # 3. Qaydaların mənbələri
 
-Əlavələrdəki hər məcburi qayda bir qərardan və ya kodlaşdırılmış invariantdan törədilmişdir. Aşağıdakı cədvəllər qaydanı mənbəyi ilə
+Əlavələrdəki hər məcburi qayda bir qərardan və ya kodlaşdırılmış dəyişməzdən törədilmişdir. Aşağıdakı cədvəllər qaydanı mənbəyi ilə
 əlaqələndirir (`BELGE/KOD` formatı). "Layihə rəhbərliyinin qərarı" şəbəkənin müvəqqəti operatorunun yazılı qərarıdır. Qaydanın mətni ilə mənbə
 bir-birinə zidd olarsa, mənbə üstünlük təşkil edir.
 
@@ -211,7 +211,7 @@ bir-birinə zidd olarsa, mənbə üstünlük təşkil edir.
 
 ## Əlavə C və siyasətlər
 
-Rəqəmsal sənəd növlərinin rulebook-ları ([[FW-RB-0002]]…[[FW-RB-0005]]), Ləğv Siyasəti ([[FW-POL-0001]]) və Rəqəmsal Cüzdan Sübutu Siyasəti
+Rəqəmsal sənəd növlərinin rulebook-ları ([[FW-RB-0002]]…[[FW-RB-0005]]), Ləğv Siyasəti ([[FW-POL-0001]]) və Rəqəmsal Cüzdan Attestasiyası Siyasəti
 ([[FW-POL-0002]]) yeni qayda müəyyən etmir; hər qaydanın mənbəyi öz sətrində göstərilib (Əlavə B qaydası, qərar qeydi və ya spesifikasiya).
 
 # Status

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-12
-last_updated: 2026-11-23
+last_updated: 2026-12-26
 summary: >
   Kimlik servisi kimlik doğrulamayı bir dış kimlik doğrulama sağlayıcısına yönlendirir. Saldırgan akışı kendi cüzdanından başlatıp
   doğrulama bağlantısını bir başkasına iletirse, o kişi kendi kimliğiyle doğrular ve kimlik belgesi saldırganın cüzdanına verilir.
@@ -16,6 +16,10 @@ summary: >
 domain: Identity
 related: ["[[ADR-0011]]", "[[ADR-0025]]", "[[ADR-0040]]", "[[ADR-0042]]", "[[SPEC-ID-0003]]", "[[SPEC-PROTO-0001]]", "[[SPEC-WALLET-0001]]"]
 ---
+
+> **Not (2026-12-26, [[ADR-0108]]):** Bağlam'daki "kimlik doğrulama yalnız kimlik servisindedir" cümlesinin kapsamı [[ADR-0108]]
+> düzeltmesiyle daraltıldı: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur. Kurumların kendi kimlik doğrulama
+> yolları (e-posta ve SMS, kayıt masası) bu cümlenin kapsamında değildir.
 
 # Kısaca
 

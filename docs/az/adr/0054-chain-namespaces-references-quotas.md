@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-10-19
 last_updated: 2026-10-19
 summary: >
-  Üç kontrakt qaydası qətiləşir. (1) Şəbəkə sxeminin və milli sxemin adları üst-üstə düşə bilməz: milli sxemin `vct` dəyəri ADR-0010-dakı dövlətə xas formatda olmalıdır (`urn:tamga:<cc>:<alan>:<Tür>:<ana sürüm>`, `<cc>` qeydiyyatı aparan dövlətin kiçik hərflə yazılmış kodudur); şəbəkə sxemi bu formatda ola bilməz. Beləliklə, heç bir dövlət səsverməyə qoyulmuş şəbəkə sxeminin adını öz milli sxemi kimi ələ keçirə bilməz. (2) Qurum yalnız öz dövlətinin kök sertifikatına bağlanır və yalnız öz dövlətindən xələf göstərə bilər. (3) Kvotalar: dövlət üzrə gündəlik yazma limiti hər reyestr kontraktında ayrıca hesablanır; status siyahısının dərc limiti hər siyahı üzrədir, qurum üzrə gündəlik yeni siyahı qeydiyyatı isə məhdudlaşdırılır. SPEC-BC-0001 §2–§4, §7 və §12.2 bu qaydalara uyğun yenilənir. Qəbul: 2026-10-19.
+  Üç kontrakt qaydası qətiləşir. (1) Şəbəkə sxeminin və milli sxemin adları üst-üstə düşə bilməz: milli sxemin `vct` dəyəri ADR-0010-dakı dövlətə xas formatda olmalıdır (`urn:tamga:<cc>:<alan>:<Tür>:<ana sürüm>`, `<cc>` qeydiyyatı aparan dövlətin kiçik hərflə yazılmış kodudur); şəbəkə sxemi bu formatda ola bilməz. Beləliklə, heç bir dövlət səsverməyə qoyulmuş şəbəkə sxeminin adını öz milli sxemi kimi ələ keçirə bilməz. (2) Qurum yalnız öz dövlətinin kök sertifikatına bağlanır və yalnız öz dövlətindən xələf göstərə bilər. (3) Kvotalar: dövlət üzrə gündəlik yazma limiti hər reyestr kontraktında ayrıca hesablanır; ləğv siyahısının dərc limiti hər siyahı üzrədir, qurum üzrə gündəlik yeni siyahı qeydiyyatı isə məhdudlaşdırılır. SPEC-BC-0001 §2–§4, §7 və §12.2 bu qaydalara uyğun yenilənir. Qəbul: 2026-10-19.
 domain: Trust
 related: ["[[ADR-0002]]", "[[ADR-0007]]", "[[ADR-0008]]", "[[ADR-0010]]", "[[ADR-0051]]", "[[SPEC-BC-0001]]", "[[SPEC-SCHEMA-0001]]", "[[SPEC-CRED-0003]]"]
 translation_of: ADR-0054
@@ -29,7 +29,7 @@ eyni olur.
   `urn:tamga:<cc>:<alan>:<Tür>:<ana sürüm>`. Kontrakt bu ayrımı yoxlamırdı.
 - **Dövlətlərarası bağlantı (F-12).** Qurum başqa dövlətin kök sertifikatına bağlana bilirdi (həmin dövlətin dayandırılması və ya ləğvi
   qurumun yoxlamadakı ilk addımını idarə edən amilə çevrilir) və başqa dövlətdən olan qurum xələf kimi göstərilə bilirdi (həmin qurumun açarları
-  sələfin status siyahılarını dərc edə və istismardan çıxara bilər). Spesifikasiya bu barədə heç nə demirdi.
+  sələfin ləğv siyahılarını dərc edə və istismardan çıxara bilər). Spesifikasiya bu barədə heç nə demirdi.
 - **Kvota əhatəsi (F-07-nin qalan hissəsi, F-10).** Spesifikasiyanın §12.2 bəndində "dövlət üzrə gündə 10 000 yazma" və "qurum üzrə gündə 48 dərc" deyilir.
   Kod birinci sayğacı hər reyestr kontraktında ayrıca saxlayır; ikinci sayğacı hər siyahı üzrə saxlayır və yeni siyahı qeydiyyatını məhdudlaşdırmır, yəni limit yeni
   siyahı açmaqla aşıla bilər. Qurum üzrə 48 dərc isə bir neçə siyahısı olan böyük qurumun saatlıq dərc etməsinə mane olardı.
@@ -60,7 +60,7 @@ eyni olur.
 - **Dövlət üzrə gündəlik yazma** (`MAX_WRITES_PER_STATE_PER_DAY = 10 000`): hər reyestr kontraktı öz sayğacını saxlayır; dövlətin bir
   gündəki ümumi milli yazma həcmi reyestr kontraktlarının sayı ilə məhdudlaşır (hazırda beş kontrakt). Kontraktlararası ortaq sayğac əlavə çağırış və
   ortaq vəziyyət tələb edərdi; məqsəd olan spam limiti kontrakt üzrə sayğacla da xətti qalır.
-- **Status siyahısının dərci** (`MAX_PUBLISH_PER_DAY = 48`): **hər siyahı üzrə** gündəlik limitdir (24 saatlıq dərc + təkrar cəhd ehtiyatı).
+- **Ləğv siyahısının dərci** (`MAX_PUBLISH_PER_DAY = 48`): **hər siyahı üzrə** gündəlik limitdir (24 saatlıq dərc + təkrar cəhd ehtiyatı).
 - **Yeni siyahı qeydiyyatı:** qurum üzrə gündə ən çox 8 (`MAX_LIST_REGISTRATIONS_PER_ISSUER_PER_DAY`). Beləliklə, dərc limiti yeni siyahı
   açmaqla aşıla bilməz; bir neçə siyahısı olan qurum hər siyahısını saatlıq dərc edə bilər. Limitin aşılması `ListRegistrationQuotaExceeded` ilə
   rədd edilir.
@@ -82,7 +82,7 @@ eyni olur.
 |---|---|
 | NS1 | Milli sxemin `vct` dəyəri `urn:tamga:<cc>:<alan>:<Tür>:<ana sürüm>` formatındadır və `<cc>` qeydiyyatı aparan dövlətin kodudur; şəbəkə sxeminin `vct` dəyəri bu formatda ola bilməz. |
 | NS2 | Qurumun kök sertifikatı və xələfi qurumla eyni dövlətə aiddir. |
-| NS3 | Dövlət üzrə gündəlik yazma limiti hər reyestr kontraktında ayrıca hesablanır; status siyahısının dərc limiti hər siyahı üzrədir; qurum üzrə gündəlik yeni siyahı qeydiyyatı məhdudlaşdırılır. |
+| NS3 | Dövlət üzrə gündəlik yazma limiti hər reyestr kontraktında ayrıca hesablanır; ləğv siyahısının dərc limiti hər siyahı üzrədir; qurum üzrə gündəlik yeni siyahı qeydiyyatı məhdudlaşdırılır. |
 
 # Nəticələr
 

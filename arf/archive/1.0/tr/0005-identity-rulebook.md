@@ -4,7 +4,7 @@ title: "Identity Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga'nın kimlik servisinin verdiği kişi belgelerinin rulebook'u (Tamga Rulebook'tan dallanır), AB Attestation Rulebook
   şablonunun bölüm yapısıyla: Tamga kimlik belgesi (`urn:tamga:id:IdentityAttestation:1`; SD-JWT VC + ISO/IEC 18013-5 mdoc),
@@ -110,17 +110,17 @@ olduğu bu yokluktan ve belge verenin güven listesindeki sınıfından anlaşı
 | `personal_administrative_number` | Ulusal kimlik numarası; yalnız bu türde | metin (5–32) | `12345678901` |
 | `document_type` | Doğrulanan belgenin türü | `ID_CARD` \| `PASSPORT` \| `RESIDENCE_PERMIT` \| `DRIVING_LICENSE` | `ID_CARD` |
 | `document_number_hash` | Belge numarasının anahtarlı özeti (HMAC-SHA256; anahtar yalnız kimlik servisinde); numaranın kendisi yok ve özetten geri bulunamaz | `sha256-…` | `sha256-q1…` |
-| `issuing_country` | AB PID anlamıyla belgeyi veren sağlayıcının ülkesi; bugün değer taranan kimlik belgesini veren ülkedir (§4.6) | ISO 3166-1 alpha-2 | `TR` |
+| `issuing_country` | AB PID anlamıyla belgeyi veren sağlayıcının ülkesi; daha önce verilmiş belgelerde değer taranan kimlik belgesini veren ülkedir (§4.6) | ISO 3166-1 alpha-2 | `TR` |
 | `document_chip_verified` | Çip yolu tam geçti mi: çipin pasif doğrulaması, kopya denetimi ve çipteki fotoğrafla canlı yüz eşleşmesi birlikte (olgu; seviye değildir; ADR-0083) | boolean | `true` |
 | `verification_method` | Kimlik doğrulama yolu; `review-demo` yalnız uygulama mağazası incelemesi için verilen deneme belgesinde | `remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person` \| `review-demo` | `remote-document-liveness-face` |
 | `issuing_authority` | Belgeyi veren makam: geçici işletmecinin adı; her kopyada (ADR-0091) | metin (1–150) | `Tamga Network (provisional)` |
 | `date_of_expiry` | İdari geçerliliğin sonu: kimlik kaydının bitişi, her kopyada; kopyanın teknik `exp`'inden ayrı (§6.1, [[ADR-0089]] K2) | tarih (YYYY-MM-DD) | `2028-10-10` |
 
-> **Kimlik servisinin bugünkü davranışı (2026-11-19, denetim turu).** Uyruk doğrulanan belgeden okunur. Kimlik doğrulama sağlayıcısı
-> uyruk vermezse yalnız kimlik kartında ve pasaportta belgeyi veren ülke uyruk sayılır (çıkarım: bu belgeler vatandaşa verilir);
-> oturma izninde ya da ülke okunamazsa belge verilmez, başvuru elle incelemeye düşer. Kimlik servisi bugün `QU` (bilinmeyen uyruk) ya
-> da `QS` (uyruksuz) yazmaz; bu değerler AB PID kodlamasında tanımlıdır ve şemanın biçimine uyar, ama Tamga kimlik belgesinde bugün
-> görülmez. `issuing_authority` ve `date_of_expiry`'yi kimlik servisi her kopyaya yazar; tür şeması (JSON Schema `required`) bu iki
+> **Sağlayıcı kaldırılmadan önceki davranış (2026-11-19, denetim turu).** Uyruk doğrulanan belgeden okunurdu. Kimlik doğrulama sağlayıcısı
+> uyruk vermezse yalnız kimlik kartında ve pasaportta belgeyi veren ülke uyruk sayılırdı (çıkarım: bu belgeler vatandaşa verilir);
+> oturma izninde ya da ülke okunamazsa belge verilmezdi, başvuru elle incelemeye düşerdi. Kimlik servisi `QU` (bilinmeyen uyruk) ya
+> da `QS` (uyruksuz) yazmazdı; bu değerler AB PID kodlamasında tanımlıdır ve şemanın biçimine uyar, ama daha önce verilmiş Tamga
+> kimlik belgelerinde görülmez. `issuing_authority` ve `date_of_expiry`'yi kimlik servisi her kopyaya yazar; tür şeması (JSON Schema `required`) bu iki
 > alanı zorunlu tutmaz.
 
 **ZK kopyası (`ShortLivedIdentityAttestation`)**
@@ -391,12 +391,12 @@ ETSI TS 119 461 V2.1.1 yalnız Baseline ve Extended kimlik doğrulama düzeyleri
 eIDAS güvence düzeyleri arasında denklik kurmaz. Bu yüzden T düzeyleri bir TS 119 461 düzeyine eşlenmez. Belge fotoğrafı yolu
 standardın hiçbir kullanım durumuna oturmuyordu; uyum hedefi çip yoludur (ADR-0083 eki, 2026-11-24).
 
-Kurallar: kimlik doğrulama yalnız kimlik servisinde yapılır; kurum [[t:issuer|belge verenleri]], cüzdan ve doğrulayıcılar uzaktan
-kimlik doğrulama sağlayıcısıyla konuşmaz (RB-AP-ID-01); cüzdan yalnız kimlik belgesi çipini okuyup ham veriyi değiştirmeden kimlik
+Kurallar: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur; kurum [[t:issuer|belge verenleri]], cüzdan ve
+doğrulayıcılar konuşmaz (RB-AP-ID-01); cüzdan yalnız kimlik belgesi çipini okuyup ham veriyi değiştirmeden kimlik
 servisine iletebilir, doğrulamayı kimlik servisi yapar (ADR-0083; çip yolu hukuki görüşten sonra açılır). Doğrulama başlamadan **aydınlatma metni gösterilir ve açık rıza alınır**
 (RB-AP-ID-02). Seviye belgeye yazılmaz (RB-AP-14).
 
-Sağlayıcılı yolun iki kuralı bugün askıdadır ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): sağlayıcının kararı her
+Sağlayıcılı yolun iki davranışını düzenleyen dört kural bugün askıdadır ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): sağlayıcının kararı her
 zaman sağlayıcının karar ucundan teyit edilir, bildirim (webhook) yalnız tetikleyicidir; sağlayıcı kesintisi seviyeyi düşürmez,
 belge verme durur. Metinleri ve kodları kalır; bağlı bir sağlayıcı olmadığı için bugün uygulanmazlar. Sandbox'ta karar, örnek kişi
 sağlayıcısının karar ucundan teyit edilir. Bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar bu kuralları yeniden
@@ -416,7 +416,7 @@ sonrası ayrı kararla ele alınır.
 
 **Daha önce verilmiş kimlik belgeleri ([[ADR-0108]] K4).** Gerçek ağda [[ADR-0098]]'den önce verilmiş, süresi dolmamış kimlik
 belgeleri için: belge, kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez, kaydın kopyaları kayıt bitişine kadar
-yenilenmeye devam eder; kimlik doğrulama yeniden yapılmaz. Sağlayıcıdaki oturumun silinmesi artık servis üzerinden istenemez;
+yenilenmeye devam eder; kimlik doğrulama yeniden yapılmaz. Cüzdan sağlayıcısı listede askıdayken yenileme durur; sağlayıcı iptal edilmiş, emekli edilmiş ya da listede yoksa kayıt iptal edilir ([[ADR-0089]] K5). Sağlayıcıdaki oturumun silinmesi artık servis üzerinden istenemez;
 kaldırılan sağlayıcıda kalan oturum verisinin silinmesi, sağlayıcıyla hesap ve sözleşme ilişkisi sonlandırılırken sağlayıcıdan
 yazılı olarak istenir. Süresi dolan ya da iptal edilen kayıt en geç 30 gün sonra, olay günlüğü satırları 365 gün sonra silinir.
 Güven listesindeki kimlik servisi kaydı yerinde kalır; süresi dolmamış belgeler doğrulanmaya devam eder. Kuralların tam listesi
@@ -471,11 +471,12 @@ Tamga doğrulayıcıları AB'nin kişi kimlik belgesini (PID) ve ISO ehliyetini 
 | karşılığı yok | karşılığı yok | `date_of_issuance` (isteğe bağlı) | `issuance_date` |
 
 > **`issuing_country` (2026-10-11, proje yönetimi kararı).** Alanın anlamı AB PID'deki anlamdır: belgeyi veren kimlik
-> sağlayıcısının ülkesi (Uygulama Tüzüğü (AB) 2026/1731). Bugün belgeyi Tamga'nın kimlik servisi, taranan bir kimlik belgesine
-> dayanarak kendisi verdiği için değer **taranan kimlik belgesini veren ülkeyi** yansıtır. Bir devletin PID sağlayıcısı PID verdiğinde
+> sağlayıcısının ülkesi (Uygulama Tüzüğü (AB) 2026/1731). Daha önce verilmiş belgelerde değer **taranan kimlik belgesini veren
+> ülkeyi** yansıtır: belgeyi Tamga'nın kimlik servisi, taranan bir kimlik belgesine dayanarak kendisi vermişti (gerçek ağda bugün
+> yeni kimlik belgesi verilmez, [[ADR-0098]]). Bir devletin PID sağlayıcısı PID verdiğinde
 > alan AB anlamını taşır ve belgeler alanı AB'nin tanımıyla anlatır. Kod ve şema bugün değişmez. Anlam farkı açıkça: AB PID'de
-> değer PID'i veren devletin ülkesidir; Tamga'da belgeyi veren kimlik servisi (Tamga) olduğundan değer kimlik kartını ya da
-> pasaportu düzenleyen devleti gösterir.
+> değer PID'i veren devletin ülkesidir; Tamga'nın daha önce verdiği belgelerde belgeyi veren kimlik servisi (Tamga) olduğundan
+> değer kimlik kartını ya da pasaportu düzenleyen devleti gösterir.
 
 > **AB PID'in zorunlu alanları (2026-11-16; denetim turunda güncellendi, 2026-11-19).** [[ADR-0091]]'den beri kimlik servisi
 > `issuing_authority`'yi her kopyaya geçici işletmecinin adıyla (`Tamga Network (provisional)`) yazar; bir devletin PID sağlayıcısı
@@ -541,9 +542,9 @@ yalnız dış listeden gelir.
 
 | Tür | Geçerlilik |
 |---|---|
-| Kimlik belgesi | İdari: verildiği an + 730 gün (en çok 2 yıl, `date_of_expiry`); süresi dolunca yeniden doğrulama. Teknik: kopyanın `exp`'i en çok 30 gün, cüzdan kopyaları bir kopyanın sunumuyla sessizce yeniler; cüzdan sağlayıcısı listede askıdayken yenileme durur, iptal edilince kayıt iptal ([[ADR-0089]]) |
+| Kimlik belgesi | İdari: verildiği an + 730 gün (`date_of_expiry`); gerçek ağda bugün yeniden doğrulama yoktur, kayıt yenilenmez ([[ADR-0098]] K2). Teknik: kopyanın `exp`'i en çok 30 gün, cüzdan kopyaları bir kopyanın sunumuyla sessizce yeniler; cüzdan sağlayıcısı listede askıdayken yenileme durur; sağlayıcı iptal edilmiş, emekli edilmiş ya da listede yoksa kayıt iptal edilir ([[ADR-0089]] K5) |
 | ZK kopyası | En çok 24 saat ve ana belgenin bitişini geçmez (RB-AP-ID-11) |
-| Takma ad tohumu | 730 gün; kimlik belgesiyle birlikte yenilenir |
+| Takma ad tohumu | 730 gün. Kimlik belgesi ilk verildiğinde bir kez verilir; kopya yenilemesinde yeniden verilmez. Gerçek ağda bugün yeni kimlik belgesi ve tohum verilmez ([[ADR-0098]]; mağaza inceleme kodu yolu ayrıdır, [[ADR-0033]]); sandbox'ta örnek kişiyle verilir |
 | Sürücü belgesi bilgisi | `exp` = kartın bitişi ile incelemeden 1 yıl sonrasından erken olanı; otomatik yenileme süreyi uzatmaz (RB-AP-ID-09) |
 | Deneme belgesi (`review-demo`) | En çok 7 gün |
 
@@ -614,8 +615,12 @@ olmadığı yazıldı (§2.3, §7.2); iptal listesi adresi `https://id.tamga.net
 PID alanları notu [[ADR-0091]]'e göre güncellendi.
 
 **Karar notu (2026-12-25; sürüm 1.0 kalır).** [[ADR-0108]]: §4.2 "Ön koşul" satırı, §4.3 (yollar tasarım olarak işaretlendi;
-sağlayıcılı yolun iki kuralı askıda; "şart kimlik doğrulamasıdır" cümlesi kalktı) ve §4.4 (silme isteğinin etkisi ve daha önce
-verilmiş kimlik belgeleri için geçerli kurallar) bugünkü duruma göre yeniden yazıldı; davranış değişmedi.
+sağlayıcılı yolun iki davranışını düzenleyen dört kural askıda; "şart kimlik doğrulamasıdır" cümlesi kalktı) ve §4.4 (silme isteğinin etkisi ve daha önce
+verilmiş kimlik belgeleri için geçerli kurallar) bugünkü duruma göre yeniden yazıldı; davranış değişmedi. 2026-12-26 ([[ADR-0108]]
+düzeltmesi): §2.2 notu geçmiş zamana alındı (sağlayıcı kaldırılmadan önceki davranış); §4.3'te yasak "uzaktan kimlik doğrulama
+sağlayıcısıyla yalnız kimlik servisi konuşur" diye yazıldı; §4.4'e ve §6.1 süre tablosuna yenileme istisnası eklendi ([[ADR-0089]] K5);
+süre tablosunda "süresi dolunca yeniden doğrulama" kalktı (gerçek ağda bugün yeniden doğrulama yoktur); takma ad tohumu satırı
+düzeltildi (tohum bir kez verilir, kopya yenilemesinde yeniden verilmez; gerçek ağda bugün verilmez).
 
 **Karar notu (2026-11-20; sürüm 1.0 kalır).** [[ADR-0092]]: kimlik belgesine ve sürücü belgesi bilgisine `age_over_21`; kimlik
 belgesinin yaş eşikleri {15, 18, 21}, sürücü belgesi bilgisininki {18, 21}.

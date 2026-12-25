@@ -22,7 +22,7 @@ yoxlanıla bilən bəyanatdır, bəzək deyil.
 # Kontekst
 
 - **Aİ qaydası.** İcra Reqlamenti (Aİ) 2024/2979, maddə 14a (2026/1731 ilə əlavə edilib) sertifikatlaşdırılmış Aİ cüzdanlarının Aİ Rəqəmsal Cüzdan Etibar
-  Nişanını göstərməsini məcburi edir; nişanın forması, rəngləri və ölçüləri müəyyən edilib; cüzdan vahidi sübutu ləğv edildikdə
+  Nişanını göstərməsini məcburi edir; nişanın forması, rəngləri və ölçüləri müəyyən edilib; cüzdan vahidi attestasiyası ləğv edildikdə
   nişan göstərilmir (Aİ TS1). Nişan yalnız Aİ üzv dövlətinin təqdim etdiyi və ya tanıdığı sertifikatlaşdırılmış cüzdan üçündür.
 - **Tamga-nın vəziyyəti.** Şəbəkədəki heç bir rəqəmsal cüzdan Aİ cüzdanı deyil və nişandan istifadə edə bilməz ([[ADR-0035]] PO4). Lakin Aİ-nin nişanla
   həll etdiyi problem Tamga-da da var: şəxs telefonundakı tətbiqin şəbəkənin qaydalarına əməl edən və siyahıda qeydiyyatda olan cüzdan olub-olmadığını

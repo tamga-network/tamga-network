@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-RB-0003 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
+**Document** FW-RB-0003 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-26 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -114,18 +114,18 @@ follows from this absence and from the issuer's class in the trust list.
 | `personal_administrative_number` | National identity number; only in this type                                                                                                                                          | string (5–32)                                                                                 | `12345678901`                   |
 | `document_type`                  | Type of the verified document                                                                                                                                                        | `ID_CARD` \| `PASSPORT` \| `RESIDENCE_PERMIT` \| `DRIVING_LICENSE`                            | `ID_CARD`                       |
 | `document_number_hash`           | Keyed digest of the document number (HMAC-SHA256; the key stays in the identity service); the number itself is absent and cannot be recovered                                        | `sha256-…`                                                                                    | `sha256-q1…`                    |
-| `issuing_country`                | In the EU PID sense, the country of the provider that issued the credential; today the value is the country that issued the scanned identity document (§4.6)                         | ISO 3166-1 alpha-2                                                                            | `TR`                            |
+| `issuing_country`                | In the EU PID sense, the country of the provider that issued the credential; in credentials issued earlier the value is the country that issued the scanned identity document (§4.6) | ISO 3166-1 alpha-2                                                                            | `TR`                            |
 | `document_chip_verified`         | Whether the chip path fully passed: passive authentication of the chip, the clone check and the match of the live face with the chip photo, together (a fact, not a level; ADR-0083) | boolean                                                                                       | `true`                          |
 | `verification_method`            | How identity was verified; `review-demo` only in the demo credential issued for app store review                                                                                     | `remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person` \| `review-demo` | `remote-document-liveness-face` |
 | `issuing_authority`              | Issuing authority: the name of the provisional operator; in every copy (ADR-0091)                                                                                                    | string (1–150)                                                                                | `Tamga Network (provisional)`   |
 | `date_of_expiry`                 | End of administrative validity: the end of the identity record, in every copy; separate from the copy's technical `exp` (§6.1, [[ADR-0089]] K2)                                      | date (YYYY-MM-DD)                                                                             | `2028-10-10`                    |
 
-> **What the identity service does today (2026-11-19, audit round).** The nationality is read from the verified document. If
-> the identity verification provider gives none, the issuing country counts as the nationality only for an identity card and a
-> passport (an inference: these documents are issued to citizens); for a residence permit, or when the country cannot be read, no
-> credential is issued and the application goes to manual review. The identity service does not write `QU` (unknown nationality)
-> or `QS` (stateless) today; these values are defined in the EU PID encoding and fit the schema's format, but do not appear in the
-> Tamga identity credential today. The identity service writes `issuing_authority` and `date_of_expiry` into every copy; the type
+> **Behaviour before the provider was removed (2026-11-19, audit round).** The nationality was read from the verified document. If
+> the identity verification provider gave none, the issuing country counted as the nationality only for an identity card and a
+> passport (an inference: these documents are issued to citizens); for a residence permit, or when the country could not be read, no
+> credential was issued and the application went to manual review. The identity service did not write `QU` (unknown nationality)
+> or `QS` (stateless); these values are defined in the EU PID encoding and fit the schema's format, but do not appear in the
+> Tamga identity credentials issued earlier. The identity service writes `issuing_authority` and `date_of_expiry` into every copy; the type
 > schema (JSON Schema `required`) does not make these two attributes mandatory.
 
 **ZK copy (`ShortLivedIdentityAttestation`)**
@@ -363,17 +363,17 @@ for matching, once one exists, is opened by a separate decision.
 
 ### 4.2 Issuance policy
 
-| Requirement                | Identity credential, ZK copy, pseudonym seed                                                                                                                           | Driving licence information                                                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Issuer                     | Only the identity service (`id.tamga.network`); institutions cannot issue these types                                                                                  | same                                                                                                                                                                     |
-| Category · class           | `IDENTITY` · `EAA` · I2 ([[ADR-0022]])                                                                                                                                 | same                                                                                                                                                                     |
-| Type authorisation         | Only in the identity service's registration (allow-list)                                                                                                               | same                                                                                                                                                                     |
-| Key                        | The identity service's credential signing key; the status list key is separate (RB-AP-03)                                                                              | same                                                                                                                                                                     |
+| Requirement                | Identity credential, ZK copy, pseudonym seed                                                                                                                                                                                                                                          | Driving licence information                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Issuer                     | Only the identity service (`id.tamga.network`); institutions cannot issue these types                                                                                                                                                                                                 | same                                                                                                                                                                     |
+| Category · class           | `IDENTITY` · `EAA` · I2 ([[ADR-0022]])                                                                                                                                                                                                                                                | same                                                                                                                                                                     |
+| Type authorisation         | Only in the identity service's registration (allow-list)                                                                                                                                                                                                                              | same                                                                                                                                                                     |
+| Key                        | The identity service's credential signing key; the status list key is separate (RB-AP-03)                                                                                                                                                                                             | same                                                                                                                                                                     |
 | Prerequisite               | Identity proofing (§4.3): on the real network this path does not exist today and no identity credential is issued, in the sandbox it uses a sample person ([[ADR-0098]], [[ADR-0108]]); the ZK copy and the seed only together with the identity credential or with its refresh token | The wallet presents an **active Tamga identity credential** (given name, family name, date of birth); the name and date of birth on the card must match it (RB-AP-ID-09) |
-| Copies                     | Identity credential: 10 copies, each bound to a separate device key; a separate copy per verifier (ARF method D). ZK copy in small batches (at most 3)                 | 10 copies                                                                                                                                                                |
-| Wallet                     | Before issuance the wallet instance attestation (WIA) and key attestation (KA) are verified against `wallet_providers[]` (RB-AP-10)                                    | same                                                                                                                                                                     |
-| App store review           | Separate demo signer `tamga-id-review` (I1; `verification_method: review-demo`, at most 7 days); only with a single-use review code; passes no policy that requires I2 | —                                                                                                                                                                        |
-| Embedded disclosure policy | Not carried ([[ADR-0046]] K1)                                                                                                                                          | Not carried                                                                                                                                                              |
+| Copies                     | Identity credential: 10 copies, each bound to a separate device key; a separate copy per verifier (ARF method D). ZK copy in small batches (at most 3)                                                                                                                                | 10 copies                                                                                                                                                                |
+| Wallet                     | Before issuance the wallet instance attestation (WIA) and key attestation (KA) are verified against `wallet_providers[]` (RB-AP-10)                                                                                                                                                   | same                                                                                                                                                                     |
+| App store review           | Separate demo signer `tamga-id-review` (I1; `verification_method: review-demo`, at most 7 days); only with a single-use review code; passes no policy that requires I2                                                                                                                | —                                                                                                                                                                        |
+| Embedded disclosure policy | Not carried ([[ADR-0046]] K1)                                                                                                                                                                                                                                                         | Not carried                                                                                                                                                              |
 
 ### 4.3 Identity proofing before issuance
 
@@ -387,23 +387,23 @@ for matching, once one exists, is opened by a separate decision.
 > a sample person. The flow that runs on the real network today and the rules that apply to identity credentials issued earlier
 > are in [[SPEC-ID-0003]] ("Today (real network)", §9.4).
 
-| Route                                        | Level                              | Note                                                                                                                                                                                                    |
-| -------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Remote: document, liveness and face matching _(removed)_ | **T2**                 | `verification_method: remote-document-liveness-face`; it was a non-standard fallback path under ETSI TS 119 461 (documents without a chip, phones without NFC); no TS 119 461 level was claimed        |
-| Remote with NFC chip                         | T2; `document_chip_verified: true` | The TS 119 461 conformance target (fully automated use case with chip verification, TS 119 461 §9.2.3.4; ADR-0083, opened only after the legal opinion); legally T3 is a qualified electronic signature |
-| In person                                    | T2                                 | `in-person`                                                                                                                                                                                             |
+| Route                                                    | Level                              | Note                                                                                                                                                                                                    |
+| -------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remote: document, liveness and face matching _(removed)_ | **T2**                             | `verification_method: remote-document-liveness-face`; it was a non-standard fallback path under ETSI TS 119 461 (documents without a chip, phones without NFC); no TS 119 461 level was claimed         |
+| Remote with NFC chip                                     | T2; `document_chip_verified: true` | The TS 119 461 conformance target (fully automated use case with chip verification, TS 119 461 §9.2.3.4; ADR-0083, opened only after the legal opinion); legally T3 is a qualified electronic signature |
+| In person                                                | T2                                 | `in-person`                                                                                                                                                                                             |
 
 ETSI TS 119 461 V2.1.1 defines only the Baseline and Extended levels of identity proofing; Implementing Regulation (EU) 2026/798
 draws no equivalence between them and the eIDAS assurance levels. The T levels are therefore not mapped to any TS 119 461 level.
 The document photo path fitted none of the standard's use cases; the conformance target is the chip path (ADR-0083 addendum,
 2026-11-24).
 
-Rules: identity proofing happens only in the identity service; institutional [[t:issuer|issuers]], wallets and verifiers do not talk
-to the remote identity proofing provider (RB-AP-ID-01); a wallet may only read the identity document chip and relay the raw
+Rules: only the identity service talks to a remote identity proofing provider; institutional [[t:issuer|issuers]], wallets and
+verifiers do not (RB-AP-ID-01); a wallet may only read the identity document chip and relay the raw
 data unchanged to the identity service, which does the verification (ADR-0083; the chip path opens after a legal opinion). Before proofing starts, **the privacy notice is shown and explicit consent
 is obtained** (RB-AP-ID-02). The level is not written into the credential (RB-AP-14).
 
-Two rules of the provider-based path are suspended today ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): the provider's
+Four rules covering two behaviours of the provider-based path are suspended today ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): the provider's
 decision is always confirmed at the provider's decision endpoint and a notification (webhook) is only a trigger; a provider outage
 does not lower the level and issuance stops. Their text and codes stay; they are not applied today because no provider is
 connected. In the sandbox the decision is confirmed at the decision endpoint of the sample-person provider. A decision that opens
@@ -425,7 +425,7 @@ parental consent flow for children is handled by a separate decision after legal
 
 **Identity credentials issued earlier ([[ADR-0108]] K4).** For identity credentials issued on the real network before [[ADR-0098]]
 and not yet expired: the credential is valid until the end of the identity record; the record is not renewed, the record's copies
-continue to be renewed until the end of the record; identity verification is not repeated. Deleting the session at the provider
+continue to be renewed until the end of the record; identity verification is not repeated. While the wallet provider is suspended in the list, renewal stops; if the provider is revoked, retired or not listed, the record is revoked ([[ADR-0089]] K5). Deleting the session at the provider
 can no longer be requested through the service; deletion of the session data left at the removed provider is requested from the
 provider in writing when the account and contract with the provider are ended. An expired or revoked record is deleted after 30
 days at the latest, event log lines after 365 days. The identity service's entry in the trusted list stays in place; credentials
@@ -485,11 +485,11 @@ Tamga verifiers recognise the EU person identification data (PID) and the ISO dr
 | no equivalent                                                                            | no equivalent                                  | `date_of_issuance` (optional)                                           | `issuance_date`                  |
 
 > **`issuing_country` (2026-10-11, project management decision).** The attribute has its EU PID meaning: the country of the
-> identity provider that issued the credential (Implementing Regulation (EU) 2026/1731). Because today Tamga's identity service
-> issues the credential itself on the basis of a scanned identity document, the value **reflects the country that issued the
-> scanned document**. When a state PID provider issues PIDs, the attribute carries the EU meaning and the documents describe it with
+> identity provider that issued the credential (Implementing Regulation (EU) 2026/1731). In credentials issued earlier the value
+> reflects **the country that issued the scanned identity document**: the Tamga identity service issued the credential itself on the basis of
+> a scanned identity document (no new identity credential is issued on the real network today, [[ADR-0098]]). When a state PID provider issues PIDs, the attribute carries the EU meaning and the documents describe it with
 > the EU definition. Code and schema do not change today. The difference in meaning, stated plainly: in the EU PID the value is
-> the country of the state that issued the PID; in Tamga the issuer is the identity service (Tamga), so the value shows the state
+> the country of the state that issued the PID; in the credentials Tamga issued earlier the issuer is the identity service (Tamga), so the value shows the state
 > that issued the identity card or passport.
 
 > **The EU PID's mandatory attributes (2026-11-16; updated in the audit round, 2026-11-19).** Since [[ADR-0091]] the identity
@@ -552,13 +552,13 @@ types (§4.6) comes only from the external list.
 
 ### 6.1 Validity policy
 
-| Type                            | Validity                                                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Identity credential             | `exp` = moment of issuance + 730 days (at most 2 years); re-verification when it expires                                     |
-| ZK copy                         | At most 24 hours and never beyond the main credential's expiry (RB-AP-ID-11)                                                 |
-| Pseudonym seed                  | 730 days; renewed together with the identity credential                                                                      |
-| Driving licence information     | `exp` = the earlier of the card's expiry and 1 year after the inspection; automatic renewal does not extend it (RB-AP-ID-09) |
-| Demo credential (`review-demo`) | At most 7 days                                                                                                               |
+| Type                            | Validity                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity credential             | Administrative: issuance + 730 days (`date_of_expiry`); there is no re-verification on the real network today and the record is not renewed ([[ADR-0098]] K2). Technical: a copy's `exp` is at most 30 days and the wallet renews copies silently by presenting one copy; while the wallet provider is suspended in the list, renewal stops; if the provider is revoked, retired or not listed, the record is revoked ([[ADR-0089]] K5) |
+| ZK copy                         | At most 24 hours and never beyond the main credential's expiry (RB-AP-ID-11)                                                                                                                                                                                                                                                                                                                                                            |
+| Pseudonym seed                  | 730 days. Issued once, when the identity credential is first issued; not issued again when copies are renewed. On the real network no new identity credential and no seed is issued today ([[ADR-0098]]; the store review code path is separate, [[ADR-0033]]); in the sandbox it is issued with a sample person                                                                                                                        |
+| Driving licence information     | `exp` = the earlier of the card's expiry and 1 year after the inspection; automatic renewal does not extend it (RB-AP-ID-09)                                                                                                                                                                                                                                                                                                            |
+| Demo credential (`review-demo`) | At most 7 days                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Technical and administrative validity are separate: the identity credential's administrative expiry is in `date_of_expiry` (mdoc
 `expiry_date`); a copy's `exp` is its technical validity and may be shorter ([[ADR-0089]] K2; §4.6).
@@ -627,9 +627,13 @@ list address is `https://id.tamga.network/status/` (§2.5, §3, §6.2); the §4.
 [[ADR-0091]].
 
 **Decision note (2026-12-25; the version stays 1.0).** [[ADR-0108]]: the "Prerequisite" row of §4.2, §4.3 (the routes are marked
-as a design; two rules of the provider-based path are suspended; the sentence "the requirement is identity proofing" is withdrawn)
+as a design; four rules covering two behaviours of the provider-based path are suspended; the sentence "the requirement is identity proofing" is withdrawn)
 and §4.4 (the effect of an erasure request and the rules that apply to identity credentials issued earlier) were rewritten to match
-today's state; no change in behaviour.
+today's state; no change in behaviour. 2026-12-26 (correction of [[ADR-0108]]): the §2.2 note is put in the past tense (behaviour
+before the provider was removed); in §4.3 the prohibition reads "only the identity service talks to a remote identity proofing
+provider"; the renewal exception is added to §4.4 and to the validity table of §6.1 ([[ADR-0089]] K5); the validity table gives the
+administrative and the technical validity separately and no longer says "re-verification when it expires" (there is no
+re-verification on the real network today).
 
 **Decision note (2026-11-20; the version stays 1.0).** [[ADR-0092]]: `age_over_21` in the identity credential and in the driving
 licence information; the identity credential's age thresholds are {15, 18, 21}, the driving licence information's {18, 21}.

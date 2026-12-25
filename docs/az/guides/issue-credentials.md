@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-09-27
 last_updated: 2026-11-25
 summary: >
-  Universitet, dövlət qurumu və ya bilet satıcısı kimi şəxslərin rəqəmsal cüzdanına rəqəmsal sənəd vermək: Tamga-nın yerləşdirdiyi sənəd vermə xidmətini `@tamga-network/issuer/client` ilə çağırmaq (təklif, bilet satışı, ləğv/müvəqqəti dayandırma) və ya öz sənəd vermə xidmətinizi `@tamga-network/issuer` kitabxanası ilə qurmaq. Xarici giriş hər qurum üçün əhatə dairəsi məhdudlaşdırılmış API açarı ilə həyata keçirilir (ADR-0016).
+  Universitet, dövlət qurumu və ya bilet satıcısı kimi şəxslərin rəqəmsal cüzdanına rəqəmsal sənəd vermək: Tamga-nın yerləşdirdiyi sənəd vermə xidmətini `@tamga-network/issuer/client` ilə çağırmaq (təklif, bilet satışı, ləğv/dayandırma) və ya öz sənəd vermə xidmətinizi `@tamga-network/issuer` kitabxanası ilə qurmaq. Xarici giriş hər qurum üçün əhatə dairəsi məhdudlaşdırılmış API açarı ilə həyata keçirilir (ADR-0016).
 translation_of: GUIDE-0003
 source_version: "1.0.0"
 ---
@@ -25,7 +25,7 @@ Bu bələdçi şəxslərin rəqəmsal cüzdanına rəqəmsal sənəd vermək ist
 2. Şəxs təklifi cüzdanı ilə açır; cüzdan [[t:credential|sənədi]] [[t:OpenID4VCI]] ilə qurumdan alır.
 3. Sənəd qurumunuzun açarı ilə imzalanır və şəxsin cihazındakı açara bağlanır ([[t:holder-binding]]); başqa cihazda
    işə yaramır.
-4. Lazım gələrsə, sənədi [[t:revocation|ləğv]] edir və ya müvəqqəti dayandırırsınız; [[t:verifier|yoxlayan tərəflər]] bunu
+4. Lazım gələrsə, sənədi [[t:revocation|ləğv]] edir və ya dayandırırsınız; [[t:verifier|yoxlayan tərəflər]] bunu
    [[t:status-list|ləğv siyahısından]] görür.
 
 İki yol var:

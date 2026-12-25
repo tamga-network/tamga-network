@@ -9,7 +9,7 @@ last_updated: 2026-12-22
 summary: >
   Şəbəkə yaş həddi qoymamaqda davam edir ([[ADR-0043]] K1 dəyişmir). Dəyişən yalnız K2-dir: şəbəkədə siyahıya alınan cüzdan,
   hüququ məcbur etməsə də, öz minimum istifadəçi yaşını müəyyən edə bilər. Bu yaş həmin cüzdanın öz qaydasıdır, şəbəkənin qaydası
-  sayılmır; cüzdan onu istifadəçilərinə açıq yazır. Sənəd verənlər və yoxlayanlar cüzdanın yaş qaydasından şəxsin yaşı barədə
+  sayılmır; cüzdan onu istifadəçilərinə açıq yazır. Sənədi verən qurumlar və yoxlayan tərəflər cüzdanın yaş qaydasından şəxsin yaşı barədə
   nəticə çıxarmır. Qəbul: 2026-12-22.
 domain: Identity
 related: ["[[ADR-0043]]", "[[ADR-0042]]", "[[ADR-0032]]", "[[ADR-0098]]"]
@@ -44,7 +44,7 @@ sayılmır və digər cüzdanlar üçün məcburi deyil. Müəyyən etməyən c�
 **K3 — Açıq yazılır.** Cüzdan müəyyən etdiyi yaşı və bu yaşı yoxlayıb-yoxlamadığını istifadəçi mətnlərində yazır; həddi şəbəkənin və ya
 Aİ-nin qaydası kimi göstərmir.
 
-**K4 — Cüzdanın yaşı sübut deyil.** Sənəd verən və ya yoxlayan şəxsin müəyyən cüzdandan istifadə etməsindən onun yaşı barədə nəticə
+**K4 — Cüzdanın yaşı sübut deyil.** Sənədi verən və ya yoxlayan şəxsin müəyyən cüzdandan istifadə etməsindən onun yaşı barədə nəticə
 çıxarmır. Yaş lazımdırsa, yalnız lazım olan məlumat istənilir (məs. `age_over_18`, [[ADR-0032]]); [[ADR-0043]] K3 və YS2 olduğu kimi qüvvədədir.
 
 # Əsaslandırma / alternativlər

@@ -191,8 +191,8 @@ Standart `bits` üçün 1, 2, 4 və 8 dəyərlərinə icazə verir. Tamga qurum 
 
 | Seçim | Məna | Tamga qiymətləndirməsi |
 |---|---|---|
-| `bits = 1` | Yalnız etibarlı/etibarsız | **Şəxsiyyət xidmətinin növləri** (müvəqqəti dayandırma yoxdur) |
-| **`bits = 2`** | 4 status | **Qurum növləri** (müvəqqəti dayandırma yalnız sxem icazə verərsə) |
+| `bits = 1` | Yalnız etibarlı/etibarsız | **Şəxsiyyət xidmətinin növləri** (dayandırma yoxdur) |
+| **`bits = 2`** | 4 status | **Qurum növləri** (dayandırma yalnız sxem icazə verərsə) |
 | `bits = 4` / `8` | 16 / 256 status | Ölçü 2–4 dəfə artır, qarşılığında fayda yoxdur |
 
 Status dəyərləri və onların Tamga-dakı qarşılıqları:
@@ -201,11 +201,11 @@ Status dəyərləri və onların Tamga-dakı qarşılıqları:
 |---|---|---|
 | `0x00` | VALID | Etibarlı |
 | `0x01` | INVALID | **Daimi ləğv** — geri dönüşü yoxdur |
-| `0x02` | SUSPENDED | **Müvəqqəti dayandırma** — geri alına bilər |
+| `0x02` | SUSPENDED | **Dayandırma** — geri alına bilər |
 | `0x03` | APPLICATION_SPECIFIC (tətbiqə xas; IETF Token Status List) | Tamga **yazmır**. Oxunarsa mənası bilinmədiyi üçün qapalı-təhlükəsiz qiymətləndirilir: yoxlayan tərəfdə RED (Ş9), cüzdanda və WIA siyahısında ləğv sayılır. 4 və ya 8 bitlik siyahıda `0x03`-dən böyük hər dəyər (digər tətbiqə xas və ehtiyatda olan dəyərlər) eyni qaydayla oxunur (2026-11-04) |
 
 **Dayandırma niyə lazımdır (icazə verilən növlərdə):** Diplomla bağlı plagiat araşdırması başladıqda
-qurum sənədi daimi ləğv etmək istəmir — araşdırma yekunlaşana qədər müvəqqəti dayandırmaq
+qurum sənədi daimi ləğv etmək istəmir — araşdırma yekunlaşana qədər dayandırmaq
 istəyir. `bits = 1` seçsəydik, qurum ya əsassız olaraq daimi ləğv edəcək, ya da
 heç nə etməyəcəkdi. Hər ikisi yanlışdır.
 
@@ -243,7 +243,7 @@ contentHash = SHA-256( ASCII bytes of the JWS compact serialization string )
 Yəni `Content-Encoding: gzip` **deşifrə edildikdən sonrakı** sətir. Nöqtə ayırıcıları
 ilə birlikdə, tam token.
 
-**İnvariant:** Eyni versiya nömrəsinə malik token həmişə eyni baytlardır. Status
+**Dəyişməz:** Eyni versiya nömrəsinə malik token həmişə eyni baytlardır. Status
 Provider eyni `version` üçün fərqli baytlar yarada bilməz.
 
 ## 4.2 Müqavilə interfeysi — reyestr mərhələsi (planlaşdırılan, [[ADR-0051]] proyeksiyası)
@@ -413,7 +413,7 @@ almış şəxsdir. Bu:
 - Kiçik bölmələrdə şəxsi demək olar ki, fərdiləşdirir
 - Məzun `awarding_date`-i açıqlamasa belə, tarixi təqribən ələ verir
 
-Yəni selective disclosure ilə gizlədilən məlumat indeks vasitəsilə sızır.
+Yəni seçici paylaşım ilə gizlədilən məlumat indeks vasitəsilə sızır.
 
 ## 6.2 Doluluq nisbəti
 
@@ -700,7 +700,7 @@ sənədi verən qurumların 30%-i aşılarsa, məsələ şuranın gündəminə �
   altında `purpose: "status_list"` ilə ayrıca barmaq izi ilə dərc olunur. Status açarı ələ keçirilsə belə, saxta rəqəmsal sənəd
   yaradıla bilməz (§3.4).
 - **Açarın yeri:** real şəbəkədə bu gün aktiv olan yeganə ləğv siyahısı şəbəkənin müvəqqəti şəxsiyyət xidmətinin öz siyahısıdır; orada sənədi
-  verən şəbəkənin özüdür, açar sənədi verəndə qalır. Başqa qurum adına host edilən siyahı real şəbəkədə aktiv deyil.
+  verən qurum şəbəkənin özüdür, açar sənədi verən qurumda qalır. Başqa qurum adına host edilən siyahı real şəbəkədə aktiv deyil.
   Sandbox-dakı test qurumlarının açarları sandbox-da qalır (test açarları). Real qurum host edilən xidmətə
   qoşulduqda status açarı, sənəd imza açarı kimi, qurumun öz açar idarəetməsinə (KMS) köçürülür (P1.a); bu, həmin qurumun
   pilotunun ilkin şərtidir.

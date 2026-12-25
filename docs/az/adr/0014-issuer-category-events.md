@@ -46,7 +46,7 @@ Layihə rəhbərliyinin qərarı (2026-09-27): bilet [[t:issuer|sənədlərini v
 
 # Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **IC1** | `IssuerCategory` qapalı çoxluqdur; yeni dəyər yalnız ADR ilə və enum-un **sonuna** əlavə olunur (sıra nömrələri dəyişmir). |
 | **IC2** | Kateqoriya kobud filtrdir, səlahiyyət deyil: sənədi verən qurumun rəqəmsal sənədinin qəbulu `vct` + zaman pəncərəli sxem səlahiyyəti ([[SPEC-TRUST-0001]]) ilə müəyyən edilir; kateqoriya təkbaşına qəbul səbəbi ola bilməz. |

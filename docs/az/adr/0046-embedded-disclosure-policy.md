@@ -16,7 +16,7 @@ source_version: "1.0.0"
 # Qısaca
 
 Bu gün diplom və ya üzvlük sənədi şəxs təsdiq edərsə, etibar siyahısındakı istənilən yoxlayan tərəfə təqdim edilə bilər. Cüzdan yalnız
-yoxlayan tərəfin qeydiyyatda olduğundan artıq məlumat tələb edib-etmədiyini yoxlayır ([[ADR-0026]] K5, artıq sorğu xəbərdarlığı). Avropa İttifaqı (Aİ) sənədi verənin
+yoxlayan tərəfin qeydiyyatda olduğundan artıq məlumat tələb edib-etmədiyini yoxlayır ([[ADR-0026]] K5, artıq sorğu xəbərdarlığı). Avropa İttifaqı (Aİ) sənədi verən qurumun
 "bu sənəd yalnız bu yoxlayan tərəflərə təqdim edilsin" deyə bilməsini və cüzdanın bunu yoxlamasını tələb edir. Bu qərar həmin qaydanın harada
 ötürüləcəyini, cüzdanın onu necə qiymətləndirəcəyini və şəxsə nə göstəriləcəyini müəyyən edir.
 
@@ -27,7 +27,7 @@ yoxlayan tərəfin qeydiyyatda olduğundan artıq məlumat tələb edib-etmədiy
 
 | Bənd | Xülasə |
 |---|---|
-| EDP_01 | Cüzdan sənədi verənə EAA üçün (QEAA, PuB-EAA, qeyri-kvalifikasiyalı EAA) isteğe bağlı daxili açıqlama siyasəti təyin etmək imkanı verir. PID üçün tələb yoxdur. |
+| EDP_01 | Cüzdan sənədi verən quruma EAA üçün (QEAA, PuB-EAA, qeyri-kvalifikasiyalı EAA) isteğe bağlı daxili açıqlama siyasəti təyin etmək imkanı verir. PID üçün tələb yoxdur. |
 | EDP_02 | "Yalnız səlahiyyətli yoxlayan tərəflər" siyasəti: (yoxlayan tərəfin identifikatoru, xidmət identifikatoru) cütlərinin siyahısı. Cüzdan cütü yoxlayan tərəfin **qeydiyyat sertifikatından** götürür (giriş sertifikatından deyil; vasitəçi olduqda giriş sertifikatı vasitəçini göstərir); siyahıda yoxdursa, qiymətləndirmə uğursuz sayılır və bu barədə şəxsə bildirilir. |
 | EDP_03 | "Müəyyən etibar kökü" siyasəti: kök və ya aralıq sertifikatların siyahısı. Cüzdan qeydiyyat sertifikatını imzalayan zəncirdəki sertifikatları siyahı ilə müqayisə edir; heç biri yoxdursa, uğursuz sayılır və bu barədə şəxsə bildirilir. |
 | EDP_05 (SHOULD + SHALL) | Siyasət qaydanı sadə dildə izah edən səhifəyə keçid ehtiva etməlidir; keçid varsa, cüzdan onu göstərir və açılmasına imkan verir. |
@@ -36,7 +36,7 @@ yoxlayan tərəfin qeydiyyatda olduğundan artıq məlumat tələb edib-etmədiy
 | EDP_08 | Format ETSI TS 119 472-3-ə uyğundur. |
 | EDP_09 | Sənədi verən siyasəti (varsa) OpenID4VCI Credential Issuer metadata-sında **dəyər kimi** dərc edir. |
 | EDP_10 | Cüzdan siyasəti sənədi alarkən əldə edir və saxlayır (təqdimat zamanı, xüsusən yaxın məsafədə, yenidən sorğu göndərmədən qiymətləndirə bilmək üçün). |
-| EDP_11 | Siyasət əlavə edildikdə, dəyişdirildikdə və ya silindikdə sənədi verən sənədi ləğv edir. |
+| EDP_11 | Siyasət əlavə edildikdə, dəyişdirildikdə və ya silindikdə sənədi verən qurum sənədi ləğv edir. |
 
 EDP_04 boşdur; cəmi 10 bənd.
 
@@ -57,7 +57,7 @@ edir (K3).
 - Yoxlayan tərəfin qeydiyyat sertifikatı (WRPRC, `rc-wrp+jwt`) hər istifadə halı üçün yaradılır, OpenID4VP sorğusunda `verifier_info` ilə gəlir;
   cüzdan imzanı, müddəti və giriş sertifikatındakı `organizationIdentifier` ilə `sub` uyğunluğunu yoxlayır ([[ADR-0026]] K5).
   Ayrıca xidmət identifikatoru daşımır (ARF RPRC_17a qismən); istifadə halı identifikatoru `intended_use_id` mövcuddur.
-- Sənədi verənin Credential Issuer metadata-sı imzalıdır və qurumun WRPRC-sini `issuer_info` ilə daşıyır.
+- Sənədi verən qurumun Credential Issuer metadata-sı imzalıdır və qurumun WRPRC-sini `issuer_info` ilə daşıyır.
 - Sənəd konfiqurasiyasında `credential_metadata` altında `display` və `credential_reuse_policy` var.
 - Kodda daxili açıqlama siyasəti yoxdur. EDP_02 "qismən" sayılır, çünki artıq sorğu yoxlaması oxşar qoruma təmin edir.
 - Yaxın məsafədə (ISO 18013-5) və cüzdandan cüzdana sorğuda qeydiyyat sertifikatı yoxdur.
@@ -72,7 +72,7 @@ edir (K3).
 |---|---|---|
 | **İmzalı Credential Issuer metadata-sında, sənəd konfiqurasiyasının `credential_metadata` obyektində, dəyər kimi** | **seçildi** | EDP_09-un özüdür; sənəd formatı dəyişmir; metadata onsuz da imzalıdır və cüzdan onu sənədi alarkən oxuyur. |
 | Sənədin daxilində (SD-JWT claim-i və ya mdoc elementi) | rədd | Siyasət yoxlayan tərəfə açıqlanmamalıdır (ETSI §4.2.5.1); sənəd formatı dəyişir; ARF "sənəd formatında dəyişiklik tələb olunmur" deyir. |
-| URL ilə keçid, cüzdan təqdimat zamanı yükləyir | rədd | ARF "keçid deyil, dəyər" deyir (§6.6.2.8.3); yaxın məsafədə və oflayn rejimdə işləmir; təqdimat vaxtını sənədi verənə sızdırır. |
+| URL ilə keçid, cüzdan təqdimat zamanı yükləyir | rədd | ARF "keçid deyil, dəyər" deyir (§6.6.2.8.3); yaxın məsafədə və oflayn rejimdə işləmir; təqdimat vaxtını sənədi verən quruma sızdırır. |
 | Etibar siyahısındakı qurum qeydində | rədd | Aİ yolu deyil; Aİ cüzdanları bunu oxumur. |
 
 ## 2. Qiymətləndirmə uğursuz olduqda
@@ -81,7 +81,7 @@ edir (K3).
 |---|---|---|
 | **Xəbərdarlıq et, qərarı şəxsə burax (defolt düymə "Paylaşma")** | **seçildi** | EDP_07 şəxsə "rədd et və ya icazə ver" seçimi verir; [[ADR-0026]]-nın artıq sorğu xəbərdarlığı ilə eyni model (WL8). |
 | Qəti blokla | rədd (sual 3) | EDP_07 ilə ziddiyyət təşkil edir; Tamga-ya xas daha sərt qayda olur; Aİ cüzdanları xəbərdarlıqla kifayətlənir. |
-| Sənədi verən "xəbərdarlıq et / blokla" seçsin | rədd (sual 3) | Yeni və Aİ-də qarşılığı olmayan sahədir; eyni sənəd Aİ cüzdanında fərqli davranır. |
+| Sənədi verən qurum "xəbərdarlıq et / blokla" seçsin | rədd (sual 3) | Yeni və Aİ-də qarşılığı olmayan sahədir; eyni sənəd Aİ cüzdanında fərqli davranır. |
 
 ## 3. Səlahiyyətli yoxlayan tərəfin necə müəyyən edildiyi
 
@@ -130,7 +130,7 @@ ETSI JSON kodlaşdırması dərc edərsə, ona keçilir, [[ADR-0029]]):
 ## K2 — Cüzdan: sənədi alarkən saxlama (EDP_10)
 
 Cüzdan sənədi alarkən imzası yoxlanılmış metadata-dan siyasəti oxuyur, formatını yoxlayır və sənəd qeydinin yanında saxlayır
-(siyasət + onun heşi). Təqdimat zamanı sənədi verənə və ya başqa serverə sorğu göndərilmir (WL9 ilə eyni prinsip). Formatı pozulmuş siyasət
+(siyasət + onun heşi). Təqdimat zamanı sənədi verən quruma və ya başqa serverə sorğu göndərilmir (WL9 ilə eyni prinsip). Formatı pozulmuş siyasət
 sənədin alınmasını dayandırmır, lakin "qiymətləndirilə bilməz" kimi saxlanılır və təqdimat zamanı K4-dəki xəbərdarlığı yaradır.
 
 ## K3 — Cüzdan: qiymətləndirmə (EDP_02, EDP_03, EDP_06)

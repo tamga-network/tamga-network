@@ -26,7 +26,7 @@ spesifikasiyalarda verilib.
 
 <a class="tg-card" href="/concepts/issuance">
 <strong>Rəqəmsal sənədin verilməsi</strong>
-<span>Qurumdan rəqəmsal cüzdana: QR ilə təklif və ya cüzdandan sorğu, şəxsiyyətin uyğunlaşdırılması, cüzdan sübutu (OpenID4VCI).</span>
+<span>Qurumdan rəqəmsal cüzdana: QR ilə təklif və ya cüzdandan sorğu, şəxsiyyətin uyğunlaşdırılması, cüzdan attestasiyası (OpenID4VCI).</span>
 </a>
 
 <a class="tg-card" href="/concepts/presentation">
@@ -36,7 +36,7 @@ spesifikasiyalarda verilib.
 
 <a class="tg-card" href="/concepts/privacy">
 <strong>Məxfilik</strong>
-<span>Selective disclosure, hər yoxlayan tərəf üçün ayrıca nüsxə, hər sayt üçün psevdonim, sıfır bilik sübutu (ZK) ilə yaş.</span>
+<span>Seçici paylaşım, hər yoxlayan tərəf üçün ayrıca nüsxə, hər sayt üçün psevdonim, sıfır bilik sübutu (ZK) ilə yaş.</span>
 </a>
 
 <a class="tg-card" href="/concepts/revocation">

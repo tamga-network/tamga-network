@@ -45,7 +45,7 @@ Tamga [[t:ARF]], Aİ ARF-i kimi, əsas sənəd və əlavələrdən ibarətdir:
 | Əlavə C — Rulebook-lar | Tamga Rulebook-dan törəyən rəqəmsal sənəd növü qaydaları: Education Rulebook (tələbə sənədi, diplom), Identity Rulebook (şəxsiyyət sənədi, sürücülük vəsiqəsi məlumatı), Event Ticket Rulebook (tədbir bileti), Contact Rulebook (e-poçt, telefon); Aİ Attestation Rulebook şablonunun strukturu ilə |
 | Əlavə D — Təriflər | Terminlər və abbreviaturlar |
 | Əlavə E — Mənbələr | Standartlar, qərar qeydləri, spesifikasiyalar və qayda mənbələri |
-| Siyasətlər | Ləğv Siyasəti; Cüzdan Sübutu Siyasəti (WIA və KA); Qeydiyyat Sertifikatı Siyasəti |
+| Siyasətlər | Ləğv Siyasəti; Cüzdan Attestasiyası Siyasəti (WIA və KA); Qeydiyyat Sertifikatı Siyasəti |
 | Risk reyestri | Aİ cüzdan risk reyestrindəki hər risk və təhdid üçün Tamga-nın tədbiri və vəziyyəti (özünüqiymətləndirmə) |
 | Oxuma yolu · Rollar · Qoşulma prosesi | Köməkçi səhifələr: hər rol üçün oxuma ardıcıllığı, rolların təfərrüatı, qoşulma addımları |
 
@@ -81,7 +81,7 @@ Tamga üç qatda mövqe tutur və hər qat ayrılıqda da öz dəyərini saxlay�
 | # | Prinsip |
 |---|---|
 | P1 | Hər dövlət öz milli qeydlərinin yeganə müəllifidir. Şura yaradıldıqda şəbəkəyə üzvlük üzv dövlətlərin üçdə iki səsi ilə olur; o vaxta qədər müvəqqəti operator idarə edir (§8.3). Transsərhəd tanınma birtərəflidir. |
-| P2 | Heç bir ortaq qeyddə fərdi məlumatlar yoxdur: etibar siyahısında, lövbər jurnalında, zəncirdə və qeydlərdə rəqəmsal sənədin məzmunu və ya onun həşi də yoxdur. |
+| P2 | Heç bir ortaq qeyddə fərdi məlumatlar yoxdur: etibar siyahısında, lövbər jurnalında, zəncirdə və qeydlərdə rəqəmsal sənədin məzmunu və ya onun heşi də yoxdur. |
 | P3 | Texniki qat Aİ standartları ilə eynidir; Tamga-ya xas hər əlavə standart genişləndirmə nöqtəsi vasitəsilə həyata keçirilir. |
 | P4 | Heç bir identifikator, rol və ya struktur vahid operator fərziyyəsinə əsaslanmır; Tamga-nın üzərinə götürdüyü hər dövlət rolu ötürülə bilən şəkildə layihələndirilir. |
 | P5 | Ortaq reyestr saxlama seçimi deyil, imzalayan seçimidir: bu gün etibar imzalanmış siyahılardan gəlir; ən azı iki müstəqil operator olduqda zəncir qurulur. |
@@ -178,15 +178,15 @@ təqdimat adi qaydada aparılır. Sübut şəxsiyyət sənədi üzərində yarad
 | Sıfır bilik sübutu — cüzdan tərəfi | Cüzdana qoşulub; Android yerli kitabxanası hazırdır, iOS gözlənilir; cihaz testi hələ aparılmayıb |
 | Bluetooth ilə yaxın məsafədən təqdimat | Kodlaşdırılıb; cihaz testi gözlənilir |
 | Brauzer vasitəsilə təqdimat (Digital Credentials API) | Yoxlayan tərəf hazırdır; ilk siyahıdakı cüzdanda Android kodu yazılıb, cihazda hələ sınaqdan keçirilməyib; iOS yoxdur |
-| Aparat açarları və cihaz sübutu | Kodlaşdırılıb; cihaz testi gözlənilir |
+| Aparat açarları və cihaz attestasiyası | Kodlaşdırılıb; cihaz testi gözlənilir |
 | Sandbox (hamı üçün açıq; şəxsiyyət addımı yalnız nümunə şəxslə) | İstifadəyə verilib |
 | Sənədi verən qurumun paylaşım qaydası (daxil edilmiş açıqlama siyasəti) | İstifadəyə verilib (paketlər npm-də 0.5.0-dan bəri) |
-| Qurumun cüzdan sübutu üstünlükləri (açar anbarı tələbi, ləğv üçün yeniləmə müddəti) | İstifadəyə verilib (paketlər npm-də 0.5.0-dan bəri) |
+| Qurumun cüzdan attestasiyası üstünlükləri (açar anbarı tələbi, ləğv üçün yeniləmə müddəti) | İstifadəyə verilib (paketlər npm-də 0.5.0-dan bəri) |
 | Aİ-nin köhnə etibar siyahısı formatı (ETSI TS 119 612, XML) və cüzdanda xarici siyahılar | Oxuma istifadəyə verilib (paketlər npm-də 0.5.0-dan bəri); Tamga siyahılarının XML görünüşü sandbox-da, real şəbəkədə fondla ([[ADR-0066]]) |
 | Attestation Revocation List (identifikatorlar siyahısı) — yoxlayan tərəf və cüzdan tərəfi | İstifadəyə verilib (paketlər npm-də 0.5.0-dan bəri); Tamga-da sənədi verən qurumlar Status List istifadə edir |
 | Şəxsiyyət sənədində dayandırma yoxdur, mdoc üçün CWT ləğv siyahısı; qeydiyyat sertifikatı olmayan sorğuda xəbərdarlıq; yaxın məsafədə oxuyucunun yoxlanılması | İstifadəyə verilib (paketlər npm-də 0.6.0-dan bəri) |
 | Paket API-lərində təhlükəsiz standart parametrlər; qeydiyyat sertifikatı olmayan sorğunun rədd edilməsi ([[ADR-0056]]) | İstifadəyə verilib (paketlər npm-də 0.7.0-dan bəri) |
-| Bir giriş tokeni ilə bir neçə sənəd sorğusu, cüzdan nümunəsinin açarına bağlı yeniləmə tokeni, ayrıca konfiqurasiya ilə təxəllüs toxumu ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | İstifadəyə verilib (paketlər npm-də 0.7.2-dən bəri) |
+| Bir giriş tokeni ilə bir neçə sənəd sorğusu, cüzdan nümunəsinin açarına bağlı yeniləmə tokeni, ayrıca konfiqurasiya ilə psevdonim toxumu ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | İstifadəyə verilib (paketlər npm-də 0.7.2-dən bəri) |
 | Cüzdan provayderinin qeydiyyatı | Tamga Wallet-ın provayderi (`TAMGA-WP-1`) real və sandbox etibar siyahılarında `ACTIVE` |
 
 ---
@@ -199,14 +199,14 @@ Tamga-nın bu gün üzərinə götürdüyü dövlət rolları müvəqqətidir v�
 | Rol (Aİ adı) | Tərif | Bu gün | Dövlət qoşulduqda |
 |---|---|---|---|
 | Etibar siyahısının operatoru (Trusted List Scheme Operator) | Milli etibar siyahısını tərtib edir, imzalayır və dərc edir | Tamga, dövlət adından müvəqqəti | Milli orqan və ya onun səlahiyyət verdiyi qurum |
-| Qeydiyyat qurumu (Registrar) | Sənədi verən qurumları, yoxlayan tərəfləri və cüzdan provayderlərini qeydiyyata alır; hüquqi səlahiyyət vermir | Tamga, müvəqqəti | Dövlətin qeydiyyat qurumu |
+| Qeydiyyat orqanı (Registrar) | Sənədi verən qurumları, yoxlayan tərəfləri və cüzdan provayderlərini qeydiyyata alır; hüquqi səlahiyyət vermir | Tamga, müvəqqəti | Dövlətin qeydiyyat orqanı |
 | Milli kök sertifikat orqanı | Qurum sertifikatlarının köküdür | Tamga, müvəqqəti; kök identifikatoru təhvil zamanı dəyişmir | Dövlətin kökü və ya səlahiyyətli sertifikat provayderi |
 | Giriş və qeydiyyat sertifikatı provayderi | Yoxlayan tərəflərə giriş və qeydiyyat sertifikatı verir | Tamga, müvəqqəti | Dövlət |
 | Şəxsiyyət məlumatları provayderi (PID Provider) | Şəxsin şəxsiyyət məlumatlarını ən yüksək təminat səviyyəsində verir | Boş; Tamga bu rolu üzərinə götürmür | Dövlət |
 | Müvəqqəti şəxsiyyət sənədi provayderi | PID provayderi olmadıqda şəxsiyyət sənədi verir | Faktiki olaraq boşdur: real şəbəkədə şəxsiyyət sənədi verilmir; real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açılır. Sandbox-da Tamga şəxsiyyət xidməti, nümunə şəxslə | PID provayderi təhvil alır |
 | Sənədi verən qurum (Attestation Provider) | Elektron atribut sənədi verir | Real şəbəkəyə hələ qoşulmuş qurum yoxdur (Tamga şəxsiyyət xidməti e-poçt sənədi verir); sandbox-da nümunə universitet və bilet satıcısı | Qurumlar və dövlət qurumları |
 | Səlahiyyətli mənbə | Məlumatın əsl sahibi olan sistem | Qurumun öz sistemi | Eyni, həmçinin dövlət mənbələri |
-| Cüzdan provayderi | Rəqəmsal cüzdanı təqdim edir; cüzdan nüsxəsi sübutunu və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum (birincisi Tamga Wallet; ayrıca məhsul). Şəbəkə cüzdan provayderi idarə etmir, onları siyahıya salır | Qaydalara əməl edən istənilən provayder |
+| Cüzdan provayderi | Rəqəmsal cüzdanı təqdim edir; cüzdan nümunəsi attestasiyasını və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum (birincisi Tamga Wallet; ayrıca məhsul). Şəbəkə cüzdan provayderi idarə etmir, onları siyahıya salır | Qaydalara əməl edən istənilən provayder |
 | Yoxlayan tərəf (Relying Party) | Rəqəmsal sənəd tələb edir və yoxlayır; qeydiyyatdadır və əhatə dairəsi məhduddur | Real şəbəkəyə hələ qoşulmuş yoxlayan qurum yoxdur (yalnız Tamga Verify qeydiyyatdadır); sandbox-da nümunə işəgötürən, veb sayt və qurum | Eyni |
 | Vasitəçi yoxlayan tərəf (Intermediary) | Yoxlayan tərəf adından sənəd tələb edir və yoxlayır | Tamga Verify | Eyni |
 | Sənəd sahibi (Holder) | Sənədi rəqəmsal cüzdanında saxlayır və kimə göstərəcəyinə qərar verir | Real şəbəkədə e-poçt sənədi alan istifadəçi; sandbox-da nümunə tələbə və məzun | Vətəndaş |
@@ -225,7 +225,7 @@ səhifəsində verilib ([[FW-ROLE-0001]]).
 | Komponent | Vəzifə | Sahibi |
 |---|---|---|
 | Rəqəmsal cüzdan | Şəxsin sənədlərini saxlayır, göstərir, tarixçəni və psevdonimləri idarə edir | Cüzdanı təqdim edən qurum; şəbəkənin ilk cüzdanı Tamga Wallet (ayrıca məhsul; açıq mənbə lisenziyası (EUPL-1.2) ilə dərc olunmağa hazırlanır, mənbə kodu hələ dərc olunmayıb) |
-| Cüzdan provayderi | Cüzdan vahidini qeydiyyata alır; cüzdan nüsxəsi sübutunu və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum; şəbəkə idarə etmir, etibar siyahısına daxil edir (Tamga Wallet-ınkı cüzdanın operatorundadır, `provider.tamgawallet.com`) |
+| Cüzdan provayderi | Cüzdan vahidini qeydiyyata alır; cüzdan nümunəsi attestasiyasını və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum; şəbəkə idarə etmir, etibar siyahısına daxil edir (Tamga Wallet-ınkı cüzdanın operatorundadır, `provider.tamgawallet.com`) |
 | Sənəd vermə xidməti | Qurumlar adından OpenID4VCI ilə sənəd verir, ləğv siyahılarını dərc edir | Yerləşdirilmiş xidmət (qurum öz xidmətini də işlədə bilər) |
 | Qurum Konsolu | Qurum əməkdaşlarının sənədləri, qeydləri, API açarlarını və istifadəçiləri idarə etdiyi interfeys | Yerləşdirilmiş xidmət |
 | Şəxsiyyət xidməti | Real şəbəkədə e-poçt sənədi verir; şəxsiyyət sənədi və psevdonim toxumu (seed) bu gün yalnız sandbox-da, nümunə şəxslə | Tamga, müvəqqəti |
@@ -269,7 +269,7 @@ identifikatoru və verdiyi sənədlər dəyişmir.
 
 1. Qurum təklif yaradır və ya şəxs rəqəmsal cüzdandan sənəd tələb edir.
 2. Cüzdan icazə tələb edir; lazım olduqda əməliyyat kodunu və ya şəxsiyyət sənədinin təqdimatını əlavə edir.
-3. Cüzdan sənədin bağlanacağı açarları, cüzdan nüsxəsi sübutunu və açar attestasiyasını göndərir.
+3. Cüzdan sənədin bağlanacağı açarları, cüzdan nümunəsi attestasiyasını və açar attestasiyasını göndərir.
 4. Sənəd vermə xidməti bu sübutları etibar siyahısına, sənədin məzmununu isə kataloqdakı sxemə qarşı yoxlayır, sənədi
    qurumun açarı ilə imzalayır və hər nüsxə üçün ləğv siyahısında yer ayırır.
 5. Şəxsə "sənədiniz rəqəmsal cüzdana əlavə edildi; bu siz deyilsinizsə, bildirin" bildirişi göndərilir.
@@ -314,8 +314,8 @@ açılanda ayrıca sorğu yaradır: şəxsin imtinası yalnız öz sorğusunu ba
 
 | Format | İstifadə |
 |---|---|
-| SD-JWT VC | Bütün rəqəmsal sənəd növləri. Selective disclosure, cihaz açarına bağlama, ləğv siyahısına istinad |
-| ISO/IEC 18013-5 mdoc | Şəxsiyyət sənədinin ikinci təqdimatı; yaxın məsafədə təqdimat və sıfır bilikli sübut üçün |
+| SD-JWT VC | Bütün rəqəmsal sənəd növləri. Seçici paylaşım, cihaz açarına bağlama, ləğv siyahısına istinad |
+| ISO/IEC 18013-5 mdoc | Şəxsiyyət sənədinin ikinci təqdimatı; yaxın məsafədə təqdimat və sıfır bilik sübutu üçün |
 
 İmza alqoritmi ES256 (P-256)-dır; qurumun sertifikat zənciri rəqəmsal sənədlə birlikdə ötürülür. Hər rəqəmsal sənəd cihazdakı bir açara
 bağlıdır; təqdimat zamanı bu açarla imzalanmış bağlılıq sübutu məcburidir. Nüsxələr ayrı-ayrı açarlara bağlanır.
@@ -325,7 +325,7 @@ Milli şəxsiyyət nömrəsi şəxsiyyət sənədindən başqa heç bir rəqəms
 
 Hər rəqəmsal sənəd növünün daimi identifikatoru var (`urn:tamga:<alan>:<Tür>:<ana sürüm>`). Növün görünən adları, sahələri və
 [[t:selective-disclosure]] siyasəti növ təsvirində (Type Metadata), məlumat qaydaları isə JSON Schema-dadır. Dərc olunmuş təsvir faylları
-dəyişmir; rəqəmsal sənəd təsvirin həşini daşıyır və yoxlayan tərəf onu kataloqla müqayisə edir.
+dəyişmir; rəqəmsal sənəd təsvirin heşini daşıyır və yoxlayan tərəf onu kataloqla müqayisə edir.
 
 Kataloqdakı növlər: tələbə sənədi, diplom, Tamga şəxsiyyət sənədi və onun ZK nüsxəsi, sürücülük vəsiqəsi məlumatı, e-poçt və
 telefon sənədi, tədbir bileti, psevdonim toxumu (yalnız rəqəmsal cüzdanda qalır, heç bir yoxlayan tərəfə göstərilmir). Real şəbəkədə
@@ -338,7 +338,7 @@ bu gün yeni sənəd kimi yalnız e-poçt sənədi verilir; digər növlər sand
 | Kök sertifikat identifikatoru | Ölkə kodu və kök sertifikatın barmaq izindən | Kök dəyişərsə |
 | Qurum identifikatoru | Ölkə kodu və qurum sertifikatının barmaq izindən | Sertifikat yenilənəndə; yeni qeyd köhnəsinə varis kimi bağlanır |
 | Rəqəmsal sənəd növü identifikatoru | `urn:tamga:…` | Yalnız əsas versiya dəyişəndə |
-| Yoxlayan tərəfin klient identifikatoru | Giriş sertifikatının həşi (`x509_hash`) | Sertifikat yenilənəndə |
+| Yoxlayan tərəfin klient identifikatoru | Giriş sertifikatının heşi (`x509_hash`) | Sertifikat yenilənəndə |
 | Yoxlayan tərəfin daimi qeydi | Domen adı (`dns_name`) | Dəyişmir; psevdonimlər və nüsxələr ona bağlıdır |
 | Şəxs | Qlobal identifikator yoxdur; hər rəqəmsal sənəd üçün cihaz açarı, hər yoxlayan tərəf üçün nüsxə, hər sayt üçün psevdonim | — |
 
@@ -348,7 +348,7 @@ Rəqəmsal sənədin statusu IETF Token Status List ilə dərc olunur. Siyahı �
 sənədin siyahıdakı yeri təsadüfidir. Siyahılar dəyişiklik olmasa belə, sabit aralıqlarla dərc olunur; beləliklə, ləğv anı kənara
 sızmır. Dərc aralığı 2 dəqiqədir; ləğv dərc aralığı ilə yoxlayan tərəfin əvvəlcədən çəkmə aralığının cəmi qədər müddətdə (bir neçə
 dəqiqə) yoxlayan tərəflərdə qüvvəyə minir. Hər siyahı 6 saat etibarlıdır: status serverində fasilə yaranarsa, yoxlayan tərəf son siyahı ilə bu
-müddət ərzində yoxlamanı davam etdirə bilər. Sıfır bilikli sübutla təqdimatda ləğv siyahısının indeksi açıqlanmır; bu təqdimat üçün qısa ömürlü
+müddət ərzində yoxlamanı davam etdirə bilər. Sıfır bilik sübutu ilə təqdimatda ləğv siyahısının indeksi açıqlanmır; bu təqdimat üçün qısa ömürlü
 nüsxələrdən istifadə olunur (§7.4 L5).
 
 ---
@@ -360,7 +360,7 @@ nüsxələrdən istifadə olunur (§7.4 L5).
 Etibar imzalı siyahılardan gəlir. Struktur Avropa İttifaqının (Aİ) strukturu ilə eynidir:
 
 - **Siyahıların siyahısı** hər ölkə siyahısının ünvanını, imzalayanını və tanınma statusunu göstərir. Şəbəkə səviyyəsində ortaq
-  rəqəmsal sənəd növləri, tanınan cüzdan provayderləri və qəbul edilmiş sıfır bilikli sübut sxemləri də buradadır.
+  rəqəmsal sənəd növləri, tanınan cüzdan provayderləri və qəbul edilmiş sıfır bilik sübutu sxemləri də buradadır.
 - **Ölkə siyahısı** həmin ölkənin kök sertifikatlarını, sənədi verən qurumlarını (onların sinifləri, təminat səviyyələri və hansı növləri
   verməyə səlahiyyətli olduqları) və qeydiyyatdan keçmiş yoxlayan tərəflərini ehtiva edir.
 
@@ -386,10 +386,10 @@ verilir. Qaydalar Əlavə A-dadır.
 
 ## 6.3 Siyahı qaydaları
 
-- Siyahılar versiyalıdır və əvvəlki versiyanın həşini daşıyır; qeyd silinmir, status dəyişiklikləri tarixçəyə əlavə olunur.
+- Siyahılar versiyalıdır və əvvəlki versiyanın heşini daşıyır; qeyd silinmir, status dəyişiklikləri tarixçəyə əlavə olunur.
 - Növbəti yeniləmə ən geci 90 gün sonradır; dəyişiklik ən geci 24 saat ərzində dərc olunur.
 - Siyahı rotasiya olunan ən azı iki sertifikatla imzalanır.
-- Hər saat imzalanan lövbər jurnalı ləğv siyahısı dərclərini və rəqəmsal sənəd növü təsvirlərinin həşlərini qeydə alır.
+- Hər saat imzalanan lövbər jurnalı ləğv siyahısı dərclərini və rəqəmsal sənəd növü təsvirlərinin heşlərini qeydə alır.
 - Hamıya açıq dəyişiklik jurnalı kimin, nə vaxt, nəyi dəyişdiyini göstərir.
 
 ## 6.4 Qeydiyyat
@@ -400,7 +400,7 @@ verilir. Qaydalar Əlavə A-dadır.
   məlumatında (metadata) dəyər kimi dərc olunur, rəqəmsal sənədə daxil edilmir; rəqəmsal cüzdan təqdimat zamanı onu yoxlayan tərəfin qeydiyyat və giriş sertifikatı ilə
   müqayisə edir, uyğun gəlmədikdə şəxsi xəbərdar edir, son qərar şəxsindir.
 - **Yoxlayan tərəflər** Aİ-nin ortaq qeydiyyat məlumat dəsti ilə müraciət edir: rəsmi ad, identifikasiya nömrəsi, ünvan, əlaqə məlumatları, hər istifadə üçün
-  məqsəd və məxfilik siyasəti, məlumatların qorunması orqanı. Yalnız hüquqi şəxslər qeydiyyatdan keçir. Qeydiyyat qurumu hər istifadə üçün ən çoxu 12 ay
+  məqsəd və məxfilik siyasəti, məlumatların qorunması orqanı. Yalnız hüquqi şəxslər qeydiyyatdan keçir. Qeydiyyat orqanı hər istifadə üçün ən çoxu 12 ay
   etibarlı [[t:registration-certificate]] yaradır; rəqəmsal cüzdan tələb olunan sahələri bu sertifikatla müqayisə edir.
 - **Cüzdan provayderləri** cüzdan həllərini (platformalar, təhlükəsizlik səviyyəsi, PIN və biometrika, ehtiyat nüsxə modeli) bəyan
   edir və uyğunluq testlərindən keçir. Tamga Network rəqəmsal cüzdanı adına görə deyil, dərc olunmuş qaydalara görə tanıyır.
@@ -411,7 +411,7 @@ verilir. Qaydalar Əlavə A-dadır.
 |---|---|---|
 | Şəxsin şəxsiyyətinin yoxlanması | T0 anonim · T1 aşağı · T2 əhəmiyyətli · T3 yüksək (eIDAS Low / Substantial / High) | Rəqəmsal sənəddə deyil (yoxlayan tərəf onu sənəddə görmür); sənəd növünün ilkin şərtidir |
 | Sənədi verən qurumun akkreditasiyası | I1 qeydiyyatlı · I2 müqaviləli · I3 akkreditə olunmuş · PUB dövlət | Etibar siyahısında; kvalifikasiyalı və dövlət sənədlərində əlavə olaraq rəqəmsal sənədin özündə |
-| Cüzdan təhlükəsizliyi | W1 proqram təminatı (dəstəklənmir) · W2 cihazın təhlükəsiz zonası · W3 sertifikatlı təhlükəsiz element | Cüzdan sübutunda |
+| Cüzdan təhlükəsizliyi | W1 proqram təminatı (dəstəklənmir) · W2 cihazın təhlükəsiz zonası · W3 sertifikatlı təhlükəsiz element | Cüzdan attestasiyasında |
 
 Yoxlayan tərəfin qərarı rəqəmsal sənəd növü ilə [[t:issuer|sənədi verən qurumun]] sinfinin birləşməsinə əsaslanır; ayrıca "şəxsin təminat səviyyəsi" sahəsi yoxdur.
 
@@ -427,9 +427,9 @@ reyestr və bir neçə müstəqil imzalayan ilə aradan qalxır.
 
 ## 7.1 Cüzdan təhlükəsizliyi
 
-Cüzdan vahidi ([[t:wallet-unit]]) cüzdan provayderində qeydiyyatdan keçir. Hər əməliyyat üçün ən çoxu 24 saat etibarlı olan cüzdan nüsxəsi sübutu
+Cüzdan vahidi ([[t:wallet-unit]]) cüzdan provayderində qeydiyyatdan keçir. Hər əməliyyat üçün ən çoxu 24 saat etibarlı olan cüzdan nümunəsi attestasiyası
 (WIA) və rəqəmsal sənədlərin açarlarını təsvir edən ayrıca açar attestasiyası ([[t:key-attestation]], KA) alır. Sənədi verən qurum rəqəmsal sənəd verməzdən əvvəl
-bu sübutları etibar siyahısındakı provayderə qarşı yoxlayır. Açarlar cihazın təhlükəsiz zonasında saxlanılır və cihaz sübutu ilə
+bu sübutları etibar siyahısındakı provayderə qarşı yoxlayır. Açarlar cihazın təhlükəsiz zonasında saxlanılır və cihaz attestasiyası ilə
 (Apple App Attest, Android key attestation) dəstəklənir. Proqram təminatı açarlı rəqəmsal cüzdana rəqəmsal sənəd verilmir.
 
 ## 7.2 Məxfilik tədbirləri
@@ -486,7 +486,7 @@ internetə açılmır (qərar, 2026-10-19).
 dərcçisi hər dərcdən sonra siyahıdakı dəyişiklikləri reyestrə yazır; yoxlama qərarı yalnız siyahıdan verilir və reyestrin oxunması
 yalnız çarpaz yoxlamadır; reyestr dayanarsa və ya geri qalarsa siyahılar və yoxlama təsirlənmir; reyestr ilə siyahı arasındakı
 fərq həyəcan siqnalı yaradır. Reyestri mənbə etmək ayrıca qərar tələb edir. Reyestrə keçid əvvəl test reyestri, sonra real
-reyestrlə aparılır; hələlik server və yoxlayıcı qovşaq qurulmur (qərar, 2026-11-15).
+reyestrlə aparılır; hələlik server və validator qovşağı qurulmur (qərar, 2026-11-15).
 
 ## 8.2 Ümumi reyestrə keçid
 
@@ -499,7 +499,7 @@ tətbiqini dəyişir.
 İdarəetmə qurumu ilk gündən yaradılmır. Bir və ya iki dövlət qoşulmağa maraq göstərdikdə şura və ya fond yaradılır və
 siyahılar ona təhvil verilir. O vaxta qədər şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti operator idarə edir; fond yaradıldıqda operatorluq ona təhvil verilir. Tamga Network
 mənfəət güdmür; operatorluq gələcəkdə fonda təhvil veriləcək. Şəbəkə heç bir
-məhsul satmır və kommersiya xidməti göstərmir; Tamga Wallet şəbəkənin ilk rəqəmsal cüzdanıdır; o, bir şirkətin ayrıca məhsuludur; xidmət təminatçıları şəbəkədən kənardadır və qeydiyyat prosesinə
+məhsul satmır və kommersiya xidməti göstərmir; Tamga Wallet şəbəkənin ilk rəqəmsal cüzdanıdır; o, bir şirkətin ayrıca məhsuludur; xidmət provayderləri şəbəkədən kənardadır və qeydiyyat prosesinə
 hamı kimi eyni şərtlərlə qoşulur ([[ADR-0037]]).
 
 ## 8.4 Standartlara uyğunluq xəritəsi

@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-11-16
 last_updated: 2026-12-25
 summary: >
-  Sənəd verən qurum etibar siyahısında dayandırıldığı müddətdə onun verdiyi sənədlər, verilmə anından asılı olmayaraq yoxlamada
+  Sənədi verən qurum etibar siyahısında dayandırıldığı müddətdə onun verdiyi sənədlər, verilmə anından asılı olmayaraq yoxlamada
   qəbul edilmir (C1 RƏDD, səbəb "issuer suspended"); dayandırma qaldırılanda ondan əvvəl verilmiş sənədlər yenidən qəbul edilir,
   dayandırma müddətində verilmiş sənədlər heç vaxt. Dayandırma sənədləri ləğv etmir. Ləğv edilmiş, təqaüdə çıxmış və qeydiyyat
   müddəti bitmiş qurum üçün verilmə anı qaydası qalır (ələ keçirilmədə `invalidates_from`). Aİ çərçivəsinin (ARF 3.0 §4.6.5,
@@ -26,7 +26,7 @@ source_version: "1.0.0"
 
 # Qısaca
 
-Qurum (sənəd verən) etibar siyahısında dayandırılanda indiyədək yalnız yeni sənəd verməsi dayanırdı; əvvəl verdiyi sənədlər qəbul
+Qurum (sənədi verən) etibar siyahısında dayandırılanda indiyədək yalnız yeni sənəd verməsi dayanırdı; əvvəl verdiyi sənədlər qəbul
 edilməyə davam edirdi. Aİ çərçivəsində isə dayandırılmış qurumun sənədlərinə etibar edilmir. Bu qərarla Tamga da Aİ kimi
 davranır: qurum dayandırıldığı müddətdə onun heç bir sənədi qəbul edilmir. Dayandırma müvəqqətidir: qurum yenidən aktiv olanda
 dayandırmadan əvvəl verdiyi sənədlər yenidən qəbul edilir.
@@ -37,9 +37,9 @@ dayandırmadan əvvəl verdiyi sənədlər yenidən qəbul edilir.
   olmalıdır. Sonradan gələn dayandırma, təqaüd və ya çıxarma əvvəlki sənədləri düşürmürdü; [[SPEC-BC-0001]]/GV1-in ("çıxarma/çıxış
   mövcud qeydləri və sənədləri etibarsız etmir") geniş oxunuşu və [[ADR-0073]] K5 ("dayandırılmış qurumun dayandırmadan əvvəlki sənədləri
   etibarlıdır") bu qaydanı dayandırmaya da tətbiq edirdi.
-- **Aİ qaydası.** ARF 3.0 §4.6.5: sənəd verənin statusu qeydiyyatlı ⇄ dayandırılıb → ləğv; dayandırılmış və ya ləğv edilmiş sənəd verənin
-  sənədləri etibar edən tərəflərcə qəbul edilmir. §6.3.3: dayandırma və ya ləğvdə sənəd verənin giriş sertifikatları ləğv edilir; PID,
-  QEAA və PuB-EAA təminatçısı siyahıda "Invalid" olur və yoxlayıcılar həmin təminatçının sənədlərinə etibar etmir; sənəd verən bütün
+- **Aİ qaydası.** ARF 3.0 §4.6.5: sənədi verən qurumun statusu qeydiyyatlı ⇄ dayandırılıb → ləğv; dayandırılmış və ya ləğv edilmiş sənədi verən qurumun
+  sənədləri yoxlayan tərəflərcə qəbul edilmir. §6.3.3: dayandırma və ya ləğvdə sənədi verən qurumun giriş sertifikatları ləğv edilir; PID,
+  QEAA və PuB-EAA provayderi siyahıda "Invalid" olur və yoxlayan tərəflər həmin provayderin sənədlərinə etibar etmir; sənədi verən qurum bütün
   sənədlərini ləğv edir.
 - **Fərq.** Eyni sənəd Aİ cüzdanında və ya yoxlayıcısında rədd edilir, Tamga-da isə qəbul edilirdi; dayandırma bir hadisədən və ya
   audit tapıntısından sonra "bu quruma hələlik etibar etməyin" deməyin vasitəsidir və əvvəlki qayda bu məqsədi ödəmirdi.
@@ -79,7 +79,7 @@ dayandırmadan əvvəl verdiyi sənədlər yenidən qəbul edilir.
 > ilə sərt ləğv edilmiş qeydin heç bir sənədi verilmə anına baxılmadan qəbul edilmir (VT1). Digər sətirlər olduğu kimi qüvvədədir.
 
 Ləğvdəki fərqin səbəbi: Tamga sənədlərinin çoxu (diplom, təhsil sənədi) daimidir və qurumun bağlanması və ya şəbəkədən
-çıxması keçmişdə düzgün verilmiş sənədi etibarsız etməməlidir; Aİ-də bu halda sənəd verənin sənədlərini bir-bir ləğv etməsi
+çıxması keçmişdə düzgün verilmiş sənədi etibarsız etməməlidir; Aİ-də bu halda sənədi verən qurumun sənədlərini bir-bir ləğv etməsi
 gözlənilir, Tamga-da eyni nəticə lazım olanda sərt ləğv (`invalidates_from`) və sənəd ləğvi istifadə edilir. Dayandırılmış qurum ləğv
 edilərkən ləğvin yumşaq və ya sərt olacağı qeydiyyat əsaslandırmasında yazılır: yumşaq ləğv dayandırmadan əvvəlki sənədləri yenidən qəbul
 edilən edir.
@@ -113,7 +113,7 @@ qərarı yenə yalnız siyahıdan verilir ([[ADR-0084]]). Xarici siyahılardakı
 
 | Kod | Qayda |
 |---|---|
-| SI1 | Sənəd verən qurum yoxlama anında etibar siyahısında `SUSPENDED`-dirsə onun verdiyi heç bir sənəd qəbul edilmir (C1 `NO`; yoxlayıcı nəticəsi `REJECTED`, səbəb "issuer suspended"); sənədin verilmə anı nəticəni dəyişmir. |
+| SI1 | Sənədi verən qurum yoxlama anında etibar siyahısında `SUSPENDED`-dirsə onun verdiyi heç bir sənəd qəbul edilmir (C1 `NO`; yoxlayıcı nəticəsi `REJECTED`, səbəb "issuer suspended"); sənədin verilmə anı nəticəni dəyişmir. |
 | SI2 | Dayandırma sənədləri ləğv etmir: qurum yenidən `ACTIVE` olanda dayandırmadan əvvəl verilmiş sənədlər yenidən qəbul edilir; dayandırma müddətində verilmiş sənəd heç vaxt qəbul edilmir. |
 | SI3 | Ləğv edilmiş (`REVOKED`), təqaüdə çıxmış (`RETIRED`) və qeydiyyat müddəti bitmiş qurum üçün verilmə anı qaydası qalır: əvvəlki sənədlər qəbul edilir; ələ keçirilmədə `invalidates_from`-dan verilmiş sənədlər rədd edilir. Dəyişdi (2026-12-04, [[ADR-0099]] VT1): ələ keçirilmədə qeydin heç bir sənədi qəbul edilmir. |
 | SI4 | Siyahı mənbəyi, zəncir kontraktı və zəncir etibar mənbəyi dayandırmada eyni cavabı verir. |

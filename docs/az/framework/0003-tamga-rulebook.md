@@ -4,9 +4,9 @@ title: "Əlavə B — Tamga Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
-  Tamga şəbəkəsinə qoşulan hər bir rolun (operator və siyahı operatoru, qeydiyyat qurumu, sənədi verən qurum, səlahiyyətli mənbə, cüzdan provayderi, yoxlayan tərəf, sənəd sahibi) əməl etməli olduğu məcburi, nömrələnmiş qaydalar. Hər qayda bir dəyişməzdən və ya qərardan törədilib; bu sənəd yeni qayda yaratmır, qaydaları rollar üzrə toplayır və "MUST" dili ilə ifadə edir. EUDI ARF Annex 2 (High-Level Requirements) sənədinin qarşılığıdır.
+  Tamga şəbəkəsinə qoşulan hər bir rolun (operator və siyahı operatoru, qeydiyyat orqanı, sənədi verən qurum, səlahiyyətli mənbə, cüzdan provayderi, yoxlayan tərəf, sənəd sahibi) əməl etməli olduğu məcburi, nömrələnmiş qaydalar. Hər qayda bir dəyişməzdən və ya qərardan törədilib; bu sənəd yeni qayda yaratmır, qaydaları rollar üzrə toplayır və "MUST" dili ilə ifadə edir. EUDI ARF Annex 2 (High-Level Requirements) sənədinin qarşılığıdır.
 translation_of: FW-RB-0001
 source_version: "1.0.0"
 ---
@@ -29,7 +29,7 @@ Rulebook şablonunun bölmə strukturuna əməl edir (§11). Yeni sənəd sahəs
 tamamlandıqdan sonra yeni rulebook kimi əlavə edilir (RB-SCH-05).
 
 İki siyasət sənədi qaydaları mövzular üzrə toplayır: **Ləğv Siyasəti** ([[FW-POL-0001]]) rəqəmsal sənədlərin hansı şərtlərlə ləğv edildiyini,
-**Cüzdan Sübutu Siyasəti** ([[FW-POL-0002]]) isə cüzdan provayderlərinin WIA və KA-nı necə verdiyini və ləğv etdiyini təsvir edir.
+**Cüzdan Attestasiyası Siyasəti** ([[FW-POL-0002]]) isə cüzdan provayderlərinin WIA və KA-nı necə verdiyini və ləğv etdiyini təsvir edir.
 
 Hər rolun nə etdiyi və hansı qaydalara tabe olduğu [[FW-ROLE-0001]], iştirakın addımları isə [[FW-ONB-0001]] səhifəsində verilib.
 
@@ -44,7 +44,7 @@ Hər rolun nə etdiyi və hansı qaydalara tabe olduğu [[FW-ROLE-0001]], iştir
 - Qaydalar dəyişməzlər sənədinə yeni kod əlavə etmir; oradakı kodların rollar üzrə görünüşüdür. Qaydanı dəyişmək üçün
   mənbə sənədi dəyişin.
 
-Rollar: GEN (hamı) · OP (operator, siyahı operatoru — [[t:TLSO]]) · REG (qeydiyyat qurumu) · AP ([[t:issuer|sənədi verən qurum]]) ·
+Rollar: GEN (hamı) · OP (operator, siyahı operatoru — [[t:TLSO]]) · REG (qeydiyyat orqanı) · AP ([[t:issuer|sənədi verən qurum]]) ·
 AS ([[t:authentic-source|səlahiyyətli mənbə]]) · WP ([[t:wallet-provider|cüzdan provayderi]]) · RP ([[t:verifier|yoxlayan tərəf]]) · H ([[t:holder|sənəd sahibi]]) · SCH (növ və sxem).
 
 ---
@@ -53,11 +53,11 @@ AS ([[t:authentic-source|səlahiyyətli mənbə]]) · WP ([[t:wallet-provider|c�
 
 | # | Qayda |
 |---|---|
-| RB-GEN-01 | İştirakçı ümumi qeydlərə (etibar siyahısı, lövbər jurnalı, ümumi reyestr), loqlara və API cavablarına fərdi məlumatlar, sənəd məzmunu və ya sənədin həşini **MUST NOT** yazmaq. |
+| RB-GEN-01 | İştirakçı ümumi qeydlərə (etibar siyahısı, lövbər jurnalı, ümumi reyestr), loqlara və API cavablarına fərdi məlumatlar, sənəd məzmunu və ya sənədin heşini **MUST NOT** yazmaq. |
 | RB-GEN-02 | İştirakçı etibar məlumatlarını **MUST** spesifikasiyadakı yoxlama qaydalarına uyğun oxumaq: imzanı, versiya zəncirini və aktuallığı yoxlamadan heç bir siyahı qeydindən istifadə etməmək. Şəbəkənin açıq mənbəli paketlərindən (`@tamga-network/trust`) istifadə edilməsi **SHOULD**; öz tətbiqini yazan iştirakçı uyğunluq testlərindən keçir. |
 | RB-GEN-03 | Etibar mənbəyi köhnəlmişdirsə (`next_update` keçib) və ya əlçatan deyilsə, nəticə **MUST** `INDETERMINATE`/`UNKNOWN` olmaq; heç vaxt `ACCEPTED`, heç vaxt `REJECTED`. |
 | RB-GEN-04 | Naməlum `list_format_version` və ya (reyestr mərhələsində) naməlum müqavilə versiyası aşkarlandıqda komponent **MUST** dayanmaq və həyəcan siqnalı vermək; qəbul etmək qadağandır. |
-| RB-GEN-05 | Heç bir Tamga infrastruktur komponenti IP ünvanını (xam, həşlənmiş və ya qısaldılmış formada) **MUST NOT** loqlamaq. Sazlama loqu ən çox 1 gün saxlanılır və IP ehtiva etmir. |
+| RB-GEN-05 | Heç bir Tamga infrastruktur komponenti IP ünvanını (xam, heşlənmiş və ya qısaldılmış formada) **MUST NOT** loqlamaq. Sazlama loqu ən çox 1 gün saxlanılır və IP ehtiva etmir. |
 | RB-GEN-06 | Loqlar və audit qeydləri sahənin **adını** daşıya bilər; sahənin **dəyəri** və ləğv siyahısının mövqeyi (`idx`) **MUST NOT**. |
 | RB-GEN-07 | İştirakçı Tamga-nın rəsmi `@tamga-network/*` paketlərindən istifadə edirsə, nəşr mənbəyinin sübutunu (provenance) yoxlamalıdır (**SHOULD**); paketlərdə `postinstall` skripti **MUST NOT**. |
 | RB-GEN-08 | Xaricə yönəlik təminat ifadələri eIDAS adları ilə (Low / Substantial / High; EAA, QEAA qarşılığı, dövlət sənədi) verilir; istifadəçiyə rəqəmsal səviyyə göstərilmir (**SHOULD**). |
@@ -89,21 +89,21 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-OP-15 | Ümumi reyestr ən azı iki müstəqil reyestr operatorunun yazılı razılığı olmadan **MUST NOT** qurulmaq; keçid siyahı arxivinin yenidən icrası (replay) və ekvivalentlik testi keçilmədən tamamlanmış sayılmır. |
 | RB-OP-16 | Dərc edilmiş sxem faylları (`schemas.`) **MUST** dəyişməz olmaq; kontent çatdırılma şəbəkəsində yenidən formatlama söndürülüb; qeyd (lövbər) dərcdən **sonra** edilir. |
 | RB-OP-17 | Host edilən yoxlayan tərəf dəyər qaytaran son nöqtələri **MUST** yalnız təqdimatı açan yoxlayan tərəfə, onun etibar siyahısındakı açarı ilə imzalanmış və ən çox 60 saniyəlik bəyanatla açmaq; dəyərlər ən çox bir dəfə və ən çox 5 dəqiqə ərzində verilir; başqa yoxlayan tərəfə hətta cavabın mövcudluğu barədə məlumat sızmır; brauzerə ötürülən heç bir token dəyər oxuma səlahiyyəti **MUST NOT** daşımaq. |
-| RB-OP-18 | Host edilən sənəd vermə xidmətinə xarici giriş **MUST** yalnız quruma bağlı, əhatəsi məhdud API açarı ilə olmaq; açar serverdə yalnız həşi ilə saxlanılır, loqda və audit qeydində yer almır; açar yalnız həmin qurumun hesabında etibarlıdır. |
+| RB-OP-18 | Host edilən sənəd vermə xidmətinə xarici giriş **MUST** yalnız quruma bağlı, əhatəsi məhdud API açarı ilə olmaq; açar serverdə yalnız heşi ilə saxlanılır, loqda və audit qeydində yer almır; açar yalnız həmin qurumun hesabında etibarlıdır. |
 
 ---
 
-# 3. RB-REG — Qeydiyyat qurumu
+# 3. RB-REG — Qeydiyyat orqanı
 
 | # | Qayda |
 |---|---|
-| RB-REG-01 | Qeydiyyat qurumu **qeydə alır, təsdiq etmir**: hüquqi səlahiyyət (diplom vermə və s.) şəbəkədən kənardadır; şəbəkə yalnız şəbəkə daxilindəki əhatəni saxlayır. |
+| RB-REG-01 | Qeydiyyat orqanı **qeydə alır, təsdiq etmir**: hüquqi səlahiyyət (diplom vermə və s.) şəbəkədən kənardadır; şəbəkə yalnız şəbəkə daxilindəki əhatəni saxlayır. |
 | RB-REG-02 | Milli qeydlərə **MUST** yalnız həmin milli qeydin sahibi (dövlət; bu gün dövlət adından müvəqqəti operator) yazmaq. |
 | RB-REG-03 | Yeni sənədi verən qurum **MUST** yalnız `ACTIVE` statusunda olan kök sertifikata bağlanmaq. |
 | RB-REG-04 | Sənəd növü üzrə səlahiyyət icazə siyahısı ilə verilir, defolt olaraq bağlıdır; zaman pəncərəsi ilə verilir; sənəd növü rulebook-unun "kim sənəd verə bilər" qaydasına əsasən verilir. |
 | RB-REG-05 | Qeyd sinfi və təminat (`class`, `assurance`) iştirak qapısına uyğun yazılır; `category` işarəsi yalnız dövlət və kvalifikasiyalı sinif üçündür. |
-| RB-REG-06 | Sertifika dəyişikliyi **MUST** yeni `issuer_id` və `successor_id` ilə qeydə alınmaq; köhnə qeyd silinmir. |
-| RB-REG-07 | Çıxarma və ya çıxış mövcud qeydləri və rəqəmsal sənədləri **MUST NOT** etibarsız etmək; `REVOKED` statusunda olan sənədi verən qurumun ləğv siyahısını varisi dərc edə bilər. Dayandırma fərqlidir: dayandırılmış sənəd verənin sənədləri dayandırma davam etdikcə **MUST NOT** qəbul edilmək; qaldırılanda əvvəlkilər yenidən qəbul edilir ([[ADR-0088]]). |
+| RB-REG-06 | Sertifikat dəyişikliyi **MUST** yeni `issuer_id` və `successor_id` ilə qeydə alınmaq; köhnə qeyd silinmir. |
+| RB-REG-07 | Çıxarma və ya çıxış mövcud qeydləri və rəqəmsal sənədləri **MUST NOT** etibarsız etmək; `REVOKED` statusunda olan sənədi verən qurumun ləğv siyahısını varisi dərc edə bilər. Dayandırma fərqlidir: dayandırılmış sənədi verən qurumun sənədləri dayandırma davam etdikcə **MUST NOT** qəbul edilmək; qaldırılanda əvvəlkilər yenidən qəbul edilir ([[ADR-0088]]). |
 | RB-REG-08 | Yoxlayan tərəfin qeydiyyatı müəyyən əhatə ilə aparılır; əhatə məlumatların minimallaşdırılması yoxlamasından keçir (**SHOULD**). |
 | RB-REG-09 | Qeyd dəyişikliyi **SHOULD** ən geci 5 iş günü ərzində edilmək. |
 
@@ -129,7 +129,7 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-AP-07 | Təklif keçidi birdəfəlikdir; ekranda göstərilən təklif 5 dəqiqə, ayrı kanaldan göndərilən təklif ən çoxu 72 saat etibarlıdır. |
 | RB-AP-08 | Birdəfəlik dəyərin (`c_nonce`) istifadəsi atomikdir; giriş tokeni ən çoxu 5 dəqiqə etibarlıdır. |
 | RB-AP-09 | Toplu verilən hər nüsxə fərqli cihaz açarına bağlanmalıdır (**MUST**) (10 nüsxə); nüsxə ilə ləğv siyahısındakı mövqeyin (`idx`) uyğunluğu sənədi verən qurumda qalır, kənara çıxmır. |
-| RB-AP-10 | Sənədi verən qurum sənədi verməzdən **əvvəl** rəqəmsal cüzdanın cüzdan nümunəsi sübutunu ([[t:WIA]]) və açar attestasiyasını (KA) `wallet_providers[]` siyahısına qarşı yoxlamalı (**MUST**) və təhlükəsiz aparat səviyyəsinin növün tələbinə cavab verdiyini yoxlamalıdır. |
+| RB-AP-10 | Sənədi verən qurum sənədi verməzdən **əvvəl** rəqəmsal cüzdanın cüzdan nümunəsi attestasiyasını ([[t:WIA]]) və açar attestasiyasını (KA) `wallet_providers[]` siyahısına qarşı yoxlamalı (**MUST**) və təhlükəsiz aparat səviyyəsinin növün tələbinə cavab verdiyini yoxlamalıdır. |
 | RB-AP-11 | Sənədi verən qurum növün tələb etdiyi autentifikasiya səviyyəsini sənədi verməzdən əvvəl təmin etməlidir (**MUST**); bağlama yolu audit jurnalına yazılır, sənədə isə yazılmamalıdır (**MUST NOT**). T3 yalnız avtorizasiya kodu axını ilə və ya üz-üzə təmin edilir. |
 | RB-AP-12 | Sənədin subyekti müraciət edən şəxsdən fərqlidirsə, təmsilçilik səlahiyyətinin sübutu məcburidir (**MUST**) (valideyn, vəkil). |
 | RB-AP-13 | Mənbə məlumatlarında uyğunluq cədvəlində qarşılığı olmayan dəyər üçün sənədin verilməsi dayandırılmalıdır (**MUST**); təxmini dəyər yaradılmır. |
@@ -145,24 +145,29 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-AP-17 | Ləğv siyahısı sabit intervalla və dəyişiklik olmasa belə dərc edilməlidir (**MUST**); interval xaricində "təcili" dərc edilməməlidir (**MUST NOT**). |
 | RB-AP-18 | Mövqe (`idx`) təsadüfidir; ünvan qeyri-şəffafdır (qurumu, ili və ya qrupu kodlaşdırmır); siyahılar növdən başqa meyara görə bölünmür; tutum ən azı 100.000, doluluq ən çoxu 80%; `bits = 2`, şəxsiyyət xidmətinin siyahılarında `bits = 1` ([[ADR-0048]]); `version` monoton artır. |
 | RB-AP-19 | Dərc əvvəlcə kontent paylama şəbəkəsinə, **sonra** lövbər jurnalına (reyestr mərhələsində ortaq reyestrə) edilir; siyahıda ləğv biti yoxdur, yalnız lövbər var. |
-| RB-AP-20 | Fəaliyyəti müvəqqəti dayandırılmış sənədi verən qurum ləğv siyahısı dərc etməməlidir (**MUST NOT**); varis qurum dərc edə bilər. |
+| RB-AP-20 | Fəaliyyəti dayandırılmış sənədi verən qurum ləğv siyahısı dərc etməməlidir (**MUST NOT**); varis qurum dərc edə bilər. |
 | RB-AP-21 | Şəxs razılığını geri götürərsə, sənəd ləğv edilməlidir (**MUST**). |
 | RB-AP-22 | Sənədi verən qurum sənəd qeydlərinin və ləğv siyahısı uyğunluğunun mütəmadi olaraq ehtiyat nüsxəsini çıxarmalıdır (**MUST**); bu ehtiyat nüsxə ortaq siyahının və ya reyestrin ehtiyat nüsxəsindən üstündür, çünki ləğv yalnız bu qeydlə həyata keçirilə bilər. |
 | RB-AP-27 | Sənədi verən qurum şəbəkənin ortaq ləğv siyasətinə ([[FW-POL-0001]]) əlavə şərtlərini öz səhifəsində dərc edə bilər (**MAY**); keçid etibar siyahısındakı qeydinin `revocation_policy_uri` sahəsindədir. Əlavə şərtlər ortaq şərtləri daraltmamalıdır (**MUST NOT**). Cüzdan vahidinin ləğvi qurum sənədlərini ləğv etmir ([[ADR-0047]] K1). |
-| RB-AP-28 | Sənədi verən qurum müvəqqəti dayandırmanı (ləğv siyahısında `0x02`) yalnız sxemi `suspension_allowed: true` olan növlərdə istifadə edir; digər növlərdə müvəqqəti dayandırma istifadə edilməməlidir (**MUST NOT**). mdoc kimi də verilən növün ləğv siyahısı əlavə olaraq CWT təqdimatı ilə (`application/statuslist+cwt`) ayrıca, qeyri-şəffaf ünvanda eyni bitlərlə dərc edilməlidir (**MUST**); mdoc nüsxəsi CWT ünvanına, SD-JWT nüsxəsi JWT ünvanına istinad edir ([[ADR-0048]] K2, K3; paketlər 0.6.0). |
+| RB-AP-28 | Sənədi verən qurum dayandırmanı (ləğv siyahısında `0x02`) yalnız sxemi `suspension_allowed: true` olan növlərdə istifadə edir; digər növlərdə dayandırma istifadə edilməməlidir (**MUST NOT**). mdoc kimi də verilən növün ləğv siyahısı əlavə olaraq CWT təqdimatı ilə (`application/statuslist+cwt`) ayrıca, qeyri-şəffaf ünvanda eyni bitlərlə dərc edilməlidir (**MUST**); mdoc nüsxəsi CWT ünvanına, SD-JWT nüsxəsi JWT ünvanına istinad edir ([[ADR-0048]] K2, K3; paketlər 0.6.0). |
 
 ## 4.4 Uzaqdan şəxsiyyət yoxlanışı provayderləri
 
 > **Qeyd (2026-11-25, [[ADR-0098]]):** Tamga şəxsiyyət xidməti bu gün məsafədən şəxsiyyət yoxlaması provayderindən istifadə
-> etmir. Aşağıdakı qaydalar belə provayderdən istifadə edən sənəd verənlərə və gələcəkdə ayrıca qərarla seçiləcək üsula aiddir.
+> etmir. Aşağıdakı qaydalar belə provayderdən istifadə edən sənədi verən qurumlara və gələcəkdə ayrıca qərarla seçiləcək üsula aiddir.
 >
-> **Qeyd (2026-12-25, [[ADR-0108]]):** bu gün bağlı provayder yoxdur. RB-AP-23 qüvvədədir, dayandırılmayıb: əvvəl verilmiş
-> sənədlərin nəticə xülasələri üçün qüvvədədir.
+> **Qeyd (2026-12-25, [[ADR-0108]]; 2026-12-26-da düzəldildi):** bu gün heç bir sənədi verən qurum provayderə bağlı deyil; yuxarıdakı
+> cümlə provayder ayrıca qərarla açılarsa tətbiq edilir. RB-AP-23 qüvvədədir, dayandırılmayıb: əvvəl verilmiş sənədlərin nəticə
+> xülasələri üçün qüvvədədir. RB-AP-24-ün provayderin nəticəsini səviyyəyə uyğunlaşdıran hissəsi dayandırılıb; "səviyyə yoxlayan
+> tərəfə ötürülmür" hissəsi qüvvədədir. Sandbox-da uyğunlaşdırma [[SPEC-ID-0003]] cədvəli ilə aparılmır: şəxsiyyət xidməti nümunə
+> şəxsin təsdiqini T səviyyəsi sahəsinə yazmır, yalnız yoxlama üsulunu və yolunu qeyd edir; şəxsiyyət sənədinin təqdimatını qəbul
+> edən sənədi verən xidmət bağlamanı öz qeydində T2 kimi işarələyir; səviyyə sənədə yazılmır və yoxlayan tərəfə ötürülmür. RB-AP-25
+> qüvvədədir.
 
 | # | Qayda |
 |---|---|
 | RB-AP-23 | Məsafədən autentifikasiya provayderindən istifadə olunursa, sənədi verən qurum yalnız nəticənin xülasəsini (səviyyə, sessiya identifikatoru, vaxt, provayder) saxlamalıdır (**MUST**); sənəd təsvirləri, üz məlumatları və OCR xam məlumatları sənədi verən qurumun sistemində saxlanılmamalıdır (**MUST NOT**). |
-| RB-AP-24 | Provayderin nəticəsi **T səviyyəsinə** uyğunlaşdırılır; uyğunlaşdırma [[SPEC-ID-0003]] cədvəlinə əsasən aparılır; səviyyə yoxlayan tərəfə ötürülmür. |
+| RB-AP-24 | Provayderin nəticəsi **T səviyyəsinə** uyğunlaşdırılır; uyğunlaşdırma [[SPEC-ID-0003]] cədvəlinə əsasən aparılır; səviyyə yoxlayan tərəfə ötürülmür. *Dayandırılıb ([[ADR-0108]]): yalnız provayderin nəticəsini səviyyəyə uyğunlaşdıran hissə; "səviyyə yoxlayan tərəfə ötürülmür" hissəsi qüvvədədir.* |
 | RB-AP-25 | Host edilən xidmətdən istifadə edən qurum API açarını öz serverində saxlamalıdır (**MUST**) (brauzerə, rəqəmsal cüzdana, koda yerləşdirməməlidir); açar 90 gündən bir yenilənir (iki açar müəyyən müddət birlikdə etibarlı olur); sızma şübhəsi olduqda qurum ləğv tələb edir. |
 
 ## 4.5 RB-AP-ID — Şəxsiyyət sənədi provayderi
@@ -173,6 +178,7 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 > **Qeyd (2026-12-25, [[ADR-0108]]):** bu gün bağlı provayder yoxdur. Bu bölmənin qaydaları (RB-AP-ID-01…13) qüvvədədir,
 > dayandırılmayıb: real şəbəkədə yeni şəxsiyyət sənədi verilmədiyi üçün əvvəl verilmiş sənədlərə və sandbox-a tətbiq edilir.
 > RB-AP-ID-01-in qadağası olduğu kimi qüvvədədir: provayderi və ya real bir şəxsiyyət yolunu bağlamaq ayrıca qərar tələb edir.
+> Əhatə baxımından bu qeyd yuxarıdakı qeydin yerini tutur.
 
 | # | Qayda |
 |---|---|
@@ -188,7 +194,7 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-AP-ID-10 | Bağlı şəxsiyyət sənədi ləğv edildikdə, yenidən verildikdə və ya silindikdə sürücülük vəsiqəsi məlumatı **MUST** ləğv edilmək və ya silinmək; bir ölkənin səlahiyyətli orqanı rəqəmsal sürücülük vəsiqəsi verməyə başladıqda həmin ölkə üçün bu növ **MUST NOT** yenidən verilmək. |
 | RB-AP-ID-11 | Sıfır bilik sübutlu təqdimat üçün ZK nüsxəsi **MUST** ayrıca növdə (`urn:tamga:id:ShortLivedIdentityAttestation:1`), ən çoxu 24 saat etibarlı və ləğv siyahısı qeydi olmadan verilmək; yalnız ZK ilə sübut edilə bilən elementləri daşımaq; əsas şəxsiyyət sənədi ləğv edilibsə **MUST NOT** verilmək. Yeniləmə tokeni şəxsi məlumat sahələrini serverdə **MUST NOT** saxlamaq (yalnız xidmətin aça biləcəyi formada tokenin içində). |
 | RB-AP-ID-12 | Şəxsiyyət sənədi provayderi sənəd verərkən gördüyü WIA-nın ləğv siyahısı qeydini sənəd qeydində saxlayır, cüzdan provayderinin WIA siyahısını ən azı gündə bir dəfə yoxlayır və cüzdan vahidi ləğv edilibsə həmin qeydə bağlı bütün nüsxələri **MUST** ən gec 24 saat ərzində ləğv etmək (Aİ WURevocation_18). Bu qeyd sənəd qeydi ləğv edildikdə və ya müddəti bitdikdə silinir. |
-| RB-AP-ID-13 | Şəxsiyyət xidməti öz növlərindəki sənədləri **MUST NOT** müvəqqəti dayandırmaq: status yalnız etibarlı və ya ləğv edilmiş olur, ləğv qətidir və bu növlərin ləğv siyahıları `bits = 1` ilə dərc edilir (Aİ PID qaydası, İcra Reqlamenti (Aİ) 2024/2979, Əlavə II; [[ADR-0048]] K1; paketlər 0.6.0). |
+| RB-AP-ID-13 | Şəxsiyyət xidməti öz növlərindəki sənədləri **MUST NOT** dayandırmaq: status yalnız etibarlı və ya ləğv edilmiş olur, ləğv qətidir və bu növlərin ləğv siyahıları `bits = 1` ilə dərc edilir (Aİ PID qaydası, İcra Reqlamenti (Aİ) 2024/2979, Əlavə II; [[ADR-0048]] K1; paketlər 0.6.0). |
 
 ---
 
@@ -208,7 +214,7 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | # | Qayda |
 |---|---|
 | RB-WP-01 | Sənəd sahibinin açarları **MUST** cihazın təhlükəsiz zonasında (W2) və ya sertifikatlaşdırılmış təhlükəsiz aparat təminatında (W3) yaradılmaq; ixrac edilə bilməz; toxumdan törədilmir. Proqram açarlı (W1) cüzdana **MUST NOT** sənəd verilmək. |
-| RB-WP-02 | Cüzdan nümunəsi sübutu (WIA) **MUST** cüzdan versiyasını, açarın aparat təminatında olduğunu və PIN və ya biometrikanın aktiv olduğunu bəyan etmək; cüzdan provayderinin açarı `wallet_providers[]` siyahısındadır. |
+| RB-WP-02 | Cüzdan nümunəsi attestasiyası (WIA) **MUST** cüzdan versiyasını, açarın aparat təminatında olduğunu və PIN və ya biometrikanın aktiv olduğunu bəyan etmək; cüzdan provayderinin açarı `wallet_providers[]` siyahısındadır. |
 | RB-WP-03 | Hər təqdimat **MUST** PIN və ya biometrik təsdiq tələb etmək. |
 | RB-WP-04 | Təsdiq ekranı tələb olunan sahələri **bir-bir** göstərir; yoxlayan tərəfin əhatə dairəsini aşan və ya həddindən artıq tələblərdə ayrıca vizual blok və gecikdirilmiş düymə **MUST**. |
 | RB-WP-05 | Bir yoxlayan tərəfə həmişə eyni nüsxə, fərqli yoxlayan tərəfə fərqli nüsxə göstərilir; eyni yoxlayan tərəf və eyni növ üçün açılan sahələr ardıcıldır. |
@@ -217,13 +223,13 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-WP-08 | Sxemlər toplu şəkildə yüklənir; təqdimat zamanı sxem serverinə sorğu **MUST NOT**. İstifadəçi əməliyyatı olmadan sənədin yenilənməsi yalnız [[ADR-0023]] şərtləri ilə həyata keçirilir. |
 | RB-WP-09 | Cüzdan yoxlayan tərəfin müştəri identifikatorunu etibar mənbəyində həll etməyə çalışır; `presentation_definition` rədd edilir; şifrələnməmiş cavab rejimi istifadə edilmir; `origin` prefiksi müştəri identifikatoru kimi qəbul edilmir. |
 | RB-WP-10 | Cüzdan **MUST** "açarlarım haradadır" izahını və etibar siyahısındakı qeydini göstərən "Tamga Network-da siyahıya alınıb" göstəricisini (RB-WP-18) təqdim etmək. |
-| RB-WP-11 | Cüzdan həllində boşluq aşkar edilərsə, cüzdan provayderi **MUST** versiya üzrə cüzdan sübutlarını ləğv edə bilmək; tək bir cüzdan vahidinin pozulması halında həmin vahidi ləğv edir. |
+| RB-WP-11 | Cüzdan həllində boşluq aşkar edilərsə, cüzdan provayderi **MUST** versiya üzrə cüzdan attestasiyalarını ləğv edə bilmək; tək bir cüzdan vahidinin pozulması halında həmin vahidi ləğv edir. |
 | RB-WP-12 | İstifadəçiyə "etibarsız" ilə "yoxlanıla bilmədi / köhnəlib" fərqli göstərilir; istifadə edilmiş təklif üçün aydın mətn göstərilir. |
 | RB-WP-13 | [[t:intermediary|Vasitəçi]] yoxlayan tərəf vasitəsilə gələn sorğuda cüzdan **MUST** əsl yoxlayan tərəfin qeydiyyatdakı adını göstərmək, əhatə dairəsini onun qeydiyyatına əsasən yoxlamaq və yoxlayan tərəf üzrə nüsxəni əsl yoxlayan tərəfə görə ayırmaq. |
 | RB-WP-14 | Cüzdan sənədi verən qurumun paylaşım qaydasını (daxili açıqlama siyasəti) sənədi alarkən **MUST** saxlamaq və təqdimat zamanı şəbəkə sorğusu etmədən yoxlayan tərəfin qeydiyyat və giriş sertifikatı ilə qiymətləndirmək; qayda ödənmirsə və ya qiymətləndirilə bilmirsə, təsdiq ekranında ayrıca xəbərdarlıq **MUST** göstərmək, standart seçim paylaşmamaqdır; son qərar şəxsə məxsusdur. |
 | RB-WP-15 | Cüzdan provayderi şəxsin telefonu əlində olmadan cüzdan vahidini ləğv edə biləcəyi bir yol **MUST** təqdim etmək; bu yol istifadəçi hesabı **MUST NOT** tələb etmək (məs. aktivləşdirmə zamanı bir dəfə göstərilən, provayderdə yalnız yavaş heşi saxlanılan ləğv sirri; [[ADR-0047]] K3). |
 | RB-WP-16 | Cüzdan provayderi şəxsin cüzdan vahidinin ləğv edildiyini cüzdandan kənarda öyrənə biləcəyi ən azı bir yol **MUST** təqdim etmək; vahidi öz qərarı ilə ləğv edibsə, bu yol ən gec 24 saat ərzində ləğvin səbəbini, nəyin işləməyə davam etdiyini və şəxsin nə edə biləcəyini göstərir (Aİ WURevocation_14/16; [[ADR-0047]] K4). |
-| RB-WP-17 | W3 səviyyəsində cüzdan provayderi vahidi aktivləşdirərkən və W3 bəyan edən hər açar attestasiyasından əvvəl platformanın cihaz sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) **MUST** yoxlamaq; W2-də cihaz sübutu könüllüdür (**MAY**) ([[ADR-0047]] K5). |
+| RB-WP-17 | W3 səviyyəsində cüzdan provayderi vahidi aktivləşdirərkən və W3 bəyan edən hər açar attestasiyasından əvvəl platformanın cihaz attestasiyasını (Apple App Attest, Android açar attestasiyası, Play Integrity) **MUST** yoxlamaq; W2-də cihaz attestasiyası könüllüdür (**MAY**) ([[ADR-0047]] K5). |
 | RB-WP-18 | Etibar siyahısındakı cüzdan "Tamga Network-da siyahıya alınıb" / "Listed on Tamga Network" göstəricisini yalnız mətn kimi göstərir; loqo, Aİ ulduzları və rəngləri, "etibar nişanı" və ya "trust mark" ifadəsi **MUST NOT** istifadə edilmək. Göstəriciyə toxunduqda imzası yoxlanılmış siyahıdakı `wallet_providers[]` qeydi göstərilir. Cüzdan vahidi ləğv edilibsə, provayder və ya həll qeydi `ACTIVE` deyilsə, siyahı yoxlanıla bilmirsə və ya cüzdan yalnız sandbox siyahısına bağlıdırsa, göstərici **MUST** gizlədilmək ([[ADR-0049]]). |
 | RB-WP-19 | Qeydiyyat sertifikatı daşımayan sorğu **MUST** rədd edilmək; cüzdan şəxsdən soruşmadan dayanır (cüzdandan cüzdana yaxın məsafə istisna olmaqla). Yaxın məsafədə qeydiyyat sertifikatı `euWrprc` ilə gəlir və eyni yoxlamalardan keçir ([[ADR-0026]] K5; [[ADR-0056]] K10, 2026-10-19; paketlər 0.7.0). |
 
@@ -248,7 +254,7 @@ qaydasıdır, şəbəkənin qaydası deyil ([[ADR-0107]]).
 | RB-RP-10 | İmtina səbəbi yoxlayan tərəfə ötürülmür (rəqəmsal cüzdan tərəfi); yoxlayan tərəf "yoxlanıla bilmədi" vəziyyətində istifadəçini günahlandıran ifadəni **SHOULD NOT** işlətməməlidir. |
 | RB-RP-11 | Üz uyğunlaşdırması tələb olunarsa, yoxlayan tərəf bunu şəxsiyyət sənədi və ya PID ilə edir; diplom və tələbə sənədi foto daşımır. |
 | RB-RP-12 | Host edilən yoxlama xidmətindən istifadə edən yoxlayan tərəf təqdimatı **MUST** öz serverindən, etibar siyahısındakı açarı ilə imzalanmış bəyanatla açmalı və dəyərləri öz serverində oxumalıdır; səhifə yalnız statusu görür. |
-| RB-RP-13 | Veb sayta giriş ("Tamga ilə daxil ol") hesab açarı kimi **MUST** hər sayt üçün ayrıca psevdonimdən istifadə etməlidir; sayt siyasətləri sənəd həşini və ya şəxsiyyət nömrəsini **MUST NOT** tələb etməməlidir; psevdonim imza, `aud` və `nonce`, sayt və ləğv edilməmiş rəqəmsal cüzdan nümunəsi (WIA) ilə yoxlanılır. Birdən çox psevdonim yalnız qeydiyyatında `pseudonyms: "multiple"` olan saytda istifadə olunur. |
+| RB-RP-13 | Veb sayta giriş ("Tamga ilə daxil ol") hesab açarı kimi **MUST** hər sayt üçün ayrıca psevdonimdən istifadə etməlidir; sayt siyasətləri sənəd heşini və ya şəxsiyyət nömrəsini **MUST NOT** tələb etməməlidir; psevdonim imza, `aud` və `nonce`, sayt və ləğv edilməmiş rəqəmsal cüzdan nümunəsi (WIA) ilə yoxlanılır. Birdən çox psevdonim yalnız qeydiyyatında `pseudonyms: "multiple"` olan saytda istifadə olunur. |
 | RB-RP-14 | Yoxlayan tərəf, istifadə üçün qeydiyyat sertifikatı varsa, hər sorğuda həmin istifadənin **yeganə** qeydiyyat sertifikatını `verifier_info` daxilində `{"format": "registration_cert", "data": "<jwt>"}` kimi **MUST** göndərməlidir; `credential_ids` və `registrar_dataset` istifadə olunmur ([[ADR-0026]] 2026-10-13 dəyişikliyi). |
 | RB-RP-ID-01 | Şəxsiyyət sənədini öz qeydləri ilə uyğunlaşdırmaq üçün onu qəbul edən qurum (sənəd vermə xidməti daxil olmaqla) sənədi **MUST** yalnız qeydiyyatdan keçmiş yoxlayan tərəfin əhatə dairəsindəki sahələrlə və tam yoxlama ardıcıllığından keçirərək almalıdır; uyğunlaşdırma açarlarını **MUST NOT** saxlamamalı və ya loglamamalıdır. |
 
@@ -273,7 +279,7 @@ qaydasıdır, şəbəkənin qaydası deyil ([[ADR-0107]]).
 | # | Qayda |
 |---|---|
 | RB-SCH-01 | Növ identifikatoru `vct = urn:tamga:<alan>:<Tür>:<ana sürüm>`; `vct#integrity` **MUST**; növ təsviri (Type Metadata) katalogdan gəlir; reyestr mərhələsində sxem identifikatoru `schema_id = keccak256(vct)` kimi hesablanır. |
-| RB-SCH-02 | Dərc edilmiş növ təsviri və ya JSON Schema **MUST NOT** dəyişməməlidir; minor və patch versiya yeni `metadata_url` və həş, major versiya isə yeni URN deməkdir. |
+| RB-SCH-02 | Dərc edilmiş növ təsviri və ya JSON Schema **MUST NOT** dəyişməməlidir; minor və patch versiya yeni `metadata_url` və heş, major versiya isə yeni URN deməkdir. |
 | RB-SCH-03 | Şəbəkə səviyyəsindəki hər ümumi sxem ən azı `tr-TR` və `en-US` göstərmə məlumatı daşıyır; `additionalProperties: false`; fərdi məlumat sahəsi `sd: never` ola bilməz. |
 | RB-SCH-04 | Şəbəkə səviyyəsindəki heç bir ümumi sxem milli şəxsiyyət nömrəsi sahəsini ehtiva edə bilməz. |
 | RB-SCH-05 | Yeni sahə yeddi şərtli yoxlama siyahısı (SG1–SG7) tamamlanmadan açılmır; hər növ üçün bir rulebook (məs. Education Rulebook) dərc edilir. |
@@ -344,3 +350,7 @@ Bu sənədin əsaslandığı qərarlar, spesifikasiyalar və standartlar Əlavə
 # Status
 
 **Qüvvədədir** — versiya 1.0.0 (2026-10-16).
+
+**Qərar qeydi (2026-12-26; layihə rəhbərliyinin təsdiqi ilə — versiya 1.0 qalır).** [[ADR-0108]] düzəlişi: RB-AP-24-ün provayderin
+nəticəsini səviyyəyə uyğunlaşdıran hissəsi dayandırılmış kimi işarələndi (qaydanın mətni və kodu dəyişmədi); §4.4 və §4.5 qeydləri
+buna uyğun yeniləndi; RB-AP-24-ün sandbox-dakı vəziyyəti §4.4 qeydinə yazıldı.

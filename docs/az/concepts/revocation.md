@@ -38,9 +38,9 @@ bəlkə də etibarlıdır, lakin hazırda sübut edilə bilməz. İstifadəçiy�
 `@tamga-network/verifier` siyahı tokenindən `exp`-ə və siyasətinizdəki maksimum yaşa
 (`max_status_token_age_sec`) qədər istifadə edir.
 
-## Sıfır bilikli sübut və ləğv
+## Sıfır bilik sübutu və ləğv
 
-Sıfır bilikli sübutla ([[t:ZK]]) edilən təqdimat ləğv siyahısındakı mövqeyi açmır; buna görə ləğv təqdimat zamanı yoxlanıla bilməz. Qərar
+Sıfır bilik sübutu ilə ([[t:ZK]]) edilən təqdimat ləğv siyahısındakı mövqeyi açmır; buna görə ləğv təqdimat zamanı yoxlanıla bilməz. Qərar
 ([[ADR-0044]]): bu təqdimat yalnız ən çoxu 24 saat etibarlı olan, rəqəmsal cüzdanın avtomatik yenilədiyi qısamüddətli nüsxələrlə aparılır; ləğv
 edilmiş rəqəmsal sənədin nüsxəsi yenilənmir, əldə qalan nüsxə ən gec 24 saat ərzində etibarsız olur. Sübut nüsxənin növünü bağladığı üçün
 yoxlayan tərəf bu təqdimatı ləğv yoxlamasını gözləmədən qəbul edir (`status: NOT_APPLICABLE`, əsaslandırma: qısa ömür). Qısamüddətli nüsxədən
@@ -50,4 +50,4 @@ istifadə edilməyən ZK təqdimatı, siyasət `accept_unrevocable_zk` sahəsini
 
 - Ləğv siyahısı: [[SPEC-CRED-0003]]
 - Yoxlama xətti və aktuallıq: [[SPEC-API-0001]]
-- Sıfır bilikli sübutda qısamüddətli nüsxələr: [[ADR-0044]]
+- Sıfır bilik sübutunda qısamüddətli nüsxələr: [[ADR-0044]]

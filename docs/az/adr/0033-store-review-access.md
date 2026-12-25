@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-10-01
 last_updated: 2026-11-04
 summary: >
-  Apple və Google rəyçiləri etibar siyahısındakı rəqəmsal cüzdanın şəxsiyyət axınını real Türkiyə şəxsiyyət sənədi olmadan sınaya bilməlidir. Baxış kodu şəbəkənin xidmətidir və siyahıdakı hər rəqəmsal cüzdan üçün eyni şərtlərlə açıqdır. Qərar: müddətli, birdəfəlik baxış kodu; kod daxil edildikdə şəxsiyyət xidməti yalnız həmin sessiya üçün saxta doğrulama provayderindən istifadə edir və ayrıca sınaq imzalayıcısı ilə real yoxlayan tərəflərin heç bir siyasətində keçərli olmayan sınaq şəxsiyyət sənədi verir. Şəxsiyyət tələb etməyən yollar (bilet, Tamga Verify, "Tamga ilə daxil ol") kodsuz sınanır.
+  Apple və Google rəyçiləri etibar siyahısındakı rəqəmsal cüzdanın şəxsiyyət axınını real Türkiyə şəxsiyyət sənədi olmadan sınaya bilməlidir. Baxış kodu şəbəkənin xidmətidir və siyahıdakı hər rəqəmsal cüzdan üçün eyni şərtlərlə açıqdır. Qərar: müddətli, birdəfəlik baxış kodu; kod daxil edildikdə şəxsiyyət xidməti yalnız həmin sessiya üçün saxta yoxlama provayderindən istifadə edir və ayrıca sınaq imzalayıcısı ilə real yoxlayan tərəflərin heç bir siyasətində keçərli olmayan sınaq şəxsiyyət sənədi verir. Şəxsiyyət tələb etməyən yollar (bilet, Tamga Verify, "Tamga ilə daxil ol") kodsuz sınanır.
 domain: Services
 translation_of: ADR-0033
 source_version: "1.0.0"

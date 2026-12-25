@@ -4,7 +4,7 @@ title: "Identity Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga-nın şəxsiyyət xidmətinin verdiyi şəxsi rəqəmsal sənədlərin rulebook-u (Tamga Rulebook-dan törəyir), Aİ Attestation Rulebook şablonunun bölmə strukturu ilə: Tamga şəxsiyyət sənədi (`urn:tamga:id:IdentityAttestation:1`; SD-JWT VC + ISO/IEC 18013-5 mdoc), onun ZK nüsxəsi (`urn:tamga:id:ShortLivedIdentityAttestation:1`), psevdonim toxumu (`urn:tamga:id:PseudonymSeed:1`) və sürücülük vəsiqəsi məlumatı (`urn:tamga:id:DrivingLicenceAttestation:1`; rəsmi sürücülük vəsiqəsi deyil). Atributlar və metaməlumatlar, hüquqi kateqoriya, format üzrə kodlaşdırma, istifadə, etibar lövbərləri, etibarlılıq və ləğv, Aİ ilə uyğunluq. Şəxsiyyət sənədi PID deyil; kvalifikasiyalı olmayan EAA-dır və Aİ PID adlarından və kodlaşdırmasından istifadə edir.
 translation_of: FW-RB-0003
@@ -23,8 +23,8 @@ source_version: "1.0.0"
 
 ## 1.1 Əhatə dairəsi və məqsəd
 
-> **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə bu gün şəxsiyyət sənədi, təxəllüs toxumu və sürücülük vəsiqəsi məlumatları
-> verilmir; kommersiya məqsədli məsafədən şəxsiyyət yoxlaması provayderi çıxarıldı. Bu qaydalar kitabı real şəxsiyyət yolu
+> **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə bu gün şəxsiyyət sənədi, psevdonim toxumu və sürücülük vəsiqəsi məlumatları
+> verilmir; kommersiya məqsədli məsafədən şəxsiyyət yoxlaması provayderi çıxarıldı. Bu rulebook real şəxsiyyət yolu
 > (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açıldıqda
 > tətbiq edilir; sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır (PID verilmiş və şəxsiyyət təsdiqlənmiş sayılır).
 
@@ -75,10 +75,10 @@ ARF Topic 12-nin kvalifikasiyalı olmayan EAA üçün qoyduğu tələblər (eIDA
 | Tələb | Qarşılıq |
 |---|---|
 | EAA olduğunun göstəricisi (ARB_12) | §2.1 — `category` yazılmır; ETSI TS 119 472-1 V1.2.1 EAA-5.2.2.1-01 qaydasına görə kvalifikasiyalı olmayan EAA-nın göstəricisi məhz bu yoxluqdur; şablonun `eaa:eu:non-qualified` dəyəri istifadə olunmur ([[ADR-0047]] K6) |
-| Sənədi verənin kimliyi, Əlavə V b (ARB_15) | `iss` (sənədi verənin ünvanı) və imza başlığındakı `x5c` yarpaq sertifikatı (qurumun adı, ölkə); `issuer_id` sertifikatın barmaq izidir (§2.5, §5) |
+| Sənədi verən qurumun kimliyi, Əlavə V b (ARB_15) | `iss` (sənədi verən qurumun ünvanı) və imza başlığındakı `x5c` yarpaq sertifikatı (qurumun adı, ölkə); `issuer_id` sertifikatın barmaq izidir (§2.5, §5) |
 | Subyektin kimliyi, Əlavə V c (ARB_17) | Şəxsiyyət sənədi: `family_name`, `given_name`, `birthdate`, `personal_administrative_number`. Sürücülük vəsiqəsi məlumatı: `family_name`, `given_name`, `birth_date`. ZK nüsxəsi və psevdonim toxumu qəsdən subyektin kimliyini daşımır (§2.2) |
 | Etibarlılığın başlanğıcı və sonu, Əlavə V e (ARB_19) | SD-JWT VC `iat`, `exp`; mdoc `validityInfo` (`validFrom`, `validUntil`) |
-| Etibar lövbərinin yeri, Əlavə V h (ARB_21) | Rəqəmsal sənəddə ayrıca sahə yoxdur və əlavə edilmir; yer sənədi verənin sertifikat zənciri və Tamga etibar siyahılarıdır (§5); etibar lövbərlərinin yeganə mənbəyi siyahılardır ([[ADR-0047]] K7) |
+| Etibar lövbərinin yeri, Əlavə V h (ARB_21) | Rəqəmsal sənəddə ayrıca sahə yoxdur və əlavə edilmir; yer sənədi verən qurumun sertifikat zənciri və Tamga etibar siyahılarıdır (§5); etibar lövbərlərinin yeganə mənbəyi siyahılardır ([[ADR-0047]] K7) |
 
 ## 2.1 Giriş və hüquqi kateqoriya
 
@@ -92,7 +92,7 @@ atributunu müəyyən edir (`urn:etsi:esi:eaa:eu:qualified`, `urn:etsi:esi:eaa:e
 sinfi kvalifikasiyalı və ya dövlət olan sənədi verən qurumda istifadə edir (RB-AP-14). Şəxsiyyət xidməti kvalifikasiyalı olmayan EAA / I2 sinfindədir
 ([[ADR-0022]]); bu rulebook-dakı dörd növdən heç biri `category` daşıya bilməz (**MUST NOT**) (RB-AP-ID-04). ETSI TS 119 472-1
 (EAA-5.2.2.1-01) kvalifikasiyalı olmayan, dövlət mənbəli olmayan EAA-da `category` olmamasını tələb edir; rəqəmsal sənədin kvalifikasiyalı olmayan EAA
-olduğu bu yoxluqdan və sənədi verənin etibar siyahısındakı sinfindən anlaşılır.
+olduğu bu yoxluqdan və sənədi verən qurumun etibar siyahısındakı sinfindən anlaşılır.
 
 ## 2.2 Məcburi atributlar
 
@@ -107,17 +107,17 @@ olduğu bu yoxluqdan və sənədi verənin etibar siyahısındakı sinfindən an
 | `personal_administrative_number` | Milli şəxsiyyət nömrəsi; yalnız bu növdə | mətn (5–32) | `12345678901` |
 | `document_type` | Yoxlanılan sənədin növü | `ID_CARD` \| `PASSPORT` \| `RESIDENCE_PERMIT` \| `DRIVING_LICENSE` | `ID_CARD` |
 | `document_number_hash` | Sənəd nömrəsinin açarlı heşi (HMAC-SHA256; açar yalnız şəxsiyyət xidmətindədir); nömrənin özü yoxdur və heşdən bərpa edilə bilməz | `sha256-…` | `sha256-q1…` |
-| `issuing_country` | Aİ PID mənasında rəqəmsal sənədi verən provayderin ölkəsi; hazırda dəyər skan edilən şəxsiyyət vəsiqəsini verən ölkədir (§4.6) | ISO 3166-1 alpha-2 | `TR` |
+| `issuing_country` | Aİ PID mənasında rəqəmsal sənədi verən provayderin ölkəsi; əvvəl verilmiş sənədlərdə dəyər skan edilən şəxsiyyət vəsiqəsini verən ölkədir (§4.6) | ISO 3166-1 alpha-2 | `TR` |
 | `document_chip_verified` | Çip yolu tam keçdimi: çipin passiv autentifikasiyası, surət yoxlaması və canlı üzün çipdəki fotoşəkillə uyğunluğu birlikdə (fakt; səviyyə deyil; ADR-0083) | boolean | `true` |
 | `verification_method` | Kimliyin yoxlanılması üsulu; `review-demo` yalnız tətbiq mağazasının yoxlaması üçün verilən sınaq sənədində | `remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person` \| `review-demo` | `remote-document-liveness-face` |
 | `issuing_authority` | Sənədi verən orqan: müvəqqəti operatorun adı; hər nüsxədə (ADR-0091) | mətn (1–150) | `Tamga Network (provisional)` |
 | `date_of_expiry` | İnzibati etibarlılığın sonu: şəxsiyyət qeydinin bitməsi, hər nüsxədə; nüsxənin texniki `exp`-indən ayrı (§6.1, [[ADR-0089]] K2) | tarix (YYYY-MM-DD) | `2028-10-10` |
 
-> **Şəxsiyyət xidmətinin bugünkü davranışı (2026-11-19, audit turu).** Vətəndaşlıq yoxlanılan sənəddən oxunur. Şəxsiyyəti
-> yoxlayan provayder vətəndaşlığı verməzsə, yalnız şəxsiyyət vəsiqəsində və pasportda sənədi verən ölkə vətəndaşlıq sayılır
-> (nəticə çıxarma: bu sənədlər vətəndaşa verilir); yaşayış icazəsində və ya ölkə oxunmadıqda sənəd verilmir, müraciət əl ilə
-> yoxlamaya düşür. Şəxsiyyət xidməti bu gün `QU` (naməlum vətəndaşlıq) və ya `QS` (vətəndaşlığı olmayan) yazmır; bu dəyərlər Aİ
-> PID kodlaşdırmasında müəyyən edilib və sxemin formasına uyğundur, lakin Tamga şəxsiyyət sənədində bu gün görünmür.
+> **Provayder ləğv edilməzdən əvvəlki davranış (2026-11-19, audit turu).** Vətəndaşlıq yoxlanılan sənəddən oxunurdu. Şəxsiyyəti
+> yoxlayan provayder vətəndaşlığı vermədikdə, yalnız şəxsiyyət vəsiqəsində və pasportda sənədi verən ölkə vətəndaşlıq sayılırdı
+> (nəticə çıxarma: bu sənədlər vətəndaşa verilir); yaşayış icazəsində və ya ölkə oxunmadıqda sənəd verilmirdi, müraciət əl ilə
+> yoxlamaya düşürdü. Şəxsiyyət xidməti `QU` (naməlum vətəndaşlıq) və ya `QS` (vətəndaşlığı olmayan) yazmırdı; bu dəyərlər Aİ
+> PID kodlaşdırmasında müəyyən edilib və sxemin formasına uyğundur, lakin əvvəl verilmiş Tamga şəxsiyyət sənədlərində görünmür.
 > `issuing_authority` və `date_of_expiry`-ni şəxsiyyət xidməti hər nüsxəyə yazır; növ sxemi (JSON Schema `required`) bu iki sahəni
 > məcburi saxlamır.
 
@@ -172,7 +172,7 @@ olduğu bu yoxluqdan və sənədi verənin etibar siyahısındakı sinfindən an
 
 | Məlumat identifikatoru | Tərif | Məlumat növü | Nümunə dəyər |
 |---|---|---|---|
-| `iss` | Sənədi verənin ünvanı (şəxsiyyət xidməti) | URI | `https://id.tamga.network` |
+| `iss` | Sənədi verən qurumun ünvanı (şəxsiyyət xidməti) | URI | `https://id.tamga.network` |
 | `vct` | Növ (SD-JWT VC); mdoc-da docType eyni dəyərdir | URN | `urn:tamga:id:IdentityAttestation:1` |
 | `vct#integrity` | Növ tərifinin kataloqdakı heşi (RB-SCH-01) | `sha256-…` | `sha256-…` |
 | `iat` | Verildiyi an; mdoc-da `validityInfo.signed` | NumericDate | `1791763200` |
@@ -180,7 +180,7 @@ olduğu bu yoxluqdan və sənədi verənin etibar siyahısındakı sinfindən an
 | `cnf` | Rəqəmsal cüzdanın cihaz açarı (holder bağlantısı); mdoc-da `deviceKeyInfo` | JWK | — |
 | `status` | Ləğv siyahısına istinad `status_list {idx, uri}`; ZK nüsxəsində və psevdonim toxumunda yoxdur (§6.2) | obyekt | `{"status_list":{"idx":48213,"uri":"https://id.tamga.network/status/7f3a9c21"}}` |
 
-Sənədi verənin kimliyi (Əlavə V b) imza başlığındadır: `x5c` (yarpaq + aralıq sertifikat, kök istisna olmaqla).
+Sənədi verən qurumun kimliyi (Əlavə V b) imza başlığındadır: `x5c` (yarpaq + aralıq sertifikat, kök istisna olmaqla).
 
 ## 2.6 İxtiyari metaməlumatlar
 
@@ -248,7 +248,7 @@ MSO.status: { status_list: { idx: 48213, uri: "https://id.tamga.network/status/7
 ## 3.2 SD-JWT VC
 
 Sənədlər [[t:SD-JWT-VC]] kimi, HAIP 1.0-ın SD-JWT VC profilinə uyğun verilir (ARB_01b): başlıqda `alg` ES256, `typ`
-`dc+sd-jwt`, `x5c`; `_sd_alg` sha-256; saxta həş (decoy) yoxdur. `vct` URN formatındadır (`urn:tamga:<alan>:<Tür>:<ana sürüm>`) və
+`dc+sd-jwt`, `x5c`; `_sd_alg` sha-256; saxta heş (decoy) yoxdur. `vct` URN formatındadır (`urn:tamga:<alan>:<Tür>:<ana sürüm>`) və
 şəbəkədə unikaldır (ARB_05); növ təsviri (Type Metadata) kataloqdan gəlir və `vct#integrity` məcburidir (ARB_31, RB-SCH-01).
 
 "Seçici paylaşım" sütunu Type Metadata-dakı `sd` dəyəridir: **MUST** = `always`, **MAY** = `allowed`, **MUST NOT** = `never`
@@ -345,7 +345,7 @@ açıqlamadır. Kodlaşdırılmış sənəd və açıqlama nümunələri uyğunl
 
 | İstifadə | Tələb olunan sahələr | Qayda |
 |---|---|---|
-| Yaşın yoxlanılması | `age_over_18`, `age_over_15` və ya `age_over_21` (tək hədd) | Başqa sahə tələb olunmur; iki hədd birlikdə istənilmir, yaş aralığını üzə çıxarır ([[ADR-0064]] K3); brauzerdə mdoc ilə, istənilərsə ZK nüsxəsi ilə sıfır bilikli sübut |
+| Yaşın yoxlanılması | `age_over_18`, `age_over_15` və ya `age_over_21` (tək hədd) | Başqa sahə tələb olunmur; iki hədd birlikdə istənilmir, yaş aralığını üzə çıxarır ([[ADR-0064]] K3); brauzerdə mdoc ilə, istənilərsə ZK nüsxəsi ilə sıfır bilik sübutu |
 | Qurumda qeydin uyğunlaşdırılması (sənəd verilməzdən əvvəl) | `personal_administrative_number`, `birthdate`, `given_name`, `family_name` | Qurumun sənəd vermə xidməti yalnız qeydiyyatdakı əhatə dairəsi ilə və tam yoxlama xəttindən keçirərək qəbul edir; uyğunlaşdırma açarlarını saxlamır və loglamır (RB-RP-ID-01) |
 | "Etibarlı Tamga şəxsiyyəti varmı" | heç biri | İstinad siyasəti `event-tamga-id` |
 | Veb sayta qeydiyyat və giriş ("Tamga ilə daxil ol") | qeydiyyatda `given_name`, `family_name`; girişdə heç biri | Hesab açarı hər sayt üçün ayrıca psevdonimdir; `document_number_hash` və şəxsiyyət nömrəsi tələb olunmur (RB-RP-13) |
@@ -391,12 +391,12 @@ ETSI TS 119 461 V2.1.1 şəxsiyyətin yoxlanılmasının yalnız Baseline və Ex
 uyğunlaşdırılmır. Sənəd fotoşəkli yolu standartın heç bir istifadə halına uyğun gəlmirdi; uyğunluq hədəfi çip yoludur (ADR-0083
 əlavəsi, 2026-11-24).
 
-Qaydalar: şəxsiyyətin doğrulanması yalnız şəxsiyyət xidmətində aparılır; qurum [[t:issuer|sənədi verənləri]], rəqəmsal cüzdan və yoxlayan tərəflər məsafədən
-şəxsiyyət doğrulama provayderi ilə əlaqə qurmur (RB-AP-ID-01); cüzdan yalnız şəxsiyyət sənədinin çipini oxuyub xam məlumatı
+Qaydalar: məsafədən şəxsiyyət yoxlama provayderi ilə yalnız şəxsiyyət xidməti əlaqə qurur; qurum [[t:issuer|sənədi verənləri]], rəqəmsal cüzdan və
+yoxlayan tərəflər əlaqə qurmur (RB-AP-ID-01); cüzdan yalnız şəxsiyyət sənədinin çipini oxuyub xam məlumatı
 dəyişdirmədən şəxsiyyət xidmətinə ötürə bilər, yoxlamanı şəxsiyyət xidməti aparır (ADR-0083; çip yolu hüquqi rəydən sonra açılır). Doğrulama başlamazdan əvvəl **məlumatlandırma mətni göstərilir və açıq razılıq alınır**
 (RB-AP-ID-02). Səviyyə sənədə yazılmır (RB-AP-14).
 
-Provayderli yolun iki qaydası bu gün dayandırılıb ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): provayderin qərarı
+Provayderli yolun iki davranışını tənzimləyən dörd qayda bu gün dayandırılıb ([[ADR-0108]] K2; [[SPEC-ID-0003]] IP7, IP9, IDP5, IDP8): provayderin qərarı
 həmişə provayderin qərar son nöqtəsindən təsdiqlənir, bildiriş (webhook) yalnız işə salıcıdır; provayderdə fasilə səviyyəni aşağı
 salmır, sənəd vermə dayanır. Mətnləri və kodları qalır; bağlı provayder olmadığı üçün bu gün tətbiq edilmir. Sandbox-da qərar
 nümunə şəxs provayderinin qərar son nöqtəsindən təsdiqlənir. Provayderi və ya real bir şəxsiyyət yolunu açan qərar bu qaydaları
@@ -416,7 +416,7 @@ valideyn razılığı axını hüquqi araşdırmadan sonra ayrıca qərarla həl
 
 **Əvvəl verilmiş şəxsiyyət sənədləri ([[ADR-0108]] K4).** Real şəbəkədə [[ADR-0098]]-dən əvvəl verilmiş, müddəti bitməmiş
 şəxsiyyət sənədləri üçün: sənəd şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; qeyd yenilənmir, qeydin nüsxələri qeydin
-bitməsinə qədər yenilənməyə davam edir; şəxsiyyət yoxlaması yenidən aparılmır. Provayderdəki sessiyanın silinməsi artıq xidmət
+bitməsinə qədər yenilənməyə davam edir; şəxsiyyət yoxlaması yenidən aparılmır. Cüzdan provayderi siyahıda dayandırılmış olduqda yeniləmə dayanır; provayder ləğv edilmiş, təqaüdə çıxmış (`RETIRED`) və ya siyahıda yoxdursa, qeyd ləğv edilir ([[ADR-0089]] K5). Provayderdəki sessiyanın silinməsi artıq xidmət
 vasitəsilə tələb edilə bilmir; ləğv edilmiş provayderdə qalan sessiya məlumatının silinməsi provayderlə hesab və müqavilə
 münasibəti bitirilərkən provayderdən yazılı şəkildə tələb edilir. Müddəti bitmiş və ya ləğv edilmiş qeyd ən gec 30 gün sonra,
 hadisə jurnalı sətirləri 365 gün sonra silinir. Etibar siyahısındakı şəxsiyyət xidməti qeydi yerində qalır; müddəti bitməmiş
@@ -471,11 +471,12 @@ Tamga yoxlayan tərəfləri Aİ-nin şəxsiyyət sənədini (PID) və ISO sürü
 | qarşılığı yoxdur | qarşılığı yoxdur | `date_of_issuance` (ixtiyari) | `issuance_date` |
 
 > **`issuing_country` (2026-10-11, layihə rəhbərliyinin qərarı).** Sahənin mənası Aİ PID-dəki mənadır: sənədi verən şəxsiyyət
-> provayderinin ölkəsi (İcra Reqlamenti (Aİ) 2026/1731). Bu gün sənədi Tamga-nın şəxsiyyət xidməti skan edilmiş şəxsiyyət sənədinə
-> əsaslanaraq özü verdiyi üçün dəyər **skan edilmiş şəxsiyyət sənədini verən ölkəni** əks etdirir. Dövlətin PID provayderi PID verdikdə
+> provayderinin ölkəsi (İcra Reqlamenti (Aİ) 2026/1731). Əvvəl verilmiş sənədlərdə dəyər **skan edilmiş şəxsiyyət sənədini verən
+> ölkəni** əks etdirir: sənədi Tamga-nın şəxsiyyət xidməti skan edilmiş şəxsiyyət sənədinə əsaslanaraq özü vermişdi (real şəbəkədə
+> bu gün yeni şəxsiyyət sənədi verilmir, [[ADR-0098]]). Dövlətin PID provayderi PID verdikdə
 > sahə Aİ mənasını daşıyır və sənədlər sahəni Aİ-nin tərifi ilə izah edir. Kod və sxem bu gün dəyişmir. Məna fərqi açıq şəkildə:
-> Aİ PID-də dəyər PID-i verən dövlətin ölkəsidir; Tamga-da sənədi verən şəxsiyyət xidməti (Tamga) olduğundan dəyər şəxsiyyət
-> vəsiqəsini və ya pasportu verən dövləti göstərir.
+> Aİ PID-də dəyər PID-i verən dövlətin ölkəsidir; Tamga-nın əvvəl verdiyi sənədlərdə sənədi verən şəxsiyyət xidməti (Tamga)
+> olduğundan dəyər şəxsiyyət vəsiqəsini və ya pasportu verən dövləti göstərir.
 
 > **Aİ PID-in məcburi sahələri (2026-11-16; audit turunda yeniləndi, 2026-11-19).** [[ADR-0091]]-dən bəri şəxsiyyət xidməti
 > `issuing_authority`-ni hər nüsxəyə müvəqqəti operatorun adı ilə (`Tamga Network (provisional)`) yazır; dövlətin PID provayderi
@@ -541,9 +542,9 @@ yalnız xarici siyahıdan gəlir.
 
 | Növ | Etibarlılıq |
 |---|---|
-| Şəxsiyyət sənədi | `exp` = verildiyi an + 730 gün (ən çoxu 2 il); müddəti bitdikdə yenidən yoxlama |
+| Şəxsiyyət sənədi | İnzibati: verildiyi an + 730 gün (`date_of_expiry`); real şəbəkədə bu gün yenidən yoxlama yoxdur, qeyd yenilənmir ([[ADR-0098]] K2). Texniki: nüsxənin `exp`-i ən çoxu 30 gün, cüzdan nüsxələri bir nüsxənin təqdimatı ilə səssiz yeniləyir; cüzdan provayderi siyahıda dayandırılmış olduqda yeniləmə dayanır; provayder ləğv edilmiş, təqaüdə çıxmış (`RETIRED`) və ya siyahıda yoxdursa, qeyd ləğv edilir ([[ADR-0089]] K5) |
 | ZK nüsxəsi | Ən çoxu 24 saat və əsas sənədin bitmə vaxtını keçmir (RB-AP-ID-11) |
-| Psevdonim toxumu | 730 gün; şəxsiyyət sənədi ilə birlikdə yenilənir |
+| Psevdonim toxumu | 730 gün. Şəxsiyyət sənədi ilk dəfə veriləndə bir dəfə verilir; nüsxələr yenilənəndə yenidən verilmir. Real şəbəkədə bu gün yeni şəxsiyyət sənədi və toxum verilmir ([[ADR-0098]]; mağaza baxış kodu yolu ayrıdır, [[ADR-0033]]); sandbox-da nümunə şəxslə verilir |
 | Sürücülük vəsiqəsi məlumatı | `exp` = kartın bitmə tarixi ilə yoxlamadan 1 il sonrakı tarixdən hansı daha tezdirsə; avtomatik yeniləmə müddəti uzatmır (RB-AP-ID-09) |
 | Sınaq sənədi (`review-demo`) | Ən çoxu 7 gün |
 
@@ -615,9 +616,13 @@ bu gün yazılmadığı yazıldı (§2.2); ZK nüsxəsində `age_over_15`-in mə
 `https://id.tamga.network/status/` (§2.5, §3, §6.2); §4.6-dakı PID sahələri qeydi [[ADR-0091]]-ə görə yeniləndi.
 
 **Qərar qeydi (2026-12-25; versiya 1.0 qalır).** [[ADR-0108]]: §4.2 "İlkin şərt" sətri, §4.3 (yollar dizayn kimi işarələndi;
-provayderli yolun iki qaydası dayandırılıb; "şərt şəxsiyyətin yoxlanılmasıdır" cümləsi qüvvədən düşdü) və §4.4 (silmə sorğusunun
+provayderli yolun iki davranışını tənzimləyən dörd qayda dayandırılıb; "şərt şəxsiyyətin yoxlanılmasıdır" cümləsi qüvvədən düşdü) və §4.4 (silmə sorğusunun
 təsiri və əvvəl verilmiş şəxsiyyət sənədləri üçün qüvvədə olan qaydalar) bugünkü vəziyyətə görə yenidən yazıldı; davranış
-dəyişmədi.
+dəyişmədi. 2026-12-26 ([[ADR-0108]] düzəlişi): §2.2 qeydi keçmiş zamana keçirildi (provayder ləğv edilməzdən əvvəlki davranış);
+§4.3-də qadağa "məsafədən şəxsiyyət yoxlama provayderi ilə yalnız şəxsiyyət xidməti əlaqə qurur" kimi yazıldı; §4.4-ə və §6.1
+müddət cədvəlinə yeniləmə istisnası əlavə edildi ([[ADR-0089]] K5); müddət cədvəli inzibati və texniki etibarlılığı ayrıca verir və
+"müddəti bitdikdə yenidən yoxlama" ifadəsi çıxarıldı (real şəbəkədə bu gün yenidən yoxlama yoxdur); psevdonim toxumu
+sətri düzəldildi (toxum bir dəfə verilir, nüsxələr yenilənəndə yenidən verilmir; real şəbəkədə bu gün verilmir).
 
 **Qərar qeydi (2026-11-20; versiya 1.0 qalır).** [[ADR-0092]]: şəxsiyyət sənədinə və sürücülük vəsiqəsi məlumatına `age_over_21`;
 şəxsiyyət sənədinin yaş həddləri {15, 18, 21}, sürücülük vəsiqəsi məlumatınınkı {18, 21}.

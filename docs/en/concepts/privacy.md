@@ -26,6 +26,10 @@ stable [[t:pseudonym]] for each site: the site recognises you at every sign-in, 
 When you change phones and verify your identity again, the same pseudonyms come back. One account per person per site is the
 default.
 
+> **Sandbox only today ([[ADR-0098]]).** Pseudonyms are derived from the pseudonym seed that the identity service issues. No new
+> identity credential or pseudonym seed is issued on the real network today; this sign-in path can be tried today only in the
+> sandbox, with a sample person.
+
 ## Age with a zero-knowledge proof
 
 The proof "I am over 18" is produced without showing the credential itself ([[t:ZK]]): the verifier sees neither the date of
@@ -37,6 +41,10 @@ made only with short-lived copies of the identity credential (valid for at most 
 ([[ADR-0044]]). The copies of a revoked credential are not refreshed; because the proof binds the copy's type, the verifier
 sees that it is short-lived. A ZK presentation made without such a copy (unmarked) is accepted only when the verifier's policy
 explicitly sets `accept_unrevocable_zk`.
+
+> **Sandbox only today ([[ADR-0098]]).** The age proof is made with short-lived copies of the identity credential. No new identity
+> credential is issued on the real network today; age with a zero-knowledge proof can be tried today only in the sandbox, with a
+> sample person.
 
 ## What a verifier must do
 

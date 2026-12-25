@@ -57,7 +57,7 @@ hamısı** ödənilməlidir. Biri çatışmırsa, domen açılmır.
 | **SG1** | Beynəlxalq istinad modeli seçilib və [[RS-SCHEMA-0001]] kimi araşdırma ilə əsaslandırılıb | Sıfırdan uydurmaq tanınmanı məhv edir |
 | **SG2** | Daşıyıcı format qərarı verilib (SD-JWT VC / mdoc / qarışıq) | Format sonradan dəyişərsə, bütün sxem yenidən yazılır |
 | **SG3** | Törəmə boolean claim dəsti müəyyən edilib | `age_over_NN` nümunəsi sonradan əlavə edilə bilməz ([[RS-SCHEMA-0001]] §4) |
-| **SG4** | Selective disclosure siyasəti (`sd: always` olacaq sahələr) müəyyən edilib | Yanlış `never`, `REVOKED` + rəqəmsal sənədin yenidən verilməsini tələb edir |
+| **SG4** | Seçici paylaşım siyasəti (`sd: always` olacaq sahələr) müəyyən edilib | Yanlış `never`, `REVOKED` + rəqəmsal sənədin yenidən verilməsini tələb edir |
 | **SG5** | TTL və ləğv siyahısının istifadəsi razılaşdırılıb | [[SPEC-CRED-0003]] Alt. C — qısa ömür, yoxsa ləğv |
 | **SG6** | Minimal sənədi verən qurum kateqoriyası və assurance səviyyəsi müəyyən edilib | Kateqoriya aşımının qarşısını alır ([[ADR-0007]] K6) |
 | **SG7** | Sektora xas hüquqi araşdırma aparılıb | Səhiyyə, maliyyə və şəxsiyyət məlumatları əlavə qanunvericiliyə tabedir |
@@ -147,7 +147,7 @@ istifadə edib).
 
 | Mövzu | Qərar | Əsaslandırma |
 |---|---|---|
-| Selective disclosure | **Məcburi və defolt** — demək olar ki, hər sahə `sd: always` | Sığorta "peyvənd olunubmu" soruşduqda bütün immunizasiya tarixçəsini görməməlidir |
+| Seçici paylaşım | **Məcburi və defolt** — demək olar ki, hər sahə `sd: always` | Sığorta "peyvənd olunubmu" soruşduqda bütün immunizasiya tarixçəsini görməməlidir |
 | Törəmə claim | **Əsas interfeys** — `is_vaccinated_for(X)`, `has_no_allergy_to(Y)` | Xam FHIR resursu qayda deyil, istisna olmalıdır |
 | Xam resursun təqdimatı | Yalnız **səhiyyə müəssisəsi** olan yoxlayan tərəflərə | RP scope-u ilə məcburi edilir |
 | Qurum təminatı | **Minimum I3** | Səhiyyə sənədini verən qurum akkreditə olunmalıdır |
@@ -239,7 +239,7 @@ dəyişdikcə sənəd də əl dəyişir. Lakin Tamga-nın əsas təhlükəsizlik
 rəqəmsal sənədin **ötürülə bilməz** olmasıdır ([[SPEC-CRED-0001]] §3,
 [[SPEC-WALLET-0001]]/WL1).
 
-**İnvariant SK4:** Ötürülə bilən ticarət sənədləri `TamgaBaseCredential`-dan
+**Dəyişməz SK4:** Ötürülə bilən ticarət sənədləri `TamgaBaseCredential`-dan
 törəyən adi [[t:credential|rəqəmsal sənəd]] **ola bilməz.** Ayrıca primitiv lazımdır — ehtimal ki,
 zəncirüstü sahiblik qeydi + rəqəmsal sənədin yalnız sahiblik sübutu kimi
 istifadəsi.
@@ -285,9 +285,9 @@ lazımdırsa, NATIONAL sxemlə verilir, NETWORK sxeminə daxil olmur.
 
 ---
 
-# 9. İnvariantlar
+# 9. Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **SK1** | Yeddi şərtli yoxlama siyahısı tamamlanmadan domen açılmır. |
 | **SK2** | `health` domenində heç bir fərdi məlumat sahəsi `sd: "never"` ola bilməz. |

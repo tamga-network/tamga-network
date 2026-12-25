@@ -31,7 +31,7 @@ qayda işləmir. Qərar: yoxlama nüvənin içinə alınır, unutmaq "rədd" dem
   (cüzdandan cüzdana yaxın məsafə istisna olmaqla) şəxsdən soruşulmadan rədd edilir. [[ADR-0056]] MR1: qəbul qərarına təsir edən
   yoxlamanı unutmaq rədd deməkdir.
 - **"Qeydiyyatsız" iki mənada.** (1) Etibar siyahısında qeydi yoxdur (K8: qırmızı xəbərdarlıq, şəxs qərar verir). (2) Etibarlı
-  qeydiyyat sertifikatı yoxdur (K10: şəxsdən soruşulmadan rədd). Qeydiyyat sertifikatını yalnız siyahıdakı qeydiyyat qurumu verir;
+  qeydiyyat sertifikatı yoxdur (K10: şəxsdən soruşulmadan rədd). Qeydiyyat sertifikatını yalnız siyahıdakı qeydiyyat orqanı verir;
   siyahıda olmayan yoxlayanların çoxunun sertifikatı da yoxdur.
 - **Problem.** Bir təhlükəsizlik yoxlaması (2026-12) göstərdi ki, nüvənin uzaqdan (OpenID4VP) və brauzer (ISO 18013-7 Əlavə C)
   yollarında təsdiq qapısı qeydiyyat sertifikatına baxmır: siyahıda olmayan yoxlayana təsdiq verir. K10 yalnız cüzdan ayrıca
@@ -39,7 +39,7 @@ qayda işləmir. Qərar: yoxlama nüvənin içinə alınır, unutmaq "rədd" dem
   göstərmir; bələdçiyə əməl edən cüzdan özü imzalanmış sertifikatlı saxta yoxlayana, şəxs xəbərdarlığa baxmayaraq təsdiq edərsə,
   şəxsiyyət sahələrini göndərə bilər. Yaxın məsafə yolunda isə nüvə bunu öz içində rədd edir.
 - **Tamga Wallet bu gün.** Sertifikatsız sorğunu şəxsdən soruşmadan rədd edir (K10 tətbiq olunur). Qırmızı "qeydiyyatsız yoxlayan"
-  xəbərdarlığı yalnız dar bir halda görünür: siyahıda qeydi olmayan, lakin siyahıdakı qeydiyyat qurumunun etibarlı sertifikatını
+  xəbərdarlığı yalnız dar bir halda görünür: siyahıda qeydi olmayan, lakin siyahıdakı qeydiyyat orqanının etibarlı sertifikatını
   daşıyan sorğu.
 - Şəbəkə hələ pilotdan əvvəlki mərhələdədir; nüvədən istifadə edən kənar cüzdan məlum deyil. Uyğunluğu pozan paket dəyişikliyi bu
   mərhələdə sərbəstdir.

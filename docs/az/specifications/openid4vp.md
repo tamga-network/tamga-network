@@ -20,7 +20,7 @@ source_version: "1.0.0"
 - Sonra: cavabın necə yoxlandığı [[SPEC-API-0001]].
 
 **Qısaca.** Yoxlayan tərəf imzalı sorğu hazırlayır və onu QR, keçid və ya brauzer (Digital Credentials API) vasitəsilə rəqəmsal cüzdana ötürür.
-Sorğu hansı rəqəmsal sənəddən hansı sahələrin istənildiyini DCQL sorğusu ilə bildirir; yoxlayan tərəfin kimliyi sertifikatının həşi ilə
+Sorğu hansı rəqəmsal sənəddən hansı sahələrin istənildiyini DCQL sorğusu ilə bildirir; yoxlayan tərəfin kimliyi sertifikatının heşi ilə
 ([[t:x509_hash]]) müəyyən edilir. Rəqəmsal cüzdan yoxlayan tərəfin adını və istədiklərini şəxsə göstərir; sorğu yoxlayan tərəfin qeydə alınmış əhatəsini aşırsa,
 şəxsi xəbərdar edir. Şəxs təsdiqləsə, rəqəmsal cüzdan yalnız istənilən sahələri [[t:KB-JWT]] ilə birlikdə göndərir.
 
@@ -53,7 +53,7 @@ Tamga-da **dəstəklənmir.**
 | SD-JWT VC hədəfləmə | Dolayı | `meta.vct_values` ilə birbaşa |
 | Tamga | ✗ | ✓ |
 
-**İnvariant PV1:** `presentation_definition` parametri daşıyan sorğu
+**Dəyişməz PV1:** `presentation_definition` parametri daşıyan sorğu
 **rədd edilir.** Geriyə uyğunluq təmin edilmir — Tamga-nın köhnə yükü yoxdur və PE-ni
 qəbul etmək iki ayrı sorğu mühərrikinə qulluq göstərmək deməkdir.
 
@@ -73,7 +73,7 @@ client_id: x509_hash:Uvo3HtuIxuhC92rShpgqcT3YXwrqRxWEviRiA0OZszk
 ```
 
 Dəyər sorğunu imzalayan sertifikat zəncirinin **yarpaq (leaf) sertifikatının DER
-kodlaşdırılmış formasının SHA-256 həşinin** base64url təsviridir. Sorğu `x5c`
+kodlaşdırılmış formasının SHA-256 heşinin** base64url təsviridir. Sorğu `x5c`
 başlığında zənciri daşıyan imzalı sorğu obyektidir (JAR).
 
 ## 2.2 Eyni bayt, iki yerdə
@@ -113,7 +113,7 @@ yoxlayan tərəfi **necə tanıyacağı** açıq qalmışdı. `x509_hash` bu bo�
    └─ No    → OVER-ASKING WARNING (§6)
 ```
 
-**İnvariant PV2:** Uyğun Tamga rəqəmsal cüzdanı DCQL sorğusunu göstərməzdən əvvəl
+**Dəyişməz PV2:** Uyğun Tamga rəqəmsal cüzdanı DCQL sorğusunu göstərməzdən əvvəl
 client identifier-dən zəncir qeydini tapmağa **cəhd etməlidir.**
 
 **Dəstəklənən prefikslər:**
@@ -169,13 +169,13 @@ sübut etmir və həddindən artıq tələb nəzarəti mümkünsüz olur.
 | `nonce` | ≥ 128 bit entropiya, birdəfəlik; `request_uri`-nin hər çəkilişində yenisi ([[ADR-0067]]) |
 | `state` | ≥ 128 bit təsadüfi, gizli; `request_uri`-nin hər çəkilişində yenisi — QR-da, `request_uri` və `response_uri` yolunda yoxdur ([[ADR-0067]]) |
 | `request_uri` çəkilişi | Hər çəkiliş (GET və ya `request_uri_method=post` ilə POST, OpenID4VP 1.0 §5.10) yeni **çəkiliş qolu** açır: eyni məzmunla yeni imzalanmış sorğu obyekti; təzə `state`, `nonce` və efemer şifrələmə açarı (HAIP §5). POST-da `wallet_nonce` obyektə geri yazılır. Sabit qol limiti və qanuni çəkilişə 429 yoxdur; yaddaş məhduddur (yumşaq limitdə cavabsız yaşlı qol atılır, ortaq qol büdcəsi; [[ADR-0067]] dəyişiklik qeydi 2026-10-29); sürət limiti müştəri ünvanı başına |
-| `request_uri_method` | Yoxlayıcı keçidə `request_uri_method=post` yaza bilər (istinad yoxlayıcısı yazır); `request_uri` ünvanı GET və POST-u birlikdə təqdim edir. Bu halda pul kisəsi nüvəsi HTTPS POST edir (`application/x-www-form-urlencoded`, `Accept: application/oauth-authz-req+jwt`), gövdədə təzə `wallet_nonce` (128 bit, base64url) göndərir və sorğu obyektində eyni `wallet_nonce` yoxdursa sorğunu rədd edir (§5.10.1); http ünvanına POST edilmir — yeganə istisna yerli inkişafdır: çağıran bunu açıq şəkildə istəsə (`allowLocalDevHost`), http ilə POST yalnız yerli inkişaf ünvanına (localhost, `.localhost` / `.test` / `.local`, xüsusi IPv4 aralıqları) edilir; `get` və ya parametr yoxdursa GET (RFC 9101). Naməlum dəyər keçiddə rədd edilir |
+| `request_uri_method` | Yoxlayıcı keçidə `request_uri_method=post` yaza bilər (istinad yoxlayıcısı yazır); `request_uri` ünvanı GET və POST-u birlikdə təqdim edir. Bu halda cüzdan nüvəsi HTTPS POST edir (`application/x-www-form-urlencoded`, `Accept: application/oauth-authz-req+jwt`), gövdədə təzə `wallet_nonce` (128 bit, base64url) göndərir və sorğu obyektində eyni `wallet_nonce` yoxdursa sorğunu rədd edir (§5.10.1); http ünvanına POST edilmir — yeganə istisna yerli inkişafdır: çağıran bunu açıq şəkildə istəsə (`allowLocalDevHost`), http ilə POST yalnız yerli inkişaf ünvanına (localhost, `.localhost` / `.test` / `.local`, xüsusi IPv4 aralıqları) edilir; `get` və ya parametr yoxdursa GET (RFC 9101). Naməlum dəyər keçiddə rədd edilir |
 | Sorğu imzası | **Məcburi** — imzasız sorğu rədd edilir |
 | `client_metadata.jwks` | Cavab şifrələmə açarı; **məcburi** |
 | `verifier_info` | İstəyə bağlı ([[ADR-0026]], 2026-09-29): `[{"format": "registration_cert", "data": "<rc-wrp+jwt>", "credential_ids": [...]}]` — istifadənin qeydiyyat sertifikatı (ETSI TS 119 475 / 119 472-2). Varsa, rəqəmsal cüzdan qeydiyyat orqanının imzasını (LOTL `roles.registrar`), müddəti və `sub`-ın giriş sertifikatındakı `organizationIdentifier` ilə eyni olduğunu yoxlayır; uyğun gəlmirsə, məlumat göndərilmir (WRC4). Sertifikatda olmayan sahə artıq tələb sayılır (§6). |
 | Məqsəd (`purpose`) | Sorğu obyektində ayrıca məqsəd parametri **yoxdur** (OpenID4VP 1.0 §5.1-də müəyyən edilməyib; 2026-10-27). Rəqəmsal cüzdan razılıq ekranındakı "nə üçün" mətnini `verifier_info`-dakı qeydiyyat sertifikatının `purpose`-undan (ETSI TS 119 475 istifadə məqsədi, dil üzrə) oxuyur; sertifikatda yoxdursa, etibar siyahısındakı qeydiyyatlı istifadənin `purpose`-undan. |
 
-**İnvariant PV3:** Şifrəsiz cavab rejimi (`direct_post`, `query`, `fragment`)
+**Dəyişməz PV3:** Şifrəsiz cavab rejimi (`direct_post`, `query`, `fragment`)
 istifadə edilmir. Təqdimat fərdi məlumatlar daşıyır və nəqliyyat qatının şifrələməsinə
 етibar etmək kifayət deyil — `response_uri`-yə gedən aralıq qatlar (əks proxy,
 WAF, jurnal) məzmunu görə bilər.
@@ -239,7 +239,7 @@ daxil etmək sxem yeniləndikdə köhnə məzunları kənarda qoyur.
 
 ## 4.3 Tələbə endirimi — minimal sorğu
 
-[[t:selective-disclosure|Selective disclosure-un]] ən konkret nümunəsi:
+[[t:selective-disclosure|Seçici paylaşımın]] ən konkret nümunəsi:
 
 ```json
 {
@@ -270,7 +270,7 @@ ekranında anlamalı olduğu əlavə mürəkkəblikdir.
 **Qayda:** Bir sorğuda ən çox **3** rəqəmsal sənəd və ən çox **2**
 `credential_sets` girişi. Bundan artığı istifadəçinin şüurlu təsdiq vermə
 qabiliyyətini aşır. Həddi **rəqəmsal cüzdan** tətbiq edir: imzalı sorğu obyektini yoxlayarkən həddi aşan sorğunu rədd edir.
-Təxəllüs sorğusu da DCQL `credentials` massivində bir giriş olduğu üçün sayıya daxildir. İstinad yoxlayıcısı (paket və
+Psevdonim sorğusu da DCQL `credentials` massivində bir giriş olduğu üçün sayıya daxildir. İstinad yoxlayıcısı (paket və
 yerləşdirilmiş yoxlayıcı) sorğu qurarkən bu həddi yoxlamır; həddi aşan siyasət cüzdanda rədd edilir (2026-11-19).
 
 **Rəqəmsal cüzdanın davranışı** (OpenID4VP 1.0 §6.4; istinad: `@tamga-network/wallet-core` `selectDcql`):
@@ -558,7 +558,7 @@ bağlanır. Beləliklə, təqdimat başqa bir əməliyyat üçün təkrar istifa
   rəqəmsal sənəd olduğu üçün, §4.4). Bu hədləri cüzdan tətbiq edir; yoxlayıcının `transactionDataItem` köməkçisi yalnız `type` və
   boş olmayan `credential_ids` tələb edir (2026-11-19).
 - KB-JWT: `transaction_data_hashes` = sorğuda gələn sətirlərin SHA-256 heşləri. Doğrulama (A6): heşlər tam uyğun gəlməlidir.
-- Tamga profilində mdoc təqdimatına əməliyyat məlumatı bağlanmır. Ödəniş ([[PM-AUTH-0001]]) və ixtisaslı imza növləri ayrıca qərarla
+- Tamga profilində mdoc təqdimatına əməliyyat məlumatı bağlanmır. Ödəniş ([[PM-AUTH-0001]]) və kvalifikasiyalı imza növləri ayrıca qərarla
   əlavə edilir.
 
 ---
@@ -649,7 +649,7 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
   (`PresentationAlreadyConsumedError`): yoxlama ilə istifadə arasında `await` olan köhnə nümunə ikinci cavabı səssizcə qəbul edə
   bilməz.
 - **Qalan risk.** QR-ı real cüzdandan əvvəl çəkib dərhal rədd edən biri tək qollu təqdimatı bağlaya bilər — QR-ı görənin öz sənədi ilə
-  cavab verə bilməsi kimi, cihazlar arası axının məlum hüdududur (OpenID4VP 1.0 §14); RP yeni təqdimat açır. Qurumun sənəd verən
+  cavab verə bilməsi kimi, cihazlar arası axının məlum hüdududur (OpenID4VP 1.0 §14); RP yeni təqdimat açır. Qurumun sənədi verən
   xidmətindəki sətirdaxili şəxsiyyət təqdimatı (SPEC-PROTO-0001 §11.2) eyni qaydanı tətbiq edir; çox qollu təqdimatda rədd boş gövdə
   ilə 200 alır, tək qolluda cüzdana `access_denied` yönləndirməsi qayıdır.
 
@@ -680,7 +680,7 @@ sorğular göndərməklə istifadəçinin hansı rəqəmsal sənədlərə malik 
 | **PV14** | Vasitəçi yoxlayan tərəf ([[ADR-0017]] K7) bir RP adından yalnız əlaqə hər iki qeyddə yazılıbsa sorğu göndərə bilər: əsas RP vasitəçini `uses_intermediaries`-də, vasitəçi əsas RP-ni `served_relying_parties`-də sadalayır; birtərəfli bəyanda rəqəmsal cüzdan sorğunu rədd edir. |
 | **PV15** | `request_uri`-nin hər çəkilişi təzə `state` (≥ 128 bit, gizli), təzə `nonce` və təzə efemer şifrələmə açarı ilə ayrıca çəkiliş qoludur; cüzdanın xəta cavabı yalnız öz qolunu bağlayır və təqdimat yalnız bir çəkilişi varsa REJECTED olur ([[ADR-0067]] RQ1–RQ6). |
 
-**Tətbiq qeydi.** PV9-u cüzdan tətbiq edir (§4.4): həddi aşan imzalı sorğu rədd edilir və təxəllüs
+**Tətbiq qeydi.** PV9-u cüzdan tətbiq edir (§4.4): həddi aşan imzalı sorğu rədd edilir və psevdonim
 sorğusu da sayıya daxildir; istinad yoxlayıcısı sorğu qurarkən həddi yoxlamır. PV15-in istisnası yoxdur: tək ortaq sorğu obyekti
 yaradan köhnə `initialRequestObject` seçimi `@tamga-network/verifier` 0.14.0-da çıxarıldı.
 
@@ -742,9 +742,9 @@ açarı lazımdır.
 
 **Versiya qeydi (2026-11-19, ikinci; audit turu — versiya 1.0 qalır).** Audit turunda spesifikasiya mətni koda uyğunlaşdırıldı,
 davranış dəyişmədi: `request_uri_method=post`-da yerli inkişaf üçün http istisnası (§3); PV9 həddini cüzdanın tətbiq etdiyi və
-təxəllüs sorğusunun sayıldığı (§4.4, invariantların altındakı tətbiq qeydi); yoxlayıcının `aki` istifadə edə biləcəyi və onu
+psevdonim sorğusunun sayıldığı (§4.4, dəyişməzlərin altındakı tətbiq qeydi); yoxlayıcının `aki` istifadə edə biləcəyi və onu
 özbaşına əlavə etmədiyi (§4.6); cavab şifrələmə açarında `use` sahəsinin olmaya biləcəyi (§5.3); əməliyyat məlumatı reddinin
-cüzdanda qaldığı və element başına hədlər (§8); PV15-in istifadədən çıxarılmış `initialRequestObject` istisnası (invariantların
+cüzdanda qaldığı və element başına hədlər (§8); PV15-in istifadədən çıxarılmış `initialRequestObject` istisnası (dəyişməzlərin
 altındakı tətbiq qeydi).
 
 **Versiya qeydi (2026-11-19; audit turu — versiya 1.0 qalır).** Audit turu: §6.1–6.2-dəki "qeydiyyatsız
@@ -753,6 +753,6 @@ yoxlayan tərəf xəbərdarlıqla keçir" ifadəsi §7.5 və [[ADR-0056]] K10 il
 imzalı sorğu məcburidir, PV6).
 
 **Versiya qeydi (2026-11-15; layihə rəhbərliyinin təsdiqi ilə, AB uyğunluq turu 2026-11-15).** §3-ə `request_uri_method` sətri
-əlavə olundu: pul kisəsi nüvəsi OpenID4VP 1.0 §5.10 POST çəkilişini və `wallet_nonce` yoxlamasını dəstəkləyir
+əlavə olundu: cüzdan nüvəsi OpenID4VP 1.0 §5.10 POST çəkilişini və `wallet_nonce` yoxlamasını dəstəkləyir
 (`fetchRequestObjectFor`, `verifyRequestObject` `walletNonce`); istinad yoxlayıcısının keçidi `request_uri_method=post` daşıyır.
 GET yolu dəyişmədi.

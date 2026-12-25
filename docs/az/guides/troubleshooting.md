@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-10-03
 last_updated: 2026-12-25
 summary: >
-  Tez-tez rast gəlinən problemlər və onların həlli: yoxlamada "yoxlanıla bilmədi" səbəbləri, rədd edilən addımlar, etibar siyahısının yüklənməsi xətaları, rəqəmsal cüzdanda rəqəmsal sənədin alınması və təqdim edilməsi xətaları, cihaz sübutu, qeydiyyat müraciəti və servis xətalarının formatı.
+  Tez-tez rast gəlinən problemlər və onların həlli: yoxlamada "yoxlanıla bilmədi" səbəbləri, rədd edilən addımlar, etibar siyahısının yüklənməsi xətaları, rəqəmsal cüzdanda rəqəmsal sənədin alınması və təqdim edilməsi xətaları, cihaz attestasiyası, qeydiyyat müraciəti və servis xətalarının formatı.
 translation_of: GUIDE-0012
 source_version: "1.0.0"
 ---
@@ -81,12 +81,12 @@ Etibar siyahısı köhnəlibsə və ya endirilə bilmirsə, etibar sorğuları `
 | `unsupported` | Bu rəqəmsal cüzdanda dəstəklənməyən növ və ya ləğv edilmiş vahid ("This wallet has been revoked.") | Vahid ləğv edilibsə, yenidən qeydiyyatdan keçin |
 | `network` | Bağlantı yoxdur | Yenidən cəhd edin |
 
-## Rəqəmsal cüzdan: cihaz sübutu və WUA
+## Rəqəmsal cüzdan: cihaz attestasiyası və WUA
 
 Aşağıdakı cavab sahələri cüzdan provayderinə görə dəyişir; nümunələr bir provayderdən götürülüb (nümunə: Tamga Wallet
 provayderi). Öz provayderinizin sənədlərinə baxın.
 
-- **Qeydiyyat cavabında `attestation: "software"`:** cüzdan provayderi cihaz sübutundan istifadə edə bilmədi; qeydiyyat yenə də aparıldı və vahid proqram
+- **Qeydiyyat cavabında `attestation: "software"`:** cüzdan provayderi cihaz attestasiyasından istifadə edə bilmədi; qeydiyyat yenə də aparıldı və vahid proqram
   səviyyəsindədir. `reason` səbəbi göstərir: `not_configured` (provayderdə həmin platforma üçün App ID və ya köklər tənzimlənməyib), `invalid`
   (sübut yoxlanıla bilmədi — əksər hallarda tətbiq identifikatoru, Bundle ID və ya paket adı provayderin gözlədiyindən fərqlidir), `unsupported`
   (development build, emulyator, kilidi açılmış cihaz və ya aparat dəstəyi olmayan açar). `attestation: "none"` sübutun ümumiyyətlə təqdim edilmədiyini bildirir

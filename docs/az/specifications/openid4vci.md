@@ -10,7 +10,7 @@ summary: >
 translation_of: SPEC-PROTO-0001
 source_version: "1.0.0"
 ---
-**Bu spesifikasiya rəqəmsal sənədin qurumdan şəxsin rəqəmsal cüzdanına necə verildiyini OpenID4VCI 1.0 vasitəsilə müəyyən edir.** Sənəd verən servisi
+**Bu spesifikasiya rəqəmsal sənədin qurumdan şəxsin rəqəmsal cüzdanına necə verildiyini OpenID4VCI 1.0 vasitəsilə müəyyən edir.** Sənədi verən servisi
 və ya cüzdan yazan tərtibatçılar üçündür.
 
 **Nə vaxt oxunmalıdır**
@@ -81,7 +81,7 @@ kanaldan (OBS sessiyası daxilində) verilir.
 | Ömür | 5 dəqiqə |
 | Cəhd sayı | 3, sonra offer etibarsız olur |
 
-**İnvariant PR1:** Pre-authorized axında `tx_code` **buraxıla bilməz.**
+**Dəyişməz PR1:** Pre-authorized axında `tx_code` **buraxıla bilməz.**
 
 ---
 
@@ -144,17 +144,17 @@ kanaldan (OBS sessiyası daxilində) verilir.
 | `proof_signing_alg_values_supported` | Yalnız `ES256` |
 | `vct` | Qeydiyyatdan keçmiş sxem olmalıdır ([[SPEC-SCHEMA-0001]]) |
 | Konfiqurasiya identifikatoru və `scope` | Hər ikisi sənəd növünün `vct` URN-idir (`urn:tamga:edu:DiplomaCredential:1`); ayrıca konfiqurasiya adı və ya qısa scope adı yoxdur. Rəqəmsal cüzdan [[t:PAR]]-da növü `scope` ilə tələb edir ([[t:HAIP]] §4.3) |
-| `display` (sənəd verən) | Qurumun imzalı etibar siyahısındakı **qeydiyyatlı adı** (`legal_name`; lokalsız giriş) və varsa dillər üzrə xidmət təsvirləri (`service_description`, BCP 47 açarı → `locale` + `description`). Sənəd növünün adı və ya sabit bir dil yazılmır; `credential_metadata.display` növ kataloqundan gəlir (bu nümunədə `claims` yoxdur: sahə siyahısı növ metadata-sındadır, burada təkrarlanmır) |
-| `display[].locale` (OpenID4VCI 1.0 §12.2.4; 2026-11-04) | BCP 47 (RFC 5646) etiketi **kanonik formada** yazılır (`en-us` → `en-US`, `TR` → `tr`; `Intl.getCanonicalLocales`). Forması pozulmuş (`en_US`), dil alt etiketi qeydiyyatsız (`xx`, `und`) və ya regionu naməlum etiketli giriş yazılmır, dil uydurulmur; eyni dilə çıxan iki girişdən birincisi qalır. **Tam ICU qeydi:** dil və region etibarlılığı `Intl.DisplayNames` ilə yoxlanılır; bu, iş mühitində tam ICU məlumatı tələb edir (Node.js rəsmi yığımları tam ICU ilə gəlir). Kiçik ICU-lu (`small-icu`, `--with-intl=none`) yığımda etibarlı dillər tanınmaya və görünüş girişləri səssizcə düşə bilər — sənəd verən xidmət tam ICU-lu Node ilə işlədilməlidir |
+| `display` (sənədi verən qurum) | Qurumun imzalı etibar siyahısındakı **qeydiyyatlı adı** (`legal_name`; lokalsız giriş) və varsa dillər üzrə xidmət təsvirləri (`service_description`, BCP 47 açarı → `locale` + `description`). Sənəd növünün adı və ya sabit bir dil yazılmır; `credential_metadata.display` növ kataloqundan gəlir (bu nümunədə `claims` yoxdur: sahə siyahısı növ metadata-sındadır, burada təkrarlanmır) |
+| `display[].locale` (OpenID4VCI 1.0 §12.2.4; 2026-11-04) | BCP 47 (RFC 5646) etiketi **kanonik formada** yazılır (`en-us` → `en-US`, `TR` → `tr`; `Intl.getCanonicalLocales`). Forması pozulmuş (`en_US`), dil alt etiketi qeydiyyatsız (`xx`, `und`) və ya regionu naməlum etiketli giriş yazılmır, dil uydurulmur; eyni dilə çıxan iki girişdən birincisi qalır. **Tam ICU qeydi:** dil və region etibarlılığı `Intl.DisplayNames` ilə yoxlanılır; bu, iş mühitində tam ICU məlumatı tələb edir (Node.js rəsmi yığımları tam ICU ilə gəlir). Kiçik ICU-lu (`small-icu`, `--with-intl=none`) yığımda etibarlı dillər tanınmaya və görünüş girişləri səssizcə düşə bilər — sənədi verən xidmət tam ICU-lu Node ilə işlədilməlidir |
 | `nonce_endpoint` | **Məcburi** — Tamga həmişə `c_nonce` tələb edir |
 | `deferred_credential_endpoint`, `notification_endpoint` | **Elan edilmir** — bu gün hər iki uc yoxdur (§9, §10) |
 | `batch_credential_issuance.batch_size` | **10** (§8) |
 | `credential_metadata.credential_reuse_policy` | ETSI TS 119 472-3 §4.2.4.2 `arf_annex_ii`: `["per-relying-party", "once_only"]`, `batch_size` 10, `reissue_trigger_unused` 2, `reissue_trigger_lifetime_left` 7 gün (ARF ISSU_37–40) |
 | `credential_metadata.embedded_disclosure_policy` ([[ADR-0046]], 2026-10-11; kod 0.5.0) | İstəyə bağlı, **yalnız qurum sənədi** konfiqurasiyalarında: daxili açıqlama siyasəti, ETSI TS 119 472-3 §4.2.5.2 məlumat modeli ilə, **dəyər olaraq** (ARF EDP_09). `id` (URI) + `type` (`none` · `authorized_relying_parties` · `specific_roots_of_trust`); `relying_parties` (`rp_id`, istəyə bağlı `service_id`), `subject_dns`, `entitlements`, `roots_of_trust` (`issuer_dn`, `serial_number`), istəyə bağlı `info_uri`, `authority`, `description`. Sənədə daxil olmur, yoxlayan tərəfə getmir; şəxsiyyət, ZK nüsxəsi, sürücülük vəsiqəsi məlumatı və əlaqə sənədlərində yoxdur. Siyasət əlavə edilərsə, dəyişdirilərsə və ya götürülərsə, həmin konfiqurasiyanın etibarlı sənədləri ləğv edilir (EP4). Rəqəmsal cüzdanın qiymətləndirməsi [[SPEC-WALLET-0001]] |
 | İmzalı metadata (2026-09-29) | OpenID4VCI §12.2.3, ARF ISSU_32: `Accept: application/jwt` → `typ` `openidvci-issuer-metadata+jwt`, `iss` = `sub` = Credential Issuer Identifier, `iat`, `exp` (+1 gün); imzalayan qurumun etibar siyahısındakı sənəd imza sertifikatı (`x5c`). Rəqəmsal cüzdan qurumdan sənəd istəyərkən imzalı metadata tələb edir; imzalayanın barmaq izi siyahıdakı qeydlə uyğun gəlmirsə, metadata istifadə edilmir. Adi sorğu JSON qaytarır. |
-| `issuer_info` (2026-09-29) | ETSI TS 119 472-3 §4.2.3, ARF RPRC_22: `registrar_dataset` (`identifier`, `srvDescription`, `registryURI` = milli siyahı, `providesAttestations` = səlahiyyətli növlər — imzalı siyahıdan) + varsa `registration_cert` ([[ADR-0026]]). Rəqəmsal cüzdan qurumdan sənəd istəməzdən əvvəl tələb olunan növün qeydiyyatda olduğunu, sertifikatın isə qeydiyyat qurumu tərəfindən imzalandığını və etibarlı olduğunu yoxlayır (RPRC_22a/23). Qurum issuer-ləri və şəxsiyyət xidməti onu eyni yolla dərc edir (şəxsiyyət xidməti 2026-11-15-dən, AB uyğunluq turu). |
+| `issuer_info` (2026-09-29) | ETSI TS 119 472-3 §4.2.3, ARF RPRC_22: `registrar_dataset` (`identifier`, `srvDescription`, `registryURI` = milli siyahı, `providesAttestations` = səlahiyyətli növlər — imzalı siyahıdan) + varsa `registration_cert` ([[ADR-0026]]). Rəqəmsal cüzdan qurumdan sənəd istəməzdən əvvəl tələb olunan növün qeydiyyatda olduğunu, sertifikatın isə qeydiyyat orqanı tərəfindən imzalandığını və etibarlı olduğunu yoxlayır (RPRC_22a/23). Qurum issuer-ləri və şəxsiyyət xidməti onu eyni yolla dərc edir (şəxsiyyət xidməti 2026-11-15-dən, AB uyğunluq turu). |
 
-**İnvariant PR2:** `credential_configurations_supported` daxilindəki hər `vct`
+**Dəyişməz PR2:** `credential_configurations_supported` daxilindəki hər `vct`
 sənədi verən qurumun zəncirdə **səlahiyyətləndirildiyi** sxem olmalıdır
 ([[SPEC-BC-0001]] §3.4). Metadata yaradılarkən bu yoxlanılır; səlahiyyətsiz
 sxem metadata-da yer ala bilməz.
@@ -196,7 +196,7 @@ openid-credential-offer://?credential_offer_uri=
   https%3A%2F%2Fissuer.tamga.network%2Fexample-university%2Foffers%2F8a3f9c21
 ```
 
-**İnvariant PR3:** Offer URI **birdəfəlikdir**; ömrü təklif sinfinə görədir (§3.3: `on-screen` 5 dəqiqə, `out-of-band` ≤ 72 saat,
+**Dəyişməz PR3:** Offer URI **birdəfəlikdir**; ömrü təklif sinfinə görədir (§3.3: `on-screen` 5 dəqiqə, `out-of-band` ≤ 72 saat,
 `identity-bound` 7 gün). Çəkildikdən ya da müddəti bitdikdən sonra 404 qaytarır.
 Çəkildikdən sonra 404 qaytarır.
 
@@ -291,7 +291,7 @@ grant_type=refresh_token&refresh_token=…
 Sənədi verən qurum tokeni birdəfəlik qəbul edir (silir). WIA-nın `cnf` açarı ilk buraxılışdakı ilə eyni olmalıdır (OAuth 2.0
 Attestation-Based Client Authentication §10.3); DPoP sübutu məcburidir, açarı dəyişə bilər (RFC 9449 §5) və yeni giriş tokeni yeni
 DPoP açarına bağlanır. Cüzdan hər əməliyyatda yeni WIA açarı istifadə edir; yeniləmə bağının açarını sənədlə saxlayır və yeniləmədə
-təminatçıdan bu açara təzə WIA istəyir ([[ADR-0060]] K2). Qeydi səlahiyyətli mənbədən yenidən oxuyur;
+provayderdən bu açara təzə WIA istəyir ([[ADR-0060]] K2). Qeydi səlahiyyətli mənbədən yenidən oxuyur;
 qeyd yoxdursa, `invalid_grant` qaytarır və token qüvvədən düşür. Şəxs reyestrdən silindikdə həmin şəxsin bütün tokenləri silinir.
 Cavab yeni giriş tokeni və **yeni** `refresh_token` daşıyır (rotation). Sənəd sorğusu §7 ilə eynidir. Əlaqə sənədləri
 token vermir (şəxs sahəsi saxlanmır); şəxsiyyət xidmətinin tokeni şəxsiyyət sənədini təqdimatla yeniləyir (§4.3) və istənibsə ZK
@@ -476,7 +476,7 @@ yoxlamadır, səhv rəqəmsal sənəd yaratmağın bədəli isə yüksəkdir.
 ## 7.4 Eyni giriş tokeni ilə bir neçə sorğu ([[ADR-0059]], 2026-10-21)
 
 Giriş tokeni ömrü (≤ 5 dəqiqə, PR9) ərzində bir neçə sənəd sorğusunda istifadə oluna bilər (OpenID4VCI 1.0 §8; Aİ istinad
-sənəd verəni kimi). Hədlər: yalnız tokenin əhatə etdiyi konfiqurasiya (AT1); token başına cəmi nüsxə ≤ toplu verilmə ölçüsü, 10
+sənədi verəni kimi). Hədlər: yalnız tokenin əhatə etdiyi konfiqurasiya (AT1); token başına cəmi nüsxə ≤ toplu verilmə ölçüsü, 10
 (AT2; həddi aşan sorğu HTTP 401 `invalid_token` + `WWW-Authenticate: DPoP` alır, §13); hər sorğu tokenin bağlı olduğu DPoP açarı ilə, ömür uzanmır (AT3). Şəxsiyyət
 xidmətində sonrakı sorğu ilk sorğunun qeydinə nüsxə əlavə edir, əvvəlki paketi ləğv etmir (AT4); şəxsi sahələr tokenin ömrü
 bitəndə və ya nüsxə haqqı dolanda silinir (AT5). ZK nüsxəsi tokeni (§4.2) və bilet bir paket olaraq qalır. **[[ADR-0089]]
@@ -696,7 +696,7 @@ KA-dakı səviyyəyə əsasən tətbiq edir.
 Metadata `proof_types_supported.jwt.key_attestations_required` qəbul edilən səviyyələri elan edir (ARF ISSU_27d). **Real şəbəkədə
 şəxsiyyət xidməti yalnız KA-lı tək proof-u qəbul edir və açar yaddaşının aşağı həddi `tee`-dir** (təhlükəsizlik turu 2026-10-24):
 KA-sız hər açar üçün proof və `software` səviyyəsi `invalid_proof` ilə rədd edilir; elan edilən səviyyələr buna uyğun daralır.
-Sandbox və yerli inkişaf `software`-i qəbul etməyə davam edir (müvəqqəti kənarlaşma). Qurum sənəd verənlərində aşağı hədd icarəçinin
+Sandbox və yerli inkişaf `software`-i qəbul etməyə davam edir (müvəqqəti kənarlaşma). Qurum sənədi verənlərində aşağı hədd icarəçinin
 `min_key_storage` siyasətidir (standart `software`; qurumun siyasəti ilə yüksəldilir).
 
 **Ləğv dəstəyi müddəti üzrə üstünlük (Aİ TS3 §2.4; ARF WUA_32, ISSU_12c; kod 0.5.0).** Qurum alacağı KA-nın qalan ləğv dəstəyi müddəti
@@ -722,7 +722,7 @@ Bu yolda qurum şəxsiyyəti yoxlayan tərəf kimi çıxış edir və bunu **ş�
 |---|---|---|
 | 1 | `POST /{slug}/par` — `client_id` = WUA `sub`, `redirect_uri`, `code_challenge` (S256), `scope` = istənilən növün `vct`-si (metadata-dakı `scope`, [[t:HAIP]] §4.3; scope elan etməyən sənədi verən qurumda ehtiyat olaraq `authorization_details[{type: openid_credential, credential_configuration_id}]`; ikisi birlikdə gələrsə, eyni növü göstərməlidir), `state`, şəxsiyyətə bağlı təklifdə `issuer_state` (§3.4); başlıqlar `OAuth-Client-Attestation` + PoP | PAR məcburidir (RFC 9126); müştəri identifikatoru **WUA** (`attest_jwt_client_auth`); `client_secret` yoxdur; PAR 10 dəq |
 | 2 | `GET /{slug}/authorize?client_id&request_uri` — `Accept: application/json` | Qurumun sənəd vermə xidməti **OpenID4VP sorğusu** qaytarır (`presentation_request.qr_payload`; DCQL: `IdentityAttestation` → `personal_administrative_number`, `birthdate`, `given_name`, `family_name`); sorğu `rp-<slug>` sertifikatı ilə imzalanır, RP qeydi etibar siyahısındadır (AP6 scope) |
-| 3 | Rəqəmsal cüzdan **standart təqdimat axınını** işə salır (SPEC-PROTO-0002: RP qeydi, təsdiq ekranı, KB-JWT, JWE) → `POST /{slug}/vp/response` | Sənədi verən qurum T0 + A–E ilə yoxlayır (status-un ilkin çəkilməsi S12), **TCKN + doğum tarixi** ilə uyğunlaşdırır: `issuer_state` varsa, təklifdəki həşlə (§3.4), yoxdursa, qurumun mənbəyinə `lookup` ([[ADR-0020]]; `docs/api/institution-source.openapi.yaml`); mənbə əlçatan deyilsə, `temporarily_unavailable`; cavab `{redirect_uri}` = `redirect_uri?code=…&state=…` və ya `error=access_denied` |
+| 3 | Rəqəmsal cüzdan **standart təqdimat axınını** işə salır (SPEC-PROTO-0002: RP qeydi, təsdiq ekranı, KB-JWT, JWE) → `POST /{slug}/vp/response` | Sənədi verən qurum T0 + A–E ilə yoxlayır (status-un ilkin çəkilməsi S12), **TCKN + doğum tarixi** ilə uyğunlaşdırır: `issuer_state` varsa, təklifdəki heşlə (§3.4), yoxdursa, qurumun mənbəyinə `lookup` ([[ADR-0020]]; `docs/api/institution-source.openapi.yaml`); mənbə əlçatan deyilsə, `temporarily_unavailable`; cavab `{redirect_uri}` = `redirect_uri?code=…&state=…` və ya `error=access_denied` |
 | 4 | `POST /{slug}/token` — `grant_type=authorization_code`, `code`, `code_verifier`, `redirect_uri`, WUA başlıqları | code birdəfəlikdir, ≤ 60 s; PKCE; müştəri PAR-dakı WUA `sub` ilə eynidir |
 | 5 | `/nonce` → proof-lar → `/credential` | §5–§8 olduğu kimi (10 nüsxə, PR6) |
 
@@ -736,12 +736,12 @@ kodu istifadə etməsinin qarşısını almaqdan əvvəl gəlir; rəqəmsal cüz
 Tamga şəxsiyyət xidməti (`id.tamga.network`) eyni axını **brauzer** ilə işə salır: `/authorize` KVKK üzrə məlumatlandırma + açıq razılıq →
 şəxsiyyət yoxlaması addımı (bu gün yalnız sandbox-da, nümunə şəxslə — [[ADR-0098]]) → `/idv/return` (qərar sorğusu) → `redirect_uri?code`. ETSI 472-3-ə əsasən T3 yalnız bu yolla
 verilə bilər (pre-authorized ilə heç vaxt, IDP7). Metadata: `pushed_authorization_request_endpoint`, `authorization_endpoint`,
-`require_pushed_authorization_requests: true`, `code_challenge_methods_supported: ["S256"]`; `grant_types_supported` qurum sənəd
+`require_pushed_authorization_requests: true`, `code_challenge_methods_supported: ["S256"]`; `grant_types_supported` qurum sənədi
 verənində hər iki grant, **şəxsiyyət xidmətində yalnız `authorization_code`** (və ZK nüsxəsi üçün `refresh_token`): şəxsiyyət xidməti
 `pre-authorized_grant_anonymous_access_supported` yazmır və `token_endpoint_auth_methods_supported` yalnız `attest_jwt_client_auth`
 ehtiva edir (müştəri hər zaman WIA ilə tanınır) — metadata token endpoint-inin davranışı ilə eyni şeyi deyir.
 
-Hər iki sənəd verəndə `/authorize` sorğusu `client_id` daşımalıdır və PAR-dakı müştəri ilə eyni olmalıdır (RFC 9126 §4);
+Hər iki sənədi verəndə `/authorize` sorğusu `client_id` daşımalıdır və PAR-dakı müştəri ilə eyni olmalıdır (RFC 9126 §4);
 `code_verifier` RFC 7636 §4.1 formatındadır (43–128 simvol), əks halda `invalid_grant` və kod yanır. Token cavabı, verilən əhatə
 istəniləndən fərqlidirsə (məs. ZK nüsxəsi müşayiət əhatəsi istənib, amma bu səlahiyyətdə verilməyibsə) `scope` daşıyır
 (RFC 6749 §5.1); eynidirsə sahə yazılmır.
@@ -805,7 +805,7 @@ qalanları 400.
 | `invalid_token` | **401** + `WWW-Authenticate` | Token naməlumdur / müddəti bitib; `Authorization: DPoP` deyil; **nüsxə haqqı bitib** (AT2, 10 nüsxə); eyni tokenlə eyni vaxtda sorğu; bu tokenlə verilən sənəd artıq aktiv deyil | Axın yenidən başladılır (yeni səlahiyyət) |
 | `invalid_dpop_proof` | **401** + `WWW-Authenticate` | DPoP sübutu yoxdur, etibarsızdır, başqa açarladır, `ath` uyğun gəlmir və ya təkrar oynadılıb | Eyni açarla yeni sübut yaradılır; açar dəyişibsə axın yenidən başladılır |
 | `invalid_transaction_id` | 400 | Təxirə salınmış endpoint-də əməliyyat naməlumdur və ya müddəti bitib (endpoint əlavə edildikdə, §9) | Axın yenidən başladılır |
-| `temporarily_unavailable` | **503** | Etibar siyahısı köhnəlib və ya qurumun mənbəyi əlçatan deyil; cüzdan provayderinin ləğv siyahısı alına bilmir; **sənəd verən siyahıda aktiv deyil**; qurumun açıqlama siyasəti zədəlidir | Sonra yenidən cəhd edilir |
+| `temporarily_unavailable` | **503** | Etibar siyahısı köhnəlib və ya qurumun mənbəyi əlçatan deyil; cüzdan provayderinin ləğv siyahısı alına bilmir; **sənədi verən qurum siyahıda aktiv deyil**; qurumun açıqlama siyasəti zədəlidir | Sonra yenidən cəhd edilir |
 
 Token endpoint-inin kodları §4-dədir (`invalid_grant`, `invalid_request`, `invalid_client`, `unsupported_grant_type`,
 `invalid_dpop_proof`, hamısı 400). PAR-da psevdonim toxumunun tək istənməsi `invalid_scope`-dur (§7.5).
@@ -818,7 +818,7 @@ tapılmadı" əvəzinə `credential_request_denied` qaytarılır; təfərrüat y
 
 # 14. Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **PR1** | Pre-authorized axında `tx_code` buraxıla bilməz. |
 | **PR2** | Metadata-dakı hər `vct` sənədi verən qurumun zəncirdə səlahiyyətləndirildiyi sxemdir. |

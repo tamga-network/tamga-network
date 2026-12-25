@@ -4,9 +4,9 @@ title: "Yaş həddi yoxdur: Aİ yanaşması"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
-  Tamga Network yaş həddi qoymur: nə şəbəkədə siyahıya alınan rəqəmsal cüzdanlar üçün, nə də şəbəkənin şəxsiyyət xidməti (şəxsiyyət sənədi) üçün. eIDAS 2.0 Avropa Rəqəmsal Şəxsiyyət Cüzdanı üçün minimum yaş nəzərdə tutmur; şəbəkə Avropa İttifaqı (Aİ) çərçivəsinə uyğun hərəkət edir. Rəqəmsal cüzdandan şəbəkədə istifadənin şərti yaş deyil, yoxlayan tərəfin şəxsiyyəti etibarlı şəxsiyyət sənədi ilə təsdiqləməsidir. Şəbəkədəki rəqəmsal cüzdanlar öz hüquqları başqa cür tələb etmədikcə eyni yanaşmanı izləyir; öz rəqəmsal sənədlərində uyğunluğu (məs. tələbə kartı) sənədi verən qurum müəyyən edir. Uşaqlar üçün valideyn razılığı axını (GDPR m. 8, Türkiyə hüququ) və şəxsiyyəti yoxlayan tərəfin (provayderin) hədləri sonrakı iş kimi qeydə alınır.
+  Tamga Network yaş həddi qoymur: nə şəbəkədə siyahıya alınan rəqəmsal cüzdanlar üçün, nə də şəbəkənin şəxsiyyət xidməti (şəxsiyyət sənədi) üçün. eIDAS 2.0 Avropa Rəqəmsal Şəxsiyyət Cüzdanı üçün minimum yaş nəzərdə tutmur; şəbəkə Avropa İttifaqı (Aİ) çərçivəsinə uyğun hərəkət edir. Rəqəmsal cüzdandan şəbəkədə istifadə üçün yaş şərti yoxdur. Şəbəkədəki rəqəmsal cüzdanlar öz hüquqları başqa cür tələb etmədikcə eyni yanaşmanı izləyir; öz rəqəmsal sənədlərində uyğunluğu (məs. tələbə kartı) sənədi verən qurum müəyyən edir. Uşaqlar üçün valideyn razılığı axını (GDPR m. 8, Türkiyə hüququ) və şəxsiyyəti yoxlayan tərəfin (provayderin) hədləri sonrakı iş kimi qeydə alınır.
   Cüzdandan istifadənin şərtini şəxsiyyət yoxlaması kimi yazan şərt cümləsi ADR-0108 K1 ilə qüvvədən düşdü (2026-12-25): cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir; "provayder məhdudiyyəti" növbəti işi bağlandı.
 domain: Identity
 translation_of: ADR-0043
@@ -83,8 +83,6 @@ tələbəyə) öz qeydlərinə əsasən müəyyən edir. Yaşdan asılı xidmət
 2026-12-22: **K2 [[ADR-0107]] ilə dəyişdi** (D-ID-22) — şəbəkədəki cüzdan öz minimum istifadəçi yaşını müəyyən edə bilər. K1, K3, YS1 və
 YS2 qüvvədədir.
 
-2026-12-25: **K1-in şərt cümləsi [[ADR-0108]] ilə qüvvədən düşdü; "provayder məhdudiyyəti" növbəti işi bağlandı** (D-ID-23) —
-cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir. K1-in ilk cümləsi (şəbəkə yaş həddi qoymur), K3, YS1 və YS2
-qüvvədədir.
+2026-12-25: [[ADR-0108]] K1 (D-ID-23); təfərrüat sənədin əvvəlindəki qeyddədir.
 
 **Qeyd (2026-11-04):** uzaqdan şəxsiyyət yoxlaması provayderinin ticarət adı, mühit dəyişəni və əmr adları açıq mətndən çıxarıldı ("uzaqdan şəxsiyyət yoxlaması provayderi"; parametr adları operatorun konfiqurasiya sənədindədir); qərarın məzmunu dəyişmədi (layihə rəhbərliyi).

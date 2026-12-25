@@ -44,7 +44,7 @@ diplom verən qurum əlavə edə bilməz; belə qeyd nəzərə alınmır. Hazır
 
 ## Təhvil
 
-Hazırda Türkiyə siyahısını, qeydiyyat qurumunu və kök sertifikatı Tamga müvəqqəti olaraq idarə edir. Dövlət bu rolları öz üzərinə götürdükdə rəqəmsal cüzdan və
+Hazırda Türkiyə siyahısını, qeydiyyat orqanını və kök sertifikatı Tamga müvəqqəti olaraq idarə edir. Dövlət bu rolları öz üzərinə götürdükdə rəqəmsal cüzdan və
 yoxlayan tərəflərdə yalnız ünvan və imzalayan dəyişir; qurumların identifikatorları və verilmiş rəqəmsal sənədlər qüvvədə qalır.
 
 ## Gələcəkdə: ortaq reyestr

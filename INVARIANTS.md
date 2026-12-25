@@ -1124,8 +1124,8 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 |---|---|
 | `ADR-0108/IDT1` | Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz. |
 | `ADR-0108/IDT2` | Askıya alınan bir kural silinmez ve kodu yeniden kullanılmaz; yalnız bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar onu yeniden yürürlüğe alır ya da değiştirir. |
-| `ADR-0108/IDT3` | Askı, yasakları ve veri koruma kurallarını kapsamaz: kimlik doğrulama yalnız kimlik servisinde yapılır, görüntü ve ham veri saklanmaz, kimlik numarası yalnız kimlik belgesinde taşınır. |
-| `ADR-0108/IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
+| `ADR-0108/IDT3` | Askı, yasakları ve veri koruma kurallarını kapsamaz: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur, görüntü ve ham veri saklanmaz, kimlik numarası yalnız kimlik belgesinde taşınır. |
+| `ADR-0108/IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının askıya alınması ya da iptali hâlleri saklıdır ([[ADR-0089]] K5). Kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
 
 
 ## ARCH-0003

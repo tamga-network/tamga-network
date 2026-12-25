@@ -4,7 +4,7 @@ title: "Sandbox'ta gerçek kimlik doğrulama"
 status: Superseded
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-11-25
+last_updated: 2026-12-26
 summary: >
   Sandbox'ta kimlik akışı iki seçenek sunar: "Gerçek kimliğinle doğrula" ve "Hızlı deneme (sahte kişi)". Gerçek yol
   herkese açıktır (davet kodu isteğe bağlı bir kip olarak kalır) ve gerçek ağın sağlayıcı hesabını ve kimlik akışını paylaşır; ayrı
@@ -22,6 +22,10 @@ domain: Identity
 > **Not (2026-10-28):** özetteki "gerçek yol herkese açıktır" ilk metindir. KVKK/GDPR ön incelemesi sonucu varsayılan
 > kip `invite`'tır: hukuki inceleme bitene kadar gerçek yol yalnız geçerli bir davet koduyla açılır, hızlı deneme herkese
 > açıktır; açık kip (`open`) yalnız açıkça ayarlanırsa geçerlidir (RI1, D-ID-9).
+
+> **Not (2026-12-26, [[ADR-0108]]):** Bağlam'daki "kimlik doğrulama yalnız kimlik servisinde yapılır" cümlesinin kapsamı [[ADR-0108]]
+> düzeltmesiyle daraltıldı: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur. Kurumların kendi kimlik doğrulama
+> yolları (e-posta ve SMS, kayıt masası) bu cümlenin kapsamında değildir.
 
 # Kısaca
 

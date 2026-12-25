@@ -26,7 +26,7 @@ və onların texniki komandaları üçündür. Nümunələr universitetin tələ
 
 Qurumun sənədinə etibar edilməsinin yeganə yolu qurumun [[t:trust-list|etibar siyahısında]] qeydiyyatda olmasıdır. Yoxlayan tərəf
 sənədi imzalayan sertifikatı siyahıda axtarır; qurum oradadırsa və həmin sənəd növünü verməyə səlahiyyətlidirsə, sənəd qəbul edilir.
-Qoşulmaq bu qeydiyyatdan keçmək və sənəd verməyə başlamaq deməkdir. Hazırda qeydiyyat qurumu və siyahının operatoru Tamga-dır; dövlət öz
+Qoşulmaq bu qeydiyyatdan keçmək və sənəd verməyə başlamaq deməkdir. Hazırda qeydiyyat orqanı və siyahının operatoru Tamga-dır; dövlət öz
 siyahısını dərc etdikdə bu rol dövlətə keçir ([[ADR-0035]] PO3). Özəl açarınız heç bir mərhələdə sizdən kənara çıxmır.
 
 ## Addım-addım: ilk təmasdan canlı istifadəyə qədər
@@ -37,10 +37,10 @@ siyahısını dərc etdikdə bu rol dövlətə keçir ([[ADR-0035]] PO3). Özəl
 | 1 | Müraciət faylını və sənədləri hazırlayın | Hüquq, tələbə işləri, informasiya texnologiyaları | aşağıdakı yoxlama siyahısı | §2 |
 | 2 | Açarları yaradın, sertifikat sorğusu (CSR) göndərin | İnformasiya texnologiyaları / təhlükəsizlik | qurumun HSM-i və ya məsafədən imza xidməti | §3 |
 | 3 | Sorğu nöqtəsini qurun | İnformasiya texnologiyaları | tələbə informasiya sisteminin önündə | §4 |
-| 4 | Baxış, sertifikatlar, siyahıya daxil olma | Qeydiyyat qurumu | trust.tamga.network (ən geci 24 saat) | §5 |
+| 4 | Baxış, sertifikatlar, siyahıya daxil olma | Qeydiyyat orqanı | trust.tamga.network (ən geci 24 saat) | §5 |
 | 5 | Qurum Konsolu hesabı | Qurumun administratoru | dəvət keçidi + passkey | §6 |
 | 6 | İlk sənəd | Tələbə işləri | Qurum Konsolu → Sənəd ver, və ya API | §7 |
-| 7 | Ləğv, dayandırma, qeydiyyat dəyişikliyi, çıxış | Tələbə işləri / qeydiyyat qurumu | Qurum Konsolu → Sənədlər | §8 |
+| 7 | Ləğv, dayandırma, qeydiyyat dəyişikliyi, çıxış | Tələbə işləri / qeydiyyat orqanı | Qurum Konsolu → Sənədlər | §8 |
 
 ## 1. Sandbox-da sınayın (müraciət tələb olunmur)
 
@@ -61,7 +61,7 @@ Hər şey hər gecə saat 03:30-da (Türkiyə vaxtı ilə) silinir; sandbox quru
 ## 2. Müraciət faylı və yoxlama siyahısı
 
 Müraciət JSON faylıdır. Aİ-nin ümumi qeydiyyat məlumat dəsti məcburidir ([[ADR-0024]]); çatışmayan sahə varsa, qeydiyyat aparılmır və qeydiyyat
-qurumu bütün çatışmazlıqları bir dəfəyə bildirir.
+orqanı bütün çatışmazlıqları bir dəfəyə bildirir.
 
 **Qurumun təqdim edəcəyi məlumatlar**
 
@@ -117,7 +117,7 @@ qurumu bütün çatışmazlıqları bir dəfəyə bildirir.
 ```
 
 Tam nümunə: repozitoriyada `apps/trust-publisher/registry/examples/issuer-application.example.json`. `slug` qurumun daimi qısa adıdır
-(yerləşdirilmiş xidmətin ünvanı `issuer.tamga.network/<slug>`); qeydiyyat qurumu ilə birlikdə seçilir və bir dəfə istifadə olunmuş ad, qeydiyyat
+(yerləşdirilmiş xidmətin ünvanı `issuer.tamga.network/<slug>`); qeydiyyat orqanı ilə birlikdə seçilir və bir dəfə istifadə olunmuş ad, qeydiyyat
 bağlansa belə, yenidən verilmir.
 
 Alətlə: `tamga-onboard init` faylı suallarla yazır, `tamga-onboard validate` onu qeydiyyat qaydaları ilə yoxlayır ([[GUIDE-0014]]).
@@ -138,7 +138,7 @@ openssl ecparam -name prime256v1 -genkey -noout -out issuer.key.pem
 openssl req -new -key issuer.key.pem -subj "/CN=Example University/O=Example University/C=TR" -out issuer.csr.pem
 ```
 
-Qeydiyyat qurumu CSR-in imzasını yoxlayır və kök sertifikat orqanı vasitəsilə 2 illik (ən çox 3) sertifikat verir; sertifikatın subyekt
+Qeydiyyat orqanı CSR-in imzasını yoxlayır və kök sertifikat orqanı vasitəsilə 2 illik (ən çox 3) sertifikat verir; sertifikatın subyekt
 sahəsinə qurumunuzun identifikasiya nömrəsi (`organizationIdentifier`, məs. `VATTR-…`), rəsmi adınız və ölkəniz yazılır ([[ADR-0050]],
 [[SPEC-ID-0002]]).
 
@@ -148,7 +148,7 @@ Açarın harada saxlanması sənəd vermə üsulunuzdan asılıdır:
 - **Yerləşdirilmiş xidmət:** açar yenə sizdə qalır — qurumunuzun HSM-ində və ya müqavilə bağladığınız etibarlı xidmət provayderində.
   Xidmət hər imzanı məsafədən imza interfeysi (Cloud Signature Consortium API v2) vasitəsilə tələb edir və yalnız imzalanacaq məlumatın heşini
   göndərir; sənədin məzmunu və fərdi məlumatlar ötürülmür. Məsafədən imza xidmətinizin ünvanını və xidmətə verdiyiniz müştəri identifikatorunu
-  qeydiyyat qurumuna bildirirsiniz ([[ADR-0057]]). Real şəbəkədə qurumun açarı yerləşdirilmiş xidmətin serverində fayl kimi
+  qeydiyyat orqanına bildirirsiniz ([[ADR-0057]]). Real şəbəkədə qurumun açarı yerləşdirilmiş xidmətin serverində fayl kimi
   saxlanılmır.
 
 Alətlə: `tamga-onboard keys` açarları və CSR-ları öz kompüterinizdə yaradır; HSM-də və ya məsafədən imza xidmətində yaradılan
@@ -168,12 +168,12 @@ nöqtəsinə** imzalı sorğu ilə müraciət edir, yalnız bir qeydi alır və 
 
 ## 5. Baxış və etibar siyahısına daxil olma
 
-Qeydiyyat qurumu müraciəti yoxlayır, sertifikatları verir, qurumu siyahıya əlavə edir və siyahını yenidən imzalayır. Dəyişiklik ən geci
+Qeydiyyat orqanı müraciəti yoxlayır, sertifikatları verir, qurumu siyahıya əlavə edir və siyahını yenidən imzalayır. Dəyişiklik ən geci
 **24 saat** ərzində `trust.tamga.network` ünvanında dərc olunur. Qeydiniz orada aşağıdakıları ehtiva edir: sertifikatınızın barmaq izindən
 törədilən `issuer_id`, sinif, təminat səviyyəsi, sənəd növü səlahiyyətləri (hər növ üçün ayrıca), status və status tarixçəsi. Format:
 [[SPEC-TRUST-0001]].
 
-Yerləşdirilmiş xidmətdən istifadə edirsinizsə, qeydiyyat qurumu qurumunuz üçün **şəxsiyyətin uyğunlaşdırılması qeydi** də açır: tələbə sənədi
+Yerləşdirilmiş xidmətdən istifadə edirsinizsə, qeydiyyat orqanı qurumunuz üçün **şəxsiyyətin uyğunlaşdırılması qeydi** də açır: tələbə sənədi
 rəqəmsal cüzdandan tələb etdikdə xidmətin şəxsiyyət sənədini istəməsi və sorğu nöqtənizə müraciət etməsi bu qeydlə imzalanır. Qeyd qurumunuzun adını
 və identifikasiya nömrəsini ehtiva edir, daimi adı qurumunuza məxsus domen adıdır (məs. `tamga.example.edu.tr`), məqsədi və məxfilik siyasətinin
 ünvanı rəqəmsal cüzdanda göstərilir; tələb olunan sahələr yalnız T.C. şəxsiyyət nömrəsi və doğum tarixidir. Sorğu nöqtəniz bu qeydin domen adını
@@ -183,11 +183,11 @@ Hər dərcdə qeydləriniz üçün [[t:registration-certificate|qeydiyyat sertif
 onlarla da yoxlayır ([[ADR-0026]]).
 
 Alətlə: quraşdırmanızı `tamga-onboard check` ilə, siyahıya daxil olduqdan sonra qeydinizi `tamga-onboard check --listing` ilə
-yoxlayın. Alət siyahıya yazmır; qeydiyyat qərarı və siyahıya yazma qeydiyyat qurumundadır ([[GUIDE-0014]]).
+yoxlayın. Alət siyahıya yazmır; qeydiyyat qərarı və siyahıya yazma qeydiyyat orqanındadır ([[GUIDE-0014]]).
 
 ## 6. Qurum Konsolu hesabı
 
-Qeydiyyatdan sonra qeydiyyat qurumu qurumunuzun ilk administratoruna birdəfəlik dəvət keçidi göndərir. Administrator keçidi açır
+Qeydiyyatdan sonra qeydiyyat orqanı qurumunuzun ilk administratoruna birdəfəlik dəvət keçidi göndərir. Administrator keçidi açır
 və cihazında passkey yaradır (parol yoxdur). Sonra Konsoldan digər əməkdaşları dəvət edir (administrator və ya əməkdaş
 rolu ilə), API açarı yaradır ([[ADR-0016]]) və paylaşım qaydalarını idarə edir.
 
@@ -209,7 +209,7 @@ eyni addımları `@tamga-network/issuer` paketi ilə özünüz yerinə yetirirsi
 
 ## 8. Ləğv, dayandırma və qeydiyyat dəyişiklikləri
 
-Rəqəmsal sənədi Qurum Konsolunun **Rəqəmsal sənədlər** bölməsindən və ya API vasitəsilə ləğv edirsiniz (daimi) və ya müvəqqəti dayandırırsınız (yalnız diplom
+Rəqəmsal sənədi Qurum Konsolunun **Rəqəmsal sənədlər** bölməsindən və ya API vasitəsilə ləğv edirsiniz (daimi) və ya dayandırırsınız (yalnız diplom
 kimi dayandırmaya icazə verən növlərdə). Nəticə növbəti sabit intervallı ləğv siyahısı dərcində qüvvəyə minir; yoxlayan tərəflər sənədi həmin andan
 sonra rədd edir.
 

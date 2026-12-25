@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-11-21
 last_updated: 2026-11-21
 summary: >
-  Sandbox-da Türkiyə, Azərbaycan və Qazaxıstan adından üç təmsili milli şəxsiyyət orqanı Aİ PID qaydalar kitabı formatında şəxsin
+  Sandbox-da Türkiyə, Azərbaycan və Qazaxıstan adından üç təmsili milli şəxsiyyət orqanı Aİ PID Rulebook formatında şəxsin
   şəxsiyyət sənədini (PID) verir: SD-JWT VC (urn:eudi:pid:1) və mdoc (eu.europa.ec.eudi.pid.1). Aİ-də olduğu kimi PID
   provayderləri etibar siyahısında deyil, ayrı bir provayder siyahısında (ETSI TS 119 602 LoTE) elan edilir: hər ölkə üçün bir
   siyahı, sandbox LOTL-ında ADR-0036 xarici siyahı göstəricisi ilə. Yoxlayan tərəfin kodu dəyişmir (ADR-0036 K5 yolu). Real
@@ -29,8 +29,8 @@ otel şəxsi bu sənədlə də tanıyır.
 # Kontekst
 
 - **Aİ düzəni.** PID provayderlərini üzv dövlət bildirir; Komissiya onları ETSI TS 119 602 formatında ayrı bir provayder
-  siyahısında (LoTE, "PID providers") dərc edir. PID-in formatı Aİ PID qaydalar kitabındadır: SD-JWT VC `urn:eudi:pid:1` və ISO
-  mdoc `eu.europa.ec.eudi.pid.1`. Cari qaydalar kitabında yaş atributları (`age_over_NN`) yoxdur; yaş üçün ayrıca yaş yoxlaması
+  siyahısında (LoTE, "PID providers") dərc edir. PID-in formatı Aİ PID Rulebook-dadır: SD-JWT VC `urn:eudi:pid:1` və ISO
+  mdoc `eu.europa.ec.eudi.pid.1`. Cari rulebook-da yaş atributları (`age_over_NN`) yoxdur; yaş üçün ayrıca yaş yoxlaması
   sənədi istifadə edilir.
 - **Tamga bu gün.** Real şəbəkədə PID provayderi yoxdur: milli siyahıların `pid_providers[]` sahəsi boşdur
   (SPEC-TRUST-0001/TL8). Şəxsiyyət üçün Tamga-nın müvəqqəti şəxsiyyət sənədi (`urn:tamga:id:IdentityAttestation:1`,
@@ -84,19 +84,19 @@ bağlanmır: bir sənəd həm Tamga qurumu, həm xarici provayder kimi müəyyə
 siyahısı orqanın test kökünü xidmət sertifikatı kimi göstərir. Test köklərinin şəxsi açarı serverə getmir; sənəd imza açarları
 sandbox qurumlarınınkı kimi serverdədir (kənarlaşma S-1, yalnız sandbox).
 
-## K5 — Sənəd: Aİ PID qaydalar kitabı
+## K5 — Sənəd: Aİ PID Rulebook
 
-İki format: SD-JWT VC `urn:eudi:pid:1` (iç-içə seçici açıqlama: `address{…}`, `nationalities[]`; [[ADR-0036]] K6) və mdoc
-`eu.europa.ec.eudi.pid.1`. Sahələr qaydalar kitabındakı adlarla, şəbəkənin xarici növ tərifinə (`packages/schemas` xarici
+İki format: SD-JWT VC `urn:eudi:pid:1` (iç-içə seçici paylaşım: `address{…}`, `nationalities[]`; [[ADR-0036]] K6) və mdoc
+`eu.europa.ec.eudi.pid.1`. Sahələr rulebook-dakı adlarla, şəbəkənin xarici növ tərifinə (`packages/schemas` xarici
 sxemləri) uyğundur. Dəyərlər uydurma şəxslərdən gəlir; şəxsi idarəetmə nömrəsi qəsdən etibarsızdır. Yaş atributları yoxdur
-(qaydalar kitabı); yaş sualları Tamga şəxsiyyət sənədində və sürücülük vəsiqəsi məlumatında qalır ([[ADR-0092]]). Sənədin ləğv
+(rulebook); yaş sualları Tamga şəxsiyyət sənədində və sürücülük vəsiqəsi məlumatında qalır ([[ADR-0092]]). Sənədin ləğv
 siyahısı var (Token Status List; mdoc üçün CWT formatı).
 
 ## K6 — Sənədin verilməsi
 
-PID-i platformanın sandbox xidmətləri verir (mühəndislik təklifi: host edilən sənəd verənin üç sandbox tenantı; dəqiq yer kodda
+PID-i platformanın sandbox xidmətləri verir (mühəndislik təklifi: host edilən sənədi verənin üç sandbox tenantı; dəqiq yer kodda
 müəyyən edilir). Şəxsiyyət sübutu aparılmır: sandbox-ın saxta şəxsiyyət səhifəsindəki kimi şəxs siyahıdan seçilir. Sənəd alma
-axını OpenID4VCI-dır; cüzdan sübutu qaydaları digər sandbox sənədləri ilə eynidir.
+axını OpenID4VCI-dır; cüzdan attestasiyası qaydaları digər sandbox sənədləri ilə eynidir.
 
 ## K7 — Yoxlama
 
@@ -125,7 +125,7 @@ Tamga şəxsiyyət sənədi ([[ADR-0011]]) olduğu kimi qalır; PID onun yerinə
   dəyişir.
 - **Orqan sertifikatlarını Tamga sandbox kökünə bağlamaq — rədd edildi.** Eyni sənəd iki yoldan müəyyən edilə bilən hala gəlir.
 - **Tamga şəxsiyyət sənədini "PID" adlandırmaq — rədd edildi.** [[ADR-0011]] K1: Tamga PID provayderi deyil.
-- **Yaş sahələrini PID-ə əlavə etmək — rədd edildi.** Cari qaydalar kitabında yoxdur; əlavə etmək Aİ formatından kənarlaşmaq
+- **Yaş sahələrini PID-ə əlavə etmək — rədd edildi.** Cari rulebook-da yoxdur; əlavə etmək Aİ formatından kənarlaşmaq
   olar.
 
 # Dəyişməzlər
@@ -135,7 +135,7 @@ Tamga şəxsiyyət sənədi ([[ADR-0011]]) olduğu kimi qalır; PID onun yerinə
 | PP1 | PID provayderi yalnız sandbox-da mövcuddur; real şəbəkənin LOTL-ında xarici PID siyahısı, milli siyahılarında `pid_providers[]` qeydi yoxdur (TL8). |
 | PP2 | Təmsili PID provayderi sandbox LOTL-ında yalnız bir ETSI TS 119 602 provayder siyahısı ilə (ADR-0036 K1) göstərilir; qeydində dövlətin iştirak etmədiyi yazılır. |
 | PP3 | Təmsili orqanın sertifikatları Tamga sandbox kökünə bağlanmır; öz test kökünə bağlanır. |
-| PP4 | PID Aİ PID qaydalar kitabı formatındadır (`urn:eudi:pid:1`, `eu.europa.ec.eudi.pid.1`); dəyərlər uydurmadır, şəxsi idarəetmə nömrəsi etibarsızdır. |
+| PP4 | PID Aİ PID Rulebook formatındadır (`urn:eudi:pid:1`, `eu.europa.ec.eudi.pid.1`); dəyərlər uydurmadır, şəxsi idarəetmə nömrəsi etibarsızdır. |
 | PP5 | PID Tamga şəxsiyyət sənədinin yerinə keçmir; sandbox siyasətləri ikisini seçim kimi qəbul edir. |
 
 # Açıq suallar — qəbulla həll edildi (2026-11-21)
@@ -147,7 +147,7 @@ Tamga şəxsiyyət sənədi ([[ADR-0011]]) olduğu kimi qalır; PID onun yerinə
 # Status
 
 **Accepted — 2026-11-21** (layihə rəhbərliyinin təsdiqi; hərfi sitat xüsusi təsdiq qeydindədir). DECISIONS: D-ID-20. PP1–PP5
-məcburidir. Tətbiq sırası: sandbox PKI (üç test kökü) → dərc edən (provayder siyahıları) → sənəd verən (PID) → yoxlayan tərəf
+məcburidir. Tətbiq sırası: sandbox PKI (üç test kökü) → dərc edən (provayder siyahıları) → sənədi verən qurum (PID) → yoxlayan tərəf
 siyasətləri → cüzdan (lazım gələrsə, ayrıca paket versiyası ilə).
 
 **Tətbiq qeydləri (2026-11-21).**
@@ -157,7 +157,7 @@ siyasətləri → cüzdan (lazım gələrsə, ayrıca paket versiyası ilə).
   qovluğuna (`external/`) yazır — özünün host etdiyi siyahı olduğu üçün `external-fetch` gözlənilmir. Test kökü siyahıda sənəd
   vermə xidmətinin, `pid-<cc>-status` ləğv xidmətinin sertifikatıdır. Siyahının sıra nömrəsi zamandan asılıdır və geri getmir
   (nüsxə silinsə belə oxuyucunun geri qaytarma yoxlaması ilişmir).
-- K6: host edilən sənəd verəndə üç sandbox tenantı (`pid-tr`, `pid-az`, `pid-kz`; yalnız sandbox şəbəkəsində açılır); mənbə
+- K6: host edilən sənədi verəndə üç sandbox tenantı (`pid-tr`, `pid-az`, `pid-kz`; yalnız sandbox şəbəkəsində açılır); mənbə
   uydurma şəxslər faylıdır, orqan yalnız öz ölkəsinin şəxsinə verir. Ləğv siyahısı lövbərlənmir; iki PID siyasəti siyahını
   yoxlama anında, yalnız provayder siyahısındakı ləğv serverindən yükləyir. K5-in mdoc nüsxəsi də verilir (2026-11-22): eyni
   tokenlə ikinci konfiqurasiya (`eu.europa.ec.eudi.pid.1`, əhatə SD-JWT ilə eyni), eyni açara eyni ləğv indeksi, tək qeyd (ləğv

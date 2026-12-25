@@ -1,6 +1,6 @@
 ---
 document_id: ADR-0091
-title: "Aİ uyğunluq xəritələməsi 2026-11: qaydalar kitabı bağlantısı, uzunömürlü açarla şifrələmə, PID sahələri, əməliyyat məlumatı"
+title: "Aİ uyğunluq xəritələməsi 2026-11: rulebook bağlantısı, uzunömürlü açarla şifrələmə, PID sahələri, əməliyyat məlumatı"
 status: Active
 review_status: Completed
 version: 1.0.0
@@ -8,7 +8,7 @@ created: 2026-11-18
 last_updated: 2026-12-09
 summary: >
   Aİ texniki spesifikasiyaları (TS3, TS7, TS8, TS10, TS11), ARF 3.0.0 §4.4.3 və ECCG Agreed Cryptographic Mechanisms v2 ilə
-  bənd-bənd xəritələmənin qərar tələb edən dörd nəticəsi. K1: sxem kataloqu qeydi insan tərəfindən oxunan qaydalar kitabına Aİ
+  bənd-bənd xəritələmənin qərar tələb edən dörd nəticəsi. K1: sxem kataloqu qeydi insan tərəfindən oxunan rulebook-a Aİ
   TS11 adı ilə (`rulebookURI`) bağlanır; növ metadata-sı və xülasələri dəyişmir. K2: eyni açarın təkrar-təkrar istifadə edildiyi
   iki AES-GCM yerində hər şifrələmə birdəfəlik açarla aparılır (cüzdan anbarı `tws2`, şəxsiyyət xidmətinin ZK yeniləmə tokeni
   `A256KW`). K3: şəxsiyyət sənədi Aİ PID-in `place_of_birth` (yalnız mənbə sənəd daşıyırsa) və `issuing_authority` sahələrini
@@ -28,7 +28,7 @@ mövzuları) qərar tələb etmədi. Dörd nəticə bağlanmış qərarlara toxu
 
 # Kontekst
 
-- **Aİ TS11** (kataloq) hər sənəd növü üçün insan tərəfindən oxunan qaydalar kitabının ünvanını `rulebookURI` adı ilə tələb
+- **Aİ TS11** (kataloq) hər sənəd növü üçün insan tərəfindən oxunan rulebook-un ünvanını `rulebookURI` adı ilə tələb
   edir; ARF R27 eyni bağı tələb edir. Tamga kataloqunda bu bağ yox idi.
 - **ECCG ACM v2** (aprel 2025, qüvvədə olan versiya) §3.5 Note 23/25: AES-GCM-də 96 bitlik IV, 128 bitlik etiket və NIST SP
   800-38D §8.2.1 deterministik IV quruluşu. Tamga-da iki yerdə eyni açarla təkrar-təkrar və təsadüfi IV ilə şifrələnirdi: cüzdan
@@ -42,14 +42,14 @@ mövzuları) qərar tələb etmədi. Dörd nəticə bağlanmış qərarlara toxu
   rədd etməyə borcludur. Tamga cüzdan nüvəsi sahəni səssizcə nəzərə almırdı. ARF R36 ödəniş təsdiqi və kvalifikasiyalı imza
   üçün bu mexanizmi tələb edir.
 - Layihə rəhbərliyi 2026-11-18-də dörd bəndin istiqamətini seçdi: alt açar törətmək, iki PID sahəsini əlavə etmək, əməliyyat
-  məlumatını indi paketə qoymaq, qaydalar kitabı bağlantısını Aİ adı ilə əlavə etmək.
+  məlumatını indi paketə qoymaq, rulebook bağlantısını Aİ adı ilə əlavə etmək.
 
 # Qərar
 
 ## K1 — Kataloq qeydində `rulebookURI`
 
-- `catalogue.json` qeydi `rulebookURI` daşıyır: Tamga ARF saytındakı qaydalar kitabının ünvanı (`https://arf.tamga.network/...`).
-  Öz qaydalar kitabı olmayan növ əsas Tamga Rulebook-a bağlanır; uyğunlaşdırması olmayan növ kataloqun yaradılmasını dayandırır.
+- `catalogue.json` qeydi `rulebookURI` daşıyır: Tamga ARF saytındakı rulebook-un ünvanı (`https://arf.tamga.network/...`).
+  Öz rulebook-u olmayan növ əsas Tamga Rulebook-a bağlanır; uyğunlaşdırması olmayan növ kataloqun yaradılmasını dayandırır.
 - Sahə adı Aİ TS11-dən götürülür (yeni ad deyil). Yalnız kataloq qeydindədir: növ metadata-sına və imzalı siyahıya
   (`lotl.schemas[]`) daxil olmur; `content_hash` dəyərləri dəyişmir.
 
@@ -74,7 +74,7 @@ mövzuları) qərar tələb etmədi. Dörd nəticə bağlanmış qərarlara toxu
   (Türkiyə şəxsiyyət vəsiqəsində çox vaxt yoxdur).
 - `issuing_authority`: sənədi verən müvəqqəti operatorun adı, `Tamga Network (provisional)`. Hər buraxılışda və hər nüsxə
   yeniləməsində yazılır; sahədən əvvəl verilmiş nüsxələr yenilənəndə alır.
-- Hər ikisi seçici açıqlanandır; mdoc nüsxəsində eyni adla daşınır ([[ADR-0089]]). ZK nüsxəsinin minimal elementlərinə,
+- Hər ikisi seçici paylaşılandır; mdoc nüsxəsində eyni adla daşınır ([[ADR-0089]]). ZK nüsxəsinin minimal elementlərinə,
   uyğunlaşdırma açarlarına və qeydlərə daxil olmur.
 - Sxem inkişaf mərhələsi qaydası ilə yerində düzəldilir ([[ADR-0029]]); hər iki sahə sxemdə ixtiyaridir. Növ metadata-sı
   dəyişdiyi üçün `vct#integrity` xülasəsi dəyişir: köhnə nüsxələr yoxlayan tərəfin kataloq addımında yenilənənədək rədd edilir
@@ -108,7 +108,7 @@ mövzuları) qərar tələb etmədi. Dörd nəticə bağlanmış qərarlara toxu
 
 | Seçim | Niyə seçilmədi |
 |---|---|
-| Qaydalar kitabı bağlantısını növ metadata-sına qoymaq | Bütün `content_hash` dəyərləri dəyişərdi; TS11 sahəni kataloq qeydində müəyyən edir. |
+| Rulebook bağlantısını növ metadata-sına qoymaq | Bütün `content_hash` dəyərləri dəyişərdi; TS11 sahəni kataloq qeydində müəyyən edir. |
 | Təsadüfi IV-ni olduğu kimi saxlamaq | Praktikada təhlükəsizdir, lakin ACM v2 Note 23/25-ə hərfi uyğun deyil. |
 | Anbar üçün sayğaclı IV | Sayğacın hər yazmada daimi saxlanması lazım olardı; ehtiyat nüsxədən qayıdışda təkrar riski. |
 | `place_of_birth`-i məcburi etmək | Mənbə sənəddə yoxdursa şəxsiyyət sənədi heç verilə bilməzdi. |

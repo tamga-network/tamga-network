@@ -4,7 +4,7 @@ title: "Kimlik doğrulama"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Belge verenin, belge vermeden önce uyguladığı kimlik doğrulama (identity proofing) yollarını
   tanımlar: her yolun ürettiği belge sahibi seviyesi (T1–T3), ETSI TS 119 461 karşısındaki durumu,
@@ -29,7 +29,7 @@ summary: >
 > **Not (2026-12-25, [[ADR-0108]]):** bu belge bugünkü duruma göre yeniden düzenlendi. Öne "Bugün (gerçek ağ)" bölümü geldi;
 > sağlayıcılı uzaktan doğrulamayı ve kimlik belgesi akışını anlatan bölümler "tasarım (bugün yalnız sandbox)" diye işaretlendi.
 > §3 ve §8'de bir sağlayıcı bağlantısının işleyişine bağlı sekiz kural askıdadır (IP3, IP6, IP7, IP8, IP9, IP10, IDP5, IDP8):
-> metinleri ve kodları kalır, bugün uygulanmazlar. Yasaklar ve veri koruma kuralları yürürlüktedir. Bu not, önceki notun "§3'ün
+> metinleri ve kodları kalır, bugün uygulanmazlar. Yasaklar ve veri koruma kuralları yürürlüktedir. Bu not, önceki nottan çıkarılan "§3'ün
 > genel kuralları … geçerli kalır" cümlesinin yerine geçer.
 
 Bu belge, bir kurumun belge vermeden önce kişinin gerçekten o kişi olduğunu nasıl doğruladığını ([[t:identity-proofing|kimlik doğrulama]])
@@ -76,7 +76,7 @@ Gerçek ağda bugün kimlik belgesi verilmez ve kimlik servisi hiçbir kimlik do
 | Kimlik servisinin verdiği yeni belge | Yalnız e-posta belgesi; telefon belgesi tanımlıdır, henüz açılmamıştır ([[FW-RB-0005]]) |
 | Kimlik belgesi, takma ad tohumu, sürücü belgesi bilgisi | Verilmez; bu türlerin isteği açık bir hatayla reddedilir (`ADR-0098/IDR2`) |
 | Mağaza inceleme kodu yolu | §9.2 ([[ADR-0033]]): ayrı deneme imzacısı, gerçek kişi yok; deneme imzacısı güven listesinde tanınmıyorsa yol kapalıdır |
-| Daha önce verilmiş kimlik belgeleri | Kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez, kopyaları kayıt bitişine kadar yenilenir ([[ADR-0089]] K3). Geçerli kurallar §9.4'te |
+| Daha önce verilmiş kimlik belgeleri | Kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez, kopyaları kayıt bitişine kadar yenilenir ([[ADR-0089]] K3). Cüzdan sağlayıcısı listede askıdayken yenileme durur; sağlayıcı iptal edilmiş, emekli edilmiş ya da listede yoksa kayıt iptal edilir ([[ADR-0089]] K5). Geçerli kurallar §9.4'te |
 | Kurum belgeleri | Kimlik gerektirmeyen yollarla verilir: PIN'li teklif ve bilet ([[ADR-0098]] K5). Kimliğe bağlı teklif ve kişinin başlattığı sorgu yolu ([[ADR-0020]] K3, K4) yalnız sandbox'ta çalışır |
 | Sandbox | Kimlik adımı örnek kişiyle yapılır; gerçek kişinin belgesi ya da yüzü işlenmez (`ADR-0098/IDR3`) |
 
@@ -100,7 +100,7 @@ Aşağıdaki bölümlerin bugünkü durumu:
 | **T0** | — | — | Cihaz anahtarı + e-posta/telefon OTP; kimlik iddiası yok | Anonim / takma adlı senaryolar (beta'da kullanılmaz) |
 | **T1** | Low | — | (a) e-postayla teklif + **farklı kanaldan** SMS `tx_code`; (b) OBS ekranında teklif (tek faktör); (c) banka mikro-transfer / GSM hat sahipliği | Belge veren / portal |
 | **T2** | Substantial | — (aşağıdaki nota bakın) | (a) **Lisanslı uzaktan kimlik doğrulama** (kimlik belgesi OCR/NFC + canlılık + yüz eşleştirme) — bu belgede "IDV sağlayıcı"; tasarım: bugün bağlı sağlayıcı yoktur, yol yalnız sandbox'ta örnek kişiyle çalışır ([[ADR-0108]]); (b) OBS + MFA ekranında teklif; (c) kurum **kayıt masası** (yüz yüze, personel onayı) | IDV sağlayıcı / portal / masa |
-| **T3** | High | — | NES / Mobil İmza ile nonce imzalama (ilk aşamadan itibaren); devlet aşamasında PID | Yalnızca authorization code veya yüz yüze; **pre-authorized ile yasak** (ETSI TS 119 472-3 GEN-REQ-4.1) |
+| **T3** | High | — | NES / Mobil İmza ile nonce imzalama (tasarım; gerçek ağda bugün bu yol yoktur, [[ADR-0098]] K2); devlet aşamasında PID | Yalnızca authorization code veya yüz yüze; **pre-authorized ile yasak** (ETSI TS 119 472-3 GEN-REQ-4.1) |
 
 > **ETSI TS 119 461 notu (2026-11-24, [[ADR-0083]] eki).** ETSI TS 119 461 V2.1.1 yalnız iki kimlik doğrulama düzeyi tanımlar:
 > Baseline ve Extended; "Substantial" ya da "High" adlı bir düzeyi yoktur. Uygulama Tüzüğü (AB) 2026/798 bu düzeylerle eIDAS
@@ -143,7 +143,7 @@ kuralları geçerlidir ([[PM-ASSUR-0001]] §Decay).
 # 3. Uzaktan kimlik doğrulama sağlayıcısı — genel kurallar
 
 > **Tasarım (bugün yalnız sandbox) — [[ADR-0108]]:** gerçek ağda bugün bağlı bir sağlayıcı yoktur. "Askıda" işaretli kurallar
-> bugün uygulanmaz; işaretsiz kurallar yürürlüktedir. Ayrıntı tablonun altında.
+> gerçek ağda bugün uygulanmaz; sandbox'taki durumları tablonun altında yazılıdır. İşaretsiz kurallar yürürlüktedir.
 
 | # | Kural |
 |---|---|
@@ -162,8 +162,13 @@ kuralları geçerlidir ([[PM-ASSUR-0001]] §Decay).
 **Askı ([[ADR-0108]] K2).** IP3, IP6, IP7, IP8, IP9 ve IP10 askıdadır: metinleri ve kodları kalır, kodlar başka bir kural için
 yeniden kullanılmaz; bugün uygulanmazlar, çünkü uygulanacakları bir sağlayıcı bağlantısı yoktur. Yalnız bir sağlayıcıyı ya da
 gerçek bir kimlik yolunu açan karar onları yeniden yürürlüğe alır ya da değiştirir (`ADR-0108/IDT2`). Sandbox'ta IP7'nin "karar,
-karar ucundan teyit edilir" yarısı ve IP10 (bağdaştırıcı arayüzü) örnek kişi sağlayıcısıyla uygulanır; IP3 ve IP6 uygulanmaz (örnek
-kişi sağlayıcısına beklenen kimlik verilmez, bildirim yoktur).
+karar ucundan teyit edilir" yarısı ve IP10'un bağdaştırıcı arayüzü yarısı (§6'dakinden daha dar bir arayüzle) örnek kişi sağlayıcısıyla
+uygulanır; IP7'nin bildirim yarısı, IP10'un sağlayıcı ve iş akışı kimliği ayarı yarısı, IP3 ve IP6 uygulanmaz (örnek
+kişi sağlayıcısına beklenen kimlik verilmez, bildirim yoktur). IP8'in ilk yarısı sandbox'ta uygulanır: örnek kişi onaylanmazsa kod ve
+belge üretilmez, cüzdana `access_denied` döner; "kurum kayıt masasına başvurun" yönlendirmesi sandbox'ta gösterilmez. IP8'in ikinci yarısı
+("ret gerekçesi sağlayıcı dilinde aktarılmaz") sandbox'ta uygulanmaz: örnek kişi sağlayıcısının durumu hata açıklamasında cüzdana
+aktarılır; gerçek bir sağlayıcı bağlanırsa IP8 uygulanmalıdır. IP9
+sandbox'ta sınanmaz: örnek kişi sağlayıcısı kimlik servisinin içinde çalışır, sağlayıcı kesintisi oluşmaz.
 
 **Yürürlükte kalanlar.** IP1, IP2, IP4, IP5 ve IP11 askıya girmez (`ADR-0108/IDT3`). IP2 bugün sandbox'ın örnek kişi
 sağlayıcısında uygulanır; IP4 daha önce verilmiş belgelerin sonuç özetleri için geçerlidir; IP5 kaldırılan sağlayıcıda daha önceki
@@ -187,7 +192,7 @@ Sağlayıcı değişirse adaptör değişir, aşağıdaki kurallar değişmez.
 | Sonuç | Karar ucu: genel durum, belge, canlılık ve yüz eşleştirme alt kontrolleri, okunan ad/soyad/doğum tarihi | Yalnızca durumlar + ad/soyad/doğum tarihi **eşleşme sonucu** (boolean) tutulur; görüntü ve video alanları **okunur ama saklanmaz** |
 | Webhook | İmzalı olay bildirimi (HMAC-SHA256, zaman damgalı) | İmza + zaman damgası (±300 s) doğrulanır; olay kimliğiyle tekilleştirme; sonra karar ucundan teyit (IP7). Uç nokta hızlı 200 döner, işlem kuyruğa |
 | İş akışı | Belge + canlılık + yüz eşleştirme (+ NFC isteğe bağlı) | Tamga iş akışı: **kimlik belgesi + pasif canlılık + yüz eşleştirme**; AML **kapalı** (amaç sınırlaması); telefon/e-posta **kapalı** (T1 zaten SMS ile) |
-| Kanal | Barındırılan adres (yönlendirme) | Bugün (liste aşaması): **barındırılan adres** (kimlik servisi `id.tamga.network` üzerinden, masaüstü/mobil tarayıcı). Cüzdan içi SDK **kullanılmaz** (kimlik ispatı kurumun işidir, cüzdanın değil) |
+| Kanal | Barındırılan adres (yönlendirme) | Kaldırılmadan önce: **barındırılan adres** (kimlik servisi `id.tamga.network` üzerinden, masaüstü/mobil tarayıcı). Cüzdan içi SDK **kullanılmaz** (kimlik ispatı kurumun işidir, cüzdanın değil) |
 | Deneme ortamı | Sağlayıcının deneme senaryoları | Demo: deneme senaryolarıyla; e2e testte sahte adaptör |
 
 
@@ -213,8 +218,9 @@ kısıt uygulanmaz).
 
 # 6. Adaptör arayüzü (uygulama sözleşmesi)
 
-> **Tasarım (bugün yalnız sandbox) — [[ADR-0108]]:** bu arayüz bugün yalnız sandbox'ın örnek kişi sağlayıcısı için kullanılır;
-> gerçek ağda arkasında bir sağlayıcı yoktur.
+> **Tasarım (bugün yalnız sandbox) — [[ADR-0108]]:** aşağıdaki arayüz sağlayıcılı yolun tasarımıdır. Sandbox'ın örnek kişi
+> sağlayıcısı daha dar bir arayüz uygular (oturum açma, karar çekme, oturum silme); beklenen kimlik ve bildirim doğrulaması yoktur.
+> Gerçek ağda arkasında bir sağlayıcı yoktur.
 
 ```ts
 interface IdvProvider {
@@ -243,7 +249,7 @@ Saklanan kayıt (belge veren servis `data/<slug>/state.json › proofing[subject
 # 7. Hata ve sınır davranışı
 
 > **Tasarım (bugün yalnız sandbox) — [[ADR-0108]]:** ilk üç satır (sağlayıcı kesintisi, bildirim imzası, bildirimin gelmemesi)
-> sağlayıcılı yolun tasarımıdır ve askıdaki IP6, IP7, IP9 ve IDP8 ile birlikte okunur; gerçek ağda bugün bağlı sağlayıcı
+> sağlayıcılı yolun tasarımıdır ve askıdaki IP6, IP7, IP9, IDP5 ve IDP8 ile birlikte okunur; gerçek ağda bugün bağlı sağlayıcı
 > olmadığı için uygulanmaz. Kalan satırlar yürürlüktedir.
 
 | Durum | Davranış |
@@ -274,7 +280,8 @@ Saklanan kayıt (belge veren servis `data/<slug>/state.json › proofing[subject
 | **IDP11** | Kimlik attestation'ı verilmeden önce aydınlatma metni gösterilir ve açık rıza alınır; rıza verilmeyen oturumda IDV başlatılmaz (`access_denied`). |
 
 **Askı ([[ADR-0108]] K2).** IDP5 ve IDP8 askıdadır: metinleri ve kodları kalır, bugün uygulanmazlar (bağlı sağlayıcı yoktur).
-Sandbox'ta IDP5'in "karar, karar ucundan teyit edilir" yarısı örnek kişi sağlayıcısıyla uygulanır. Kalan kurallar yürürlüktedir
+Sandbox'ta IDP5'in "karar, karar ucundan teyit edilir" yarısı örnek kişi sağlayıcısıyla uygulanır, bildirim yarısı uygulanmaz (bildirim yoktur); IDP8 sandbox'ta sınanmaz
+(örnek kişi sağlayıcısı kimlik servisinin içinde çalışır, sağlayıcı kesintisi oluşmaz). Kalan kurallar yürürlüktedir
 (`ADR-0108/IDT3`); IDP6 bugün sandbox'ın örnek kişi sağlayıcısında uygulanır.
 
 ---
@@ -299,13 +306,13 @@ I2; belgede `category` claim'i yok — [[ADR-0022]]) verdiği nitelikli olmayan 
 | Claim'ler | `given_name`, `family_name`, `birthdate`, `nationalities` (dizi; her öğe ayrı açıklanır), `personal_administrative_number` (TCKN), `document_type`, `document_number_hash` (anahtarlı SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, kapalı küme), `place_of_birth` (koşullu: yalnız doğrulanan belge taşıyorsa), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (idari bitiş) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — tümü selective disclosure ile; portre yok; LoA claim'i yok (PR7) |
 | Süre / status | `exp` kopyanın teknik geçerliliğidir (≤ 30 gün); idari bitiş `date_of_expiry` = kimlik kaydının bitişi (belge verme + ≤ 730 gün), her kopyada aynı ([[ADR-0089]]; 2026-11-19); Token Status List (`https://id.tamga.network/status/{listId}`); aynı belge yeniden doğrulanınca eskisi iptal (K6) |
 | Akış | Cüzdan: PAR (WUA) → tarayıcı `/authorize` (**KVKK aydınlatma + açık rıza**) → sağlayıcı (bugün yalnız sandbox'ın sahte sağlayıcısı, örnek kişiyle) → `/idv/return` karar sorgulama (karar, karar ucundan teyit edilir: IDP5'in sandbox'ta uygulanan yarısı) → `code` → token (PKCE + WUA) → 10 kopya |
-| Kurumda kullanım | Kurumun belge veren servisi belge verilirken kimlik belgesinin **gösterilmesini** ister (DCQL: TCKN, doğum tarihi, ad, soyad), T0 + A–E doğrular, kayıtla eşler (TCKN + doğum tarihi; ad normalize uyarı) — [[SPEC-PROTO-0001]] §11.2 |
+| Kurumda kullanım | Kurumun belge veren servisi belge verilirken kimlik belgesinin **gösterilmesini** ister (DCQL: TCKN, doğum tarihi, ad, soyad), T0 + A–E doğrular, kayıtla eşler (TCKN + doğum tarihi; ad normalize uyarı) — [[SPEC-PROTO-0001]] §11.2 (bugün yalnız sandbox, [[ADR-0098]] K5) |
 | Seviye | Tasarım: uzaktan belge + canlılık + yüz = **T2** (kaldırılan yol; ETSI TS 119 461'e göre standart dışı yedek yoldu, TS 119 461 düzeyi iddia edilmedi — §1 notu); NFC çip = `document_chip_verified: true` yalnız pasif doğrulama, kopya denetimi (AA ya da CA) ve çipteki fotoğrafla canlı yüz eşleşmesi birlikte başarılıysa ([[ADR-0083]]/CV2; TS 119 461 uyum hedefi bu yoldur, TS 119 461 §9.2.3.4; hukuken T3 = NES/Mobil İmza, IDP7) |
 | Veri sorumlusu | Tamga Network (K4): saklama kayıt + hash; silme talebi = §9.1 (kayıt silinir, kopyalar iptal; kaldırılan sağlayıcıdaki oturumun silinmesi artık servis üzerinden istenemez — §9.4 madde 4); kaldırılan sağlayıcıyla sözleşmede görüntü saklama hedefi ≤ 30 gündür (IP5; ilişki sonlanana kadar geçerli). **Zaman temelli imha (2026-10-28):** süresi dolan ya da iptal edilen kayıt en geç 30 gün sonra (sandbox'ta örnek kişi sağlayıcısındaki oturumuyla birlikte), olay günlüğü satırları 365 gün sonra kendiliğinden silinir (`TAMGA_ID_RECORD_RETENTION_DAYS`, `TAMGA_ID_EVENT_LOG_DAYS`; süreler politika seçimi, hukuki teyit bekliyor) |
 | Webhook | Tasarım (askıda: IP6, IDP5): tek hedef `https://id.tamga.network/idv/webhook`, olay `status.updated` idi; kurum başına webhook yoktu. Bugün bildirim adresi yoktur ([[ADR-0098]]) |
 | Yaş | Asgari yaş yok (2026-10-08, [[ADR-0043]]). Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz ([[ADR-0108]] K1, IDT1). Veli onayı akışı açık konudur |
 
-Uygulama: `apps/id` (operatör deposu) (ayar, kayıt, uygulama). Sağlayıcı arayüzü §6'daki tasarımı izler; bugün yalnız sandbox'ın örnek kişi sağlayıcısı (`FakeIdvProvider`) vardır, referans sağlayıcı adaptörü kaldırıldı ([[ADR-0098]]).
+Uygulama: `apps/id` (operatör deposu) (ayar, kayıt, uygulama). Bugün yalnız sandbox'ın örnek kişi sağlayıcısı (`FakeIdvProvider`) vardır ve §6'daki tasarımdan daha dar bir arayüz uygular (oturum açma, karar çekme, oturum silme); referans sağlayıcı adaptörü kaldırıldı ([[ADR-0098]]).
 
 > **`issuing_country` (2026-10-11, proje yönetimi kararı).** Alanın anlamı AB PID'deki anlamdır: belgeyi veren kimlik
 > sağlayıcısının ülkesi (Uygulama Tüzüğü (AB) 2026/1731). Daha önce verilmiş belgelerde değer **taranan kimlik belgesini veren
@@ -367,6 +374,8 @@ Gerçek ağda [[ADR-0098]]'den önce verilmiş, süresi dolmamış kimlik belgel
 
 1. **Geçerlilik.** Belge, kimlik kaydının bitişine kadar geçerlidir; kayıt yenilenmez ([[ADR-0098]] K2). Kaydın kopyaları kayıt
    bitişine kadar yenilenmeye devam eder ([[ADR-0089]] K3); kimlik doğrulama yeniden yapılmaz.
+   Cüzdan sağlayıcısı listede askıdayken yenileme durur; sağlayıcı iptal edilmiş, emekli edilmiş ya da listede yoksa kayıt iptal
+   edilir ([[ADR-0089]] K5).
 2. **Veri sorumluluğu.** Bu veri için veri sorumlusu ağdır ([[ADR-0011]] K4, [[FW-RB-0003]] §4.4).
 3. **Görüntü saklamama.** Belge görüntüsü, özçekim, video ve OCR ham verisi saklanmaz; belge verildikten sonra kişi alanları
    tutulmaz (IP4, IDP4, IDP9, RB-AP-23, RB-AP-ID-03).
@@ -388,11 +397,12 @@ Gerçek ağda [[ADR-0098]]'den önce verilmiş, süresi dolmamış kimlik belgel
 
 - Kimlik doğrulama **amaç sınırlıdır**: yalnızca belge vermenin ön koşulu; AML/PEP taraması kapalı.
 - Tasarım (bugün bağlı sağlayıcı yok, [[ADR-0108]]): sağlayıcılı yolda sağlayıcı, kişinin belgesini ve yüzünü görürdü; bu,
-  KVKK aydınlatma metninde açıkça yazılır ve sağlayıcı seçimi (veri lokasyonu, saklama süresi, alt işleyenler) sözleşmeyle
+  KVKK aydınlatma metninde açıkça yazılırdı ve sağlayıcı seçimi (veri lokasyonu, saklama süresi, alt işleyenler) sözleşmeyle
   bağlanırdı. Sandbox'ta gerçek kişinin belgesi ya da yüzü işlenmez (`ADR-0098/IDR3`).
 - Tasarım (IP3 askıda, [[ADR-0108]]): `expected_details` sağlayıcıya ad/soyad/doğum tarihi verirdi (kaynak veriden); bu, eşleşme
   kalitesini artırır ama veri paylaşımıdır; alternatif (sağlayıcıdan gelen ad ile kurumda eşleştirme) IP3'te tanımlıdır. Hangisinin
-  seçileceğine, bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar karar verir.
+  seçileceğine, bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar karar verir. (Öneri: varsayılan olarak paylaşmamak; karar
+  bekler.)
 - Demo'da sandbox; gerçek kişi verisi işlenmez (GT1).
 
 # Açık Konular
@@ -418,7 +428,12 @@ Gerçek ağda [[ADR-0098]]'den önce verilmiş, süresi dolmamış kimlik belgel
 yeniden düzenlendi, davranış değişmedi. Öne "Bugün (gerçek ağ)" bölümü geldi; §2, §3, §6, §7, §9 ve §9.3 "tasarım (bugün yalnız
 sandbox)" diye işaretlendi; IP3, IP6, IP7, IP8, IP9, IP10, IDP5 ve IDP8 askıya alındı (metin ve kod kalır); daha önce verilmiş
 kimlik belgeleri için geçerli kurallar §9.4'te toplandı; "şart kimlik doğrulamasıdır" cümlesi kalktı (§9 "Yaş" satırı); açık
-konular 3 ve 4 güncellendi. Bölüm numaraları ve kodlar aynıdır.
+konular 3 ve 4 güncellendi. Bölüm numaraları ve kodlar aynıdır. 2026-12-26: askıdaki IP8, IP9 ve IDP8'in sandbox'taki karşılığı
+§3 ve §8'de işaretlendi. Aynı gün ([[ADR-0108]] düzeltmesi): yenileme istisnası "Bugün (gerçek ağ)" tablosuna ve §9.4 madde 1'e yazıldı
+([[ADR-0089]] K5); §3 notu askının gerçek ağ için olduğunu söyler ve askıdaki her kuralın sandbox'taki durumu yazıldı; §6 notu
+sandbox'ın daha dar arayüzünü anlatır; §1 T3 satırı ve §4 "Kanal" satırı bugünkü duruma göre düzeltildi; veri paylaşımı önerisi
+güvenlik notlarına geri yazıldı; IP8'in ikinci yarısının sandbox durumu §3'e yazıldı (sandbox'ta örnek kişi sağlayıcısının durumu hata
+açıklamasında aktarılır).
 
 **Sürüm notu (2026-11-19; denetim turu — sürüm 1.0 kalır).** §9 tablosu kimlik servisinin bugünkü davranışına göre düzeltildi, davranış değişmedi: claim listesine `place_of_birth` (koşullu), `issuing_authority` ve `date_of_expiry` eklendi ([[ADR-0091]]); süre satırında kopyanın teknik `exp`'i (≤ 30 gün) ile idari bitiş `date_of_expiry` ayrıldı ([[ADR-0089]]).
 

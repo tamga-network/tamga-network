@@ -4,7 +4,7 @@ title: "Ek B — Tamga Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga ağına katılan her rolün (işletmeci ve liste işletmecisi, kayıt kurumu, belge veren, yetkili kaynak, cüzdan
   sağlayıcısı, doğrulayıcı, belge sahibi) uyması gereken bağlayıcı, numaralı kurallar. Her kural bir değişmezden ya da
@@ -157,13 +157,17 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 > **Not (2026-11-25, [[ADR-0098]]):** Tamga kimlik servisi bugün bir uzaktan kimlik doğrulama sağlayıcısı kullanmaz. Aşağıdaki
 > kurallar böyle bir sağlayıcı kullanan belge verenler ve ileride ayrı bir kararla seçilecek yöntem için geçerlidir.
 >
-> **Not (2026-12-25, [[ADR-0108]]):** bugün bağlı sağlayıcı yoktur. RB-AP-23 yürürlüktedir, askıya alınmamıştır: daha önce
-> verilmiş belgelerin sonuç özetleri için geçerlidir.
+> **Not (2026-12-25, [[ADR-0108]]; 2026-12-26'da düzeltildi):** bugün hiçbir belge veren bir sağlayıcıya bağlı değildir; yukarıdaki
+> cümle, bir sağlayıcı ayrı bir kararla açılırsa uygulanır. RB-AP-23 yürürlüktedir, askıya alınmamıştır: daha önce verilmiş belgelerin
+> sonuç özetleri için geçerlidir. RB-AP-24'ün sağlayıcı sonucunu seviyeye eşleyen kısmı askıdadır; "seviye doğrulayıcıya taşınmaz"
+> kısmı yürürlüktedir. Sandbox'ta eşleme [[SPEC-ID-0003]] tablosuyla yapılmaz: kimlik servisi örnek kişinin onayını bir T seviyesi
+> alanına yazmaz, yalnız doğrulama yöntemini ve yolunu kaydeder; kimlik belgesinin sunumunu kabul eden belge verme servisi bağlamayı
+> kendi kaydında T2 diye işaretler; seviye belgeye yazılmaz ve doğrulayıcıya taşınmaz. RB-AP-25 yürürlüktedir.
 
 | # | Kural |
 |---|---|
 | RB-AP-23 | Uzaktan kimlik doğrulama sağlayıcısı kullanılıyorsa belge veren **MUST** yalnızca sonuç özetini (seviye, oturum kimliği, zaman, sağlayıcı) saklamak; belge görüntüleri, yüz verisi ve OCR ham verisi belge verenin sisteminde **MUST NOT** tutulmak. |
-| RB-AP-24 | Sağlayıcı sonucu bir **T seviyesine** eşlenir; eşleme [[SPEC-ID-0003]] tablosuna göredir; seviye doğrulayıcıya taşınmaz. |
+| RB-AP-24 | Sağlayıcı sonucu bir **T seviyesine** eşlenir; eşleme [[SPEC-ID-0003]] tablosuna göredir; seviye doğrulayıcıya taşınmaz. *Askıda ([[ADR-0108]]): yalnız sağlayıcı sonucunu seviyeye eşleyen kısım; "seviye doğrulayıcıya taşınmaz" kısmı yürürlüktedir.* |
 | RB-AP-25 | Barındırılan servisi kullanan kurum API anahtarını **MUST** kendi sunucusunda tutmak (tarayıcıya, cüzdana, koda koymamak); anahtar 90 günde yenilenir (iki anahtar bir süre birlikte geçerlidir); sızıntı şüphesinde kurum iptal ister. |
 
 ## 4.5 RB-AP-ID — Kimlik belgesi sağlayıcısı
@@ -173,7 +177,8 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 >
 > **Not (2026-12-25, [[ADR-0108]]):** bugün bağlı sağlayıcı yoktur. Bu bölümün kuralları (RB-AP-ID-01…13) yürürlüktedir, askıya
 > alınmamıştır: gerçek ağda yeni kimlik belgesi verilmediği için daha önce verilmiş belgelere ve sandbox'a uygulanır. RB-AP-ID-01'in
-> yasağı aynen geçerlidir: bir sağlayıcıyı ya da gerçek bir kimlik yolunu bağlamak ayrı bir karar ister.
+> yasağı aynen geçerlidir: bir sağlayıcıyı ya da gerçek bir kimlik yolunu bağlamak ayrı bir karar ister. Kapsam bakımından bu not,
+> yukarıdaki notun yerine geçer.
 
 | # | Kural |
 |---|---|
@@ -345,3 +350,7 @@ Bu belgenin dayandığı kararlar, şartnameler ve standartlar Ek E'de listeleni
 # Durum
 
 **Yürürlükte** — sürüm 1.0.0 (2026-10-16).
+
+**Karar notu (2026-12-26; proje yönetimi onayıyla — sürüm 1.0 kalır).** [[ADR-0108]] düzeltmesi: RB-AP-24'ün sağlayıcı sonucunu
+seviyeye eşleyen kısmı askıda işaretlendi (kural metni ve kodu değişmedi); §4.4 ve §4.5 notları buna göre güncellendi; RB-AP-24'ün
+sandbox'taki durumu §4.4 notuna yazıldı.

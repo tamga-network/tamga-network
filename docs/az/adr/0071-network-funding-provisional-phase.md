@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-10-30
 last_updated: 2026-10-30
 summary: >
-  Müvəqqəti dövrdə (fond qurulub idarəetmə orqanı qərar verənə qədər) Tamga Network heç bir iştirakçıdan — sənəd verən qurum, yoxlayan tərəf, cüzdan təminatçısı, fiziki şəxs — qeydiyyat, sənəd vermə, yoxlama və ya siyahı xidməti üçün haqq almır. Fond qurulanda qrantlar, şərtsiz ianələr və dövlət/üzv töhfələri ilə maliyyələşir; o vaxta qədər xərcləri müvəqqəti operator qarşılayır. Maliyyə töhfəsi qeydiyyat qərarına, siyahıdakı yerə və ya idarəetmə səsinə təsir etmir. Qurumdan illik haqq alınacağını deyən köhnə kommersiya istiqaməti ləğv edildi. Qəbul: 2026-10-30.
+  Müvəqqəti dövrdə (fond qurulub idarəetmə orqanı qərar verənə qədər) Tamga Network heç bir iştirakçıdan — sənədi verən qurum, yoxlayan tərəf, cüzdan provayderi, fiziki şəxs — qeydiyyat, sənəd vermə, yoxlama və ya siyahı xidməti üçün haqq almır. Fond qurulanda qrantlar, şərtsiz ianələr və dövlət/üzv töhfələri ilə maliyyələşir; o vaxta qədər xərcləri müvəqqəti operator qarşılayır. Maliyyə töhfəsi qeydiyyat qərarına, siyahıdakı yerə və ya idarəetmə səsinə təsir etmir. Qurumdan illik haqq alınacağını deyən köhnə kommersiya istiqaməti ləğv edildi. Qəbul: 2026-10-30.
 domain: Governance
 related: ["[[ADR-0035]]", "[[ADR-0037]]", "[[ADR-0070]]", "[[FW-TF-0001]]"]
 translation_of: ADR-0071
@@ -24,7 +24,7 @@ və ya qərarlarda imtiyaz qazanmır.
 
 - [[ADR-0037]] (D-GOV-8): Tamga Network yalnız şəbəkədir, xidmət satmır; kommersiya xidmətlərini şəbəkədən kənar şirkətlər təklif
   edir.
-- Daha köhnə kommersiya istiqaməti (D-GTM-1, təfərrüatı operatorun özəl qeydlərində) sənəd verən qurumdan illik haqq alınmasını
+- Daha köhnə kommersiya istiqaməti (D-GTM-1, təfərrüatı operatorun özəl qeydlərində) sənədi verən qurumdan illik haqq alınmasını
   nəzərdə tuturdu. Bu, şəbəkənin xidmət satmaması prinsipi və qeyri-kommersiya fonduna çevrilməsi ilə ziddiyyət təşkil edirdi.
 - [[FW-TF-0001]] §5.5: fiziki şəxslər üçün ödənişsiz; qurum haqqı "pilotun sonunda" müəyyən ediləcəkdi (qərar gözləyirdi).
 - Layihə rəhbərliyinin istiqaməti: müvəqqəti dövrdə şəbəkə haqq almır; fond qrantlar və dövlət/üzv töhfələri ilə maliyyələşir;
@@ -33,7 +33,7 @@ və ya qərarlarda imtiyaz qazanmır.
 # Qərar
 
 ## K1 — Haqq yoxdur
-Müvəqqəti dövrdə şəbəkə heç bir iştirakçıdan (sənəd verən qurum, yoxlayan tərəf, cüzdan təminatçısı, fiziki şəxs) siyahı
+Müvəqqəti dövrdə şəbəkə heç bir iştirakçıdan (sənədi verən qurum, yoxlayan tərəf, cüzdan provayderi, fiziki şəxs) siyahı
 qeydiyyatı, sənəd vermə, yoxlama, şəxsiyyət xidməti və ya siyahı xidməti üçün haqq almır. Fiziki şəxslər üçün şəbəkə həmişə
 ödənişsizdir.
 
@@ -57,7 +57,7 @@ Haqq yenidən düşünülərsə, bu idarəetmə orqanının qərarını və yeni
 
 | Variant | Nəticə | Səbəb |
 |---|---|---|
-| Sənəd verən qurumdan illik haqq (köhnə istiqamət) | rədd | Şəbəkə xidmət satmır ([[ADR-0037]]); qeyri-kommersiya fondu; neytrallıq |
+| Sənədi verən qurumdan illik haqq (köhnə istiqamət) | rədd | Şəbəkə xidmət satmır ([[ADR-0037]]); qeyri-kommersiya fondu; neytrallıq |
 | Hər yoxlama üçün haqq | rədd | Şəbəkə effektinə mane olur; AB-də yoxlama şəbəkə haqqından asılı deyil |
 | Haqq qərarını pilotun sonuna saxlamaq | rədd | Qurumlarla danışıqlarda qeyri-müəyyənlik; ziddiyyət qalardı |
 | **Haqq yoxdur; qrantlar və dövlət/üzv töhfələri; töhfə imtiyaz vermir** | **seçildi** | Neytrallıq və fond modeli ilə uyğun; aydın və davamlı prinsip |

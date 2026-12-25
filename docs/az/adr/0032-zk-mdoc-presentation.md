@@ -157,7 +157,7 @@ yoxlayan tərəfin klassik siyasətlə (`age-over-18-mdoc`) yenidən sorğu gön
 
 Eyni Rust mənbəyindən `--features native` ilə `tamga-zk-verify` binar faylı (WASM çıxışı dəyişmir; `rust-toolchain.toml` 1.98.1
 sabitlənib). `NativeZkBackend` binar faylı uzunömürlü alt proses kimi işlədir (stdin/stdout çərçivəli; şəbəkə/fayl yoxdur); binar fayl yoxdursa,
-çökərsə və ya vaxt limiti aşılarsa, sorğu WASM-a keçir, xəta "etibarlı" sayılmır; sxem həşi (ZK2) hər iki yolda Node tərəfində
+çökərsə və ya vaxt limiti aşılarsa, sorğu WASM-a keçir, xəta "etibarlı" sayılmır; sxem heşi (ZK2) hər iki yolda Node tərəfində
 yoxlanılır. Tamga Verify bunu `TAMGA_ZK_NATIVE_BIN` ilə istifadə edir; serverdə kompilyasiya `deploy.sh` 4b (yalnız mənbə dəyişdikdə). Ölçmə
 (masaüstü, tam konveyer): yerli median 289 ms; WASM eyni yükdə ~4 s.
 

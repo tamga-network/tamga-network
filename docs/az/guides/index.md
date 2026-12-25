@@ -76,10 +76,10 @@ depoya düşmür). Kodunuzu bu lokal siyahılara qarşı sınaya bilərsiniz. Uy
 | `@tamga-network/core` | heşlər, identifikator törətmə (`issuer_id`, `schema_id`), sertifikat köməkçiləri | hamı (dolayı yolla) |
 | `@tamga-network/trust` (+ `/core`) | imzalı etibar siyahılarını yükləyir və yoxlayır; vahid oxuma interfeysi `TrustSource` | yoxlayan tərəf, rəqəmsal cüzdan, sənədi verən qurum |
 | `@tamga-network/schemas` | sənəd növləri kataloqu: növün tərifi, JSON Schema, məzmun heşləri | sənədi verən qurum, yoxlayan tərəf |
-| `@tamga-network/sd-jwt` | SD-JWT VC: selective disclosure, holder binding, ləğv siyahısı | sənədi verən qurum, yoxlayan tərəf |
+| `@tamga-network/sd-jwt` | SD-JWT VC: seçici paylaşım, holder binding, ləğv siyahısı | sənədi verən qurum, yoxlayan tərəf |
 | `@tamga-network/mdoc` | ISO 18013-5 mdoc: CBOR, COSE, vermə və yoxlama | şəxsiyyət sənədini verən qurum, yoxlayan tərəf |
 | `@tamga-network/issuer` (+ `/client`) | sənəd yaradılması, OpenID4VCI; `/client` host edilən xidmət üçün | sənədi verən qurum |
-| `@tamga-network/verifier` (+ `/web`, `/zk`) | yoxlama axını, üçqiymətli nəticə, OpenID4VP; `/web` səhifə dəsti, `/zk` sıfır biliyə əsaslanan sübut | yoxlayan tərəf, veb-sayt |
+| `@tamga-network/verifier` (+ `/web`, `/zk`) | yoxlama xətti, üçqiymətli nəticə, OpenID4VP; `/web` səhifə dəsti, `/zk` sıfır biliyə əsaslanan sübut | yoxlayan tərəf, veb-sayt |
 | `@tamga-network/wallet-core` | rəqəmsal cüzdan nüvəsi: açarlar, sənədin alınması, lokal yoxlama, təqdimat (Node + React Native) | rəqəmsal cüzdan tərtibatçısı |
 | `@tamga-network/zk` (+ `/node`, `/react-native`) | rəqəmsal cüzdan tərəfində sıfır biliyə əsaslanan sübut generatoru (mdoc, Longfellow); `/react-native` telefonda lokal sübut generatoru, `/node` masaüstündə | rəqəmsal cüzdan tərtibatçısı |
 | `@tamga-network/onboard` (əmr `tamga-onboard`) | qoşulma aləti: müraciət faylı, açarlar, quraşdırmanın və siyahıda görünmənin yoxlanılması; dövlət / operator node addımları; lokal MCP serveri ([[GUIDE-0014]], [[GUIDE-0015]]) | qurumun İT komandası, node operatoru |

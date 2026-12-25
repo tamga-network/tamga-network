@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-12
-last_updated: 2026-11-23
+last_updated: 2026-12-26
 summary: >
   Şəxsiyyət xidməti şəxsiyyətin yoxlanılmasını kənar şəxsiyyət yoxlama provayderinə yönləndirir. Hücumçu axını öz cüzdanından
   başladıb yoxlama keçidini başqasına ötürərsə, həmin şəxs öz şəxsiyyəti ilə yoxlamadan keçir və şəxsiyyət sənədi hücumçunun
@@ -18,6 +18,10 @@ related: ["[[ADR-0011]]", "[[ADR-0025]]", "[[ADR-0040]]", "[[ADR-0042]]", "[[SPE
 translation_of: ADR-0080
 source_version: 1.0.0
 ---
+
+> **Qeyd (2026-12-26, [[ADR-0108]]):** Kontekstdəki "şəxsiyyətin yoxlanılması yalnız şəxsiyyət xidmətində aparılır" cümləsinin əhatəsi
+> [[ADR-0108]] düzəlişi ilə daraldıldı: məsafədən şəxsiyyət yoxlama provayderi ilə yalnız şəxsiyyət xidməti əlaqə qurur. Qurumların öz
+> şəxsiyyət yoxlama yolları (e-poçt və SMS, qeydiyyat masası) bu cümlənin əhatəsinə daxil deyil.
 
 # Qısaca
 
@@ -46,7 +50,7 @@ rəqəmsal sənəd verilməzdən əvvəl cüzdan "yoxlanılmış şəxsiyyət bu
 
 | | |
 |---|---|
-| Hücumçu | Öz telefonunda cihaz sübutundan keçən real cüzdanı var. Axını özü başladır, razılığı özü verir. Qurbana mesaj göndərə və onu inandırıcı bəhanə ilə (iş müraciəti, mükafat, bank, bağlama) yönləndirə bilir. |
+| Hücumçu | Öz telefonunda cihaz attestasiyasından keçən real cüzdanı var. Axını özü başladır, razılığı özü verir. Qurbana mesaj göndərə və onu inandırıcı bəhanə ilə (iş müraciəti, mükafat, bank, bağlama) yönləndirə bilir. |
 | Qurban | Öz şəxsiyyət vəsiqəsinə və üzünə malikdir; cüzdanı olmaya bilər. Keçidi açır və real şəxsiyyət yoxlama səhifəsi görür. Bir cüzdana şəxsiyyət verdiyini bilmir. |
 | Hücumun nəticəsi | Qurbanın şəxsiyyətini daşıyan, hücumçunun cihaz açarına bağlı real şəxsiyyət sənədi. Hücumçu bu sənədlə qurbanın adından şəxsiyyət təqdim edir. |
 | Əhatədən kənar | Şəxsiyyətindən bilərəkdən başqasının istifadə etməsinə imkan verən şəxs (texniki tədbirlə həll olunmur; şəxsiyyətini əldən verməklə eynidir). Saxta vəsiqə və saxta üz (provayderin işi). Oğurlanmış telefon (cüzdan kilidi və cüzdan vahidinin ləğvi). |

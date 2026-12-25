@@ -95,7 +95,7 @@ keçiddə sayt tərəfi dəyişmir (sayt yenə "psevdonim açarı + imza" görü
 - Standart: sayt üzrə **bir** psevdonim (sıra 0) → bir şəxs bir saytda bir hesab.
 - RP qeydiyyatına bir sahə: `pseudonyms: "single" | "multiple"` ([[ADR-0024]] əhatə verilənləri). `multiple` deyən saytda istifadəçi
   yeni psevdonim aça bilər (sıra 1, 2…; PA_04), psevdonimini adlandırır və seçir (PA_05, PA_06).
-- "Bir hesab" orijinal cüzdan fərziyyəsinə əsaslanır: dəyişdirilmiş cüzdan başqa sıra təqdim edə bilər. WIA/cihaz sübutu bunu
+- "Bir hesab" orijinal cüzdan fərziyyəsinə əsaslanır: dəyişdirilmiş cüzdan başqa sıra təqdim edə bilər. WIA/cihaz attestasiyası bunu
   məhdudlaşdırır; qəti sübut E (Z5) ilə gəlir. Bu məhdudiyyət sayta qeydiyyat bələdçisində açıq yazılır.
 
 ## K5 — Cüzdan ekranı
@@ -122,7 +122,7 @@ sil (PA_07; silinən psevdonim həmin saytda bir daha törədilmir, yenidən qey
 | PS2 | Psevdonim toxumu şəxsiyyət xidmətində saxlanılmır; şəxsiyyət xidməti yoxlayan tərəf kimi onu hər yoxlamada ayrıca açarla (`pseudonymKey`) yenidən törədir. |
 | PS3 | Toxum daşıyan rəqəmsal sənəd növü heç bir RP-yə təqdim edilmir; etibar siyahısında heç bir əhatədə yer ala bilməz. |
 | PS4 | `site-signup` / `site-signin` və oxşar daxil olma siyasətləri `document_number_hash` və ya şəxsiyyət nömrəsi tələb etmir. |
-| PS5 | Psevdonim təqdimatı psevdonim açarı ilə imzalanır (`aud` = sayt, `nonce`) və ləğv edilməmiş wallet unit sübutunu daşıyır. |
+| PS5 | Psevdonim təqdimatı psevdonim açarı ilə imzalanır (`aud` = sayt, `nonce`) və ləğv edilməmiş wallet unit attestasiyasını daşıyır. |
 | PS6 | İstifadəçinin psevdonimə verdiyi ad sayta göndərilmir. |
 
 # Tətbiq planı

@@ -30,7 +30,7 @@ source_version: "1.0.0"
 
 **Məqsəd:** saytlar və qurumlar şəxsin e-poçt ünvanını və ya telefon nömrəsini hər dəfə öz kodlarını göndərərək yoxlamaq
 əvəzinə bu rəqəmsal sənədi tələb edir; sübut bir dəfə alınır, rəqəmsal cüzdanda saxlanılır ([[ADR-0021]]). Rəqəmsal sənəd yalnız "bu ünvan bu rəqəmsal cüzdanın nəzarətində idi" deyir,
-şəxsin kim olduğunu bildirmir. Hər iki növ Aİ baxımından ixtisaslı olmayan **[[t:EAA]]**-dir; eIDAS 2.0 və EUDI ARF e-poçt və ya
+şəxsin kim olduğunu bildirmir. Hər iki növ Aİ baxımından kvalifikasiyalı olmayan **[[t:EAA]]**-dir; eIDAS 2.0 və EUDI ARF e-poçt və ya
 telefon üçün ayrıca PID sahəsi və ya müəyyən edilmiş növ nəzərdə tutmur.
 
 ## 1.2 Sənədin strukturu
@@ -55,7 +55,7 @@ Terminlər Əlavə D-dədir; Aİ terminləri ARF Annex 1 mənasındadır.
 | Tələb | Qarşılıq |
 |---|---|
 | EAA olduğunun göstəricisi (ARB_12) | §2.1 — `category` yoxdur |
-| Sənədi verənin kimliyi, Əlavə V b (ARB_15) | `iss` (identifikasiya xidməti) və `x5c` yarpaq sertifikatı |
+| Sənədi verən qurumun kimliyi, Əlavə V b (ARB_15) | `iss` (şəxsiyyət xidməti) və `x5c` yarpaq sertifikatı |
 | Subyektin kimliyi, Əlavə V c (ARB_17) | Qəsdən yoxdur: rəqəmsal sənəd şəxsiyyət məlumatı (ad, şəxsiyyət nömrəsi, doğum tarixi) daşımır (CT3); predmeti ünvan və ya nömrədir |
 | Etibarlılığın başlanğıcı və sonu, Əlavə V e (ARB_19) | `iat`, `exp` |
 | Etibar lövbərinin yeri, Əlavə V h (ARB_21) | Rəqəmsal sənəddə ayrıca sahə yoxdur; yer §5-dəki siyahılardır |
@@ -63,7 +63,7 @@ Terminlər Əlavə D-dədir; Aİ terminləri ARF Annex 1 mənasındadır.
 ## 2.1 Ümumi məlumat və hüquqi kateqoriya
 
 Hər ünvan və ya nömrə ayrıca rəqəmsal sənəddir; bir şəxs bir neçə ünvan əlavə edə bilər. **Hüquqi kateqoriya:** əlaqə rəqəmsal sənədi `category`
-daşımamalıdır (**MUST NOT**) (CT3; [[ADR-0021]] K4): rəqəmsal sənəd ixtisaslı deyil və dövlət qurumunun sənədi deyil. Bu yoxluq ETSI TS 119 472-1
+daşımamalıdır (**MUST NOT**) (CT3; [[ADR-0021]] K4): rəqəmsal sənəd kvalifikasiyalı deyil və dövlət qurumunun sənədi deyil. Bu yoxluq ETSI TS 119 472-1
 qaydasına uyğun göstəricidir (Aİ şablonundakı `category`; ARF mətnində köhnə adı `attestation_legal_category`, ARB_25).
 
 ## 2.2 Məcburi atributlar
@@ -85,7 +85,7 @@ Yoxdur.
 
 | Məlumat identifikatoru | Təsvir | Məlumat tipi | Nümunə dəyər |
 |---|---|---|---|
-| `iss` | Sənədi verənin ünvanı (identifikasiya xidməti) | URI | `https://id.tamga.network` |
+| `iss` | Sənədi verən qurumun ünvanı (şəxsiyyət xidməti) | URI | `https://id.tamga.network` |
 | `vct`, `vct#integrity` | Növ və növ təsvirinin heşi | URN, `sha256-…` | `urn:tamga:contact:EmailAddress:1` |
 | `iat`, `exp` | Verildiyi an və etibarlılığın sonu (≤ 1 il) | NumericDate | — |
 | `cnf` | Rəqəmsal cüzdanın cihaz açarı | JWK | — |
@@ -115,7 +115,7 @@ yalnız SD-JWT VC kimi verilir, mdoc təqdimatı yoxdur ([[ADR-0021]] K4).
 HAIP 1.0-ın SD-JWT VC profilinə uyğundur (ARB_01b): `alg` ES256, `typ` `dc+sd-jwt`, `x5c`, `vct#integrity` məcburidir. Claim adları IANA-da
 qeydiyyatdan keçmiş adlardır (ARB_06b, ARB_08).
 
-| Məlumat identifikatoru | Claim adı | Kodlaşdırma | Mənbə | Seçici açıqlama |
+| Məlumat identifikatoru | Claim adı | Kodlaşdırma | Mənbə | Seçici paylaşım |
 |---|---|---|---|---|
 | `email` | `email` | string | OpenID Connect Core §5.1 (IANA) | MUST |
 | `phone_number` | `phone_number` | string (E.164) | OpenID Connect Core §5.1 (IANA) | MUST |
@@ -157,10 +157,10 @@ edilməyib. Yoxlayan tərəf kanonik ardıcıllığı tətbiq edir (RB-RP-03); n
 
 | Tələb | Dəyər |
 |---|---|
-| Sənədi verən | Yalnız Tamga Network identifikasiya xidməti (`IDENTITY` · `EAA` · I2). Sandbox-da həmçinin mənbə qurumlar: uydurma operator telefon, uydurma e-poçt xidməti e-poçt sənədini öz qeydindən verir (kod yerinə qurumun qeydi; [[ADR-0095]]) |
+| Sənədi verən qurum | Yalnız Tamga Network şəxsiyyət xidməti (`IDENTITY` · `EAA` · I2). Sandbox-da həmçinin mənbə qurumlar: uydurma operator telefon, uydurma e-poçt xidməti e-poçt sənədini öz qeydindən verir (kod yerinə qurumun qeydi; [[ADR-0095]]) |
 | Şəxsiyyətin yoxlanılması | Tələb olunmur (T0): rəqəmsal sənəd yalnız sahibliyi sübut edir |
 | Sahibliyin sübutu | Birdəfəlik 6 rəqəmli kod e-poçt və ya SMS ilə göndərilir; düzgün kod daxil edildikdə rəqəmsal sənəd verilir (CT1). Kod 10 dəqiqə etibarlıdır, ən çox 5 cəhd; axın başına ən çox 3, ünvan başına saatda ən çox 5 göndəriş; kod yaddaşda yalnız heş kimi saxlanılır |
-| Axın | Şəxsiyyət sənədi ilə eyni: [[t:OpenID4VCI]] avtorizasiya kodu + [[t:PAR]] + PKCE + rəqəmsal cüzdan sübutu (WIA, KA; RB-AP-10) |
+| Axın | Şəxsiyyət sənədi ilə eyni: [[t:OpenID4VCI]] avtorizasiya kodu + [[t:PAR]] + PKCE + rəqəmsal cüzdan attestasiyası (WIA, KA; RB-AP-10) |
 | Məlumatlar | Ünvan yalnız axın müddətində yaddaşda saxlanılır; rəqəmsal sənəd verildikdən sonra silinir; verilənlər bazasında yalnız açarlı heş. Ünvan, nömrə və kod jurnala yazılmır, ekranda maskalanmış göstərilir (CT2) |
 | Göndəriş provayderi | Konfiqurasiya ilə seçilir; heç biri konfiqurasiya edilməyibsə, növ metaməlumatlarında elan edilmir. Test yolları real istifadəçilər üçün açıq mühitdə istifadə edilmir (CT4) |
 | Daxili açıqlama siyasəti | Daşımır ([[ADR-0046]] K1) |
@@ -173,9 +173,9 @@ Hər iki növ **cihaza bağlıdır** (ARB_34; `cnf`). `cryptographically_bound_t
 
 # 5. Etibar lövbərləri
 
-İxtisaslı olmayan EAA üçün etibar lövbəri Tamga-nın imzalı etibar siyahılarından götürülür (ARB_26): siyahıların siyahısı
+Kvalifikasiyalı olmayan EAA üçün etibar lövbəri Tamga-nın imzalı etibar siyahılarından götürülür (ARB_26): siyahıların siyahısı
 (`https://trust.tamga.network/lotl.jws`) və milli siyahı (`tl-tr.jws`) kök sertifikatlara əsasən yoxlanılır (kök barmaq izləri
-`tamga.network/trust-anchor`, RB-OP-06); rəqəmsal sənədin `x5c` zənciri milli kökə bağlanır; `tl-tr › issuers[]` qeydi identifikasiya xidmətinə
+`tamga.network/trust-anchor`, RB-OP-06); rəqəmsal sənədin `x5c` zənciri milli kökə bağlanır; `tl-tr › issuers[]` qeydi şəxsiyyət xidmətinə
 bu iki növ üzrə səlahiyyət verir; növ `lotl › schemas[]` və `vct#integrity` ilə yoxlanılır.
 
 ---
@@ -192,8 +192,8 @@ verildiyi andakı sahibliyi göstərir.
 | Mövzu | Qayda |
 |---|---|
 | Ləğv edilə bilərmi | **Bəli, məcburidir** — Token Status List (Aİ-nin Attestation Status List-i) |
-| Ləğv şərtləri | Eyni ünvan yenidən sübut edildikdə köhnə rəqəmsal sənəd; şəxsin silmə tələbi (identifikasiya xidmətindən alınmış bütün rəqəmsal sənədlər); razılığın geri götürülməsi (RB-AP-21) — təfərrüat [[FW-POL-0001]] §3 |
-| Siyahı ünvanı (ARB_24a) | Rəqəmsal sənəddəki `status.status_list.uri`; identifikasiya xidmətinin siyahıları `https://status.tamga.network/` altında; ünvan qeyri-şəffafdır |
+| Ləğv şərtləri | Eyni ünvan yenidən sübut edildikdə köhnə rəqəmsal sənəd; şəxsin silmə tələbi (şəxsiyyət xidmətindən alınmış bütün rəqəmsal sənədlər); razılığın geri götürülməsi (RB-AP-21) — təfərrüat [[FW-POL-0001]] §3 |
+| Siyahı ünvanı (ARB_24a) | Rəqəmsal sənəddəki `status.status_list.uri`; şəxsiyyət xidmətinin siyahıları `https://status.tamga.network/` altında; ünvan qeyri-şəffafdır |
 | Dərc | Sabit intervalla (hazırda 2 dəqiqə), dəyişiklik olmasa belə (RB-AP-17) |
 
 ---
@@ -201,9 +201,9 @@ verildiyi andakı sahibliyi göstərir.
 # 7. Uyğunluq
 
 - Bu rulebook Aİ Attestation Rulebook şablonunun (1.5) bölmə strukturunu izləyir (ARB_29); Topic 12 uyğunlaşdırması Tamga Rulebook §11-dədir.
-- Hər iki növ Tamga Rulebook-un bütün qaydalarını miras alır; növə xas invariantlar [[ADR-0021]] CT1–CT4-dür.
+- Hər iki növ Tamga Rulebook-un bütün qaydalarını miras alır; növə xas dəyişməzlər [[ADR-0021]] CT1–CT4-dür.
 - **Məlum fərqlər:** subyektin kimliyi (ARB_17, SHOULD) qəsdən yoxdur; etibar lövbərinin yeri rəqəmsal sənəddə sahə kimi yoxdur və əlavə edilmir
-  ([[ADR-0047]] K7); ixtisaslı olmayan EAA-da `category` yazılmır, ETSI-yə əməl edilir ([[ADR-0047]] K6).
+  ([[ADR-0047]] K7); kvalifikasiyalı olmayan EAA-da `category` yazılmır, ETSI-yə əməl edilir ([[ADR-0047]] K6).
 
 ---
 

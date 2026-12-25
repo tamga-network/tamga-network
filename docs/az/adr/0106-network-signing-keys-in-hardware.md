@@ -36,8 +36,8 @@ xidmətinə köçürülür. Açarların heç biri bir daha fayl kimi mövcud olm
 |---|---|---|
 | Kök CA | CA və son sertifikatlar, kök CRL-i ([[ADR-0090]]) | Fayl, oflayn |
 | Siyahı imzalayıcısı | LOTL, ölkə siyahıları, LoTE, lövbər jurnalı, TS 119 612 XML siyahısı | Fayl |
-| Qeydiyyat orqanı | Qeydiyyat sertifikatları (JWT, CWT) və status siyahısı ([[ADR-0068]]) | Fayl |
-| Şəxsiyyət xidmətinin sənəd və status açarları | Şəxsiyyət xidmətinin verdiyi sənədlər və status siyahısı | Fayl |
+| Qeydiyyat orqanı | Qeydiyyat sertifikatları (JWT, CWT) və ləğv siyahısı ([[ADR-0068]]) | Fayl |
+| Şəxsiyyət xidmətinin sənəd və status açarları | Şəxsiyyət xidmətinin verdiyi sənədlər və ləğv siyahısı | Fayl |
 | İstinad yoxlayan | Sorğu obyektləri, yaxın məsafədə oxuyucu identifikasiyası ([[ADR-0034]]) | Fayl |
 | Giriş sertifikatı orqanı ([[ADR-0087]]) | Giriş sertifikatları və CRL-i | Hələ yoxdur; kök mərasimində veriləcək |
 
@@ -59,7 +59,7 @@ xidmətinin sənəd və status açarları, istinad yoxlayan və giriş sertifika
 təsdiqlənmiş bulud açar xidmətində yaradılır; açar kənara ötürülə bilmir (ilk seçim: Aİ-də Frankfurt regionu). Servisin
 identifikatoru yalnız öz açarlarında "imzala" və "açıq açarı oxu" səlahiyyətinə malikdir; açar yaratma, silmə və səlahiyyət
 dəyişdirmə inzibatçı hesabındadır və servisin əlində deyil. Hər imza sorğusu xidmətin öz audit qeydinə düşür. Şəbəkənin hesabı
-cüzdan təminatçısının hesabından ayrıdır ([[ADR-0042]]).
+cüzdan provayderinin hesabından ayrıdır ([[ADR-0042]]).
 
 **K3 — Açarlar yenidən yaradılır; köhnə fayllar silinir.** Bugünkü açarlar fayl kimi mövcud olduğu üçün kopyalanmadıqları sübut
 edilə bilmir; buna görə aparata köçürülmür, bütün açarlar aparatın içində yenidən yaradılır. Ardıcıllıq: yeni kök (K1) → alt açarlar buludda (K2) → kökün onlara sertifikat verməsi → siyahıda `national_root_cas` və imzalayıcı
@@ -68,10 +68,10 @@ istinad yoxlayanın yeni müştəri identifikatoru ([[ADR-0034]]) → köhnə a�
 ehtiyat nüsxədən silinməsi. Bu iş ilk qurum şəbəkəyə daxil olmazdan əvvəl görülür; bu gün real istifadəçi olmadığından köhnə
 sertifikatlar üçün uzun keçid müddəti lazım deyil.
 
-**K4 — Kodda tək imzalayıcı interfeysi; real şəbəkədə fayl açarı yoxdur.** Siyahı, qeydiyyat sertifikatı, CRL, sənəd, status
+**K4 — Kodda tək imzalayıcı interfeysi; real şəbəkədə fayl açarı yoxdur.** Siyahı, qeydiyyat sertifikatı, CRL, sənəd, ləğv
 siyahısı və sorğu obyekti imzaları açarın özünü deyil, imzalayıcını alır (bugünkü `Signer` / `IssuerSigner` forması). Açar istinadı
 fayl (`dev-pki`) və ya bulud açarı (`kms:`) ola bilər. Xam məxfi açar dəyərini fayldan çıxaran yollar imzalayıcıya çevrilir. Real
-şəbəkədə fayl açarı rədd edilir (qurumun sənəd verən servisində olduğu kimi). İnkişaf və sandbox öz fayl PKI-si ilə qalır
+şəbəkədə fayl açarı rədd edilir (qurumun sənədi verən servisində olduğu kimi). İnkişaf və sandbox öz fayl PKI-si ilə qalır
 ([[ADR-0038]]).
 
 **K5 — Siyasət OID-i.** Qeydiyyat sertifikatı siyasəti [[ADR-0068]]-dəki UUID əsaslı OID kimi qalır; xüsusi təşkilat nömrəsi üçün

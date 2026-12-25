@@ -1,12 +1,12 @@
 ---
 document_id: FW-POL-0002
-title: "Cüzdan sübutu siyasəti (WIA və KA)"
+title: "Cüzdan attestasiyası siyasəti (WIA və KA)"
 status: Active
 version: 1.0.0
 created: 2026-10-11
 last_updated: 2026-10-16
 summary: >
-  Tamga etibar siyahısındakı hər bir cüzdan provayderinin cüzdan nüsxəsi sübutunu (WIA) və açar attestasiyasını (KA) necə verdiyini, hansı şərtlərdə ləğv etdiyini və ləğvi necə dərc etdiyini bir yerdə toplayan və Avropa İttifaqı (Aİ) ARF (VCR_05, WURevocation_03, WURevocation_09a) və ETSI TS 119 471 bənd 6–7 ilə uyğunlaşdıran siyasət. Şəbəkə rəqəmsal cüzdan idarə etmir; bu sənəd şəbəkənin siyahıdakı cüzdan provayderlərindən gözlədiyi minimum siyasətdir və ADR-0025, ADR-0047, cüzdan spesifikasiyası və Tamga Rulebook qaydalarından tərtib edilib.
+  Tamga etibar siyahısındakı hər bir cüzdan provayderinin cüzdan nümunəsi attestasiyasını (WIA) və açar attestasiyasını (KA) necə verdiyini, hansı şərtlərdə ləğv etdiyini və ləğvi necə dərc etdiyini bir yerdə toplayan və Avropa İttifaqı (Aİ) ARF (VCR_05, WURevocation_03, WURevocation_09a) və ETSI TS 119 471 bənd 6–7 ilə uyğunlaşdıran siyasət. Şəbəkə rəqəmsal cüzdan idarə etmir; bu sənəd şəbəkənin siyahıdakı cüzdan provayderlərindən gözlədiyi minimum siyasətdir və ADR-0025, ADR-0047, cüzdan spesifikasiyası və Tamga Rulebook qaydalarından tərtib edilib.
 translation_of: FW-POL-0002
 source_version: "1.0.0"
 ---
@@ -17,10 +17,10 @@ Tamga Network heç bir rəqəmsal cüzdanı və cüzdan provayderini idarə etmi
 tanıyır ([[ADR-0042]]). Bu siyasət siyahıdakı hər bir [[t:wallet-provider|cüzdan provayderinin]] verdiyi iki sübut üçün şəbəkənin minimum
 qaydalarını toplayır:
 
-- **Cüzdan nümunəsi sübutu ([[t:WIA]])** — rəqəmsal cüzdan tətbiqinin (Wallet Instance) özünü sənədi verən quruma təqdim etdiyi qısa ömürlü sübut;
+- **Cüzdan nümunəsi attestasiyası ([[t:WIA]])** — rəqəmsal cüzdan tətbiqinin (Wallet Instance) özünü sənədi verən quruma təqdim etdiyi qısa ömürlü sübut;
 - **Açar attestasiyası (KA)** — rəqəmsal sənəd açarlarının hansı təhlükəsiz aparatda saxlandığını və istifadəçini yoxlayan tərəfin hansı yoxlama üsulu ilə qorunduğunu göstərən sübut.
 
-İkisi birlikdə Aİ-dəki cüzdan vahidi sübutunun (WUA) qarşılığıdır. Siyasət qərar vermir: qaydalar [[ADR-0025]], [[ADR-0047]], [[SPEC-WALLET-0001]],
+İkisi birlikdə Aİ-dəki cüzdan vahidi attestasiyasının (WUA) qarşılığıdır. Siyasət qərar vermir: qaydalar [[ADR-0025]], [[ADR-0047]], [[SPEC-WALLET-0001]],
 [[SPEC-PROTO-0001]] §11.1, Tamga Rulebook-un RB-WP və RB-AP qaydaları və Trust Framework-dən (Əlavə A) tərtib edilib. Hər cüzdan provayderi
 bu qaydalara əməl edir; öz istismar təfərrüatlarını (məs. quraşdırma, dəstək, bildiriş kanalları) öz siyasətində yazır.
 
@@ -32,7 +32,7 @@ bu qaydalara əməl edir; öz istismar təfərrüatlarını (məs. quraşdırma,
 | Vahid qeydi yalnız vahid açarının barmaq izini, həlli və versiyanı, qeydiyyat vaxtını, ləğv statusunu və vahidə verilmiş WIA ləğv siyahısı girişlərini saxlayır; **fərdi məlumatlar saxlanılmır** | [[ADR-0025]] K1, WIA2 |
 | Sənəd sahibinin açarları cihazın təhlükəsiz zonasında (W2) və ya sertifikatlaşdırılmış təhlükəsiz aparatda (W3) yaradılır; xaricə ixrac edilə bilməz, hər hansı toxumdan törədilmir; proqram açarlı (W1) rəqəmsal cüzdana rəqəmsal sənəd verilmir | RB-WP-01, [[SPEC-WALLET-0001]] WL1, WL3 |
 | Cüzdan provayderi istifadəçi adından bərpa açarı saxlamır | RB-WP-07 |
-| **Cihaz sübutu:** W3 səviyyəsində provayder vahidi aktivləşdirərkən və W3 bəyan edən hər KA-dan əvvəl platformanın cihaz sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxlayır; yoxlanılmamış cihaza W3 KA vermir. W2-də cihaz sübutu könüllüdür | RB-WP-17, [[ADR-0047]] K5 |
+| **Cihaz attestasiyası:** W3 səviyyəsində provayder vahidi aktivləşdirərkən və W3 bəyan edən hər KA-dan əvvəl platformanın cihaz attestasiyasını (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxlayır; yoxlanılmamış cihaza W3 KA vermir. W2-də cihaz attestasiyası könüllüdür | RB-WP-17, [[ADR-0047]] K5 |
 | Aktivləşdirmə zamanı telefonsuz ləğv yolu qurulur: provayder şəxsin telefonu olmadan vahidi ləğv edə biləcəyi bir yol təqdim edir; bu yol istifadəçi hesabı tələb etmir (məs. bir dəfə göstərilən ləğv sirri, provayderdə isə yalnız onun yavaş heşi) | RB-WP-15, [[ADR-0047]] K3 |
 
 # 3. WIA-nın verilməsi
@@ -41,7 +41,7 @@ bu qaydalara əməl edir; öz istismar təfərrüatlarını (məs. quraşdırma,
 |---|---|
 | Format: OpenID4VCI 1.0 Əlavə E (`oauth-client-attestation+jwt`); Aİ TS3 §2.3.1 sahələri: `sub`, `wallet_name`, `wallet_version`, `wallet_link`, `wallet_solution_certification_information`, `client_status {status, exp}`, `cnf.jwk` | [[ADR-0025]] K2 |
 | WIA cüzdan versiyasını, açarın aparatda olduğunu və PIN və ya biometrikanın aktiv olduğunu bəyan edir | RB-WP-02 |
-| WIA ümumi müştəri sübutu formatındadır (OAuth attestation-based client authentication -07): provayder `iss` və `iat` göndərir; sənədi verən qurum hər müştəri sübutunu vahid yolla WIA kimi yoxlayır (köhnə WUA yolu çıxarıldı), `iss` tələb etmir, sübutda `iat` olmadıqda buna yol verir, PoP-da `iat` məcburidir; `client_status` olmadıqda sənədi verən qurumun `clientStatus` ayarı tətbiq olunur (`optional` standart, `required`: şəxsiyyət xidməti) (paketlər 0.5.2). WIA-nın `cnf` açarının DPoP açarı olması qaydası tətbiq edilmir: Aİ TS3 1.5.2 bu 1.5.1 qaydasını geri götürdü (2026-10-13 düzəlişi) | [[ADR-0025]] 2026-10-13 qeydi |
+| WIA ümumi müştəri attestasiyası formatındadır (OAuth attestation-based client authentication -07): provayder `iss` və `iat` göndərir; sənədi verən qurum hər müştəri attestasiyasını vahid yolla WIA kimi yoxlayır (köhnə WUA yolu çıxarıldı), `iss` tələb etmir, sübutda `iat` olmadıqda buna yol verir, PoP-da `iat` məcburidir; `client_status` olmadıqda sənədi verən qurumun `clientStatus` ayarı tətbiq olunur (`optional` standart, `required`: şəxsiyyət xidməti) (paketlər 0.5.2). WIA-nın `cnf` açarının DPoP açarı olması qaydası tətbiq edilmir: Aİ TS3 1.5.2 bu 1.5.1 qaydasını geri götürdü (2026-10-13 düzəlişi) | [[ADR-0025]] 2026-10-13 qeydi |
 | Ömrü **24 saatdan qısadır**; `client_status.exp` ən azı 31 gün irəlidədir | [[ADR-0025]] K2, WIA1 |
 | **Hər rəqəmsal sənəd əməliyyatında yeni WIA**: yeni sahiblik sübutu (PoP) açarı və yeni, bir-biri ilə əlaqələndirilə bilməyən ləğv siyahısı girişi. Sənədi verən hər qurum üçün təkrar istifadə yoxdur; beləliklə provayder rəqəmsal cüzdanın neçə qurumla əlaqə saxladığını öyrənmir | [[ADR-0025]] K2, WIA1 |
 | WIA provayderin etibar siyahısında qeydiyyatda olan imza açarı ilə imzalanır | RB-WP-02, [[SPEC-TRUST-0001]] |
@@ -64,7 +64,7 @@ bu qaydalara əməl edir; öz istismar təfərrüatlarını (məs. quraşdırma,
 | Şəxs rəqəmsal cüzdanda "Bu cüzdanı ləğv et" seçir (cihazın ötürülməsi, satış) | Vahid və ona verilmiş bütün WIA girişləri ləğv edilir | [[ADR-0025]] K4 |
 | Şəxs rəqəmsal cüzdanı sıfırlayıb məlumatlarını silir | Vahid ləğv edilir (WIA bitləri), sonra qeyd silinir | [[SPEC-WALLET-0001]] §7.6 |
 | Tək bir cüzdan vahidində pozuntu aşkarlanır | Həmin vahid ləğv edilir | RB-WP-11 |
-| Cüzdan həllində (bir versiyada) boşluq aşkarlanır | Həmin versiyanın cüzdan sübutları ləğv edilir; sənədi verən qurumlar yeni rəqəmsal sənəd verərkən onları rədd edir | RB-WP-11, Əlavə A §4.6 |
+| Cüzdan həllində (bir versiyada) boşluq aşkarlanır | Həmin versiyanın cüzdan attestasiyaları ləğv edilir; sənədi verən qurumlar yeni rəqəmsal sənəd verərkən onları rədd edir | RB-WP-11, Əlavə A §4.6 |
 | Vahid ləğv edilir | Həmin vahidə verilmiş bütün WIA girişləri ləğv olunur | [[ADR-0025]] WIA2 |
 | Telefon itir və ya oğurlanır; şəxs telefonsuz ləğv yolundan (§2) istifadə edir | Vahid və ona verilmiş bütün WIA girişləri ləğv edilir; şəxsiyyət xidməti həmin vahiddəki rəqəmsal sənədləri 24 saat ərzində ləğv edir; qurum sənədləri ləğv edilmir, cihaz açarına bağlı olduqları üçün istifadə edilə bilmir | RB-WP-15, RB-AP-ID-12, [[ADR-0047]] K1, K3 |
 

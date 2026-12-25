@@ -36,7 +36,7 @@ Bu spesifikasiya iki şeyi müəyyən edir:
 
 1. **Kanonik yoxlama alqoritmi** — dörd spesifikasiyaya paylanmış addımların
    vahid normativ ardıcıllığı və kod reyestri.
-2. **Servis API səthi** — sənədi verən və yoxlayan tərəf servislərinin HTTP interfeysi.
+2. **Servis API səthi** — sənədi verən qurum və yoxlayan tərəf servislərinin HTTP interfeysi.
 
 Protokol uc nöqtələri ([[SPEC-PROTO-0001]] OID4VCI, [[SPEC-PROTO-0002]] OID4VP)
 burada təkrarlanmır; bu dokument **servisin öz** idarəetmə və inteqrasiya
@@ -47,7 +47,7 @@ səthini müəyyən edir.
 # 1. Addım Kodları Reyestri (Normativ)
 
 Yoxlama beş qatda aparılır. Bu cədvəl **kanonikdir**; [[ARCH-0003]] §4.1
-onun xülasə görünüşüdür. Beş qatdan əvvəl bir ilkin addım (`T0`, §1.0), yerləşdirilmiş yoxlayıcıda isə əlavə olaraq təxəllüs
+onun xülasə görünüşüdür. Beş qatdan əvvəl bir ilkin addım (`T0`, §1.0), yerləşdirilmiş yoxlayıcıda isə əlavə olaraq psevdonim
 addımı (`P1`, §1.F) var (2026-11-19).
 
 ## 1.0 — İlkin addım: etibar mənbəyinin təzəliyi və siyasətin forması
@@ -114,14 +114,14 @@ Z1. A4–A7 Z1-in əhatəsindədir.
 |---|---|
 | `E1` | Assurance həddi (məs. `category=EDUCATION && assurance>=I2`) |
 | `E2` | Tələb olunan bütün claim-lər açıqlanıbmı |
-| `E3` | RP scope aşılmayıbmı ([[SPEC-PROTO-0002]] §6). RP qeydi məcburi girişdir: verilməməsi RƏDD, `null` (qeydiyyatsız RP) RƏDD; `"none"` addımı bilərəkdən buraxır və E3 `checks_skipped`-də görünür ([[ADR-0056]] K4). Əhatə yoxlamasına seçici açıqlanan bütün sahələr və qurumun açıq saxladığı sahələrdən siyasətin istədikləri daxildir; hər ikisi `disclosed_claims`-də görünür |
+| `E3` | RP scope aşılmayıbmı ([[SPEC-PROTO-0002]] §6). RP qeydi məcburi girişdir: verilməməsi RƏDD, `null` (qeydiyyatsız RP) RƏDD; `"none"` addımı bilərəkdən buraxır və E3 `checks_skipped`-də görünür ([[ADR-0056]] K4). Əhatə yoxlamasına seçici paylaşılan bütün sahələr və qurumun açıq saxladığı sahələrdən siyasətin istədikləri daxildir; hər ikisi `disclosed_claims`-də görünür |
 | `E4` | Audit qeydi yazıldı — yalnız audit qeydi yeri (`audit`) verilibsə və qeyd yazılıbsa `checks_performed`-də; əks halda `checks_skipped`-də ([[ADR-0056]] K11). Audit yazıcısı xəta verərsə, yoxlama nəticəsi yenə qaytarılır və E4 `checks_skipped`-də görünür |
 
-## 1.F — Təxəllüs → [[ADR-0031]] (yalnız yerləşdirilmiş yoxlayıcı)
+## 1.F — Psevdonim → [[ADR-0031]] (yalnız yerləşdirilmiş yoxlayıcı)
 
 | Kod | Addım |
 |---|---|
-| `P1` | Sayt üzrə təxəllüs təqdimatı (ayrıca `vp_token` girişi) yoxlanılır: imza, hədəf (`aud`), `nonce` və cüzdan vahidi bağı. `P1`-i paket (`verifyPresentation`) deyil, yerləşdirilmiş yoxlayıcı (Tamga Verify) bildirir. Yalnız təxəllüs tələb edən siyasətdə təxəllüs təqdimatın yeganə sahiblik sübutudur və təqdimat istehlak edilməzdən əvvəl yoxlanılır: keçməyən təxəllüs cəhddir (`400`, təqdimat açıq qalır), keçən təxəllüsün nəticəsi `checks_performed: ["P1", "E4"]`-dür. Sənəd + təxəllüs siyasətində sənəd qəbul edildikdən sonra təxəllüs keçməzsə, nəticə `failed_step: "P1"` ilə `REJECTED` (və ya `INDETERMINATE`) olur. `P1` addım siyahısından kənardadır: təxəllüs tələb etməyən siyasətdə `checks_skipped`-də görünmür (2026-11-19) |
+| `P1` | Sayt üzrə psevdonim təqdimatı (ayrıca `vp_token` girişi) yoxlanılır: imza, hədəf (`aud`), `nonce` və cüzdan vahidi bağı. `P1`-i paket (`verifyPresentation`) deyil, yerləşdirilmiş yoxlayıcı (Tamga Verify) bildirir. Yalnız psevdonim tələb edən siyasətdə psevdonim təqdimatın yeganə sahiblik sübutudur və təqdimat istehlak edilməzdən əvvəl yoxlanılır: keçməyən psevdonim cəhddir (`400`, təqdimat açıq qalır), keçən psevdonimin nəticəsi `checks_performed: ["P1", "E4"]`-dür. Sənəd + psevdonim siyasətində sənəd qəbul edildikdən sonra psevdonim keçməzsə, nəticə `failed_step: "P1"` ilə `REJECTED` (və ya `INDETERMINATE`) olur. `P1` addım siyahısından kənardadır: psevdonim tələb etməyən siyasətdə `checks_skipped`-də görünmür (2026-11-19) |
 
 **Bəli/xeyr sahəsinin oxunuşu:** `isYes(çıktı, alan)` yalnız nəticə `ACCEPTED` olduqda və açıqlanan dəyər məhz `true` olduqda `true`
 qaytarır (məs. `age_over_18`, adi və ya ZK təqdimatında); rədd, yoxlanıla bilmədi, dəyərin olmaması və ya `"true"`/`1` kimi başqa dəyərlər `false`-dir
@@ -170,7 +170,7 @@ siyahısının kodudur, siyasətin ölkəsi deyil. Yoxlayıcı yüklənmiş hər
 axtarır: tək uyğunluq identifikatordur; bir neçə uyğunluq `A3b` ilə RƏDD-dir; heç bir uyğunluq yoxdursa və yüklənə bilməyən
 (çatışmayan, köhnəlmiş, yoxlanıla bilməyən) ölkə siyahısı varsa nəticə `C1`-də INDETERMINATE-dir, yoxdursa qurum siyahılarda
 deyil (`C1` RƏDD). Zəncir addımında (`A3`) da eyni prinsip keçərlidir: zəncir yüklənmiş köklərin heç birinə bağlanmırsa və
-yüklənə bilməyən ölkə siyahısı varsa nəticə INDETERMINATE-dir. Bir ölkə siyahısı başqa siyahının qurum, kök, etibar edən tərəf və
+yüklənə bilməyən ölkə siyahısı varsa nəticə INDETERMINATE-dir. Bir ölkə siyahısı başqa siyahının qurum, kök, yoxlayan tərəf və
 ya sxem qeydinin yerini tuta bilməz; belə siyahı yüklənmir.
 
 **`iss` məcburidir (SD-JWT VC).** Tamga kataloqundakı növlərdə `iss` yoxdursa və ya boşdursa, nəticə `A3b` ilə RƏDD-dir; dəyər qurumun etibar siyahısındakı qeydinin `issuer_url` sahəsi ilə tam eyni olmalıdır. mdoc və ZK təqdimatında `iss` sahəsi yoxdur; bağ yalnız sertifikatdan qurulur. Xarici siyahıdakı qurumda ([[ADR-0036]]) qeyddə ünvan olmadığı üçün bu yoxlama tətbiq edilmir.
@@ -189,7 +189,7 @@ buraxılmış kimi bildirilir — [[ADR-0056]] K11).
 
 ## 1.4 Kodların sabitliyi
 
-**İnvariant AP1:** Addım kodunun mənası **heç vaxt dəyişmir.** Yeni addım
+**Dəyişməz AP1:** Addım kodunun mənası **heç vaxt dəyişmir.** Yeni addım
 əlavə edilərsə, yeni kod alır; silinmiş addımın kodu **təkrar istifadə edilmir.**
 
 Əsaslandırma: `failed_step` audit qeydlərində illərlə saxlanılır. `C2`-in mənası
@@ -203,8 +203,8 @@ Cavabdakı hər təqdimat eyni `nonce` və `aud` ilə ayrıca yoxlanılır; bu, 
 alır. Sənədlərin **eyni şəxsə və ya eyni cüzdan vahidinə** aid olması isə bugünkü standart vasitələrlə sübut edilə bilmir: iki
 şəxs vasitəçi ilə sessiyanı paylaşıb hər biri öz sənədinin sahiblik sübutunu imzalasa, yoxlayıcı iki sənədi bir şəxsdən gəlmiş
 kimi görür (Aİ ARF müzakirəsi "credential pooling"; mövzu Aİ-də açıqdır). Buna görə yerləşdirilmiş yoxlayıcı (Tamga Verify)
-təqdimat başına **bir sənəd** yoxlayır (ixtiyari təxəllüs yalnız sayta xas identifikatordur); siyasətdə ikinci sənəd varsa
-təqdimat qapalı qalır. Bir neçə sənədi öz serverində birləşdirən etibar edən tərəf bu həddi bilməlidir.
+təqdimat başına **bir sənəd** yoxlayır (ixtiyari psevdonim yalnız sayta xas identifikatordur); siyasətdə ikinci sənəd varsa
+təqdimat qapalı qalır. Bir neçə sənədi öz serverində birləşdirən yoxlayan tərəf bu həddi bilməlidir.
 
 # 2. Yoxlama Nəticəsi
 
@@ -216,7 +216,7 @@ təqdimat qapalı qalır. Bir neçə sənədi öz serverində birləşdirən eti
 | `REJECTED` | Bir addım uğursuz oldu — sənəd etibarsızdır |
 | `INDETERMINATE` | **Yoxlanıla bilmədi** — infrastruktur əlçatan deyil, sənəd haqqında hökm yoxdur |
 
-**İnvariant AP2:** `INDETERMINATE` `REJECTED` ilə eyni səbətə qoyulmur. İstifadəçi
+**Dəyişməz AP2:** `INDETERMINATE` `REJECTED` ilə eyni səbətə qoyulmur. İstifadəçi
 interfeysində ayrıca göstərilir. "Bu diplom saxtadır" ilə "hazırda yoxlaya bilmirəm"
 arasındakı fərq bir insanın işə götürülüb-götürülməməsidir.
 
@@ -551,7 +551,7 @@ POST /revocations
 
 `action`: `REVOKE` (daimi, `0x01`) və ya `SUSPEND` / `UNSUSPEND` (`0x02`).
 
-## 5.4 Status siyahısının dərc vəziyyəti
+## 5.4 Ləğv siyahısının dərc vəziyyəti
 
 ```http
 GET /status-lists/{list_id}
@@ -588,7 +588,7 @@ lövbərinin ayrışdığı deməkdir ([[ARCH-0004]] §5.1 siqnalı).
   gözlənilməz xətalar `{ "statusCode": <kod>, "error": "<HTTP səbəb ifadəsi>", "message": "<mesaj>" }` formasındadır; 5xx-də mesaj
   həmişə `internal error`-dur (daxili təfərrüat cavaba düşmür).
 
-Aşağıdakı nümunə RFC 9457-nin tam formasını və planlaşdırılan `tamga_code` genişlənməsini göstərir; bu gün sənədi verən yalnız
+Aşağıdakı nümunə RFC 9457-nin tam formasını və planlaşdırılan `tamga_code` genişlənməsini göstərir; bu gün sənədi verən qurum yalnız
 `type`, `title` və `status` sahələrini yaradır.
 
 ```json
@@ -641,7 +641,7 @@ Nümunə saytın təqdimat başlatma ucu (`/sample-site/start`, yalnız sandbox)
 
 ---
 
-# 7. İnvariantlar
+# 7. Dəyişməzlər
 
 | # | Dəyişməz |
 |---|---|
@@ -714,7 +714,7 @@ xaricə açılmamalıdır.
 **Qüvvədədir** — versiya 1.0.0 (2026-10-02).
 
 **Versiya qeydi (2026-11-19, ikinci; audit turu — versiya 1.0 qalır).** Audit turunda spesifikasiya mətni istinad tətbiqinə və
-OpenAPI sənədinə uyğunlaşdırıldı, davranış dəyişmədi: ilkin addım `T0` (§1.0) və təxəllüs addımı `P1` (§1.F) reyestrə daxil
+OpenAPI sənədinə uyğunlaşdırıldı, davranış dəyişmədi: ilkin addım `T0` (§1.0) və psevdonim addımı `P1` (§1.F) reyestrə daxil
 edildi; A-sırası, `policyCredentialId` yoxlaması və xarici siyahı istifadə edilə bilmədikdə `B2`-nin `INDETERMINATE`-i yazıldı
 (§1.A, §1.B, §1.3); `B3`-də növ təriflərinin paketə daxil olduğu yazıldı; nümunə nəticə real çıxış formasına gətirildi (§2.2);
 `410` və istehlak edilmiş təqdimata gələn cavabın `400`-ü əlavə edildi (§3); yoxlayıcının bazası, autentifikasiyası, oxunan sorğu
@@ -724,7 +724,7 @@ sahələri və OpenAPI arayışı düzəldildi (§4, §4.1); AP6-nın yerləşdi
 **Versiya qeydi (2026-11-19; audit turu — versiya 1.0 qalır).** Protokol audit turu: oxuna bilməyən
 `status` girişi `D1`-də RƏDD EDİLİR (§1.D); mdoc-da gələcək tarixli `signed` `A3`-də, `validFrom` < `signed` `A7`-də RƏDD
 EDİLİR (§1.A; ZK təqdimatında `signed` gizli olduğundan bu yoxlama tətbiq edilmir — ZK yolunda zaman yoxlaması sübut anı və
-sertifikatdır); `REVOKED` tip `B2`-də RƏDD EDİLİR; status siyahısının ölçüsü `bits` ilə məhdudlaşır və aşma `D4`
+sertifikatdır); `REVOKED` tip `B2`-də RƏDD EDİLİR; ləğv siyahısının ölçüsü `bits` ilə məhdudlaşır və aşma `D4`
 INDETERMINATE-dir (§1.D); etibar siyahısı köhnə olduqda `503` (§3); siyasət nümunəsi T0-dan keçəcək şəkildə düzəldildi (§4.4);
 `Idempotency-Key` planlaşdırılan kimi işarələndi (§6.2); audit qeydinin saxlanması bugünkü yaddaşdaxili davranışla yazıldı
 (Təhlükəsizlik qeydləri).

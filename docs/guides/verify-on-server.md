@@ -4,7 +4,7 @@ title: "Sunucuda doğrulama"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Kendi sunucunuzda Tamga belgesi doğrulamak: güven kaynağını yükleme, iptal listesi ön çekimi, politika → imzalı OpenID4VP isteği,
   şifreli yanıtı çözme ve kanonik doğrulama hattı (T0 + A–E). Referans uygulama: apps/verify.
@@ -37,6 +37,8 @@ yönetmek istediğinizde. Daha hızlı bir başlangıç için barındırılan do
    istemci kimliğiniz [[t:x509_hash|x509_hash:…]] biçimindedir (liste yayıncısı bunu [[t:access-certificate|erişim sertifikanızdan]]
    hesaplar), ayrıca X.509 sertifikanız
    ve isteyebileceğiniz alanların kapsamı kayıtlıdır. İsteğiniz bu kapsamı aşarsa cüzdan reddeder.
+   **Not (2026-12-26):** bu hüküm için [[ADR-0109]] taslağı açıktır; bugünkü davranış uyarıdır (cüzdan kişiyi uyarır ve kararı ona
+   bırakır; barındırılan doğrulayıcı kapsamı aşan isteği oluşturmaz).
 2. **Güven kaynağı.** `@tamga-network/trust` ile güven listelerini yükleyin: `loadTrustSourceFromDir(dist)` ya da düzenli
    indirme + yeniden yükleme (`guardedReload`). Güvenle ilgili her soruyu yalnızca `TrustSource`'a sorun.
 3. **İptal listelerini önceden çekin.** `new PrefetchStatusCache()` + düzenli `refresh(uriler)`. Doğrulama anında ağa çıkılmaz.

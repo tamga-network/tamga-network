@@ -98,7 +98,7 @@ təmsili test siyahıları açır.
 - Paketlər yeni versiya ilə dərc edilir (nüvə, etibar, SD-JWT, yoxlayan tərəf, cüzdan nüvəsi). Köhnə versiyalı cüzdan və
   yoxlayan tərəf yalnız TR siyahısını yükləyir: TR sənədləri üçün heç nə dəyişmir, AZ və KZ sənədləri onlarda C1-də rədd edilir.
 - Dərc sırası: əvvəl dərc edən və sandbox siyahıları (yeni yerin faylı olmadan LOTL-a daxil olması hər şeyi UNKNOWN edir), sonra
-  yoxlayan tərəf və sənəd verən xidmət, ən sonda cüzdan.
+  yoxlayan tərəf və sənədi verən xidmət, ən sonda cüzdan.
 
 # Nəzərdən keçirilən seçimlər
 

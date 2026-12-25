@@ -10,7 +10,7 @@ summary: >
 translation_of: SPEC-CRED-0002
 source_version: "1.0.0"
 ---
-**Bu spesifikasiya Tamga-nın SD-JWT VC rəqəmsal sənədini bayt səviyyəsində müəyyən edir.** Sənəd verən və ya yoxlayan kodu özü yazan
+**Bu spesifikasiya Tamga-nın SD-JWT VC rəqəmsal sənədini bayt səviyyəsində müəyyən edir.** Sənədi verən və ya yoxlayan kodu özü yazan
 developerlər üçündür.
 
 **Nə vaxt oxunmalıdır**
@@ -53,8 +53,8 @@ Standart bir çox seçim imkanı saxlayır. Tamga onları daraldır:
 | Salt uzunluğu | ≥128 bit tövsiyə olunur | **128 bit (16 bayt)** | Standartın tövsiyəsi |
 | Key binding | Opsional | **İstisnasız məcburi** | [[SPEC-CRED-0001]] §3 |
 | Decoy digest | İcazəlidir | **Qadağandır** | §4.4 |
-| Sənədi verənin identifikatoru | `iss` / `x5c` / `kid` | **`x5c` məcburi** | [[SPEC-ID-0002]] |
-| İç-içə selective disclosure | İcazəlidir | **Ən çoxu 2 səviyyə** | [[RS-SCHEMA-0001]] §9 |
+| Sənədi verən qurumun identifikatoru | `iss` / `x5c` / `kid` | **`x5c` məcburi** | [[SPEC-ID-0002]] |
+| İç-içə seçici paylaşım | İcazəlidir | **Ən çoxu 2 səviyyə** | [[RS-SCHEMA-0001]] §9 |
 | Massiv elementinin gizlədilməsi | İcazəlidir | **ilk mərhələdə istifadə olunmur** | Mürəkkəblik; ehtiyac yoxdur |
 
 ---
@@ -200,7 +200,7 @@ yoxlaya bilmir — və simptom məhz budur.
 ### Tamga-da sənədi verən qurum üçün konvensiya (normativ)
 
 Yoxlama tərəfi seriyalaşdırmadan asılı olmadan işləyir (sətir necədirsə, elə hash-lənir).
-Lakin **sənədi verən tərəfdə** konvensiya sabitlənir; əks halda Tamga-da sənəd verən müxtəlif
+Lakin **sənədi verən tərəfdə** konvensiya sabitlənir; əks halda Tamga-da sənədi verən müxtəlif
 tətbiqlər müqayisə edilə bilən test vektorları yarada bilməz:
 
 | Qayda | Dəyər |
@@ -570,9 +570,9 @@ Disclosure payload-da artıq açıq olan claim-i daşıyırsa, rədd edilir.
 
 ---
 
-# 9. İnvariantlar
+# 9. Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **C1** | `alg` həmişə `ES256` olur. |
 | **C2** | `_sd_alg` həmişə `sha-256` olur, açıq şəkildə yazılır. |
@@ -619,7 +619,7 @@ dəstidir, decoy deyil.
 
 1. ~~`typ` dəyərinin təsdiqi~~ — **BAĞLANDI** (2026-09-09). `dc+sd-jwt` təsdiqləndi,
    keçid dövrü və `vc+sd-jwt` qərarı §5.1.1-də yazıldı.
-2. Massiv elementinin selective disclosure-u (transkriptdə tək sətrin gizlədilməsi) ilk mərhələdə
+2. Massiv elementinin seçici paylaşımı (transkriptdə tək sətrin gizlədilməsi) ilk mərhələdə
    istifadə edilmir. Transkript sxemi yazıldıqda lazım olacaq → [[SPEC-SCHEMA-0002]]
    əhatəsinin genişləndirilməsi.
 3. ~~Sabit disclosure dəstinin əhatəsi~~ — **BAĞLANDI** ([[SPEC-WALLET-0001]]/WL6):

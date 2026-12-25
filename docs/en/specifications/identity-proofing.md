@@ -4,7 +4,7 @@ title: "Identity proofing"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Defines the identity proofing paths an issuer applies before issuance: the holder level each path produces (T1–T3), its
   status against ETSI TS 119 461, which credential type requires which level, where the result is kept (the issuer's audit
@@ -28,7 +28,7 @@ source_version: 1.0.0
 > comes first; the sections that describe provider-based remote verification and the identity credential flow are marked "design
 > (sandbox only today)". In §3 and §8 the eight rules that depend on the operation of a provider connection are suspended (IP3,
 > IP6, IP7, IP8, IP9, IP10, IDP5, IDP8): their text and codes stay, and they are not applied today. Prohibitions and data
-> protection rules are in force. This note replaces the sentence "the general rules of §3 still apply …" of the earlier note.
+> protection rules are in force. This note replaces the sentence "the general rules of §3 still apply …" removed from the earlier note.
 
 This document describes how an institution verifies, before issuing a credential, that a person really is who they claim to
 be ([[t:identity-proofing]]). It is written for issuing institutions ([[t:issuer|issuers]]) and for developers who will connect
@@ -76,7 +76,7 @@ provider ([[ADR-0098]], [[ADR-0108]]). The flow that runs today:
 | New credential issued by the identity service | Only the e-mail credential; the phone credential is defined but not yet opened ([[FW-RB-0005]]) |
 | Identity credential, pseudonym seed, driving licence information | Not issued; a request for these types is rejected with a clear error (`ADR-0098/IDR2`) |
 | App-store review code path | §9.2 ([[ADR-0033]]): a separate demo signer, no real person; the path is off when the trust list does not know the demo signer |
-| Identity credentials issued earlier | Valid until the end of the identity record; the record is not renewed, its copies are renewed until the end of the record ([[ADR-0089]] K3). The rules that apply are in §9.4 |
+| Identity credentials issued earlier | Valid until the end of the identity record; the record is not renewed, its copies are renewed until the end of the record ([[ADR-0089]] K3). While the wallet provider is suspended in the list, renewal stops; if the provider is revoked, retired or not listed, the record is revoked ([[ADR-0089]] K5). The rules that apply are in §9.4 |
 | Institution credentials | Issued by paths that need no identity: the offer with a PIN and the ticket ([[ADR-0098]] K5). The identity-bound offer and the query path started by the person ([[ADR-0020]] K3, K4) run only in the sandbox |
 | Sandbox | The identity step uses a sample person; no real person's document or face is processed (`ADR-0098/IDR3`) |
 
@@ -100,7 +100,7 @@ The state of the sections below today:
 | **T0** | — | — | Device key + e-mail/phone OTP; no identity claim | Anonymous/pseudonym scenarios (not used in beta) |
 | **T1** | Low | — | (a) e-mail offer + SMS `tx_code` **over a different channel**; (b) offer on the student information system screen (single factor); (c) bank micro-transfer / mobile line ownership | Issuer/portal |
 | **T2** | Substantial | — (see the note below) | (a) **Licensed remote identity verification** (identity document OCR/NFC + liveness + face match) — "IDV provider" in this document; a design: no provider is connected today and the path runs only in the sandbox with a sample person ([[ADR-0108]]); (b) offer on the student information system screen with MFA; (c) the institution's **registration desk** (in person, staff confirmation) | IDV provider / portal / desk |
-| **T3** | High | — | Signing a nonce with a qualified e-signature / mobile signature (from the initial stage on); PID in the state stage | Only authorization code or in person; **forbidden with pre-authorized** (ETSI TS 119 472-3 GEN-REQ-4.1) |
+| **T3** | High | — | Signing a nonce with a qualified e-signature / mobile signature (design; this path does not exist on the real network today, [[ADR-0098]] K2); PID in the state stage | Only authorization code or in person; **forbidden with pre-authorized** (ETSI TS 119 472-3 GEN-REQ-4.1) |
 
 > **ETSI TS 119 461 note (2026-11-24, [[ADR-0083]] addendum).** ETSI TS 119 461 V2.1.1 defines only two levels of identity
 > proofing: Baseline and Extended; it has no level called "Substantial" or "High". Implementing Regulation (EU) 2026/798 draws
@@ -145,7 +145,8 @@ The result may be reused for the same person for 12 months (the period is a prop
 # 3. Remote identity verification provider — general rules
 
 > **Design (sandbox only today) — [[ADR-0108]]:** on the real network no provider is connected today. The rules marked
-> "Suspended" are not applied today; the unmarked rules are in force. Details are below the table.
+> "Suspended" are not applied on the real network today; their state in the sandbox is given below the table. The unmarked rules
+> are in force.
 
 | # | Rule |
 |---|---|
@@ -164,9 +165,14 @@ The result may be reused for the same person for 12 months (the period is a prop
 **Suspension ([[ADR-0108]] K2).** IP3, IP6, IP7, IP8, IP9 and IP10 are suspended: their text and codes stay and the codes are not
 reused for another rule; they are not applied today, because there is no provider connection for them to apply to. Only a decision
 that opens a provider or a real identity path brings them back into force or changes them (`ADR-0108/IDT2`). In the sandbox the half
-of IP7 that says "the decision is confirmed from the decision endpoint" and IP10 (the adapter interface) are applied with the
-sample-person provider; IP3 and IP6 are not applied (no expected identity is given to the sample-person provider and there is no
-notification).
+of IP7 that says "the decision is confirmed from the decision endpoint" and the adapter-interface half of IP10 (with a narrower interface than in §6) are applied with the
+sample-person provider; the notification half of IP7, the provider and workflow setting half of IP10, IP3 and IP6 are not applied (no expected identity is given to the sample-person provider and there is no
+notification). The first half of IP8 is applied in the sandbox: if the sample person is not approved, no code and no credential are
+produced and the wallet receives `access_denied`; the "go to the institution's registration desk" guidance is not shown in the
+sandbox. The second half of IP8 ("the reason for rejection is not passed on in the provider's wording") is not applied in the
+sandbox: the sample-person provider's status is passed to the wallet in the error description; if a real provider is connected,
+IP8 must be applied. IP9 is not exercised in the sandbox: the sample-person provider runs inside the identity service, so a provider outage
+does not occur.
 
 **Still in force.** IP1, IP2, IP4, IP5 and IP11 are not suspended (`ADR-0108/IDT3`). IP2 is applied today at the sandbox's
 sample-person provider; IP4 applies to the result summaries of credentials issued earlier; IP5 applies to the data left at the
@@ -190,7 +196,7 @@ rules. If the provider changes, the adapter changes; the rules below do not.
 | Result | Decision endpoint: overall status, document, liveness and face match sub-checks, read name/surname/date of birth | Only the statuses + the name/surname/date-of-birth **match result** (boolean) are kept; image and video fields are **read but not stored** |
 | Webhook | Signed event notification (HMAC-SHA256, timestamped) | Signature + timestamp (±300 s) verified; deduplication by event identifier; then confirmation from the decision endpoint (IP7). The endpoint returns 200 quickly, processing is queued |
 | Workflow | Document + liveness + face match (+ NFC optional) | Tamga workflow: **identity document + passive liveness + face match**; AML **off** (purpose limitation); phone/e-mail **off** (T1 already via SMS) |
-| Channel | Hosted address (redirect) | Today (list stage): **hosted address** (through the identity service `id.tamga.network`, desktop/mobile browser). An in-wallet SDK is **not used** (identity proofing is the institution's job, not the wallet's) |
+| Channel | Hosted address (redirect) | Before its removal: **hosted address** (through the identity service `id.tamga.network`, desktop/mobile browser). An in-wallet SDK is **not used** (identity proofing is the institution's job, not the wallet's) |
 | Test environment | The provider's test scenarios | Demo: with test scenarios; a fake adapter in e2e tests |
 
 
@@ -216,8 +222,9 @@ restriction is not applied).
 
 # 6. Adapter interface (implementation contract)
 
-> **Design (sandbox only today) — [[ADR-0108]]:** this interface is used today only for the sandbox's sample-person provider; on
-> the real network there is no provider behind it.
+> **Design (sandbox only today) — [[ADR-0108]]:** the interface below is the design of the provider-based path. The sandbox's
+> sample-person provider implements a narrower interface (create session, fetch decision, delete session); there is no expected
+> identity and no notification verification. On the real network there is no provider behind it.
 
 ```ts
 interface IdvProvider {
@@ -246,7 +253,7 @@ Stored record (issuing service `data/<slug>/state.json › proofing[subjectRef]`
 # 7. Error and boundary behaviour
 
 > **Design (sandbox only today) — [[ADR-0108]]:** the first three rows (provider outage, notification signature, a notification
-> that does not arrive) are the design of the provider-based path and are read together with the suspended IP6, IP7, IP9 and IDP8;
+> that does not arrive) are the design of the provider-based path and are read together with the suspended IP6, IP7, IP9, IDP5 and IDP8;
 > they are not applied on the real network today because no provider is connected. The remaining rows are in force.
 
 | Situation | Behaviour |
@@ -278,7 +285,8 @@ Stored record (issuing service `data/<slug>/state.json › proofing[subjectRef]`
 
 **Suspension ([[ADR-0108]] K2).** IDP5 and IDP8 are suspended: their text and codes stay and they are not applied today (no
 provider is connected). In the sandbox the half of IDP5 that says "the decision is confirmed from the decision endpoint" is applied
-with the sample-person provider. The remaining rules are in force (`ADR-0108/IDT3`); IDP6 is applied today at the sandbox's
+with the sample-person provider and its notification half is not (there is no notification); IDP8 is not exercised in the sandbox (the sample-person provider runs inside the identity service,
+so a provider outage does not occur). The remaining rules are in force (`ADR-0108/IDT3`); IDP6 is applied today at the sandbox's
 sample-person provider.
 
 ---
@@ -306,14 +314,15 @@ an issuer (`category: IDENTITY`, `class: EAA`, I2; no `category` claim in the cr
 | Claims | `given_name`, `family_name`, `birthdate`, `nationalities` (array; each element disclosed separately), `personal_administrative_number` (Turkish ID number), `document_type`, `document_number_hash` (keyed SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, closed set), `place_of_birth` (conditional: only if the verified document carries it), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (administrative expiry) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — all selectively disclosable; no portrait; no LoA claim (PR7) |
 | Validity / status | `exp` is the copy's technical validity (≤ 30 days); the administrative expiry `date_of_expiry` = the end of the identity record (issuance + ≤ 730 days), the same in every copy ([[ADR-0089]]; 2026-11-19); Token Status List (`https://id.tamga.network/status/{listId}`); when the same document is verified again, the previous one is revoked (K6) |
 | Flow | Wallet: PAR (WUA) → browser `/authorize` (**KVKK privacy notice + explicit consent**) → provider (today only the sandbox's fake provider, with a sample person) → `/idv/return` decision query (the decision is confirmed from the decision endpoint: the half of IDP5 that is applied in the sandbox) → `code` → token (PKCE + WUA) → 10 copies |
-| Use at an institution | The institution's issuing service requests a **presentation** of the identity credential when issuing (DCQL: Turkish ID number, date of birth, given name, family name), verifies T0 + A–E and matches it with its records (Turkish ID number + date of birth; a warning on normalised names) — [[SPEC-PROTO-0001]] §11.2 |
+| Use at an institution | The institution's issuing service requests a **presentation** of the identity credential when issuing (DCQL: Turkish ID number, date of birth, given name, family name), verifies T0 + A–E and matches it with its records (Turkish ID number + date of birth; a warning on normalised names) — [[SPEC-PROTO-0001]] §11.2 (sandbox only today, [[ADR-0098]] K5) |
 | Level | Design: remote document + liveness + face = **T2** (the removed path; it was a non-standard fallback path under ETSI TS 119 461 and no TS 119 461 level was claimed — §1 note); NFC chip = `document_chip_verified: true` only when passive authentication, the clone check (AA or CA) and the match of the live face with the chip photo all succeed ([[ADR-0083]]/CV2; this path is the TS 119 461 conformance target, TS 119 461 §9.2.3.4; legally T3 = qualified e-signature/mobile signature, IDP7) |
 | Data controller | Tamga Network (K4): it keeps the record + hash; erasure request = §9.1 (the record is deleted, copies are revoked; deletion of the session at the removed provider can no longer be requested through the service — §9.4 item 4); the contract with the removed provider targets ≤ 30 days of image retention (IP5; it applies until the relationship ends). **Time-based purge (2026-10-28):** an expired or revoked record is deleted automatically at the latest 30 days later (in the sandbox together with its session at the sample-person provider), event-log rows after 365 days (`TAMGA_ID_RECORD_RETENTION_DAYS`, `TAMGA_ID_EVENT_LOG_DAYS`; the periods are a policy choice pending legal confirmation) |
 | Webhook | Design (suspended: IP6, IDP5): a single target `https://id.tamga.network/idv/webhook`, event `status.updated`; there was no per-institution webhook. Today there is no notification address ([[ADR-0098]]) |
 | Age | No minimum age (2026-10-08, [[ADR-0043]]). A wallet is set up and used without an identity credential; the network sets no identity verification condition for using a wallet ([[ADR-0108]] K1, IDT1). A guardian-consent flow is an open item |
 
-Implementation: `apps/id` (operator repository) (settings, store, app). The provider interface follows the design in §6; today
-only the sandbox's sample-person provider (`FakeIdvProvider`) exists, the reference provider adapter was removed ([[ADR-0098]]).
+Implementation: `apps/id` (operator repository) (settings, store, app). Today only the sandbox's sample-person provider
+(`FakeIdvProvider`) exists and it implements a narrower interface than the design in §6 (create session, fetch decision, delete
+session); the reference provider adapter was removed ([[ADR-0098]]).
 
 > **`issuing_country` (2026-10-11, project management decision).** The field has its EU PID meaning: the country of the
 > identity provider issuing the credential (Implementing Regulation (EU) 2026/1731). In credentials issued earlier the value reflects
@@ -375,6 +384,8 @@ For identity credentials issued on the real network before [[ADR-0098]] and not 
 
 1. **Validity.** The credential is valid until the end of the identity record; the record is not renewed ([[ADR-0098]] K2). The
    record's copies continue to be renewed until the end of the record ([[ADR-0089]] K3); identity verification is not repeated.
+   While the wallet provider is suspended in the list, renewal stops; if the provider is revoked, retired or not listed, the record
+   is revoked ([[ADR-0089]] K5).
 2. **Data controller.** The network is the data controller for this data ([[ADR-0011]] K4, [[FW-RB-0003]] §4.4).
 3. **No images kept.** The document image, selfie, video and raw OCR data are not kept; person attributes are not kept after
    issuance (IP4, IDP4, IDP9, RB-AP-23, RB-AP-ID-03).
@@ -401,6 +412,7 @@ For identity credentials issued on the real network before [[ADR-0098]] and not 
 - Design (IP3 is suspended, [[ADR-0108]]): `expected_details` would give the provider the name/surname/date of birth (from the
   source data); this improves match quality but is a data disclosure; the alternative (matching the name returned by the provider
   at the institution) is defined in IP3. A decision that opens a provider or a real identity path chooses between them.
+  (Proposal: do not share by default; pending a decision.)
 - The demo uses the sandbox; no real personal data is processed (GT1).
 
 # Open questions
@@ -426,7 +438,12 @@ For identity credentials issued on the real network before [[ADR-0098]] and not 
 was rearranged to match today's state, with no change in behaviour. A "Today (real network)" section comes first; §2, §3, §6, §7,
 §9 and §9.3 are marked "design (sandbox only today)"; IP3, IP6, IP7, IP8, IP9, IP10, IDP5 and IDP8 are suspended (text and codes
 stay); the rules that apply to identity credentials issued earlier are gathered in §9.4; the sentence "the condition is identity
-verification" is withdrawn (the "Age" row of §9); open questions 3 and 4 are updated. Section numbers and codes are unchanged.
+verification" is withdrawn (the "Age" row of §9); open questions 3 and 4 are updated. Section numbers and codes are unchanged. 2026-12-26: the sandbox counterpart of the suspended
+IP8, IP9 and IDP8 is marked in §3 and §8. The same day (correction of [[ADR-0108]]): the renewal exception is written into the
+"Today (real network)" table and §9.4 item 1 ([[ADR-0089]] K5); the §3 note says that suspension concerns the real network and the
+sandbox state of every suspended rule is given; the §6 note describes the sandbox's narrower interface; the T3 row of §1 and the
+"Channel" row of §4 were brought up to date; the data-sharing proposal is restored in the security notes; the sandbox state of
+the second half of IP8 is written into §3 (in the sandbox the sample-person provider's status is passed on in the error description).
 
 **Version note (2026-11-19; audit round — the version stays 1.0).** The §9 table was aligned with what the identity service does today, with no change in behaviour: `place_of_birth` (conditional), `issuing_authority` and `date_of_expiry` were added to the claim list ([[ADR-0091]]); the validity row separates the copy's technical `exp` (≤ 30 days) from the administrative expiry `date_of_expiry` ([[ADR-0089]]).
 

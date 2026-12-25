@@ -26,11 +26,11 @@ bura gəlir.
 
 ## Nə deyil
 
-- Tamga-nın XML siyahısı AB-nin 910/2014 saylı Reqlamenti çərçivəsində **bildirilmiş siyahı deyil** və siyahıda **ixtisaslı etibar
+- Tamga-nın XML siyahısı AB-nin 910/2014 saylı Reqlamenti çərçivəsində **bildirilmiş siyahı deyil** və siyahıda **kvalifikasiyalı etibar
   xidməti yoxdur**. Hər XML-in hüquqi bildirişində bu yazılır.
 - Bu siyahı AB-nin üçüncü ölkə etibar siyahılarının siyahısına (TC AdES LOTL) **daxil olmur**: o, dövlətin nəzarət etdiyi imza və
-  möhür sertifikatı təminatçıları üçündür. Bir türk dövləti öz milli siyahısını dərc etmək istədikdə eyni alət və şablon hazırdır.
-- AB-nin "üzv dövlət tərəfindən bildirilmiş" və ya "ixtisaslı" mənası daşıyan URI-ləri (`EUgeneric`, `granted`,
+  möhür sertifikatı provayderləri üçündür. Bir türk dövləti öz milli siyahısını dərc etmək istədikdə eyni alət və şablon hazırdır.
+- AB-nin "üzv dövlət tərəfindən bildirilmiş" və ya "kvalifikasiyalı" mənası daşıyan URI-ləri (`EUgeneric`, `granted`,
   `recognisedatnationallevel`, `…/QC`) istifadə olunmur. Ona görə də aşağıdakı URI-ləri tanımayan oxuyucu xidmətləri **aktiv
   saymır** — bu, şüurlu, təhlükəsiz tərəfdir.
 
@@ -39,11 +39,11 @@ bura gəlir.
 | Kim | Xidmət növü (`ServiceTypeIdentifier`) |
 |---|---|
 | Milli kök sertifikat (operator) | `http://uri.etsi.org/TrstSvc/Svctype/CA/PKC` |
-| Sənəd verən qurum | `http://uri.etsi.org/TrstSvc/Svctype/EAA` və ya aşağıdakı Tamga növlərindən biri |
-| Sənəd verənin status siyahısı imzası | `https://trust.tamga.network/tl/Svctype/EAA/StatusList` |
-| Pul kisəsi təminatçısı | `http://uri.etsi.org/19602/SvcType/WalletSolution/Issuance` |
+| Sənədi verən qurum | `http://uri.etsi.org/TrstSvc/Svctype/EAA` və ya aşağıdakı Tamga növlərindən biri |
+| Sənədi verən qurumun ləğv siyahısı imzası | `https://trust.tamga.network/tl/Svctype/EAA/StatusList` |
+| Cüzdan provayderi | `http://uri.etsi.org/19602/SvcType/WalletSolution/Issuance` |
 
-Yoxlayan tərəflər siyahıda **yoxdur** (etibar xidməti təminatçısı deyillər; qeydləri JSON siyahısında və qeydiyyat
+Yoxlayan tərəflər siyahıda **yoxdur** (etibar xidməti provayderi deyillər; qeydləri JSON siyahısında və qeydiyyat
 sertifikatlarındadır). Şəxsi məlumat heç vaxt yoxdur. Qeydlər silinmir: geri çəkilən xidmət statusu və tarixçəsi ilə siyahıda qalır.
 
 ## URI tərifləri {#uris}
@@ -53,18 +53,18 @@ Kök: `https://trust.tamga.network/tl/`. `<CC>` ölkə kodudur (bu gün `TR`).
 ### Siyahı növü {#tsltype}
 
 `https://trust.tamga.network/tl/TSLType/<CC>list` — Tamga Etibar Çərçivəsi altında `<CC>` ölkə slotu üçün dərc olunan etibar
-xidməti status siyahısı. Siyahı Tamga-nın imzalı ölkə siyahısının (`tl-<cc>.jws`) eyni versiyalı görünüşüdür. AB üzv dövləti
+xidməti ləğv siyahısı. Siyahı Tamga-nın imzalı ölkə siyahısının (`tl-<cc>.jws`) eyni versiyalı görünüşüdür. AB üzv dövləti
 siyahısı (`EUgeneric`) deyil.
 
 ### Status müəyyənetmə yanaşması {#statusdetn}
 
 `https://trust.tamga.network/tl/StatusDetn/<CC>determination` — xidmət statusları Tamga Etibar Çərçivəsinin qeydiyyat və təsdiq
 prosesi ilə müəyyən edilir: operator qurumu qeydiyyat məlumatı ([[ADR-0024]]) və səlahiyyətli sənəd növləri ilə qeydə alır, status
-dəyişikliklərini imzalı siyahıda dərc edir. AB mənasında nəzarət orqanı qərarı və ya ixtisaslı status yoxdur.
+dəyişikliklərini imzalı siyahıda dərc edir. AB mənasında nəzarət orqanı qərarı və ya kvalifikasiyalı status yoxdur.
 
 ### Qaydalar {#schemerules}
 
-`https://arf.tamga.network/trust-framework` — Tamga Etibar Çərçivəsi (şəbəkənin qaydalar kitabı).
+`https://arf.tamga.network/trust-framework` — Tamga Etibar Çərçivəsi (şəbəkənin rulebook-u).
 `https://trust.tamga.network/tl/schemerules/<CC>` — `<CC>` slotunun qaydaları; bu gün Tamga Etibar Çərçivəsinin özüdür (slot
 dövlətə keçdikdə həmin dövlətin qaydalarına işarə edir).
 
@@ -75,7 +75,7 @@ Tamga statusu ilə birbaşa:
 | URI (`…/tl/Svcstatus/…`) | Tamga statusu | Mənası |
 |---|---|---|
 | `active` | `ACTIVE` | Xidmət qeydiyyatdadır və keçərlidir; imzaladığı sənədlər qəbul edilir. |
-| `suspended` | `SUSPENDED` | Müvəqqəti dayandırılıb; dayandırma müddətində xidmətin imzası etibarlı sayılmır. |
+| `suspended` | `SUSPENDED` | Dayandırılıb; dayandırma müddətində xidmətin imzası etibarlı sayılmır. |
 | `revoked` | `REVOKED` | Geri çəkilib; geri çəkilmənin qüvvəyə mindiyi andan sonra verilən sənədlər qəbul edilmir. |
 | `retired` | `RETIRED` | Adi qaydada istifadədən çıxarılıb (məs. varisə təhvildən sonra); keçmiş sənədlər tarixindəki statusa görə qiymətləndirilir. |
 | `rollingover` | `ROLLING_OVER` | Açar və ya kök yenilənmə dövrü; köhnə və yeni sertifikat birlikdə keçərlidir. |
@@ -87,9 +87,9 @@ Tamga statusu ilə birbaşa:
 
 | URI (`…/tl/Svctype/…`) | Mənası |
 |---|---|
-| `EAA/Pub-EAA` | Dövlət mənbəyindən və ya onun adından sənəd verən qurum (AB PuB-EAA qarşılığı, lakin AB mənasında deyil). |
-| `EAA/Q` | Tamga Etibar Çərçivəsində akkreditə olunmuş sənəd verən (AB QEAA qarşılığı, lakin **ixtisaslı deyil**). |
-| `EAA/StatusList` | Sənəd verənin status siyahısını (Token Status List) imzalayan ayrıca xidmət. |
+| `EAA/Pub-EAA` | Dövlət mənbəyindən və ya onun adından sənədi verən qurum (AB PuB-EAA qarşılığı, lakin AB mənasında deyil). |
+| `EAA/Q` | Tamga Etibar Çərçivəsində akkreditə olunmuş sənədi verən qurum (AB QEAA qarşılığı, lakin **kvalifikasiyalı deyil**). |
+| `EAA/StatusList` | Sənədi verən qurumun ləğv siyahısını (Token Status List) imzalayan ayrıca xidmət. |
 
 ## İmza və imzalayan
 

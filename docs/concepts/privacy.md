@@ -23,6 +23,9 @@ doğrulayıcı imza ya da anahtar değerlerini karşılaştırarak kişiyi eşle
 [[t:pseudonym|takma ad]] türetir: site sizi her girişte tanır, iki site aynı kişiyi eşleştiremez; telefon değişince kimlik
 yeniden doğrulandığında aynı takma adlar geri gelir. Kişi başına sitede tek hesap varsayılandır.
 
+> **Bugün yalnız sandbox'ta ([[ADR-0098]]).** Takma adlar, kimlik servisinin verdiği takma ad tohumundan türetilir. Gerçek ağda
+> bugün yeni kimlik belgesi ve takma ad tohumu verilmez; bu giriş yolu bugün yalnız sandbox'ta, örnek kişiyle denenebilir.
+
 ## Sıfır bilgi ispatıyla yaş
 
 "18 yaşından büyüğüm" ispatı, belgenin kendisini göstermeden üretilir ([[t:ZK]]): doğrulayıcı ne doğum tarihini ne de belgeyi
@@ -33,6 +36,9 @@ bunun yerine ZK sunumu yalnız kimlik belgesinin kısa ömürlü kopyalarıyla (
 yenilediği) yapılır ([[ADR-0044]]). İptal edilen belgenin kopyası yenilenmez; ispat kopyanın türünü bağladığı için doğrulayıcı
 kısa ömrü görür. Kopya kullanılmayan (işaretsiz) bir ZK sunumunu doğrulayıcı yalnız politikasında `accept_unrevocable_zk` açıkça
 yazılıysa kabul eder.
+
+> **Bugün yalnız sandbox'ta ([[ADR-0098]]).** Yaş ispatı kimlik belgesinin kısa ömürlü kopyalarıyla yapılır. Gerçek ağda bugün
+> yeni kimlik belgesi verilmez; sıfır bilgi ispatıyla yaş bugün yalnız sandbox'ta, örnek kişiyle denenebilir.
 
 ## Doğrulayıcının yükümlülükleri
 

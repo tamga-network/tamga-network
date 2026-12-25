@@ -18,7 +18,7 @@ dəyişdirilə bilər; köhnə qeyd silinmir, "əvəz olundu" kimi işarələnir
 | Qərar | Nömrələnmiş qərar bəndləri (K1, K2, …) |
 | Nəzərdən keçirilən variantlar | Alternativlər, onların üstünlükləri və çatışmazlıqları, niyə seçilmədikləri |
 | Nəticələr | Təsirə məruz qalan sənədlər, kod və istismar |
-| İnvariantlar | Qərardan irəli gələn məcburi qaydalar (məs. `ADR-0017/HV1`); [məcburi qaydalar səhifəsinə](/rules) daxil edilir |
+| Dəyişməzlər | Qərardan irəli gələn məcburi qaydalar (məs. `ADR-0017/HV1`); [məcburi qaydalar səhifəsinə](/rules) daxil edilir |
 | Status | Təklif → Qəbul edildi → (lazım olduqda) Əvəz olundu; qəbul tarixi |
 
 ## Proses

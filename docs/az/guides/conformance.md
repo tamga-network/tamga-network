@@ -94,12 +94,12 @@ TypeScript kodu kanonikdir; digər dillərdəki tətbiqlər (Java, Python, Go…
 
 ## 4. Qoşulma zamanı tələb olunan sübut
 
-Uyğunluğu öz proqram təminatınızla göstərirsiniz; nəticə hesabatı qeydiyyat müraciətinə əlavə olunur və qeydiyyat qurumu lazım gəldikdə testləri yenidən
+Uyğunluğu öz proqram təminatınızla göstərirsiniz; nəticə hesabatı qeydiyyat müraciətinə əlavə olunur və qeydiyyat orqanı lazım gəldikdə testləri yenidən
 icra edir ([Tamga ARF — Trust Framework §4.3](https://arf.tamga.network/az/trust-framework)).
 
 | Rol | Nə test edilir | Necə göstərilir |
 |---|---|---|
-| Sənədi verən qurum | Növ təsvirinə uyğun rəqəmsal sənəd, imza və sertifikat zənciri, ləğv siyahısının dərci, rəqəmsal cüzdan sübutlarının yoxlanması | Vektorlarla sınaq rəqəmsal sənədi + nəticə hesabatı |
+| Sənədi verən qurum | Növ təsvirinə uyğun rəqəmsal sənəd, imza və sertifikat zənciri, ləğv siyahısının dərci, rəqəmsal cüzdan attestasiyalarının yoxlanması | Vektorlarla sınaq rəqəmsal sənədi + nəticə hesabatı |
 | Yoxlayan tərəf | İmzalı sorğu, yoxlama addımları, köhnəlmiş siyahıda "yoxlanıla bilmədi", əhatə dairəsindən kənar sahə tələb etməmək | Vektorlar + öhdəlik testləri + nəticə hesabatı |
 | Cüzdan provayderi | Rəqəmsal cüzdan qaydaları (açarın qorunması, təsdiq ekranı, tarixçə, silmə), cüzdan və açar attestasiyası, təqdimat protokolu | Vektorlar + öhdəlik testləri + cihaz üzərində nümayiş |
 

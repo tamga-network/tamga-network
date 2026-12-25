@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-11-04
 last_updated: 2026-11-15
 summary: >
-  İmzalanmış siyahılarda olub zəncirdə qarşılığı olmayan qeydlərin (keçid qrupları, qeydiyyat sertifikatı status siyahısı, XML və LoTE görünüşləri, siyahı imzalayanları, cüzdan provayderləri, ZK sxemləri, xarici siyahılar, sənəd kateqoriyaları, siyahı operatoru, qurum sinfi və qeydiyyat məlumatları) hansı kontrakta, hansı sahə və hadisə ilə əks olunacağını təklif edir. Sərhəd: zəncirə şəxsi məlumat və sərbəst mətn daxil olmur; qeydiyyat təfərrüatları yalnız xülasə (`bytes32`) və mövcud `metadataURI` nümunəsi ilə; yeni `string` sahəsi yoxdur. Şəbəkə səviyyəli qeydlər Governance təklifi ilə yazılır. Qeydiyyat sertifikatı status siyahısı və siyahı görünüşləri lövbər jurnalına yeni sətir növləri ilə daxil olur. Oxu yolu `ChainTrustSource` + indeksləyici `apps/` altındadır. Sandbox zəncirə yazılmır. `contracts/`, `network/` və `docs/ledger` ictimai depoya keçir. Qəbul edildi (2026-11-04); adlar təsdiqlənib.
+  İmzalanmış siyahılarda olub zəncirdə qarşılığı olmayan qeydlərin (keçid qrupları, qeydiyyat sertifikatı ləğv siyahısı, XML və LoTE görünüşləri, siyahı imzalayanları, cüzdan provayderləri, ZK sxemləri, xarici siyahılar, sənəd kateqoriyaları, siyahı operatoru, qurum sinfi və qeydiyyat məlumatları) hansı kontrakta, hansı sahə və hadisə ilə əks olunacağını təklif edir. Sərhəd: zəncirə şəxsi məlumat və sərbəst mətn daxil olmur; qeydiyyat təfərrüatları yalnız xülasə (`bytes32`) və mövcud `metadataURI` nümunəsi ilə; yeni `string` sahəsi yoxdur. Şəbəkə səviyyəli qeydlər Governance təklifi ilə yazılır. Qeydiyyat sertifikatı ləğv siyahısı və siyahı görünüşləri lövbər jurnalına yeni sətir növləri ilə daxil olur. Oxu yolu `ChainTrustSource` + indeksləyici `apps/` altındadır. Sandbox zəncirə yazılmır. `contracts/`, `network/` və `docs/ledger` ictimai depoya keçir. Qəbul edildi (2026-11-04); adlar təsdiqlənib.
 domain: Trust
 related: ["[[ADR-0009]]", "[[ADR-0015]]", "[[ADR-0024]]", "[[ADR-0032]]", "[[ADR-0036]]", "[[ADR-0038]]", "[[ADR-0051]]", "[[ADR-0055]]", "[[ADR-0066]]", "[[ADR-0068]]", "[[ADR-0069]]", "[[ADR-0070]]", "[[ADR-0073]]", "[[SPEC-BC-0001]]", "[[SPEC-TRUST-0001]]"]
 translation_of: ADR-0074
@@ -28,7 +28,7 @@ siyahıda qalır. 0.8 paket xəttində tətbiqi təklif olunur.
   xülasəsini yazır; reyestr kontraktlarına yazı Faza 0 yenidən icrasına buraxıldı. [[ADR-0073]] bu yenidən icranı tətbiq oluna bilən edir.
 - [[SPEC-TRUST-0001]] §7 siyahı sahələrini kontrakt çağırışlarına uyğunlaşdırır; `wallet_providers[]` və `zk_circuits[]` üçün "zəncirdə
   hələ yoxdur — ADR namizədi" deyir. 2026-11-04 müqayisəsində uyğunlaşdırmadan kənarda qalanlar:
-  - **F6:** keçid qrupları ([[ADR-0069]]), qeydiyyat sertifikatı status siyahısı ([[ADR-0068]]), ETSI XML görünüşü və
+  - **F6:** keçid qrupları ([[ADR-0069]]), qeydiyyat sertifikatı ləğv siyahısı ([[ADR-0068]]), ETSI XML görünüşü və
     `xml_signing_keys` ([[ADR-0066]]), LoTE görünüşləri zəncirdə yoxdur.
   - **F7:** LOTL-dakı cüzdan provayderləri, ZK sxemləri ([[ADR-0032]]), xarici siyahılar ([[ADR-0036]]) və `eaa_categories` yoxdur.
   - **F8:** siyahı operatoru `operator {name, status, on_behalf_of}` ([[ADR-0070]]), qeydiyyat məlumatları ([[ADR-0024]]), qurum sinfi
@@ -36,7 +36,7 @@ siyahıda qalır. 0.8 paket xəttində tətbiqi təklif olunur.
   - **F9:** sandbox-un ([[ADR-0038]]) lövbər jurnalı və siyahıları hər gecə sıfırlanır; zəncirdəki versiya və ardıcıllıq yalnız irəli
     gedir və silinmir ([[ADR-0051]]/CH4).
 - [[ADR-0051]] açıq məsələ 4 (`ChainTrustSource` + indeksləyici) və 5 (`contracts/` ictimai depoya) bu təklifdədir.
-- **Layihə rəhbərliyinin istiqaməti (2026-11-04):** əhatə dairəsi "hər şey zəncirdə" — keçid qrupları, qeydiyyat sertifikatı status
+- **Layihə rəhbərliyinin istiqaməti (2026-11-04):** əhatə dairəsi "hər şey zəncirdə" — keçid qrupları, qeydiyyat sertifikatı ləğv
   siyahısı, cüzdan provayderləri, xarici siyahılar, ZK sxemləri, sənəd kateqoriyaları və qeydiyyat məlumatları daxil. Sərhəd: şəxsi
   məlumat və sərbəst mətn zəncirə daxil olmur; qeydiyyat təfərrüatı xülasə və ya ünvan kimi. Açıqlıq: bələdçi, PDF, sənəd saytının
   anlayış səhifəsi və `contracts/` ictimaidir.
@@ -55,7 +55,7 @@ siyahıda qalır. 0.8 paket xəttində tətbiqi təklif olunur.
 - ABI: yeni sahələr `bytes32`, tam ədəd, `bool`, `bytes2` və ya `address`-dir; yeni `string` sahəsi və sərbəst `bytes` yoxdur;
   `privacy-abi` testinin icazə dəsti genişlənmir. Kontrakta yalnız sorğu və ya ekvivalentlik üçün lazım olan sahə əlavə edilir;
   struct-lara sahə sona əlavə edilir (UUPS yaddaş düzülüşü, `__gap`).
-- Şəxsiyyət, rəqəmsal sənəd, sənəd xülasəsi, ləğv biti, təxəllüs, cihaz və ya cüzdan nüsxəsi identifikatoru heç vaxt (DP1, TL11).
+- Şəxsiyyət, rəqəmsal sənəd, sənəd xülasəsi, ləğv biti, psevdonim, cihaz və ya cüzdan nümunəsi identifikatoru heç vaxt (DP1, TL11).
 
 ## K2 — Milli siyahılar (F6, F8)
 
@@ -91,7 +91,7 @@ siyahıda qalır. 0.8 paket xəttində tətbiqi təklif olunur.
 
 ## K4 — Lövbər jurnalında yeni sətir növləri (F6)
 
-Qeydiyyat sertifikatı status siyahısı və siyahı görünüşləri bu gün lövbər jurnalında deyil. İki yeni sətir növü əlavə olunur
+Qeydiyyat sertifikatı ləğv siyahısı və siyahı görünüşləri bu gün lövbər jurnalında deyil. İki yeni sətir növü əlavə olunur
 (adlar təsdiqlənib):
 
 | Sətir növü | Sahələr | Zəncirdə |
@@ -156,7 +156,7 @@ Qeydiyyat sertifikatı status siyahısı və siyahı görünüşləri bu gün l�
 | PJ2 | Zəncirə şəxsi məlumat və sərbəst mətn yazılmır; qeydiyyat təfərrüatları yalnız kanonik JSON xülasəsi və mövcud `metadataURI` ilə təmsil olunur; yeni `string` sahəsi və sərbəst `bytes` əlavə edilmir. |
 | PJ3 | Şəbəkə səviyyəli qeydlər (cüzdan provayderi, ZK sxemi, xarici siyahı, sənəd kateqoriyası, siyahı imzalayanı, siyahı operatoru, slot) yalnız Governance təklifi ilə və ya miqrasiya rejimində miqrasiya icraçısı ilə yazılır. |
 | PJ4 | Sandbox siyahıları və lövbər jurnalı istehsal zəncirinə yazılmır və yenidən icra edilmir. |
-| PJ5 | Siyahı görünüşləri və qeydiyyat sertifikatı status siyahısı lövbər jurnalına sətir kimi daxil olur və zəncirdə mənbənin versiyası ilə lövbərlənir; görünüş mənbə ilə ziddiyyət təşkil edərsə, mənbə qüvvədədir. |
+| PJ5 | Siyahı görünüşləri və qeydiyyat sertifikatı ləğv siyahısı lövbər jurnalına sətir kimi daxil olur və zəncirdə mənbənin versiyası ilə lövbərlənir; görünüş mənbə ilə ziddiyyət təşkil edərsə, mənbə qüvvədədir. |
 
 # Açıq suallar üzrə qərarlar (2026-11-04)
 

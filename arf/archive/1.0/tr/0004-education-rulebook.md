@@ -4,7 +4,7 @@ title: "Education Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Eğitim alanındaki iki ortak belge türünün (öğrenci belgesi, diploma) rulebook'u, AB Attestation Rulebook şablonunun bölüm
   yapısıyla: öznitelikler ve üst veri, hukuki kategori, SD-JWT VC kodlaması ve seçici açıklama, kullanım ve belge verme
@@ -256,6 +256,8 @@ Yalnız e-posta ve SMS ile **diploma verilmez**.
 - [[t:verifier|Doğrulayıcı]] başına hep aynı kopya; aynı doğrulayıcı ve aynı tür için açılan alanlar tutarlıdır (RB-WP-05).
 - Doğrulayıcının kapsamı bu türün alanlarından bir alt kümedir; `grade`, `thesis_title` ya da `birth_date` isteyen doğrulayıcıya
   karşı cüzdan **aşırı talep uyarısı** gösterir; bu alanlar kapsamda yoksa istek reddedilir.
+  **Not (2026-12-26):** bu hüküm için [[ADR-0109]] taslağı açıktır; bugünkü davranış uyarıdır (cüzdan isteği reddetmez, kişiyi
+  uyarır ve kararı ona bırakır).
 - **Gömülü açıklama politikası** ([[ADR-0046]]): kurum, bu türlerin yalnız belirli doğrulayıcılara gösterilmesini istiyorsa kuralı
   imzalı tanıtım bilgisinde (metadata) yayımlar; kural belgeye girmez. Cüzdan kuralı belge alırken saklar, gösterimde değerlendirir;
   kural tutmazsa ayrı bir uyarı gösterir, varsayılan seçim paylaşmamaktır (RB-AP-26, RB-WP-14).
@@ -381,3 +383,6 @@ ELM v3. Bu belgenin dayandığı Tamga kararları ve şartnameleri Ek E'de liste
 # Durum
 
 **Yürürlükte** — sürüm 1.0.0 (2026-10-16).
+
+**Not (2026-12-26; sürüm 1.0 kalır).** §4.5'in "bu alanlar kapsamda yoksa istek reddedilir" hükmü için [[ADR-0109]] taslağı açıldı;
+kural metni değişmedi, yalnız tarihli not eklendi.

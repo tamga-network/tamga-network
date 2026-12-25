@@ -34,7 +34,7 @@ bilməməlidir. Qərar: hər kəsə kiçik bir pay, boş duran yerlər geri qay�
      test qurumu açmasına mane ola bilər.
   2. Proksidəki ünvan başına açılış limiti servis üzrə ortaq kvotadan genişdir; tək ünvan ortaq kvotanı daim dolu saxlaya bilər.
      Anonim təqdimat açmada tərs nisbət onsuz da tətbiq olunur (ünvan başına limit ortaq vedrənin ən çox dörddə biridir).
-  3. Portal nümunə şəxs təklifləri üçün gözləyən təkliflərin sayını məhdudlaşdırmır; hər gözləyən təklif sənəd verən servisə
+  3. Portal nümunə şəxs təklifləri üçün gözləyən təkliflərin sayını məhdudlaşdırmır; hər gözləyən təklif sənədi verən servisə
      müntəzəm status sorğusu etdirir.
   4. Portalın nümunə yoxlama səhifəsi hər açılışda yoxlayanda yeni təqdimat açır; bu yol anonim təqdimat açma limitindən kənarda
      qalır və yalnız portalın ümumi limitinə tabedir.
@@ -64,7 +64,7 @@ bilməməlidir. Qərar: hər kəsə kiçik bir pay, boş duran yerlər geri qay�
   köhnəsinin izlənməsi dayandırılır. Status sorğusu üst-üstə düşmür və hər turda qurum başına bir dəfə edilir. Eyni brauzer
   sessiyasındakı gözləyən təqdimat yenidən istifadə edilir.
 - **K5 — Hansı kod dəyişir.** Proksi konfiqurasiyası (yeni limit zonaları; rədd edilən sorğunun xəta jurnalına ünvanlı sətir
-  yazmaması), sənəd verən servisin sandbox test qurumu modulu (ortaq kvota, son fəaliyyət vaxtı, K3-dəki seçim), sandbox portalı
+  yazmaması), sənədi verən servisin sandbox test qurumu modulu (ortaq kvota, son fəaliyyət vaxtı, K3-dəki seçim), sandbox portalı
   (K4) və [[ADR-0041]] ilə sandbox bələdçisindəki limit təsviri.
 
 # Əsaslandırma / alternativlər
@@ -94,5 +94,5 @@ bilməməlidir. Qərar: hər kəsə kiçik bir pay, boş duran yerlər geri qay�
 (ortaq açılış kvotası; "yalnız boş qurum silinir") bu qərarla dəyişdi və TI6-nın ifadəsi "tətbiq qatında IP ünvanından istifadə
 edilmir; proksi yalnız yaddaşda sayır" oldu.
 
-Tətbiq ardıcıllığı: proksi konfiqurasiyası və sandbox servisləri (sənəd verən servisin test qurumu modulu, sandbox portalı), yalnız
+Tətbiq ardıcıllığı: proksi konfiqurasiyası və sandbox servisləri (sənədi verən servisin test qurumu modulu, sandbox portalı), yalnız
 sandbox-da; ardınca sandbox bələdçisindəki limit təsviri.

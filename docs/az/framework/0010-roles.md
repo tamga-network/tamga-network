@@ -4,7 +4,7 @@ title: "Rollar"
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga Network-dakı rolların təfərrüatı: operator və siyahı operatoru, qeydiyyat orqanı, sənədi verən qurum, səlahiyyətli mənbə, yoxlayan tərəf, cüzdan provayderi, şəxs, dövlət və auditor. Hər rol üçün onun nə etdiyi, bu gün onu kimin icra etdiyi, hansı qaydalara (Tamga Rulebook) tabe olduğu və qoşulmaq üçün nəyə ehtiyac duyduğu.
 translation_of: FW-ROLE-0001
@@ -27,9 +27,9 @@ Rulebook-dadır (Əlavə B); burada hər rolun hansı qaydalar qrupuna tabe oldu
 |---|---|---|---|
 | Operator və siyahı operatoru | Tamga, müvəqqəti operator | RB-OP | — |
 | Qeydiyyat orqanı | Tamga, dövlət adından müvəqqəti olaraq | RB-REG | — |
-| Sənədi verən qurum | Universitetlər, bilet satıcıları; Tamga şəxsiyyət xidməti (şəxsiyyət sənədi üçün, müvəqqəti) | RB-AP, RB-AP-ID | [[FW-ONB-0001]] §2 |
+| Sənədi verən qurum | Real şəbəkəyə hələ qoşulmuş qurum yoxdur (Tamga şəxsiyyət xidməti e-poçt sənədi verir); sandbox-da nümunə universitet və bilet satıcısı | RB-AP, RB-AP-ID | [[FW-ONB-0001]] §2 |
 | Səlahiyyətli mənbə | Qurumların qeydiyyat sistemləri | RB-AS | Sənədi verən qurumun müqaviləsi ilə |
-| Yoxlayan tərəf | İşəgötürənlər, veb-saytlar, giriş qapıları | RB-RP | [[FW-ONB-0001]] §3 |
+| Yoxlayan tərəf | Real şəbəkədə yalnız host edilən yoxlayan tərəf (Tamga Verify); sandbox-da nümunə işəgötürən, veb-sayt və qurum | RB-RP | [[FW-ONB-0001]] §3 |
 | Cüzdan provayderi | Cüzdanı təqdim edən təşkilatlar (birincisi Tamga Wallet) | RB-WP | [[FW-ONB-0001]] §4 |
 | Şəxs (sənəd sahibi) | Cüzdandan istifadə edən hər kəs | RB-H | Könüllü |
 | Dövlət | Hələ yoxdur; hər üzv dövlət üçün yer ayrılıb | Əlavə A §1.6, §7 | [[FW-ONB-0001]] §5 |
@@ -80,7 +80,7 @@ intervalla dərc edir. Aİ-dəki qarşılığı elektron atribut sənədi provay
 müvəqqəti sənədi verən qurumdur (Identity Rulebook).
 
 **Öhdəliklər.** Əlavə B §4 (RB-AP-01…25): qurum sertifikatının milli kökə zəncirlənməsi, imza açarının qurumun
-nəzarətində olması, sənəd verməzdən əvvəl cüzdan nümunəsi sübutunu ([[t:WIA]]) və açar attestasiyasını (KA) yoxlamaq, növün
+nəzarətində olması, sənəd verməzdən əvvəl cüzdan nümunəsi attestasiyasını ([[t:WIA]]) və açar attestasiyasını (KA) yoxlamaq, növün
 tələb etdiyi autentifikasiya səviyyəsini təmin etmək, əməliyyat kodunu ayrıca kanalla göndərmək, uyğunlaşdırmada qarşılığı olmayan məlumat üçün
 sənəd verməmək, ləğv siyahısını sabit intervalla dərc etmək, şəxsə "sənədiniz cüzdana əlavə edildi" bildirişi. Sənəd növünə xas
 qaydalar Əlavə C-dədir.
@@ -107,10 +107,12 @@ mənbə məlumatlarının sxemə uyğunlaşdırılmasını sənədləşdirmək, 
 girişdə bilet, veb-sayta daxil olarkən psevdonim. Öz proqram təminatını işlədə bilər və ya yerləşdirilmiş yoxlama xidmətindən
 ([[t:intermediary|alət]], Tamga Verify) istifadə edə bilər.
 
-**Bu gün kim.** Qeydiyyatdan keçən işəgötürənlər, veb-saytlar və tədbir girişləri.
+**Bu gün kim.** Real şəbəkədə bu gün qeydiyyatda olan yeganə yoxlayan tərəf host edilən yoxlayan tərəfdir (Tamga Verify); qeydiyyatda
+olan kənar işəgötürən, veb-sayt və ya tədbir girişi hələ yoxdur. Sandbox-da təmsili (real olmayan) yoxlayan tərəflər var: nümunə
+işəgötürən, veb-sayt və qurum.
 
 **Öhdəliklər.** Əlavə B §7 (RB-RP-01…13, RB-RP-ID-01): qeydiyyatda olmaq və əhatə dairəsindən kənar sahə tələb etməmək, imzalı sorğu və
-şifrələnmiş cavab, spesifikasiyadakı yoxlama zəncirini tam tətbiq etmək, "yoxlanıla bilmədi" nəticəsini imtina kimi qəbul etməmək, sahə
+şifrələnmiş cavab, spesifikasiyadakı yoxlama xəttini tam tətbiq etmək, "yoxlanıla bilmədi" nəticəsini imtina kimi qəbul etməmək, sahə
 dəyərlərini loglara və nəticə obyektinə yazmamaq, veb-girişdə hesab açarı kimi hər sayt üçün ayrıca psevdonimdən istifadə etmək.
 
 **Nəyə ehtiyac duyur.** Hüquqi şəxs statusu; hər istifadə üçün məqsəd və məxfilik siyasəti; [[t:access-certificate|giriş sertifikatı]]; qeydiyyat
@@ -119,7 +121,7 @@ sertifikatı; yoxlama proqram təminatı və aktual etibar siyahıları.
 # 7. Cüzdan provayderi
 
 **Nə edir.** Şəxsin sənədlərini saxladığı və təqdim etdiyi rəqəmsal cüzdanı təqdim edir; cüzdan vahidlərini qeydiyyata alır; hər əməliyyat üçün cüzdan nümunəsi
-sübutunu (WIA) və açar attestasiyasını (KA) imzalayır; cüzdan həllində zəiflik aşkarlanarsa, sübutları ləğv edir. Şəbəkə cüzdan seçmir, tanıyır:
+attestasiyasını (WIA) və açar attestasiyasını (KA) imzalayır; cüzdan həllində zəiflik aşkarlanarsa, sübutları ləğv edir. Şəbəkə cüzdan seçmir, tanıyır:
 qaydalara əməl edən və uyğunluq testlərindən keçən hər cüzdan şəbəkədə işləyir. Cüzdan provayderini cüzdanı təqdim edən təşkilat idarə edir; şəbəkə
 heç bir cüzdan provayderini idarə etmir, yalnız etibar siyahısına daxil edir.
 
@@ -134,7 +136,7 @@ sandbox-u yoxdur.
 cüzdana sənəd verilməməsi, hər təqdimatda PIN və ya biometriya, sahələrin bir-bir göstərildiyi təsdiq ekranı və həddindən artıq tələb
 xəbərdarlığı, hər yoxlayan tərəf üçün ayrıca nüsxə, təqdimat jurnalının cihazda qalması, bərpa açarını saxlamamaq, versiya əsasında ləğv.
 
-**Nəyə ehtiyac duyur.** Cihaz sübutu (Apple App Attest, Android key attestation), sübut imza açarı (siyahılar siyahısında
+**Nəyə ehtiyac duyur.** Cihaz attestasiyası (Apple App Attest, Android key attestation), sübut imza açarı (siyahılar siyahısında
 dərc olunur), cüzdan həlli bəyannaməsi, uyğunluq testləri, cüzdan provayderi müqaviləsi.
 
 # 8. Şəxs (sənəd sahibi)
@@ -150,7 +152,7 @@ Qurumudur.
 
 # 9. Dövlət
 
-**Nə edir.** Öz milli etibar siyahısının və qeydlərinin yeganə müəllifidir; qeydiyyat qurumu və siyahı operatoru funksiyalarını öz üzərinə götürür;
+**Nə edir.** Öz milli etibar siyahısının və qeydlərinin yeganə müəllifidir; qeydiyyat orqanı və siyahı operatoru funksiyalarını öz üzərinə götürür;
 milli kök sertifikatı idarə edir; PID provayderini təyin edir. Şura yaradıldıqda üzvlərin qəbulu, ümumi rəqəmsal sənəd növləri və protokol
 yeniləmələri üçdə iki səs çoxluğu ilə qərara alınır. Transsərhəd tanınma birtərəflidir.
 

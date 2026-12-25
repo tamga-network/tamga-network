@@ -12,7 +12,7 @@ Rows without a test are either enforced by construction (types, schemas, data fi
 that do not cite the code, process rules (governance, documentation), or genuinely untested. Reviewers should treat
 untested rows in the parsing, signature, status and trust-list areas as priority questions.
 
-**Summary:** 558 invariants in 106 documents · 164 with at least one test reference (29%) · 52 with a direct reference.
+**Summary:** 564 invariants in 108 documents · 164 with at least one test reference (29%) · 52 with a direct reference.
 
 ## ADR-0013 — Kimlik belgesi için mdoc
 
@@ -810,6 +810,22 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `KH3` | Servisin kimliği anahtar hizmetinde yalnız kendi anahtarlarıyla imzalayabilir ve açık anahtar okuyabilir; anahtar oluşturamaz, silemez, y… | — | none |
 | `KH4` | Gerçek ağda servisler dosya anahtarı başvurusunu reddeder; dosya anahtarı yalnız geliştirme ve sandbox içindir. | — | none |
 
+## ADR-0107 — Ağdaki bir cüzdan kendi en düşük kullanıcı yaşını belirleyebilir
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `YS3` | Ağda listelenen bir cüzdan kendi en düşük kullanıcı yaşını belirleyebilir; bunu kendi kuralı olarak kullanıcı metinlerinde yazar. Ağ bu y… | — | none |
+| `YS4` | Bir kişinin belli bir cüzdanı kullanması yaşının kanıtı sayılmaz. | — | none |
+
+## ADR-0108 — Kimlik doğrulama metinlerinin ADR-0098 sonrası hâle getirilmesi
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `IDT1` | Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz. | — | none |
+| `IDT2` | Askıya alınan bir kural silinmez ve kodu yeniden kullanılmaz; yalnız bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar onu yenide… | — | none |
+| `IDT3` | Askı, yasakları ve veri koruma kurallarını kapsamaz: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur, görüntü ve ha… | — | none |
+| `IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının askıya alınması ya da iptali hâlleri s… | — | none |
+
 ## ARCH-0003 — Bileşen mimarisi
 
 | Code | Rule (truncated) | Tests | Match |
@@ -962,10 +978,10 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `IDP2` | Tipin asgari seviyesi sağlanmadan teklif üretilmez; seviye tahminle yükseltilmez. | — | none |
 | `IDP3` | IDV sağlayıcı entegrasyonu yalnızca **Tamga kimlik attestation servisindedir** (`id.tamga.network`, ADR-0011); kurumların belge verme ser… | — | none |
 | `IDP4` | Belge veren, IDV sonucundan yalnızca özet kaydı saklar; belge görüntüsü, portre, video, OCR ham verisi saklanmaz. | — | none |
-| `IDP5` | Webhook imza ve zaman damgası doğrulanmadan işlenmez; karar her zaman decision API'den teyit edilir. | — | none |
+| `IDP5` | Webhook imza ve zaman damgası doğrulanmadan işlenmez; karar her zaman decision API'den teyit edilir. *Askıda (ADR-0108).* | — | none |
 | `IDP6` | `vendor_data`/`metadata` alanlarına kişisel veri yazılmaz; yalnızca opak referans. | — | none |
 | `IDP7` | T3 hiçbir uzaktan IDV sonucuyla verilmez; T3 imza (NES/mobil imza) veya PID gerektirir ve pre-authorized akışla bağdaşmaz. | `packages/issuer/src/protocol-review.test.ts` | unique |
-| `IDP8` | Sağlayıcı kesintisi seviyeyi düşürmez; o seviyeyi gerektiren belge verme durur. | — | none |
+| `IDP8` | Sağlayıcı kesintisi seviyeyi düşürmez; o seviyeyi gerektiren belge verme durur. *Askıda (ADR-0108).* | — | none |
 | `IDP9` | Kimlik servisi IDV sonucundan kişi alanlarını yalnızca belge verme anına kadar tutar; belge verildikten sonra yalnızca opak `subject_ref`… | — | none |
 | `IDP10` | Ulusal kimlik numarası (`personal_administrative_number`) yalnızca `urn:tamga:id:IdentityAttestation:1` tipinde ve selective disclosure i… | — | none |
 | `IDP11` | Kimlik attestation'ı verilmeden önce aydınlatma metni gösterilir ve açık rıza alınır; rıza verilmeyen oturumda IDV başlatılmaz (`access_d… | — | none |
@@ -1068,7 +1084,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 |---|---|---|---|
 | `TL1` | Her listede `operator.status` vardır ve liste aşaması boyunca `"provisional"`dır; `on_behalf_of` boş bırakılmaz. | `apps/trust-publisher/test/cli.test.ts`<br>`packages/trust/src/trust-source.test.ts`<br>`apps/trust-publisher/test/source-checks.test.ts` | scoped |
 | `TL2` | Liste ve çapa günlüğü sürümleri monoton artar; her sürüm bir öncekinin hash'ini taşır; hiçbir satır/kayıt silinmez (statü değişikliği `st… | `apps/trust-publisher/test/withdraw.test.ts`<br>`apps/trust-publisher/test/cli.test.ts`<br>`packages/trust/src/trust-source.test.ts` +4 | direct |
-| `TL3` | Liste ve çapa imzası ≥2 kaydırmalı sertifikayla yapılır; rotasyon ≥30 gün önce duyurulur; yeni anahtar eskisiyle imzalanır. (Demo sapması… | — | none |
+| `TL3` | Liste ve çapa imzası ≥2 kaydırmalı sertifikayla yapılır; rotasyon ≥30 gün önce duyurulur; yeni anahtar eskisiyle imzalanır. (Bugün liste… | — | none |
 | `TL4` | `TrustSource` dışında hiçbir bileşen liste dosyalarını yorumlamaz. | — | none |
 | `TL5` | `next_update` geçmiş veya erişilemeyen liste ile doğrulama **INDETERMINATE** üretir; asla ACCEPTED, asla REJECTED. | — | none |
 | `TL6` | Bilinmeyen `list_format_version` gören yükleyici durur ve alarm verir; kabul etmez. | — | none |

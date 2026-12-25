@@ -30,7 +30,7 @@ edirdi; şəxsiyyət siyahıları zəncirə ümumiyyətlə qeyd edilə bilməzdi
   şəxsiyyət xidmətinin siyahıları qeyd edilə bilməzdi.
 - **Zəncir proyeksiyadır** ([[ADR-0051]]): mənbə imzalı siyahıdır, zəncir onu izləyir. Müqavilənin öz qaydası ilə imzalı siyahıdan
   fərqli bit sayı tətbiq etməsi bu prinsipə ziddir.
-- **Standart.** IETF Token Status List `bits` üçün 1, 2, 4 və 8-ə icazə verir. Şəbəkə gələcəkdə başqa dövlətlərin sənəd verənlərini
+- **Standart.** IETF Token Status List `bits` üçün 1, 2, 4 və 8-ə icazə verir. Şəbəkə gələcəkdə başqa dövlətlərin sənədi verən qurumlarını
   də daşıyacaq (TDT-first); müqavilə Tamga profilinin bugünkü iki dəyərinə kilidlənməməlidir.
 
 # Qərar

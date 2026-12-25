@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-09-24
 last_updated: 2026-11-04
 summary: >
-  Pilotu zəncirə bağlayan ilkin şərtlər (PM-GTM-0001 Ö1/Ö2) aradan qaldırılır; Faza 0-dan əvvəl "Faza B — zəncirsiz beta" əlavə olunur. Betada etibar lövbəri Tamga-nın müvəqqəti operator kimi imzaladığı, versiyalı və hash-zəncirli etibar siyahıları (LOTL + milli siyahı) və saatlıq lövbər jurnalıdır — ETSI TS 119 612 / EUDI modeli. Zəncir (D-BC-0 Besu/QBFT, invariant) yalnız ən azı iki müstəqil validator operatoru olduqda qurulur; tək operatorun idarə etdiyi dörd validator imzalı siyahıdan artıq etibar yaratmır. Betanın hər bir məlumat strukturu çoxdövlətli (TDT) quruluşu bu gündən daşıyır; Tamga hər yerdə "vəkalətən, müvəqqəti" operatordur və təhvil yalnız operator sahəsini dəyişir. Keçid = siyahı tarixçəsinin kontraktlarda yenidən oynadılması + ekvivalentlik testi.
+  Pilotu zəncirə bağlayan ilkin şərtlər (PM-GTM-0001 Ö1/Ö2) aradan qaldırılır; Faza 0-dan əvvəl "Faza B — zəncirsiz beta" əlavə olunur. Betada etibar lövbəri Tamga-nın müvəqqəti operator kimi imzaladığı, versiyalı və hash-zəncirli etibar siyahıları (LOTL + milli siyahı) və saatlıq lövbər jurnalıdır — ETSI TS 119 612 / EUDI modeli. Zəncir (D-BC-0 Besu/QBFT, dəyişməz) yalnız ən azı iki müstəqil validator operatoru olduqda qurulur; tək operatorun idarə etdiyi dörd validator imzalı siyahıdan artıq etibar yaratmır. Betanın hər bir məlumat strukturu çoxdövlətli (TDT) quruluşu bu gündən daşıyır; Tamga hər yerdə "vəkalətən, müvəqqəti" operatordur və təhvil yalnız operator sahəsini dəyişir. Keçid = siyahı tarixçəsinin kontraktlarda yenidən oynadılması + ekvivalentlik testi.
 domain: Trust
 translation_of: ADR-0009
 source_version: "1.0.0"
@@ -83,9 +83,9 @@ Kanonik sahə adları və nümunələr: operatorun daxili qeydi (qəbulla birlik
 
 ## Qərar 3 — Lövbərin əvəzlənməsi: "zəncirə qeyd edilir" ifadələrinin beta oxunuşu
 
-Aşağıdakı invariantların **mənası qorunur**, daşıyıcısı dəyişir:
+Aşağıdakı dəyişməzlərin **mənası qorunur**, daşıyıcısı dəyişir:
 
-| İnvariant | Kanonik ifadə | Faza B oxunuşu |
+| Dəyişməz | Kanonik ifadə | Faza B oxunuşu |
 |---|---|---|
 | [[SPEC-CRED-0003]]/S1 | Zəncirdə ləğv biti yoxdur; yalnız lövbər | Siyahıda/jurnalda ləğv biti yoxdur; yalnız lövbər |
 | [[SPEC-CRED-0003]]/S4 | Nəşr CDN-ə yazıldıqdan **sonra** zəncirə qeyd edilir | … sonra **lövbər jurnalına** qeyd edilir (ardıcıllıq eynən) |
@@ -97,7 +97,7 @@ Aşağıdakı invariantların **mənası qorunur**, daşıyıcısı dəyişir:
 | [[ARCH-0003]]/CMP2 | Naməlum implementasiya versiyası → dayan | Naməlum `list_format_version` → dayan |
 | [[ARCH-0003]]/CMP4 | Köhnəlmiş indeksləyici → INDETERMINATE | `next_update` keçmiş/əlçatmaz siyahı → INDETERMINATE |
 
-Bu oxunuşlar müvafiq spesifikasiyalara **versiya qeydi** kimi əlavə edilir; invariant mətnləri dəyişmir.
+Bu oxunuşlar müvafiq spesifikasiyalara **versiya qeydi** kimi əlavə edilir; dəyişməz mətnləri dəyişmir.
 [[ADR-0007]] və [[ADR-0008]]-in "məzmun off-chain, lövbər on-chain" prinsipi "məzmun off-chain,
 lövbər **kanonik qeyddə** (zəncir və ya Faza B siyahısı)" kimi oxunur.
 
@@ -109,7 +109,7 @@ məhdudiyyətlər bildirişinə **6-cı bənd** kimi daxil edilir (Qərar 6).
 
 ## Qərar 4 — Zəncirin başlanğıc həddi
 
-Besu/QBFT zənciri ([[ADR-0001]], invariant) **yalnız** aşağıdakı şərt ödənildikdə qurulur:
+Besu/QBFT zənciri ([[ADR-0001]], dəyişməz) **yalnız** aşağıdakı şərt ödənildikdə qurulur:
 
 > **Ən azı iki müstəqil validator operatoru** (Tamga + Tamga-dan hüquqi və əməliyyat baxımından
 > müstəqil ≥1 qurum: ikinci universitet, ticarət/sənaye palatası və ya dövlət qurumu) validator

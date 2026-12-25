@@ -4,11 +4,11 @@ title: "Yaş sınırı yok: AB yaklaşımı"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga Network yaş sınırı koymaz: ne ağda listelenen cüzdanlar için ne de ağın kimlik servisi (kimlik belgesi) için.
-  eIDAS 2.0 Avrupa Dijital Kimlik Cüzdanı için asgari yaş öngörmez; ağ AB çerçevesine uyar. Cüzdanı ağda kullanmanın şartı
-  geçerli bir kimlik belgesiyle kimlik doğrulamasıdır, yaş değil. Ağdaki cüzdanlar kendi hukukları başka türlüsünü
+  eIDAS 2.0 Avrupa Dijital Kimlik Cüzdanı için asgari yaş öngörmez; ağ AB çerçevesine uyar. Cüzdanı ağda kullanmak için yaş
+  şartı yoktur. Ağdaki cüzdanlar kendi hukukları başka türlüsünü
   gerektirmedikçe aynı yaklaşımı izler; kendi belgelerinde uygunluğu (ör. öğrenci kartı) belge veren belirler. Çocuklar için
   veli onayı akışı (GDPR m. 8, Türk hukuku) ve kimlik doğrulama sağlayıcısının sınırları sonraki iş olarak kaydedilir.
   Cüzdanı kullanmanın şartını kimlik doğrulaması olarak yazan şart cümlesi ADR-0108 K1 ile kalktı (2026-12-25): cüzdan kimlik
@@ -86,7 +86,6 @@ sınırı koymaz. Bir cüzdanın hukuku sınır gerektiriyorsa o sınır o cüzd
 2026-12-22: **K2 [[ADR-0107]] ile değişti** (D-ID-22) — ağdaki bir cüzdan kendi en düşük kullanıcı yaşını belirleyebilir. K1, K3, YS1 ve
 YS2 geçerlidir.
 
-2026-12-25: **K1'in şart cümlesi [[ADR-0108]] ile kalktı; "sağlayıcı sınırı" sonraki işi kapandı** (D-ID-23) — cüzdan kimlik
-belgesi olmadan kurulur ve kullanılır. K1'in ilk cümlesi (ağ yaş sınırı koymaz), K3, YS1 ve YS2 geçerlidir.
+2026-12-25: [[ADR-0108]] K1 (D-ID-23); ayrıntı belgenin başındaki notta.
 
 **Not (2026-11-04):** uzaktan kimlik doğrulama sağlayıcısının ticari adı ile ortam değişkeni ve komut adları kamuya açık metinden çıkarıldı ("uzaktan kimlik doğrulama sağlayıcısı"; ayar adları işletmecinin yapılandırma belgesinde); karar içeriği değişmedi (proje yönetimi).

@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-09-03
 last_updated: 2026-11-16
 summary: >
-  Tamga rəqəmsal sənədlərinin kanonik formatını, sənədin verilməsi və təqdim edilməsi protokollarını müəyyən edir. Əsas format SD-JWT VC-dir (selective disclosure daxilidir, EUDI ARF-in əsas formatıdır), ikinci format mdoc/ISO 18013-5-dir (şəxsiyyət tiplərində aktiv, digərlərində planlaşdırılır; oflayn/fiziki təqdimat). Sənədin verilməsi OpenID4VCI, təqdimat OpenID4VP, imza ES256 (P-256) ilə həyata keçirilir. Holder binding MƏCBURİDİR: credential həmişə rəqəmsal cüzdanın cihaz açarına `cnf` (key binding) ilə bağlanır — bu, "universitet ideyasındakı gizli səhvin" (rəqəmsal sənədin başqasının cüzdanına yazılması) yeganə həllidir. Qısa ömürlü cüzdan nümunəsi sübutu (WIA) və açar attestasiyası (KA) rəqəmsal cüzdanın həqiqiliyini və açar anbarını bəyan edir ([[ADR-0025]]). Ləğv Token Status List-ə ([[SPEC-BC-0001]] §5) həvalə olunur. Zəncirə credential və ya onun məzmunu HEÇ VAXT yazılmır ([[PM-TRUST-0001]]).
+  Tamga rəqəmsal sənədlərinin kanonik formatını, sənədin verilməsi və təqdim edilməsi protokollarını müəyyən edir. Əsas format SD-JWT VC-dir (seçici paylaşım daxilidir, EUDI ARF-in əsas formatıdır), ikinci format mdoc/ISO 18013-5-dir (şəxsiyyət tiplərində aktiv, digərlərində planlaşdırılır; oflayn/fiziki təqdimat). Sənədin verilməsi OpenID4VCI, təqdimat OpenID4VP, imza ES256 (P-256) ilə həyata keçirilir. Holder binding MƏCBURİDİR: credential həmişə rəqəmsal cüzdanın cihaz açarına `cnf` (key binding) ilə bağlanır — bu, "universitet ideyasındakı gizli səhvin" (rəqəmsal sənədin başqasının cüzdanına yazılması) yeganə həllidir. Qısa ömürlü cüzdan nümunəsi attestasiyası (WIA) və açar attestasiyası (KA) rəqəmsal cüzdanın həqiqiliyini və açar anbarını bəyan edir ([[ADR-0025]]). Ləğv Token Status List-ə ([[SPEC-BC-0001]] §5) həvalə olunur. Zəncirə credential və ya onun məzmunu HEÇ VAXT yazılmır ([[PM-TRUST-0001]]).
 translation_of: SPEC-CRED-0001
 source_version: "1.0.0"
 ---
@@ -45,7 +45,7 @@ qarşılığıdır.
 
 | Mövzu | Qərar | Əsaslandırma |
 |------|-------|---------|
-| **Rəqəmsal sənəd formatı (əsas)** | **SD-JWT VC** | Selective disclosure daxilidir, EUDI ARF-in əsas formatıdır, kitabxanalar boldur, JSON-LD-dən xeyli sadədir |
+| **Rəqəmsal sənəd formatı (əsas)** | **SD-JWT VC** | Seçici paylaşım daxilidir, EUDI ARF-in əsas formatıdır, kitabxanalar boldur, JSON-LD-dən xeyli sadədir |
 | **Rəqəmsal sənəd formatı (ikinci)** | **mdoc / ISO 18013-5** — **şəxsiyyət attestation-ı üçün aktivdir** (D-CRED-5, [[ADR-0013]]); digər tiplər üçün planlaşdırılır | Safari/iOS Digital Credentials API yalnız mdoc dəstəkləyir; ARF PID presedenti; fiziki/oflayn təqdimat (BLE, dövlət mərhələsi) |
 | **Vermə protokolu** | **OpenID4VCI** | Faktiki standartdır; qurumun mövcud OIDC infrastrukturuna uyğunlaşır |
 | **Təqdimat protokolu** | **OpenID4VP** | Eyni ekosistem, yoxlayan tərəfin inteqrasiyası asandır |
@@ -77,11 +77,11 @@ SD-JWT VC üç hissədən ibarətdir:
 
 Sənədi verən qurumun məcburi claim-ləri: `iss`, `iat`, `vct` (sənəd tipi), `cnf` (sənəd sahibinin public
 key-i), `status` (Token Status List pointer-i). `exp` sənəd tipinə görə müəyyən edilir (tələbə sənədi
-üçün qısa TTL, diplom üçün uzun). `nbf` (etibarlılığın başlanğıcı) sənəd verənin kitabxanasında standart olaraq verilmə anı
+üçün qısa TTL, diplom üçün uzun). `nbf` (etibarlılığın başlanğıcı) sənədi verən qurumun kitabxanasında standart olaraq verilmə anı
 (`iat`) ilə eyni yazılır; gələcək tarixli sənəddə (bilet, semestri başlamamış tələbə sənədi) başlanğıc anıdır. Başlanğıcı
 gəlməmiş sənəd cüzdanda "hələ etibarlı deyil" kimi saxlanılır və təqdim edilmir; yoxlayıcı `A7`-də rədd edir (ARF 3.0 §4.6.6 "Issued").
 
-> **Məlumatların minimallaşdırılması:** TCKN kimi identifikatorlar yalnız zəruri olduqda və selective disclosure ilə açıqlana bilən
+> **Məlumatların minimallaşdırılması:** TCKN kimi identifikatorlar yalnız zəruri olduqda və seçici paylaşım ilə açıqlana bilən
 > claim kimi daxil edilir; [[t:verifier]] siyasəti ([[PM-ASSUR-0001]]) bunları "tələb edilməyənlər" siyahısına
 > sala bilər.
 
@@ -151,15 +151,15 @@ etibarlılıq səviyyəsindədir — geriləmə deyil, təxirə salınmış tək
 
 ---
 
-# 4. Cüzdan sübutları: WIA və KA
+# 4. Cüzdan attestasiyaları: WIA və KA
 
 Rəqəmsal cüzdanın özü də sübut daşıyır. Sənədi verən qurum gec-tez soruşur: *"Bu, etibar siyahısında qeydiyyatda olan cüzdan
 provayderinin əsl cüzdanıdır, yoxsa kiminsə yazdığı saxta müştəri; sənəd açarı harada saxlanılır?"* Bu suala iki ayrı sübut cavab
 verir ([[ADR-0025]]; ətraflı qaydalar [[FW-POL-0002]]):
 
-- **Cüzdan nümunəsi sübutu ([[t:WIA]], Wallet Instance Attestation):** cüzdan tətbiqinin sənədi verən quruma özünü təqdim etdiyi
+- **Cüzdan nümunəsi attestasiyası ([[t:WIA]], Wallet Instance Attestation):** cüzdan tətbiqinin sənədi verən quruma özünü təqdim etdiyi
   qısa ömürlü sübut. Ömrü **24 saatdan azdır**; hər sənəd verilməsində yeni sahiblik sübutu (PoP) açarı və yeni, bir-birinə
-  bağlana bilməyən status siyahısı qeydi ilə verilir (WIA1). Beləliklə provayder cüzdanın neçə qurumla işlədiyini öyrənmir.
+  bağlana bilməyən ləğv siyahısı qeydi ilə verilir (WIA1). Beləliklə provayder cüzdanın neçə qurumla işlədiyini öyrənmir.
 - **Açar attestasiyası (KA, key attestation):** sənəd açarlarının hansı anbarda (proqram, Secure Enclave, StrongBox) və hansı istifadəçi
   autentifikasiyası ilə saxlanıldığını bildirir; sənədlər KA-dakı `attested_keys`-ə bağlanır. Səviyyə yoxlanılmış vəziyyətə
   əsaslanır, yoxlanılmamış bəyan KA-ya yazılmır.
@@ -177,7 +177,7 @@ verir ([[ADR-0025]]; ətraflı qaydalar [[FW-POL-0002]]):
 | KA formatı | JWT, `typ: key-attestation+jwt` (OpenID4VCI 1.0 Əlavə D); sahələr `attested_keys`, `key_storage`, `user_authentication`, `certification`, `key_storage_status {status, exp}` |
 | Ötürmə (sənədin verilməsi) | WIA: PAR və token sorğularında `OAuth-Client-Attestation` + `OAuth-Client-Attestation-PoP`; KA: `jwt` proof-unun başlığında `key_attestation` — [[SPEC-PROTO-0001]] §11.1 |
 | Ləğv | Provayder iki Token Status List dərc edir (WIA qeydləri, KA tipləri); hər biri ən azı 10.000 qeydli |
-| Provayder tərəfi | Cüzdanı təqdim edən təşkilatın cüzdan provayderi; şəbəkə idarə etmir, siyahıya alır ([[ADR-0042]]). Tamga Wallet-ın provayderini cüzdanın operatoru `provider.tamgawallet.com` ünvanında idarə edir (canlı; etibar siyahısında `TAMGA-WP-1`, `ACTIVE`); cüzdan vahidini yalnız cihaz sübutu ilə qeydiyyata alır |
+| Provayder tərəfi | Cüzdanı təqdim edən təşkilatın cüzdan provayderi; şəbəkə idarə etmir, siyahıya alır ([[ADR-0042]]). Tamga Wallet-ın provayderini cüzdanın operatoru `provider.tamgawallet.com` ünvanında idarə edir (canlı; etibar siyahısında `TAMGA-WP-1`, `ACTIVE`); cüzdan vahidini yalnız cihaz attestasiyası ilə qeydiyyata alır |
 | Təqdimat | WIA və KA yoxlayan tərəfə göndərilmir; yalnız sənəd verilməsi zamanı istifadə olunur |
 
 ---
@@ -194,7 +194,7 @@ Rəqəmsal sənədin [[t:revocation|ləğvi]] bu spesifikasiyada **yenidən mü�
 
 **Korrelyasiyaya qarşı (işləyir):** Eyni status index-ini müxtəlif yoxlayan tərəflərə göstərmək
 izləmə vektorudur. Həll yolu **toplu rəqəmsal sənəd verilməsidir** (birdəfəlik sənəd nüsxələri): sənədi verən
-qurum hər dəfə 10 nüsxəlik paket verir, hər nüsxə öz açarına və status siyahısı qeydinə bağlıdır; cüzdan azalan
+qurum hər dəfə 10 nüsxəlik paket verir, hər nüsxə öz açarına və ləğv siyahısı qeydinə bağlıdır; cüzdan azalan
 paketi özü yeniləyir ([[ADR-0023]], [[ADR-0059]]).
 
 ---
@@ -235,7 +235,7 @@ gözləməməsini təmin edir (bax: [[ARCH-0001]] ilk mərhələ). Qərar [[ADR-
 - **Holder binding istisnasız məcburidir** — söndürülərsə, sistem səssizcə yalan deyir.
 - **Açar avadanlıqdadır** (Secure Enclave/StrongBox); proqram açarı qəbul edilmir (KA
   bunu bəyan edir).
-- **Selective disclosure standart olaraq** — yalnız lazımi claim; məlumatların minimallaşdırılması.
+- **Seçici paylaşım standart olaraq** — yalnız lazımi claim; məlumatların minimallaşdırılması.
 - **Toplu rəqəmsal sənəd verilməsi** korrelyasiya tədbiri kimi işləyir ([[ADR-0059]]).
 - İstehsaldan əvvəl **müstəqil təhlükəsizlik auditi** (KB-JWT replay, disclosure aktuallığı,
   WIA/KA saxtakarlığı) məcburidir.

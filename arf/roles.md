@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-ROLE-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
+**Document** FW-ROLE-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-26 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -31,17 +31,17 @@ Two basic distinctions apply to every role:
 - **The signing key stays with its owner.** Tamga does not hold an institution's signing key in any service it hosts
   (RB-OP-08).
 
-| Role                       | Who today                                                                                             | Rules            | Joining                        |
-| -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------ |
-| Operator and list operator | Tamga, provisional operator                                                                           | RB-OP            | —                              |
-| Registrar                  | Tamga, provisionally on behalf of the state                                                           | RB-REG           | —                              |
-| Issuer                     | Universities, ticket sellers; the Tamga identity service (for the identity credential, provisionally) | RB-AP, RB-AP-ID  | [[FW-ONB-0001]] §2             |
-| Authentic source           | Institutions' record systems                                                                          | RB-AS            | Through the issuer's agreement |
-| Verifier                   | Employers, websites, gates                                                                            | RB-RP            | [[FW-ONB-0001]] §3             |
-| Wallet provider            | The organisations that offer wallets (the first is Tamga Wallet)                                      | RB-WP            | [[FW-ONB-0001]] §4             |
-| Person (holder)            | Everyone who uses a wallet                                                                            | RB-H             | Voluntary                      |
-| State                      | None yet; a place is reserved for every member state                                                  | Annex A §1.6, §7 | [[FW-ONB-0001]] §5             |
-| Auditor                    | Self-declaration today; independent bodies once states join                                           | Annex A §4       | —                              |
+| Role                       | Who today                                                                                                                                                      | Rules            | Joining                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------ |
+| Operator and list operator | Tamga, provisional operator                                                                                                                                    | RB-OP            | —                              |
+| Registrar                  | Tamga, provisionally on behalf of the state                                                                                                                    | RB-REG           | —                              |
+| Issuer                     | No institution has joined the real network yet (the Tamga identity service issues the email credential); in the sandbox, a sample university and ticket seller | RB-AP, RB-AP-ID  | [[FW-ONB-0001]] §2             |
+| Authentic source           | Institutions' record systems                                                                                                                                   | RB-AS            | Through the issuer's agreement |
+| Verifier                   | On the real network only the hosted verifier (Tamga Verify); in the sandbox, fictional employer, website and institution                                       | RB-RP            | [[FW-ONB-0001]] §3             |
+| Wallet provider            | The organisations that offer wallets (the first is Tamga Wallet)                                                                                               | RB-WP            | [[FW-ONB-0001]] §4             |
+| Person (holder)            | Everyone who uses a wallet                                                                                                                                     | RB-H             | Voluntary                      |
+| State                      | None yet; a place is reserved for every member state                                                                                                           | Annex A §1.6, §7 | [[FW-ONB-0001]] §5             |
+| Auditor                    | Self-declaration today; independent bodies once states join                                                                                                    | Annex A §4       | —                              |
 
 ## 2. Operator and list operator
 
@@ -117,7 +117,8 @@ documenting the mapping of source data to the schema, and never carrying the nat
 student certificate for a discount, a ticket at the gate, a pseudonym when signing in to a website. It can run its own software
 or use the hosted verifier (an [[t:intermediary]], Tamga Verify).
 
-**Who today.** The employers, websites and event gates that register.
+**Who today.** On the real network the only registered verifier today is the hosted verifier (Tamga Verify); no outside employer,
+website or event gate is registered yet. The sandbox has fictional verifiers (a sample employer, a website and an institution).
 
 **Obligations.** Annex B §7 (RB-RP-01…13, RB-RP-ID-01): being registered and not requesting attributes beyond its scope, signed
 requests and encrypted responses, applying the specification's verification pipeline in full, not treating "cannot be verified"

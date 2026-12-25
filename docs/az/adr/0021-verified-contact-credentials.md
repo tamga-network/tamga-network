@@ -29,8 +29,8 @@ provayderinin imzaladığı SD-JWT ilə ünvan sübutu). Bu qərar həmin işlə
 
 | vct | Claim | Format |
 |---|---|---|
-| `urn:tamga:contact:EmailAddress:1` | `email` (kiçik hərflərə çevrilmiş) | selective disclosure |
-| `urn:tamga:contact:PhoneNumber:1` | `phone_number` (E.164, məs. `+905321234567`) | selective disclosure |
+| `urn:tamga:contact:EmailAddress:1` | `email` (kiçik hərflərə çevrilmiş) | seçici paylaşım |
+| `urn:tamga:contact:PhoneNumber:1` | `phone_number` (E.164, məs. `+905321234567`) | seçici paylaşım |
 
 Yeni [[t:vct]] sahə adı: `contact` ([[ADR-0010]] URN formatı). Metadata katalogdadır, `#integrity` məcburidir; müddət 1 il, [[t:status-list]] mövcuddur.
 Bir şəxs bir neçə ünvan əlavə edə bilər; hər ünvan ayrıca rəqəmsal sənəddir.
@@ -75,7 +75,7 @@ Provayder parametrlə seçilir; heç biri təyin edilməyibsə, növ metadata-da
 | Şəxsiyyətin yoxlanılmasını ilkin şərt etmək | rədd | Lazımsız məlumat; sahiblik sübutu şəxsiyyətdən asılı deyil |
 | Kodu rəqəmsal cüzdanda daxil etmək | sonraya | Brauzer axını şəxsiyyət sənədi ilə ortaqdır; tətbiqdaxili ekran məhsul mərhələsində |
 
-# İnvariantlar
+# Dəyişməzlər
 
 | Kod | Qayda |
 |---|---|

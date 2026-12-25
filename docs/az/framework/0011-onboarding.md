@@ -18,13 +18,13 @@ Qoşulma hər rol üçün eyni dörd addımdan ibarətdir. Proses hər kəs üç
 
 | Addım | Nə baş verir | Qayda |
 |---|---|---|
-| 1. Müraciət | Qurum rolunu seçir, müraciət faylını və tələb olunan sənədləri qeydiyyat qurumuna təqdim edir | Əlavə A §3.2 |
-| 2. Baxış | Qeydiyyat qurumu giriş şərtlərini yoxlayır: domen adı, hüquqi şəxs statusu, imza səlahiyyətli şəxs, əhatə dairəsi; çatışmazlıq olduqda bunu bir dəfəyə bildirir | RB-REG-01…09 |
+| 1. Müraciət | Qurum rolunu seçir, müraciət faylını və tələb olunan sənədləri qeydiyyat orqanına təqdim edir | Əlavə A §3.2 |
+| 2. Baxış | Qeydiyyat orqanı giriş şərtlərini yoxlayır: domen adı, hüquqi şəxs statusu, imza səlahiyyətli şəxs, əhatə dairəsi; çatışmazlıq olduqda bunu bir dəfəyə bildirir | RB-REG-01…09 |
 | 3. Uyğunluq testləri | Qurum öz proqram təminatı ilə açıq uyğunluq testlərindən keçir; nəticə hesabatı müraciətə əlavə olunur | Əlavə A §4.3, RB-ENF-01 |
-| 4. Siyahıya daxil olma | Qeydiyyat qurumu qurumu etibar siyahısına əlavə edir; dəyişiklik ən gec 24 saat ərzində dərc olunur | RB-OP-03 |
+| 4. Siyahıya daxil olma | Qeydiyyat orqanı qurumu etibar siyahısına əlavə edir; dəyişiklik ən gec 24 saat ərzində dərc olunur | RB-OP-03 |
 
-Giriş şərtləri ödənilmədən qeydiyyat aparılmır. Qeydiyyat qanuni səlahiyyət vermir (Əlavə A §1.2, G-A). Hazırda Türkiyə üçün qeydiyyat qurumu dövlət adından
-Tamga-dır; dövlət öz siyahısını təhvil aldıqda müraciətlər həmin dövlətin qeydiyyat qurumuna edilir.
+Giriş şərtləri ödənilmədən qeydiyyat aparılmır. Qeydiyyat qanuni səlahiyyət vermir (Əlavə A §1.2, G-A). Hazırda Türkiyə üçün qeydiyyat orqanı dövlət adından
+Tamga-dır; dövlət öz siyahısını təhvil aldıqda müraciətlər həmin dövlətin qeydiyyat orqanına edilir.
 
 # 2. Sənədi verən qurum
 
@@ -33,8 +33,8 @@ Tamga-dır; dövlət öz siyahısını təhvil aldıqda müraciətlər həmin d�
 | 1. Səviyyəni seçin | I1 (qeydiyyatlı), I2 (müqaviləli), I3 (akkreditə olunmuş) və ya dövlət qurumu (Əlavə A §3.2). Rəqəmsal sənəd növünüzün rulebook-u minimum səviyyəni müəyyən edir (məsələn, diplom üçün I2). |
 | 2. Sənədləri hazırlayın | Aşağıdakı cədvələ baxın. |
 | 3. Açarları yaradın | Rəqəmsal sənəd imza açarı və ayrıca ləğv siyahısı açarı (ES256); hər ikisi qurumda qalır (RB-AP-02, RB-AP-03). Hər biri üçün sertifikat sorğusu (CSR) göndərilir. |
-| 4. Baxış və sertifikat | Qeydiyyat qurumu müraciəti yoxlayır; milli kök sertifikat qurumun sertifikatını imzalayır (RB-AP-01). |
-| 5. Uyğunluq testi | Növ təsvirinə və uyğunluq test vektorlarına qarşı sınaq rəqəmsal sənədi yaradılır; ləğv siyahısının dərci və rəqəmsal cüzdan sübutlarının yoxlanılması test edilir. |
+| 4. Baxış və sertifikat | Qeydiyyat orqanı müraciəti yoxlayır; milli kök sertifikat qurumun sertifikatını imzalayır (RB-AP-01). |
+| 5. Uyğunluq testi | Növ təsvirinə və uyğunluq test vektorlarına qarşı sınaq rəqəmsal sənədi yaradılır; ləğv siyahısının dərci və rəqəmsal cüzdan attestasiyalarının yoxlanılması test edilir. |
 | 6. Siyahıya daxil olma və səlahiyyət | Qurum siyahıya əlavə olunur; hər rəqəmsal sənəd növü üçün ayrıca səlahiyyət verilir (RB-REG-04). Qeydiyyat sertifikatı yaradılır. |
 | 7. İlk rəqəmsal sənəd | Qurum öz sənəd vermə proqram təminatı ilə və ya host edilən sənəd vermə xidməti vasitəsilə (quruma bağlı API açarı ilə, RB-OP-18) ilk rəqəmsal sənədi verir. |
 
@@ -47,12 +47,12 @@ Tamga-dır; dövlət öz siyahısını təhvil aldıqda müraciətlər həmin d�
 | Rəqəmsal sənəd növləri və səlahiyyətli mənbənin adı | ✓ | ✓ | ✓ |
 | Hüquqi şəxs statusunun sübutu (MERSİS və Ticarət Reyestri Qəzeti və ya təsis qanunu) və imza səlahiyyətli şəxsin təsdiqi | — | ✓ | ✓ |
 | İmzalanmış qoşulma müqaviləsi və KVKK əlavələri (Əlavə A §5.1) | — | ✓ | ✓ |
-| Açarların HSM-də saxlandığının və ya ixtisaslı e-Möhürdən istifadə olunduğunun sübutu | — | — | ✓ |
+| Açarların HSM-də saxlandığının və ya kvalifikasiyalı e-Möhürdən istifadə olunduğunun sübutu | — | — | ✓ |
 | Audit və qeydlərin aparılması qaydası, insident bildirişi müddətləri, fəaliyyətin dayandırılması proseduru, məsuliyyət sığortası | — | — | ✓ |
 
 Texniki addımlar: [[GUIDE-0007]] və [[GUIDE-0003]]. Məlumat xarakterli qeyd: müraciət faylını, açarları və CSR-ları, quraşdırmanı
 və siyahıdakı görünüşü qurumun İT komandası açıq qoşulma aləti (`tamga-onboard`) ilə hazırlayıb sınaya bilər; alət siyahıya
-yazmır, qeydiyyat qərarı qeydiyyat qurumundadır ([[GUIDE-0014]]).
+yazmır, qeydiyyat qərarı qeydiyyat orqanındadır ([[GUIDE-0014]]).
 
 # 3. Yoxlayan tərəf
 
@@ -61,8 +61,8 @@ yazmır, qeydiyyat qərarı qeydiyyat qurumundadır ([[GUIDE-0014]]).
 | 1. İstifadə hallarını müəyyən edin | Hər istifadə halı üçün məqsəd, tələb olunacaq sahələr və məxfilik siyasəti. Yalnız hüquqi şəxslər qeydiyyatdan keçir. |
 | 2. Müraciət | Aİ ümumi qeydiyyat məlumat dəsti: rəsmi və kommersiya adı, rəsmi identifikasiya nömrəsi, ünvan, əlaqə məlumatları, xidmətin təsviri, dövlət qurumu olub-olmaması, səlahiyyət növü, vasitəçi əlaqəsi, aid olduğu məlumatların qorunması orqanı. Yaxın məsafədə öz oxuyucu sertifikatından istifadə edəcək yoxlayan tərəfin qeydində qurum identifikatoru məcburidir və oxuyucu sertifikatındakı formatla eyni yazılır ([[ADR-0103]]). |
 | 3. Əhatə dairəsinə baxış | Tələb olunacaq sahələr məlumatların minimallaşdırılması prinsipi əsasında nəzərdən keçirilir; əhatə dairəsi hər istifadə halı üzrə ayrılır (RB-REG-08). |
-| 4. Sertifikatlar | Qeydiyyat təsdiqlənəndə giriş sertifikatı verilir (§9 Ardıcıllıq); qeydiyyat qurumu hər istifadə halı üçün ən çoxu 12 ay etibarlı olan qeydiyyat sertifikatı yaradır. |
-| 5. Uyğunluq testi | İmzalanmış sorğu, yoxlama zənciri, köhnəlmiş siyahı olduqda "yoxlanıla bilmədi" nəticəsi və əhatə dairəsindən kənar sahələrin tələb olunmaması test edilir. |
+| 4. Sertifikatlar | Qeydiyyat təsdiqlənəndə giriş sertifikatı verilir (§9 Ardıcıllıq); qeydiyyat orqanı hər istifadə halı üçün ən çoxu 12 ay etibarlı olan qeydiyyat sertifikatı yaradır. |
+| 5. Uyğunluq testi | İmzalanmış sorğu, yoxlama xətti, köhnəlmiş siyahı olduqda "yoxlanıla bilmədi" nəticəsi və əhatə dairəsindən kənar sahələrin tələb olunmaması test edilir. |
 | 6. Siyahıya daxil olma | Yoxlayan tərəf etibar siyahısına əlavə olunur. Host edilən yoxlama xidmətindən istifadə edəcəksə, bu da qeydiyyata yazılır. |
 
 Texniki addımlar: [[GUIDE-0008]], daha sonra [[GUIDE-0002]] və ya [[GUIDE-0001]]; müraciət faylı, giriş açarı və
@@ -74,7 +74,7 @@ quraşdırmanın yoxlanılması üçün qoşulma aləti: [[GUIDE-0014]] (məluma
 |---|---|
 | 1. Cüzdan həllinin bəyannaməsi | Platformalar, təhlükəsiz aparat səviyyəsi (W2 və ya W3), PIN və biometriya, ehtiyat nüsxə modeli; Tamga Rulebook-dakı rəqəmsal cüzdan qaydalarına uyğun olmalıdır (Əlavə B §6). |
 | 2. Müqavilə | Cüzdan provayderi müqaviləsi: sübutlar, təhlükəsiz aparat səviyyəsi, yeniləmə və ləğv müddətləri, bərpa açarının saxlanılmaması (Əlavə A §5.1). |
-| 3. Uyğunluq testləri | Rəqəmsal cüzdan qaydaları, cüzdan nüsxəsi sübutu və açar attestasiyası, təqdimetmə protokolu; cihaz üzərində təqdimetmə. |
+| 3. Uyğunluq testləri | Rəqəmsal cüzdan qaydaları, cüzdan nümunəsi attestasiyası və açar attestasiyası, təqdimat protokolu; cihaz üzərində təqdimat. |
 | 4. Siyahıya daxil olma | Sübut imza açarı siyahılar siyahısına, cüzdan provayderi qeydiyyatına əlavə olunur. Bundan sonra sənədi verən qurumlar bu rəqəmsal cüzdanın sübutlarını qəbul edir. |
 
 Cüzdan provayderini rəqəmsal cüzdanı təqdim edən təşkilat idarə edir; şəbəkə onu yalnız siyahıya salır. Siyahıya daxil olmazdan əvvəl cüzdan tərtibatçısı öz rəqəmsal cüzdanını
@@ -91,7 +91,7 @@ Dövlətlər qoşulduqda sertifikatlaşdırılmış cüzdan həlləri siyahısı
 | 1. Niyyət | Dövlət qoşulmaq istədiyini bildirir; ilk dövlət operatoru istehsal mühitinə keçdikdə şura yaradılır (Əlavə A §1.6). |
 | 2. Kök sertifikat | Dövlətin kök sertifikatı oflayn mərasimlə yaradılır və mərhələli keçid qaydasında əlavə olunur. |
 | 3. Siyahının idarə olunması | Milli siyahıda operator sahəsi dövlətə keçir; qurum, kök və rəqəmsal sənəd növü identifikatorları dəyişmir (RB-OP-14). |
-| 4. Qeydiyyat qurumu | Qeydiyyat səlahiyyəti dövlətə keçir; müvəqqəti operator artıq qeydiyyat apara bilmir. |
+| 4. Qeydiyyat orqanı | Qeydiyyat səlahiyyəti dövlətə keçir; müvəqqəti operator artıq qeydiyyat apara bilmir. |
 | 5. PID provayderi | Dövlət təyin edir; Tamga şəxsiyyət sənədi varislik qaydasında təhvil verilir (RB-AP-ID-06). |
 
 Təhvil heç bir rəqəmsal sənədi, qeydiyyatı və ya identifikatoru etibarsız etmir (Əlavə A §7). Texniki addımlar: [[GUIDE-0011]].
@@ -100,7 +100,7 @@ Təhvil heç bir rəqəmsal sənədi, qeydiyyatı və ya identifikatoru etibars�
 
 | Vəziyyət | Nə baş verir | Qayda |
 |---|---|---|
-| Qeydiyyat dəyişikliyi | Qeydiyyat qurumu ən gec 5 iş günü ərzində icra edir. | RB-REG-09 |
+| Qeydiyyat dəyişikliyi | Qeydiyyat orqanı ən gec 5 iş günü ərzində icra edir. | RB-REG-09 |
 | Sertifikatın və ya açarın yenilənməsi | Ən azı 30 gün əvvəl bildirilir; yeni identifikator köhnəsinə varis kimi bağlanır, köhnə rəqəmsal sənədlər köhnə qeydiyyatla yoxlanılır; qurum köhnə açarın məhv edildiyini bəyan edir ([[ADR-0099]]). | Əlavə A §3.3, RB-REG-06 |
 | API açarı | Host edilən xidmətin açarı 90 gündən bir yenilənir; sızma şübhəsi olduqda qurum ləğv tələb edir. | RB-AP-25 |
 | Yeni rəqəmsal sənəd növü | Rəqəmsal sənəd növü səlahiyyəti ayrıca tələb olunur; yeni növ əvvəlcə kataloqda dərc olunmalıdır. | RB-REG-04, RB-SCH-05 |
@@ -129,7 +129,7 @@ edilmir, qanuni rəqəmsal sənədlər yeni açarla yenidən verilir ([[ADR-0099
 # 9. Yoxlayan tərəfin qeydiyyat siyasəti
 
 Aİ-nin yoxlayan tərəflərin qeydiyyatı üzrə icra reqlamenti (CIR 2025/848, 2026/1730 dəyişikliyi ilə) milli qeydiyyat siyasətinin
-yazılı olmasını tələb edir (Md. 4). Tamga-da qeydiyyat qurumu bu qaydalarla işləyir; müddətlər layihə rəhbərliyi tərəfindən
+yazılı olmasını tələb edir (Md. 4). Tamga-da qeydiyyat orqanı bu qaydalarla işləyir; müddətlər layihə rəhbərliyi tərəfindən
 təsdiqlənib (2026-11-24).
 
 | Mövzu | Qayda | Aİ əsası |
@@ -143,7 +143,7 @@ təsdiqlənib (2026-11-24).
 | Etiraz | Yoxlayan tərəf imtinaya, dayandırmaya və ya ləğvə yazılı etiraz edə bilər; etirazı qərarı verməyən şəxs araşdırır. Etiraz müddəti 30 gün, cavab 15 iş günü. Mübahisə davam edərsə Əlavə A §4.7. | Md. 4(3)(f) |
 | Yoxlayan tərəfin öhdəlikləri | Qeydiyyat məlumatı dəyişəndə gecikmədən bildirir; istifadəni dayandıranda bildirir və sertifikatı gecikmədən ləğv edilir. | Md. 5(3), 6(7) |
 | Saxlama | Qeydiyyat məlumatı, sertifikat verilişləri və dəyişikliklər 10 il saxlanılır; siyahı arxivi və status tarixçəsi silinmir (RB-REG-07). | Md. 10 |
-| Qeydiyyatdan əvvəl əhatə baxışı | **Şüurlu fərq.** Aİ tələb olunan məlumatın və məqsədin yalnız şəffaflıq üçün toplanmasını, ilkin təsdiqin tətbiq edilməməsini istəyir (Md. 6(3a)). Tamga məlumatların minimallaşdırılması prinsipinə görə əhatəni qeydiyyatdan əvvəl yoxlayır (RB-REG-08): şəbəkədə hələ nəzarət orqanı və sonradan sanksiya yolu olmadığı halda ilkin baxış istifadəçini qoruyur. Tamga Aİ qeydiyyat qurumu deyil; üzv dövlət Aİ modelinə keçərsə qayda yenidən qiymətləndirilir. | Md. 6(3a) |
+| Qeydiyyatdan əvvəl əhatə baxışı | **Şüurlu fərq.** Aİ tələb olunan məlumatın və məqsədin yalnız şəffaflıq üçün toplanmasını, ilkin təsdiqin tətbiq edilməməsini istəyir (Md. 6(3a)). Tamga məlumatların minimallaşdırılması prinsipinə görə əhatəni qeydiyyatdan əvvəl yoxlayır (RB-REG-08): şəbəkədə hələ nəzarət orqanı və sonradan sanksiya yolu olmadığı halda ilkin baxış istifadəçini qoruyur. Tamga Aİ qeydiyyat orqanı deyil; üzv dövlət Aİ modelinə keçərsə qayda yenidən qiymətləndirilir. | Md. 6(3a) |
 
 # Status
 

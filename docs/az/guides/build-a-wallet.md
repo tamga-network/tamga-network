@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-09-27
 last_updated: 2026-11-16
 summary: >
-  Tamga rəqəmsal sənədlərini qəbul edən, saxlayan və təqdim edən rəqəmsal cüzdan hazırlamaq: cüzdan provayderi kimi qeydiyyat, cihaz açarları, cihaz sübutu (App Attest, Android açar attestasiyası), Wallet Unit Attestation (WUA), OpenID4VCI ilə sənəd almaq, OpenID4VP ilə selective disclosure, razılıq ekranı, əməliyyat jurnalı və ixrac, cihaz dəyişmə, nəşrdən əvvəl yoxlama və riayət edilməli qaydalar. Şəbəkənin ilk cüzdanı olan Tamga Wallet (bir şirkətin ayrıca məhsulu; ayrıca repozitoriya, Expo) bu paketdən istifadə edir.
+  Tamga rəqəmsal sənədlərini qəbul edən, saxlayan və təqdim edən rəqəmsal cüzdan hazırlamaq: cüzdan provayderi kimi qeydiyyat, cihaz açarları, cihaz attestasiyası (App Attest, Android açar attestasiyası), Wallet Unit Attestation (WUA), OpenID4VCI ilə sənəd almaq, OpenID4VP ilə seçici paylaşım, razılıq ekranı, əməliyyat jurnalı və ixrac, cihaz dəyişmə, nəşrdən əvvəl yoxlama və riayət edilməli qaydalar. Şəbəkənin ilk cüzdanı olan Tamga Wallet (bir şirkətin ayrıca məhsulu; ayrıca repozitoriya, Expo) bu paketdən istifadə edir.
 translation_of: GUIDE-0005
 source_version: "1.0.0"
 ---
@@ -16,7 +16,7 @@ source_version: "1.0.0"
 Bu bələdçi Tamga rəqəmsal sənədlərini qəbul edən, saxlayan və təqdim edən rəqəmsal cüzdan hazırlamaq istəyən tərtibatçılar üçündür.
 
 **Nə vaxt oxumalı:** öz cüzdan tətbiqinizi Tamga-ya qoşmaq istədiyiniz zaman. Əvvəlcə [Sənəd vermə](/concepts/issuance) və
-[Sənəd təqdimetmə](/concepts/presentation) anlayışlarına nəzər salın; qaydaların tam siyahısı [[SPEC-WALLET-0001]]-dədir.
+[Sənəd təqdimat](/concepts/presentation) anlayışlarına nəzər salın; qaydaların tam siyahısı [[SPEC-WALLET-0001]]-dədir.
 
 ## Necə işləyir?
 
@@ -98,7 +98,7 @@ const keys = new HardwareKeyProvider(
 
 `SoftwareKeyProvider` yalnız test və demo üçündür; pilotda proqram açarlı cüzdana sənəd verilmir.
 
-## 4. Cihaz sübutu: App Attest və Android açar attestasiyası
+## 4. Cihaz attestasiyası: App Attest və Android açar attestasiyası
 
 Cüzdan provayderi açarın həqiqətən təhlükəsiz zonada olub-olmadığına cihazın bəyanatına görə deyil, **platformanın imzalı sübutuna** əsasən qərar
 verir. Sübut yoxlayan tərəf tərəfindən təsdiqlənmədikcə vahid proqram təminatı səviyyəsində sayılır.
@@ -124,8 +124,8 @@ const unit = await myProvider.registerUnit({
 Sübut rədd edilərsə, vahid proqram səviyyəsində qeydiyyata alınır; provayderiniz bunu sübutlarda açıq şəkildə qeyd edir.
 Şəxsə bu cihazda yüksək təhlükəsizlikli sənəd almağın mümkün olmadığını bildirin; səssizcə davam etməyin.
 
-::: info Səviyyəyə görə cihaz sübutu
-W3 səviyyəsində provayderiniz vahidi aktivləşdirərkən və W3 bəyan edən hər açar attestasiyasından əvvəl platformanın cihaz sübutunu
+::: info Səviyyəyə görə cihaz attestasiyası
+W3 səviyyəsində provayderiniz vahidi aktivləşdirərkən və W3 bəyan edən hər açar attestasiyasından əvvəl platformanın cihaz attestasiyasını
 yoxlamalıdır; W2-də bu, məcburi deyil (RB-WP-17). Android-də tətbiqin mağazadan gəldiyini əlavə olaraq göstərən Play Integrity
 sübutu əlavə edilə bilər; bu gün Android-də aparat açar attestasiyası, iOS-da isə App Attest yoxlanılır.
 :::
@@ -142,7 +142,7 @@ const pop = await clientAttestationPop({ keys, wua: wia, aud: credentialIssuer }
 Sübut sənəd alma zamanı qurumun token sorğusuna əlavə edilir. Müddəti bitməzdən əvvəl yeniləyin (`wuaExpiringSoon`).
 
 Qeydiyyatlı vahid üçün daha iki sübut var: hər sənəd əməliyyatı üçün yeni və qısamüddətli (24 saatdan az) cüzdan nümunəsi
-sübutu ([[t:WIA]]) və sənəd açarlarının təhlükəsiz zonada olduğunu göstərən açar attestasiyası ([[t:key-attestation|KA]]).
+attestasiyası ([[t:WIA]]) və sənəd açarlarının təhlükəsiz zonada olduğunu göstərən açar attestasiyası ([[t:key-attestation|KA]]).
 Provayder hər ikisi üçün ləğv siyahısı dərc edir (`wiaRevokedByList` ilə yoxlanılır); şəxs cihazını başqasına verərkən vahid ləğv edilir.
 
 ## 6. Sənəd almaq (OpenID4VCI)
@@ -201,13 +201,13 @@ Tamga Wallet `app/src/present.ts`.
 4. **Əhatə dairəsindən kənar tələb:** qeydiyyatdakı əhatə dairəsində olmayan hər sahə (`rp.overAsk`) **ayrıca vizual blokda** xəbərdarlıqla göstərilir və
    razılıq düyməsi gecikmə ilə aktivləşir (WL8).
 5. **Şikayət yolu:** yoxlayan tərəfin məlumatların qorunması orqanı ([[ADR-0024]]).
-6. **Razılıq:** PIN və ya biometrika (WL11). Razılıq olmadan təqdimetmə yoxdur.
+6. **Razılıq:** PIN və ya biometrika (WL11). Razılıq olmadan təqdimat yoxdur.
 
-Tamamlanmamış təqdimetmə də jurnala yazılır (dəyərlər olmadan).
+Tamamlanmamış təqdimat də jurnala yazılır (dəyərlər olmadan).
 
 ## 9. Əməliyyat jurnalı və ixrac
 
-Hər təqdimetmə cihazdakı əməliyyat jurnalına ([[t:transaction-log]]) yazılır: nə vaxt, kimə, hansı sənəd növündən hansı **sahə adları**.
+Hər təqdimat cihazdakı əməliyyat jurnalına ([[t:transaction-log]]) yazılır: nə vaxt, kimə, hansı sənəd növündən hansı **sahə adları**.
 Dəyərlər yazılmır. Jurnal serverə və avtomatik ehtiyat nüsxəyə getmir (WL4); yalnız şəxsin özü öz parolu ilə şifrələyərək
 ixrac edə bilər. Format Avropa İttifaqının (Aİ) ümumi formatıdır (TS10):
 
@@ -250,12 +250,12 @@ Siyahı fayllarını özünüz şərh etməyin. Ətraflı: [[GUIDE-0006]].
 | Qayda | Kod |
 |---|---|
 | Açarlar cihazın təhlükəsiz zonasındadır; ixrac edilə bilməz; proqram açarlı cüzdan dəstəklənmir | WL1, WL3 |
-| Hər təqdimetmədə PIN və ya biometrika | WL11 |
+| Hər təqdimatda PIN və ya biometrika | WL11 |
 | Sahələr bir-bir göstərilir; əhatə dairəsindən kənar tələb ayrıca xəbərdarlıqla | WL8 |
 | Eyni yoxlayan tərəfə eyni nüsxə, fərqli yoxlayan tərəfə fərqli nüsxə | WL5, WL6 |
-| Təqdimetmə jurnalı cihazda qalır, serverə getmir | WL4 |
+| Təqdimat jurnalı cihazda qalır, serverə getmir | WL4 |
 | Sənədlərin ehtiyat nüsxəsi alınmır; köçürmə faylı sənəd dəyəri və açar daşımır; yeni cihazda sənədlər yenidən alınır | WL2, WL10 |
-| Təqdimetmə anında sxem serverinə sorğu göndərilmir | WL9 |
+| Təqdimat anında sxem serverinə sorğu göndərilmir | WL9 |
 | Vasitəçi yoxlayan tərəf olduqda əsas sayt göstərilir və onun əhatə dairəsi yoxlanılır | [[ADR-0017]] HV6 |
 | "Etibarsız" və "yoxlanıla bilmədi" fərqli göstərilir | [[SPEC-CRED-0003]] S14 |
 
@@ -269,5 +269,5 @@ başdan-sona sınağı real şəbəkəyə toxunmadan test şəbəkəsində apar�
 ## 14. İşləyən kod
 
 - İlk rəqəmsal cüzdan (nümunə tətbiq): Tamga Wallet (bir şirkətin ayrıca məhsulu; ayrıca repozitori; Expo, React Native) — bu nüvədən istifadə edir; iOS və Android-də işləyir.
-- Nüvənin testləri: `packages/wallet-core/src/*.test.ts` — alma, təqdimetmə, nüsxə seçimi, etibar siyahısı.
+- Nüvənin testləri: `packages/wallet-core/src/*.test.ts` — alma, təqdimat, nüsxə seçimi, etibar siyahısı.
 - Keçid kartı (turniket, tədbir girişi): `pass.ts`, [[ADR-0012]].

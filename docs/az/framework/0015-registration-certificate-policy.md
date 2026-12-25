@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-10-29
 last_updated: 2026-10-29
 summary: >
-  Tamga qeydiyyat orqanının yoxlayan tərəflərə və sənəd verənlərə verdiyi qeydiyyat sertifikatlarının (WRPRC, ETSI TS 119 475) siyasəti: əhatə, məzmun və mənbəyi, PKI iyerarxiyası və etibar lövbəri, etibarlılıq, ləğv şərtləri və ləğv sorğusu, status siyahısı, cüzdanın yoxlaması və siyasət identifikatorları (Aİ ARF RPRC_01b; TS 119 475 §6). ADR-0024, ADR-0026, ADR-0058 və ADR-0068-dən tərtib edilib; yeni qayda qoymur.
+  Tamga qeydiyyat orqanının yoxlayan tərəflərə və sənədi verən qurumlara verdiyi qeydiyyat sertifikatlarının (WRPRC, ETSI TS 119 475) siyasəti: əhatə, məzmun və mənbəyi, PKI iyerarxiyası və etibar lövbəri, etibarlılıq, ləğv şərtləri və ləğv sorğusu, ləğv siyahısı, cüzdanın yoxlaması və siyasət identifikatorları (Aİ ARF RPRC_01b; TS 119 475 §6). ADR-0024, ADR-0026, ADR-0058 və ADR-0068-dən tərtib edilib; yeni qayda qoymur.
 translation_of: FW-POL-0003
 source_version: "1.0.0"
 ---
@@ -25,7 +25,7 @@ mənbə üstündür.
 
 | Mövzu | Qayda |
 |---|---|
-| Kimə | Etibar siyahısındakı hər yoxlayıcı istifadəsi (`scope_id`) və hər sənəd verən üçün bir sertifikat; yalnız hüquqi şəxslər |
+| Kimə | Etibar siyahısındakı hər yoxlayan tərəf istifadəsi (`scope_id`) və hər sənədi verən qurum üçün bir sertifikat; yalnız hüquqi şəxslər |
 | Format | JWT `rc-wrp+jwt` (JAdES B-B, x5c) və yaxın sahə üçün eyni yükün CBOR forması `rc-wrp+cwt` |
 | Məzmun mənbəyi | Yalnız imzalı etibar siyahısındakı qeyd ([[ADR-0026]] WRC1) |
 | Kimlik | `sub` = təşkilatın EN 319 412-1 semantik identifikatoru; giriş sertifikatındakı `organizationIdentifier` ilə eyni ([[ADR-0058]]) |
@@ -36,13 +36,13 @@ mənbə üstündür.
 | Qat | Nədir | Harada dərc olunur |
 |---|---|---|
 | Etibar lövbəri | Siyahılar siyahısının (LOTL) imza açarı | `trust.tamga.network/keys/root-fingerprints.json`, Trust Framework ([[FW-TF-0001]]) |
-| Qeydiyyat orqanı açarı | Qeydiyyat sertifikatlarını **və** status siyahısını imzalayır ([[ADR-0026]] WRC2) | LOTL `national_lists[].roles.registrar.signing_keys` |
+| Qeydiyyat orqanı açarı | Qeydiyyat sertifikatlarını **və** ləğv siyahısını imzalayır ([[ADR-0026]] WRC2) | LOTL `national_lists[].roles.registrar.signing_keys` |
 | Qeydiyyat sertifikatı | Son sənəd; x5c-də qeydiyyat orqanı sertifikatı | `trust.tamga.network/wrprc/…` |
 
 # 4. Etibarlılıq
 
 - Ən çox 12 ay və qeydiyyatın və ya istifadənin bitmə tarixini keçmir ([[ADR-0026]] WRC3).
-- Məzmun dəyişməyibsə eyni sertifikat sayılır və status siyahısındakı yerini saxlayır; məzmun dəyişərsə yeni sertifikat verilir
+- Məzmun dəyişməyibsə eyni sertifikat sayılır və ləğv siyahısındakı yerini saxlayır; məzmun dəyişərsə yeni sertifikat verilir
   və köhnəsi ləğv edilir (§6).
 
 # 5. Siyasət identifikatorları
@@ -71,9 +71,9 @@ Dayandırma yoxdur: dayandırılan qeydiyyatın sertifikatı ləğv edilir.
 səlahiyyətli dövlət orqanından (məs. məlumatların qorunması orqanı) qəbul edilir. Sorğu edənin kimliyi operatorun daxili
 qeydlərində saxlanılır; açıq dəyişiklik qeydinə şəxs adı yazılmır.
 
-**Təsir.** Ləğv eyni dərcdə status siyahısına yazılır; siyahı ən geci bir saat ərzində yenidən imzalanır.
+**Təsir.** Ləğv eyni dərcdə ləğv siyahısına yazılır; siyahı ən geci bir saat ərzində yenidən imzalanır.
 
-# 7. Status siyahısı
+# 7. Ləğv siyahısı
 
 | Mövzu | Qayda |
 |---|---|
@@ -93,8 +93,8 @@ edilmiş sertifikatlı sorğuya məlumat göndərilmir; status yoxlana bilmirsə
 
 | Mövzu | Status |
 |---|---|
-| Siyasət identifikatoru, sənəd və status siyahısı | **Qərar (2026-10-29, [[ADR-0068]]):** sandbox-da və real şəbəkədə qüvvədədir |
-| Real şəbəkənin siyasət OID-i və ünvanları | **Qərar (2026-10-29, layihə rəhbərliyinin təsdiqi):** UUID əsaslı OID (§5), siyasət ünvanı bu səhifə, status siyahısı `https://trust.tamga.network/status/wrprc/1`. IANA PEN altında OID gələcəkdə yalnız yeni siyasət versiyası ilə əlavə oluna bilər; qüvvədə olan OID dəyişmir ([[ADR-0068]] K1) |
+| Siyasət identifikatoru, sənəd və ləğv siyahısı | **Qərar (2026-10-29, [[ADR-0068]]):** sandbox-da və real şəbəkədə qüvvədədir |
+| Real şəbəkənin siyasət OID-i və ünvanları | **Qərar (2026-10-29, layihə rəhbərliyinin təsdiqi):** UUID əsaslı OID (§5), siyasət ünvanı bu səhifə, ləğv siyahısı `https://trust.tamga.network/status/wrprc/1`. IANA PEN altında OID gələcəkdə yalnız yeni siyasət versiyası ilə əlavə oluna bilər; qüvvədə olan OID dəyişmir ([[ADR-0068]] K1) |
 
 # Status
 

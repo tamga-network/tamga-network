@@ -16,7 +16,7 @@ hər hansı qaydanın tam mətni lazım olduqda müraciət edin. Hər spesifikas
 |---|---|
 | [[SPEC-CRED-0001]] | Rəqəmsal sənəd formatı və protokolların ümumi çərçivəsi |
 | [[SPEC-CRED-0002]] | SD-JWT VC rəqəmsal sənədinin bayt səviyyəsində yazılışı |
-| [[SPEC-CRED-0003]] | Ləğv və ləğv siyahısı |
+| [[SPEC-CRED-0003]] | Ləğv və status siyahısı |
 
 ## Protokollar
 

@@ -10,7 +10,7 @@ summary: >
   Vasitəçi yoxlayan xidmət göstərdiyi yoxlayanın adından sorğu açır və sorğuya həmin yoxlayanın vasitəçili qeydiyyat sertifikatını
   əlavə edir. Cüzdan nüvəsi sertifikatın sorğu ilə bağını yalnız vasitəçinin qurum identifikatoru ilə qurur; sertifikatın əsl
   yoxlayanı ilə sorğunun adından edildiyi yoxlayanın eyni olduğunu yoxlamır. Vasitəçi B adından açdığı sorğuya A-nın sertifikatını
-  əlavə etməklə sənəd verənin yalnız A-ya icazə verən paylaşım qaydasını B üçün də "icazəli" göstərə bilər. Qərar: cüzdan əsl
+  əlavə etməklə sənədi verən qurumun yalnız A-ya icazə verən paylaşım qaydasını B üçün də "icazəli" göstərə bilər. Qərar: cüzdan əsl
   yoxlayanın etibar siyahısındakı identifikasiya nömrəsindən (onsuz da siyahıdadır) sertifikatın gözlənilən identifikatorunu
   törədir və müqayisə edir; uyğun gəlməzsə, sertifikat bu sorğuya aid sayılmır. Qəbul: 2026-12-04.
 domain: Protocol
@@ -22,7 +22,7 @@ source_version: "1.0.0"
 # Qısaca
 
 Vasitəçi firma bir neçə sayta yoxlama xidməti göstərirsə, B saytı adından açdığı sorğuya A saytının "icazə sənədini" əlavə edə
-bilir. Cüzdan bunu hiss etmir və sənəd verənin "yalnız A-ya göstər" qaydasını keçilmiş sayır. Qərar: cüzdan icazə sənədindəki
+bilir. Cüzdan bunu hiss etmir və sənədi verən qurumun "yalnız A-ya göstər" qaydasını keçilmiş sayır. Qərar: cüzdan icazə sənədindəki
 saytın sorğunun adından edildiyi saytla eyni olduğunu etibar siyahısından yoxlayır.
 
 # Kontekst
@@ -35,7 +35,7 @@ saytın sorğunun adından edildiyi saytla eyni olduğunu etibar siyahısından 
 - **Problem.** Bir təhlükəsizlik yoxlaması (2026-12) göstərdi ki, cüzdan nüvəsi vasitəçili sertifikatı sorğuya yalnız
   `intermediary.sub` ilə (sorğunu imzalayan vasitəçinin identifikatoru) bağlayır; `sub`-ı sorğunun adından edildiyi yoxlayanla
   müqayisə etmir. Nəticə: A və B-yə xidmət göstərən qeydiyyatlı vasitəçi B adından açdığı sorğuya A-nın sertifikatını əlavə edə
-  bilər. Sənəd verənin paylaşım qaydası ([[ADR-0046]]) yalnız A-ya icazə verirsə, cüzdan bunu B üçün də "icazəli" sayır, qırmızı
+  bilər. Sənədi verən qurumun paylaşım qaydası ([[ADR-0046]]) yalnız A-ya icazə verirsə, cüzdan bunu B üçün də "icazəli" sayır, qırmızı
   xəbərdarlıq və defolt "Paylaşma" görünmür; məqsəd mətni və icazəli sahələr də A-nın sertifikatından oxunur.
 - **Artıq düzəldilmiş hissə.** Vasitəçinin bu sertifikatı öz adından açdığı sorğuya əlavə etməsi artıq nəzərə alınmır (vasitəçili
   sertifikat yalnız bir yoxlayanın adından edilən sorğuda qiymətləndirilir). Qalan hal yalnız "B adından sorğu, A-nın

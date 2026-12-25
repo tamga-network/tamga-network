@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-10-21
 last_updated: 2026-10-21
 summary: >
-  Sənədi verən qurumun giriş tokeni artıq birdəfəlik deyil: qısa ömrü (≤ 5 dəqiqə, PR9) ərzində bir neçə sənəd sorğusunda istifadə oluna bilər — OpenID4VCI 1.0 §8-in icazə verdiyi və Aİ istinad sənəd verəninin etdiyi kimi. Hədlər: yalnız tokenin əhatə etdiyi sənəd konfiqurasiyası, token başına cəmi nüsxə ≤ toplu verilmə ölçüsü (10), hər sorğu tokenin bağlı olduğu DPoP açarı ilə. Şəxsiyyət xidmətində eyni tokenlə sonrakı sorğu ilk sorğunun qeydinə nüsxə əlavə edir, əvvəlki paketi ləğv etmir; şəxsi sahələr tokenin ömrü bitəndə və ya nüsxə haqqı dolanda silinir. ZK nüsxəsi tokeni və bilet bir paket olaraq qalır. Qəbul: 2026-10-21.
+  Sənədi verən qurumun giriş tokeni artıq birdəfəlik deyil: qısa ömrü (≤ 5 dəqiqə, PR9) ərzində bir neçə sənəd sorğusunda istifadə oluna bilər — OpenID4VCI 1.0 §8-in icazə verdiyi və Aİ istinad sənədi verəninin etdiyi kimi. Hədlər: yalnız tokenin əhatə etdiyi sənəd konfiqurasiyası, token başına cəmi nüsxə ≤ toplu verilmə ölçüsü (10), hər sorğu tokenin bağlı olduğu DPoP açarı ilə. Şəxsiyyət xidmətində eyni tokenlə sonrakı sorğu ilk sorğunun qeydinə nüsxə əlavə edir, əvvəlki paketi ləğv etmir; şəxsi sahələr tokenin ömrü bitəndə və ya nüsxə haqqı dolanda silinir. ZK nüsxəsi tokeni və bilet bir paket olaraq qalır. Qəbul: 2026-10-21.
 domain: Protocol
 related: ["[[SPEC-PROTO-0001]]", "[[ADR-0011]]", "[[ADR-0031]]", "[[ADR-0044]]"]
 translation_of: ADR-0059
@@ -17,7 +17,7 @@ source_version: "1.0.0"
 # Kontekst
 
 - **Standart.** OpenID4VCI 1.0 §8: sənəd sorğusu giriş tokeni ilə edilir; eyni tokenlə bir neçə sorğu (başqa konfiqurasiya, əlavə
-  nüsxə, təkrar cəhd) **qadağan deyil**. Aİ istinad sənəd verəni (eudi-srv-issuer) və ölkələrin PID provayderləri tokeni ömrü
+  nüsxə, təkrar cəhd) **qadağan deyil**. Aİ istinad sənədi verəni (eudi-srv-issuer) və ölkələrin PID provayderləri tokeni ömrü
   boyunca bir neçə sorğuda qəbul edir. HAIP 1.0 və FAPI 2.0 tokenin DPoP ilə göndərənə bağlanmasını tələb edir (bizdə var).
 - **Bu gün.** Tamga-da giriş tokeni birdəfəlik idi: ilk uğurlu sənəd sorğusundan sonra silinir, ikinci sorğu `401 invalid_token`
   alırdı ("bir token = bir paket"). Şəxsiyyət xidmətində ikinci paket eyni sənəd üçün verilmiş əvvəlkini ləğv etdirirdi (K6
@@ -52,10 +52,10 @@ ZK nüsxəsi giriş tokeni ([[ADR-0044]]) və bilet (tədbir başına tək sən�
 
 # Nəzərdən keçirilmiş variantlar
 
-- **Birdəfəlik qalsın (köhnə vəziyyət).** Standarta zidd deyil, lakin test alətinin iki modulu uğursuz qalır və Aİ sənəd
+- **Birdəfəlik qalsın (köhnə vəziyyət).** Standarta zidd deyil, lakin test alətinin iki modulu uğursuz qalır və Aİ sənədi
   verənlərindən fərqlənir; təkrar cəhd (şəbəkə qırılması) yeni avtorizasiya tələb edir.
 - **Limitsiz təkrar istifadə.** Limitsiz nüsxə və ləğv siyahısı indekslərinin sərfi; rədd edildi.
-- **Seçilən:** qısa ömür + konfiqurasiya + nüsxə həddi + DPoP bağlılığı — Aİ istinad sənəd verəni ilə eyni yanaşma.
+- **Seçilən:** qısa ömür + konfiqurasiya + nüsxə həddi + DPoP bağlılığı — Aİ istinad sənədi verəni ilə eyni yanaşma.
 
 # Dəyişməzlər
 
@@ -82,14 +82,14 @@ ZK nüsxəsi giriş tokeni ([[ADR-0044]]) və bilet (tədbir başına tək sən�
 - **AT2-nin HTTP statusu:** nüsxə haqqını aşan sorğu **401** `invalid_token` və `WWW-Authenticate: DPoP error="invalid_token",
   algs="ES256"` başlığı qaytarır (RFC 6750 §3, RFC 9449 §7.1); K2-dəki `invalid_token` bu statusla oxunur (əvvəlki tətbiq 400
   idi). Digər token/DPoP xətaları da 401 + eyni başlıqdır ([[SPEC-PROTO-0001]] §13).
-- **PR6-nın əhatəsi sorğu başınadır:** "paketdəki hər nüsxə fərqli açarla" qaydası ([[SPEC-PROTO-0001]] §8.2) sənəd verəndə **tək
-  sorğu içində** yoxlanılır (`invalid_proof`). Eyni tokenlə sonrakı sorğuda əvvəlki sorğunun açarı yenidən gələrsə sənəd verən bunu
+- **PR6-nın əhatəsi sorğu başınadır:** "paketdəki hər nüsxə fərqli açarla" qaydası ([[SPEC-PROTO-0001]] §8.2) sənədi verən qurumda **tək
+  sorğu içində** yoxlanılır (`invalid_proof`). Eyni tokenlə sonrakı sorğuda əvvəlki sorğunun açarı yenidən gələrsə sənədi verən qurum bunu
   görmür və əngəlləmir (açar barmaq izi saxlanmır — ISSU_35b, bağlana bilməzlik); nüsxələrin fərqli açar daşıması cüzdanın
   məsuliyyətidir.
 
 # Status
 
-**Accepted — 2026-10-21.** Layihə rəhbərliyinin təsdiqi ilə (OpenID uyğunluq öz-testi tapıntısı G7; Aİ istinad sənəd verəni ilə
+**Accepted — 2026-10-21.** Layihə rəhbərliyinin təsdiqi ilə (OpenID uyğunluq öz-testi tapıntısı G7; Aİ istinad sənədi verəni ilə
 eyni yanaşma). DECISIONS: D-PROTO-3.
 
 2026-11-16: **AT2 [[ADR-0089]] ilə konfiqurasiya üzrə oxunur** (D-ID-17) — şəxsiyyət sənədinin SD-JWT və mdoc konfiqurasiyalarında token başına ayrı-ayrılıqda ən çox 10 nüsxə; şəxsi sahələr hər ikisinin haqqı bitəndə və ya tokenin ömrü bitəndə silinir.

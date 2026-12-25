@@ -4,7 +4,7 @@ title: "Risk kaydı"
 status: Active
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga Network'ün risk kaydı: AB'nin cüzdanlar için ortak risk kaydının (Uygulama Tüzüğü (AB) 2024/2981 Ek I; AB ARF Ek 6)
   14 üst düzey riski, 3 sistem riski, 5 teknik tehdit ailesi ve 133 tehdit senaryosu için Tamga'da kimin sorumlu olduğunu,
@@ -127,7 +127,7 @@ Teknik tehditler tek bir riske bağlı değildir; birçok saldırının aracıd�
 | TR11 | Mevcut eID araçlarına dayanan kimlik doğrulamayı atlatmak. | R1 / R2 | Kimlik servisi | eID aracıyla kimlik doğrulama yolu yok; kimlik belgesi çipinin okunması kapalı ([[ADR-0083]]/CV7). | Uygulanmaz |
 | TR12 | Cüzdanın kişinin denetiminde olduğu denetimini atlatıp ele geçirilmiş cüzdana belge aldırmak. | R1 / R4 / R9 | Kimlik servisi, Cüzdan sağlayıcısı | Belge vermeden önce WIA ve anahtar kanıtı denetlenir (RB-AP-10, [[SPEC-PROTO-0001]]/PR11, PR19); kişi akışı başlatan cüzdanda maskeli özeti onaylar ([[ADR-0080]]/VL1). W2'de cihaz kanıtı isteğe bağlı. | Kısmen |
 | TR13 | Geçerli bir PID'i geçersiz bir cüzdan birimine almak. | R1 / R4 / R9 | Kimlik servisi, Cüzdan sağlayıcısı | WIA ömrü 24 saatten kısa, her işlemde yeni ([[ADR-0025]]/WIA1); iptal edilmiş WIA ya da anahtar kanıtıyla belge verilmez ([[ADR-0025]]/WIA4, [[SPEC-PROTO-0001]]/PR19). | Karşılandı |
-| TR14 | PID sağlayıcısının var olan bir kişiyle ilişkili uydurma kimlikler vermesi. | R1 / R4 / R9 | Kimlik servisi | Kimlik bilgileri sağlayıcının teyit edilmiş kararından gelir ([[SPEC-ID-0003]]/IDP5); kişiye "belgeniz bir cüzdana eklendi" bildirimi (RB-AP-15). Kurum içi kötüye kullanıma karşı bağımsız denetim yok; ağ tek işletmeciye dayanır (RB-GEN-10). | Kısmen |
+| TR14 | PID sağlayıcısının var olan bir kişiyle ilişkili uydurma kimlikler vermesi. | R1 / R4 / R9 | Kimlik servisi | Gerçek ağda bugün kimlik belgesi verilmediği için risk bugün doğmaz; sandbox'ta yalnız örnek kişi ([[ADR-0098]]/IDR2, IDR3). Sağlayıcı kararının teyidi kuralı ([[SPEC-ID-0003]]/IDP5) askıdadır ([[ADR-0108]]/IDT2): gerçek bir kimlik yolunu açan karar onu yeniden yürürlüğe alır ya da değiştirir. Kişiye "belgeniz bir cüzdana eklendi" bildirimi (RB-AP-15). Kurum içi kötüye kullanıma karşı bağımsız denetim yok; ağ tek işletmeciye dayanır (RB-GEN-10). | Kısmen |
 | TR15 | PID sağlayıcısının PID'i doğru cüzdana bağlayamaması yüzünden PID'i yanlış cüzdana bağlamak. | R1 / R4 / R9 | Kimlik servisi | Her kopya cüzdanın sahipliğini kanıtladığı ayrı anahtara bağlanır ([[SPEC-PROTO-0001]]/PR6); son onay yalnız akışı başlatan cüzdana, onun anahtarına bağlı ([[ADR-0080]]/VL2). | Karşılandı |
 | TR16 | Kişiye saldırganın denetimindeki yeni bir birimin etkinleştirilmesini onaylatmak. | R1 / R2 / R4 / R9 | Cüzdan sağlayıcısı | Doğrulama başlamadan uyarı: bu doğrulama hangi cüzdan için ([[ADR-0080]]/VL3); "belgeniz bir cüzdana eklendi" bildirimi ve itiraz (RB-AP-15, RB-H-05); telefonsuz birim iptali ([[ADR-0047]]/WR3). | Kısmen |
 | TR17 | Hedef vatandaşların verisine erişmek için başka bir devletin PID'ini vermek. | R1 / R4 / R9 | İşletmeci | Kurum yalnız kendi devletinin kök sertifikasına bağlanır ([[SPEC-ID-0002]]/XC1, RB-REG-03); ulusal listeyi o devletin anahtarı imzalar ([[SPEC-TRUST-0001]]/TL7) — bugün bütün listeleri geçici işletmeci imzalar; tanıma denetimi doğrulayıcıda (RB-RP-03). | Kısmen |

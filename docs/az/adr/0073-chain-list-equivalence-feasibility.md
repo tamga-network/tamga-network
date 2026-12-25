@@ -111,7 +111,7 @@ bildiyi müddətdir; lazım olduğundan uzun saxlanmır.
 ## K4 — Yoxlayan tərəfin identifikatoru, sertifikat, dayandırmadan qayıdış, incə əhatə (F4)
 
 - **İdentifikator:** `rpId = keccak256(utf8(dns_name))`. Sertifikat yenilənəndə dəyişmir ([[ADR-0034]] CI3/CI4). ABI-də domen adı
-  mətni yoxdur; qeydiyyat qurumu xülasəni hesablayır, indeksləyici və K6 testi formulu yoxlayır. Kontrakt suverenlik üçün dövlət
+  mətni yoxdur; qeydiyyat orqanı xülasəni hesablayır, indeksləyici və K6 testi formulu yoxlayır. Kontrakt suverenlik üçün dövlət
   kodunu ayrıca saxlayır. İdentifikatorlar zəncir formulu ilə olduğundan siyahıdakı `rp_id` də eyni formula keçir; bugünkü daxili açıqlama
   siyasətləri ([[ADR-0046]]) inkişaf mərhələsi qaydası ilə yenidən yazılır ([[ADR-0029]]).
 - **Sertifikat:** giriş sertifikatının barmaq izi yenilənə bilər; köhnə və yeni barmaq izi hadisə ilə yayılır, tarixçə qalır. Bir
@@ -173,7 +173,7 @@ bildiyi müddətdir; lazım olduğundan uzun saxlanmır.
 | Miqrasiya üçün ayrıca "tarixçə" kontraktı, sonra köçürmə | rədd | İki mənbə, iki oxu yolu; ekvivalentlik iki dəfə sübut olunur |
 | Miqrasiyada kvotaları qaldırmaq yerinə artırmaq | rədd | Tarixçənin həcmi əvvəlcədən bilinmir; pəncərə birdəfəlik və Governance təsdiqlidir, kvota qorumasına ehtiyac yoxdur |
 | Hər sxem versiyası üçün yeni `schemaId` | rədd | `schema_id = keccak256(vct)` formulu pozulur; əsas versiya `vct`-dədir, kiçik versiyalar xülasə massivində ([[ADR-0010]]) |
-| `rpId`-ni sertifikata bağlı saxlayıb uyğunluq cədvəli aparmaq | rədd | Təxəllüs, nüsxə ayrımı və açıqlama siyasəti artıq `dns_name`-ə bağlıdır ([[ADR-0034]] CI4); iki identifikator iki həqiqət deməkdir |
+| `rpId`-ni sertifikata bağlı saxlayıb uyğunluq cədvəli aparmaq | rədd | Psevdonim, nüsxə ayrımı və açıqlama siyasəti artıq `dns_name`-ə bağlıdır ([[ADR-0034]] CI4); iki identifikator iki həqiqət deməkdir |
 | Əhatədə element yollarını tək xülasə ilə saxlamaq | rədd | "Bu element tələb edilə bilərmi" sualı zəncirdə verilə bilməz; element üzrə xülasə artıq tələb yoxlamasını mümkün edir |
 | Kontraktın C1-ini bugünkü statusa görə saxlamaq | rədd | Siyahıdan fərqli cavab; [[ADR-0009]] K7 testi keçmir |
 

@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-11-15
 last_updated: 2026-11-15
 summary: >
-  Zəncirdə hər üzv dövlətin iki ayrı ünvanı olur: blok istehsal edən yoxlayıcı qovşağın (QBFT) açarı və dövlətin idarəetmə (səs)
+  Zəncirdə hər üzv dövlətin iki ayrı ünvanı olur: blok istehsal edən validatorun (QBFT) açarı və dövlətin idarəetmə (səs)
   açarı. Zəncirdəki bütün səlahiyyət — təklif, səs, nümayəndə siyahısı, çıxış — yalnız idarəetmə açarındadır; daim onlayn
   serverdəki qovşaq açarının zəncirdə heç bir səlahiyyəti yoxdur və hesab icazə siyahısına düşmür. Üzv qovşaq ünvanını öz idarəetmə
   açarı ilə, səsvermə olmadan dəyişir. İdarəetmə açarı yalnız Governance səsverməsi ilə (2/3, ən azı 2) və dəyişən üzvün bugünkü
@@ -21,7 +21,7 @@ source_version: 1.0.0
 
 # Qısaca
 
-Zəncirdə dövlətin iki işi var: blok istehsal etmək (yoxlayıcı qovşaq) və şəbəkənin qərarlarına səs vermək (idarəetmə). İndiyədək
+Zəncirdə dövlətin iki işi var: blok istehsal etmək (validator qovşağı) və şəbəkənin qərarlarına səs vermək (idarəetmə). İndiyədək
 hər ikisi eyni açarla edilirdi. Qovşaq açarı həmişə onlayn olan serverdədir; səs açarı isə ildə bir neçə dəfə istifadə olunur və
 seyfdə durmalıdır. Açar eyni olanda serveri ələ keçirən dövlətin səsini və milli qeydlərinin nümayəndə siyahısını da ələ
 keçirirdi. Bu qərar iki açarı ayırır: qovşaq açarı yalnız blok istehsal edir, zəncirdə səlahiyyəti yoxdur; bütün səlahiyyət
@@ -46,7 +46,7 @@ dövlətin öz səsi ilə dəyişir.
 
 ## K1 — Üzv qeydində iki ünvan
 
-Hər üzvün qeydində iki ünvan olur: **qovşaq ünvanı** (`validatorAddress`, QBFT yoxlayıcı qovşağınün açarı) və **idarəetmə ünvanı**
+Hər üzvün qeydində iki ünvan olur: **qovşaq ünvanı** (`validatorAddress`, QBFT validator qovşağının açarı) və **idarəetmə ünvanı**
 (`governanceAddress`, dövlətin səs açarı). Qeyd həmçinin idarəetmə açarının üzvə bağlandığı anı saxlayır (`governanceSince`; qəbulda
 və açar dəyişikliyində yazılır). Qaydalar:
 
@@ -62,9 +62,9 @@ və açar dəyişikliyində yazılır). Qaydalar:
 
 Təklif açmaq (bütün növlər), səs vermək və dəyişmək, səsi geri götürmək, təklifi geri götürmək, nümayəndə açarları siyahısı, çıxış
 və SchemaRegistry bağı yalnız üzvün **bugünkü** idarəetmə ünvanından edilir (`NotGovernor`). Qovşaq açarının zəncirdə heç bir
-səlahiyyəti yoxdur: o yalnız blok istehsal edir və QBFT yoxlayıcı dəstindəki yerini müəyyən edir. Buna görə qovşaq ünvanı Besu
+səlahiyyəti yoxdur: o yalnız blok istehsal edir və QBFT validator dəstindəki yerini müəyyən edir. Buna görə qovşaq ünvanı Besu
 hesab icazə siyahısına düşmür; hesab siyahısında aktiv üzvlərin idarəetmə ünvanları olur ([[ADR-0052]] K2-nin hesab siyahısı bu
-qeydlə oxunur). Qovşaq icazə siyahısı dəyişmir: bildirişi Governance-dakı qovşaq ünvanı ilə uyğun gələn yoxlayıcı qovşaqlar siyahıya
+qeydlə oxunur). Qovşaq icazə siyahısı dəyişmir: bildirişi Governance-dakı qovşaq ünvanı ilə uyğun gələn validator qovşaqları siyahıya
 alınır. İcrada səslər üzvlərin bugünkü idarəetmə ünvanından sayılır.
 
 ## K3 — Qovşaq açarını üzv özü dəyişir
@@ -72,7 +72,7 @@ alınır. İcrada səslər üzvlərin bugünkü idarəetmə ünvanından sayıl�
 Üzv qovşaq ünvanını öz idarəetmə açarı ilə, səsvermə olmadan dəyişir (`setValidatorAddress`, hadisə `ValidatorAddressChanged`).
 Səbəb: qovşaq açarı ən çox risk altında olan açardır və ələ keçiriləndə tez dəyişdirilməlidir; zəncirdə səlahiyyəti olmadığı üçün
 dəyişdirilməsi dövlətin daxili işidir (nümayəndə siyahısı kimi). Ələ keçirilmiş qovşaq açarı özünü dəyişə bilməz. Zəncirdəki ünvan
-dəyişəndə hər operator icazə siyahısını zəncirdən yenidən yaradır; QBFT yoxlayıcı dəstindəki dəyişiklik ayrıca yoxlayıcıların öz
+dəyişəndə hər operator icazə siyahısını zəncirdən yenidən yaradır; QBFT validator dəstindəki dəyişiklik ayrıca validatorların öz
 səsi ilə (QBFT səviyyəsində) edilir.
 
 ## K4 — İdarəetmə açarı şəbəkənin səsi və üzvün öz səsi ilə dəyişir
@@ -131,7 +131,7 @@ səbəbi səs deyil, blok istehsalıdır). Real şəbəkənin açar yolu (aparat
 |---|---|
 | KG1 | Hər üzvün qeydində iki ünvan var: qovşaq (QBFT) ünvanı və idarəetmə ünvanı; ikisi sıfır deyil və fərqlidir. Bir ünvan yalnız bir dövlətdə və yalnız bir rolda istifadə olunur; buraxılan ünvan həmin dövlətə bağlı qalır, başqa dövlətə verilə bilməz. |
 | KG2 | Zəncirdəki bütün səlahiyyət (təklif, səs, səsin və təklifin geri götürülməsi, nümayəndə siyahısı, çıxış, SchemaRegistry bağı) yalnız üzvün bugünkü idarəetmə ünvanındadır; qovşaq ünvanının zəncirdə səlahiyyəti yoxdur və hesab icazə siyahısına düşmür. İcrada səslər bugünkü idarəetmə ünvanından sayılır. |
-| KG3 | Üzv qovşaq ünvanını öz idarəetmə açarı ilə, səsvermə olmadan dəyişir; yoxlayıcı dəstindəki dəyişiklik QBFT səviyyəsində yoxlayıcıların səsi ilə edilir. |
+| KG3 | Üzv qovşaq ünvanını öz idarəetmə açarı ilə, səsvermə olmadan dəyişir; validator dəstindəki dəyişiklik QBFT səviyyəsində validatorların səsi ilə edilir. |
 | KG4 | İdarəetmə açarı yalnız Governance təklifi ilə dəyişir: aktiv üzvlərin 2/3-si (ən azı 2) və dəyişən üzvün bugünkü açarla verdiyi dəstək səsi birlikdə tələb olunur; icrada yenidən yoxlanılır; köhnə açarın səlahiyyəti və açıq təkliflərdəki səsləri düşür. |
 | KG5 | İki üzvlü dövrdə hər üzv idarəetmə açarının ayrı yerdə saxlanan, sınanmış ehtiyat nüsxəsini saxlayır (bərpa edilən açarın ünvanı Governance-dakı idarəetmə ünvanı ilə eynidir, sınaq imzası atıla bilər); idarəetmə açarı qovşaq serverində olmur. |
 

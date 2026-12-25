@@ -78,7 +78,7 @@ Bütün açarlar P-256 və ES256-dır.
 |---|---|---|
 | `root-ca` | Qurum və yoxlayan tərəf sertifikatları | Oflayn; yalnız sertifikat vermək üçün açılır |
 | `tl-signer-1` (və növbələmə üçün ikincisi) | `tl-<cc>.jws`, lövbər jurnalı | Ən azı iki növbəli imzalayan; dəyişiklik ən azı 30 gün əvvəl elan olunur, yeni açar köhnəsi ilə imzalanır (RB-OP-05) |
-| `registrar-1` | Qeydiyyat sertifikatları və onların status siyahısı | Qeydiyyat orqanı rolunun açarı |
+| `registrar-1` | Qeydiyyat sertifikatları və onların ləğv siyahısı | Qeydiyyat orqanı rolunun açarı |
 | `tl-xml-signer-1` | Yalnız ETSI XML görünüşü | ETSI TS 119 612 §5.7.1 profili: subyektdə C və O, `keyUsage` digitalSignature + nonRepudiation, CA deyil, EKU `id-tsl-kp-tslSigning` ([[ADR-0066]]) |
 
 Bugünkü Türkiyə siyahısı tək siyahı imzalayanı ilə dərc olunur; iki imzalayan qaydası (RB-OP-05) bəyan edilmiş müvəqqəti
@@ -158,7 +158,7 @@ npm run trust:verify -- --full                           # nəşri yükləyici i
 
 `trust:build` hər dəfə işlədikdə:
 
-- versiyanı bir artırır və əvvəlki versiyanın həşini (`previous_version_hash`) yazır; versiya geri getmir;
+- versiyanı bir artırır və əvvəlki versiyanın heşini (`previous_version_hash`) yazır; versiya geri getmir;
 - `next_update`-i `next_update_days` qədər irəli qoyur (ən çox 90 gün, RB-OP-03);
 - köhnə versiyanı `archive/`-ə, dəyişikliyi `CHANGELOG.md`-yə yazır;
 - faylları atomik yazır (əvvəlcə müvəqqəti fayl, sonra adın dəyişdirilməsi): server yarımçıq yazılmış siyahı vermir.
@@ -173,10 +173,10 @@ Dəyişiklik olmasa da siyahı müntəzəm yenidən imzalanır; dəyişiklik ən
 | `tl-<cc>.jws`, `tl-<cc>.json` | Milli siyahı |
 | `anchors.jsonl` | Saatlıq imzalanan [[t:anchor-log]] |
 | `keys/` | Siyahının istinad etdiyi sertifikatlar (yalnız açıq sertifikat) və `root-fingerprints.json` |
-| `wrprc/`, `status/wrprc/1` | Qeydiyyat sertifikatları və onların status siyahısı (saatlıq yenidən imzalanır) |
+| `wrprc/`, `status/wrprc/1` | Qeydiyyat sertifikatları və onların ləğv siyahısı (saatlıq yenidən imzalanır) |
 | `archive/` | Köhnə siyahı versiyaları və lövbər jurnalı arxivləri (silinmir) |
 | `CHANGELOG.md` | Kim, nə vaxt, nəyi dəyişdi (RB-OP-07) |
-| `tl-<cc>.xml`, `tl-<cc>.sha2` | ETSI TS 119 612 XML görünüşü və SHA-256 həşi (açıqdırsa) |
+| `tl-<cc>.xml`, `tl-<cc>.sha2` | ETSI TS 119 612 XML görünüşü və SHA-256 heşi (açıqdırsa) |
 | `lote/*.jws`, `lote/*.json` | ETSI TS 119 602 LoTE görünüşü (açıqdırsa) |
 
 ### Görünüşlər: JSON-JWS, ETSI XML, LoTE
@@ -220,7 +220,7 @@ Siyahı statik fayllardır; istənilən veb-server kifayətdir. Tətbiq serveri,
 |---|---|
 | Nəqliyyat | Yalnız HTTPS; HSTS açıq; HTTP sorğusu HTTPS-ə yönləndirilir |
 | CORS | `Access-Control-Allow-Origin: *` — siyahılar hamıya açıqdır və brauzerdəki yoxlayan tərəflər də oxuyur |
-| Keş | Siyahılar 5 dəqiqə (`public, max-age=300`); lövbər jurnalı və status siyahısı 60 saniyə; `archive/` 1 gün, dəyişməz (`immutable`) |
+| Keş | Siyahılar 5 dəqiqə (`public, max-age=300`); lövbər jurnalı və ləğv siyahısı 60 saniyə; `archive/` 1 gün, dəyişməz (`immutable`) |
 | Məzmun növləri | `.jws` → `application/jose`; `.json` → `application/json`; `.jsonl` → `application/x-ndjson`; `.pem` → `application/x-pem-file`; `.xml` → `application/vnd.etsi.tsl+xml`; `.sha2` → `text/plain`; `status/` → `application/statuslist+jwt` |
 | Müvəqqəti fayllar | `*.tmp` təqdim edilmir (nəşriyyatçının atomik yazısı) |
 | Mənbə qovluq | Server birbaşa nəşriyyatçının çıxış qovluğundan oxuyursa saatlıq lövbər sətirləri dərhal yayımdadır; ayrıca nüsxə istifadə edirsinizsə hər `trust:build` və `trust:heartbeat`-dən sonra sinxronlaşdırın |
@@ -279,7 +279,7 @@ curl -s  https://trust.example.gov/tl-xx.json | head  # version, next_update, pr
 
 | İş | Nə vaxt | Komanda |
 |---|---|---|
-| Lövbər jurnalı sətri | Hər saat (dəyişiklik olmasa da, RB-OP-04) | `npm run trust:heartbeat` — həmçinin qeydiyyat sertifikatlarının status siyahısını yenidən imzalayır |
+| Lövbər jurnalı sətri | Hər saat (dəyişiklik olmasa da, RB-OP-04) | `npm run trust:heartbeat` — həmçinin qeydiyyat sertifikatlarının ləğv siyahısını yenidən imzalayır |
 | Siyahının yenidən imzalanması | Hər dəyişiklikdə və müntəzəm olaraq (`next_update` yaxınlaşmazdan əvvəl) | `npm run trust:build` + `npm run trust:verify` |
 | Lövbər jurnalı arxivi | Avtomatik (500 sətirdə; `TAMGA_ANCHORS_MAX_LINES`), əl ilə də mümkündür | `npm run trust:archive` |
 
@@ -308,7 +308,7 @@ WantedBy=timers.target
 
 - **Siyahının təzəliyi:** `next_update` 12 saatdan yaxındırsa xəbərdarlıq. Tarix keçərsə yoxlayan tərəflər `INDETERMINATE` qaytarır.
 - **Lövbər jurnalı:** son sətir 2 saatdan köhnədirsə, saatlıq iş dayanıb.
-- **Qeydiyyat sertifikatlarının status siyahısı:** etibarlılıq müddətinin yarısından azı qalıbsa xəbərdarlıq.
+- **Qeydiyyat sertifikatlarının ləğv siyahısı:** etibarlılıq müddətinin yarısından azı qalıbsa xəbərdarlıq.
 - **Əlçatanlıq:** hər fayl 200 qaytarır, məzmun növü və CORS başlığı düzgündür; TLS sertifikatının bitməsinə 14 gündən az qalıbsa
   xəbərdarlıq.
 - **İmza:** hər `trust:build`-dən sonra `trust:verify`; xəta verərsə nəşri dayandırın, köhnə siyahı `next_update`-ə qədər etibarlı
@@ -356,7 +356,7 @@ Qurum geri çəkilərkən qeydi silinmir; vəziyyəti dəyişir. Heç vaxt etiba
 geri çəkilir: həmin qurumun verdiyi heç bir sənəd yoxlamadan keçmir.
 
 **Dayandırmadan əvvəl giriş qrupları.** Qurumu dayandırmazdan (`SUSPENDED`), ləğv etməzdən və ya təqaüdə çıxarmazdan əvvəl həmin
-quruma bağlı giriş qruplarını (`terminal_groups[]`, `institution_id` = qurumun qısa adı və ya yoxlayıcının domen adı) geri çəkin:
+quruma bağlı giriş qruplarını (`terminal_groups[]`, `institution_id` = qurumun qısa adı və ya yoxlayan tərəfin domen adı) geri çəkin:
 
 ```sh
 npx tsx apps/trust-publisher/src/cli.ts end-use <qrupu dərc edən yoxlayıcının dns_name-i> <group_id>
@@ -372,7 +372,7 @@ Konsolunda yenidən yaradılan terminal açarları ilə açılır — geri çək
 ## 8. Zəncir açıq olduqda
 
 Zəncir bu gün istehsalda söndürülüb; bu bölmə həmin gün üçün yazılıb ([[GUIDE-0016]]). Siyahı yenə mənbədir və yuxarıdakı hər addım
-olduğu kimi qalır. Əlavə olunan iş hər nəşrdən sonra siyahının və lövbər jurnalının **həşini** zəncirdəki siyahı lövbəri reyestrinə
+olduğu kimi qalır. Əlavə olunan iş hər nəşrdən sonra siyahının və lövbər jurnalının **heşini** zəncirdəki siyahı lövbəri reyestrinə
 yazmaqdır:
 
 ```sh
@@ -389,9 +389,9 @@ npm run trust:chain-check -- dist/tl-xx.jws   # siyahınızın həşi zəncirdə
 | `TAMGA_CHAIN_ANCHORER_KEY` | Yalnız yazma səlahiyyəti olan yazıcı açarı |
 
 - Sağlam olmayan dəst (imza və ya versiya zənciri pozulub) lövbərlənmir.
-- Eyni versiya eyni həşlə ikinci dəfə yazılmır (`SKIP`); təsdiqlənmiş versiya üçün fərqli həş `CONFLICT` verir, yazılmır və komanda
+- Eyni versiya eyni heşlə ikinci dəfə yazılmır (`SKIP`); təsdiqlənmiş versiya üçün fərqli heş `CONFLICT` verir, yazılmır və komanda
   xəta kodu ilə bitir: baxmalı olduğunuz vəziyyətdir.
-- Lövbər yalnız hədd sayda müstəqil yazıcı eyni həşi göndərdikdə təsdiqlənir; istehsalda hədd ən azı 2-dir.
+- Lövbər yalnız hədd sayda müstəqil yazıcı eyni heşi göndərdikdə təsdiqlənir; istehsalda hədd ən azı 2-dir.
 - Zənciri açmazdan əvvəl (2026-11-05): siyahını oxuyan bütün istehlakçıların (yoxlayan tərəflər, rəqəmsal cüzdanlar, sənədi
   verən qurumların xidmətləri) yükləyicisi ən azı `@tamga-network/trust` **0.8.1** olmalıdır. Bayraq açıq olduqda lövbər
   jurnalına yeni sətir növləri (`registration_status`, `list_view`) yazılır; köhnə yükləyici naməlum sətir növündə dayanır
@@ -414,14 +414,14 @@ Dövlətinizin validator qovşağı və zəncirin yanındakı işlər: [[GUIDE-0
 
 | Kod | Nə deyir |
 |---|---|
-| RB-OP-02 | Versiyalar monoton artır və əvvəlki həşi daşıyır; sətir silinmir |
+| RB-OP-02 | Versiyalar monoton artır və əvvəlki heşi daşıyır; sətir silinmir |
 | RB-OP-03 | `next_update` ən çox 90 gün; dəyişiklik ən gec 24 saat ərzində dərc olunur |
 | RB-OP-04 | Lövbər jurnalı saatlıq imzalanır; sətir silinmir |
 | RB-OP-05 | Ən azı iki növbəli imzalayan; dəyişiklik 30 gün əvvəl elan olunur |
 | RB-OP-06 | Kök barmaq izləri hər yerdə eyni dəyərlərlə dərc olunur |
 | RB-OP-08 | Operator qurumların imza açarlarını saxlamır |
 | RB-OP-14 | Təhvildə yalnız operator dəyişir; `ca_id`, `issuer_id`, `vct` dəyişmir |
-| [[SPEC-TRUST-0001]] TL11 | Siyahı, lövbər jurnalı və dəyişiklik jurnalı şəxsi məlumat, sənəd və ya sənəd həşi daşımır |
+| [[SPEC-TRUST-0001]] TL11 | Siyahı, lövbər jurnalı və dəyişiklik jurnalı şəxsi məlumat, sənəd və ya sənəd heşi daşımır |
 | [[ADR-0051]] CH5 | Zəncir bayrağı söndürülü olduqda zəncirə qoşulmur; istehsalda ikinci müstəqil operator və hədd ≥ 2 olmadan açılmır |
 
 Siyahı operatorunun bütün qaydaları: [Tamga ARF — Tamga Rulebook, RB-OP](https://arf.tamga.network/az/rulebook).

@@ -4,7 +4,7 @@ title: "Education Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Təhsil sahəsindəki iki ümumi rəqəmsal sənəd növünün (tələbə sənədi, diplom) rulebook-u, Aİ Attestation Rulebook şablonunun bölmə strukturu ilə: atributlar və metaməlumatlar, hüquqi kateqoriya, SD-JWT VC kodlaşdırması və seçici paylaşım, istifadə və sənəd vermə şərtləri, autentifikasiya səviyyəsi, yoxlama siyasətləri, etibar lövbərləri, etibarlılıq və ləğv, semantik əsas (ELM v3 / ISCED-F / EQF) və Aİ ilə uyğunluq. Tamga Rulebook-dan ([[FW-RB-0001]]) törəyir; texniki sxem SPEC-SCHEMA-0002 sənədindədir.
 translation_of: FW-RB-0002
@@ -120,7 +120,7 @@ Yoxdur.
 | Məlumat identifikatoru | Tərif | Məlumat növü | Nümunə dəyər | Tələbə | Diplom |
 |---|---|---|---|---|---|
 | `iss` | Sənədi verən qurumun ünvanı | URI | `https://issuer.tamga.network/ornek-uni` | ✓ | ✓ |
-| `vct`, `vct#integrity` | Növ və növ tərifinin həşi | URN, `sha256-…` | `urn:tamga:edu:DiplomaCredential:1` | ✓ | ✓ |
+| `vct`, `vct#integrity` | Növ və növ tərifinin heşi | URN, `sha256-…` | `urn:tamga:edu:DiplomaCredential:1` | ✓ | ✓ |
 | `iat` | Verilmə anı | NumericDate | `1782777600` | ✓ | ✓ |
 | `cnf` | Rəqəmsal cüzdanın cihaz açarı | JWK | — | ✓ | ✓ |
 | `exp` | Etibarlılığın sonu; `exp − iat` ≤ 90 gün | NumericDate | `1790553600` | ✓ | — |
@@ -221,11 +221,11 @@ birlikdə. **PID tələb edilməsi (ARB_27):** yoxlayan tərəfin əlavə olaraq
 | Sənədi verən qurumun kateqoriyası | `EDUCATION` | `EDUCATION` |
 | Minimum akkreditasiya | I2 (müqaviləli) | I2; **I3 SHOULD** |
 | Sənəd növü üzrə səlahiyyət | `schema_authorizations` daxilində bu `vct` (zaman pəncərəli icazə siyahısı) | eyni |
-| Hüquqi səlahiyyət | Diplom və tələbə sənədi vermək səlahiyyəti şəbəkədən kənardadır (YÖK); qeydiyyat qurumu bunu **qeydə alır, təsdiqləmir** | eyni |
+| Hüquqi səlahiyyət | Diplom və tələbə sənədi vermək səlahiyyəti şəbəkədən kənardadır (YÖK); qeydiyyat orqanı bunu **qeydə alır, təsdiqləmir** | eyni |
 | Səlahiyyətli mənbə | Qurumun tələbə informasiya sistemi (OBS) və ya onun müqaviləli bağlantısı | eyni |
 | Açar | Qurumun nəzarətində; I3-də HSM və ya e-Möhür | eyni |
 
-Qurum özünə səlahiyyət verə bilməz; səlahiyyət qeydiyyat qurumunun qeydi ilə yaranır.
+Qurum özünə səlahiyyət verə bilməz; səlahiyyət qeydiyyat orqanının qeydi ilə yaranır.
 
 ## 4.3 Sənəd kimə verilir
 
@@ -254,6 +254,8 @@ Yalnız e-poçt və SMS ilə **diplom verilmir**.
 - Hər [[t:verifier|yoxlayan tərəf]] üçün həmişə eyni nüsxə; eyni yoxlayan tərəf və eyni növ üçün açılan sahələr ardıcıldır (RB-WP-05).
 - Yoxlayan tərəfin əhatə dairəsi bu növün sahələrinin alt çoxluğudur; `grade`, `thesis_title` və ya `birth_date` istəyən yoxlayan tərəfə
   qarşı cüzdan **həddən artıq sorğu xəbərdarlığı** göstərir; bu sahələr əhatə dairəsində yoxdursa, sorğu rədd edilir.
+  **Qeyd (2026-12-26):** bu müddəa üçün [[ADR-0109]] layihəsi açıqdır; bugünkü davranış xəbərdarlıqdır (cüzdan sorğunu rədd etmir,
+  şəxsi xəbərdar edir və qərarı ona buraxır).
 - **Daxili açıqlama siyasəti** ([[ADR-0046]]): qurum bu növlərin yalnız müəyyən yoxlayan tərəflərə göstərilməsini istəyirsə, qaydanı
   imzalı təqdimat məlumatında (metadata) dərc edir; qayda sənədə daxil edilmir. Cüzdan qaydanı sənədi alarkən saxlayır, təqdimat zamanı qiymətləndirir;
   qayda ödənilmirsə, ayrıca xəbərdarlıq göstərir, defolt seçim paylaşmamaqdır (RB-AP-26, RB-WP-14).
@@ -381,3 +383,6 @@ ELM v3. Bu sənədin əsaslandığı Tamga qərarları və spesifikasiyaları Ə
 # Status
 
 **Qüvvədədir** — versiya 1.0.0 (2026-10-16).
+
+**Qeyd (2026-12-26; versiya 1.0 qalır).** §4.5-in "bu sahələr əhatə dairəsində yoxdursa, sorğu rədd edilir" müddəası üçün
+[[ADR-0109]] layihəsi açıldı; qayda mətni dəyişmədi, yalnız tarixli qeyd əlavə edildi.

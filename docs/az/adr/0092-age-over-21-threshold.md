@@ -10,7 +10,7 @@ summary: >
   Şəxsiyyət sənədinin qapalı yaş həddi çoxluğuna 21 əlavə edilir: {15, 18, 21}. Sürücülük vəsiqəsi məlumatı da `age_over_18` ilə
   yanaşı `age_over_21` daşıyır; avtomobil icarəsi kimi sürücülük vəsiqəsi ilə aparılan yoxlamalar tək təqdimatda 21 yaşı soruşa
   bilsin deyə. Ad və məxfilik ADR-0064 ilə eynidir: ISO/IEC 18013-5 `age_over_NN` nümunəsi, iki formatda eyni ad, dəyər
-  buraxılışda doğum tarixindən törədilir, seçici açıqlanır, doğum tarixi açılmır, siyasətlər tək hədd istəyir. ZK nüsxəsi
+  buraxılışda doğum tarixindən törədilir, seçici paylaşılır, doğum tarixi açılmır, siyasətlər tək hədd istəyir. ZK nüsxəsi
   dəyişmir (15 və 18). Əvvəl verilmiş sənədlər sahəni yenidən veriləndə alır (ADR-0029). Qəbul: 2026-11-20.
 domain: Identity
 related: ["[[ADR-0011]]", "[[ADR-0026]]", "[[ADR-0029]]", "[[ADR-0032]]", "[[ADR-0039]]", "[[ADR-0043]]", "[[ADR-0044]]", "[[ADR-0064]]", "[[ADR-0089]]", "[[FW-RB-0003]]", "[[SPEC-ID-0003]]"]
@@ -47,7 +47,7 @@ paylaşılmır. Yaş hədləri yenə qapalı çoxluqdur; bundan sonrakı hədd d
 - Törətmə qaydası `age_over_18` ilə eynidir ([[ADR-0064]] K1): şəxsiyyət xidmətinin saatına görə UTC təqvim günü; şəxs 21-ci
   doğum gününün başladığı gün həddi keçir; 29 fevralda doğulanlar uzun olmayan illərdə 1 martda. 21 yaşdan kiçik şəxsdə dəyər
   `false`-dur. Nüsxələr yenilənərkən yenidən hesablanır ([[ADR-0089]]).
-- Sahə seçici açıqlanır (`sd: always`), törəmə sahələr siyahısındadır, sxemdə məcburi deyil.
+- Sahə seçici paylaşılır (`sd: always`), törəmə sahələr siyahısındadır, sxemdə məcburi deyil.
 - Şəxsiyyət sənədinin hədd çoxluğu: **{15, 18, 21}**. Yeni hədd yenə yalnız ADR ilə əlavə edilir.
 
 ## K2 — `age_over_21` sürücülük vəsiqəsi məlumatında
@@ -99,7 +99,7 @@ paylaşılmır. Yaş hədləri yenə qapalı çoxluqdur; bundan sonrakı hədd d
 
 | Kod | Qayda |
 |---|---|
-| YE4 | Şəxsiyyət sənədinin yaş həddi çoxluğu {15, 18, 21}, sürücülük vəsiqəsi məlumatınınkı {18, 21}-dir; hər ikisi qapalıdır və yalnız ADR ilə dəyişir. Sahələr ISO/IEC 18013-5 `age_over_NN` adı ilə, iki formatda eyni adla, buraxılışda doğum tarixindən törədilib seçici açıqlanır. |
+| YE4 | Şəxsiyyət sənədinin yaş həddi çoxluğu {15, 18, 21}, sürücülük vəsiqəsi məlumatınınkı {18, 21}-dir; hər ikisi qapalıdır və yalnız ADR ilə dəyişir. Sahələr ISO/IEC 18013-5 `age_over_NN` adı ilə, iki formatda eyni adla, buraxılışda doğum tarixindən törədilib seçici paylaşılır. |
 
 # Nəticələr
 
@@ -107,7 +107,7 @@ paylaşılmır. Yaş hədləri yenə qapalı çoxluqdur; bundan sonrakı hədd d
 - Şəxsiyyət xidməti: şəxsiyyət sənədində, sürücülük vəsiqəsi məlumatında və yeniləmədə törətmə.
 - Tamga Verify: avtomobil icarəsi siyasətləri 18 və 21 (2026-11-21 qeydi); sandbox qeydlərindəki əhatələr.
 - Cüzdan: sahə adı (tr, en, tk).
-- Sənədlər: şəxsiyyət qaydalar kitabı ([[FW-RB-0003]]) və bələdçilər.
+- Sənədlər: şəxsiyyət rulebook-u ([[FW-RB-0003]]) və bələdçilər.
 - Sonrakı iş: ZK nüsxəsində 21; başqa hədlər ehtiyac yarandıqda ayrıca ADR ilə.
 
 # Status

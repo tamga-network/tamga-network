@@ -64,7 +64,7 @@ Layihə rəhbərliyinin istiqaməti (2026-09-26): turniket və bilet axınları 
 
 # Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **MD1** | mdoc yalnız SD-JWT VC-nin ikinci təmsil formasıdır; SD-JWT VC əsas olaraq qalır (ADR-0006 dəyişmir). Bir tipin mdoc-u varsa, onun sahələri (məlumat; ad və kodlaşdırma formata görə Aİ PID cədvəlindən — [[ADR-0045]]), `iat/exp` və sənəd sahibinin açarı SD-JWT ilə tam eynidir. |
 | **MD2** | mdoc `deviceKey` = SD-JWT `cnf.jwk` (eyni sənəd sahibi açarı, eyni cihaz bağlaması). Ayrı açar yaradılmır. |

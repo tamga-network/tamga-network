@@ -44,7 +44,7 @@ tarixə heç baxılmır, həmin açarın bütün sənədləri düşür; digər h
   tarixləməni yalnız iki şey dayandırır: qərarı yoxlama anına görə vermək və ya imzalayanın sonradan yarada bilməyəcəyi verilmə
   sübutu. X.509-da sertifikat adətən yoxlama anında yoxlanılır; keçmiş bir anda yoxlamaq etibarlı zaman möhürü tələb edir.
   Şəbəkənin saatlıq lövbər jurnalı ləğv siyahılarının xülasəsini saxlayır, lakin ayrı-ayrı sənədin verildiyini sübut etmir (ləğv
-  siyahısında boş sıra ilə etibarlı sənədin sırası fərqləndirilə bilmir). Aİ çərçivəsində ləğv edilmiş təminatçının sənədləri onsuz
+  siyahısında boş sıra ilə etibarlı sənədin sırası fərqləndirilə bilmir). Aİ çərçivəsində ləğv edilmiş provayderin sənədləri onsuz
   da qəbul edilmir ([[ADR-0088]] K3 cədvəli; Tamga-da bu, şüurlu fərqdir).
 
 # Qərar

@@ -21,7 +21,7 @@ Yoxlamanı tamamilə öz serverinizdə aparmaq istəsəniz, [[GUIDE-0002]] bölm
 
 **Sınamaq üçün:** işlək nümunə sayt test şəbəkəsindədir: `https://verify.sandbox.tamga.network/sample-site` (sandbox istifadəyə
 verildikdə; ünvanlar və test rəqəmsal cüzdanının ayarı [[GUIDE-0013]] bölməsindədir). Real şəbəkədəki Tamga Verify-da nümunə sayt yoxdur.
-Real şəbəkədə təxəllüs toxumu bu gün verilmir (şəxsin şəxsiyyətindən törədilir, [[ADR-0098]]); giriş real şəxsiyyət yolu açılana
+Real şəbəkədə psevdonim toxumu bu gün verilmir (şəxsin şəxsiyyətindən törədilir, [[ADR-0098]]); giriş real şəxsiyyət yolu açılana
 qədər sandbox-da sınanır.
 
 ## Necə işləyir?
@@ -121,7 +121,7 @@ Nümunə saytda tətbiq olunmuş formada (`apps/verify/src/routes/site.ts`) diqq
 - **Hesab açarı:** `claims.pseudonym`. Yoxlayan tərəf imzanı, `aud`/[[t:nonce]] dəyərlərini və [[t:WIA]] sübutunu artıq
   yoxlamışdır. Şəxsiyyət sənədinin heşi və ya şəxsiyyət nömrəsi sayt siyasətlərində tələb olunmur. Defolt olaraq hər şəxs üçün bir
   psevdonim (bir hesab) var; qeydiyyatınız `pseudonyms: "multiple"` olduqda şəxs bir neçə psevdonim aça bilər. "Hər şəxs üçün bir hesab"
-  məhdudiyyəti real rəqəmsal cüzdana əsaslanır: WIA bunu məhdudlaşdırır, qəti sübut sıfır bilikli sübut vasitəsilə gələcək.
+  məhdudiyyəti real rəqəmsal cüzdana əsaslanır: WIA bunu məhdudlaşdırır, qəti sübut sıfır bilik sübutu vasitəsilə gələcək.
 - **Kuki:** `HttpOnly; SameSite=Lax; Secure`; müddəti server tərəfində saxlayın; CSRF üçün yalnız JSON + Origin yoxlaması.
 - **Fərdi məlumatlar loqlanmır** (ad, açar, passkey identifikatoru daxil olmaqla).
 

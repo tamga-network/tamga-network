@@ -43,7 +43,7 @@ istifadə edərsə, Aİ-nin yoxlayan tərəfləri və rəqəmsal cüzdanları on
 | Mövcud adlar + yoxlayan tərəfdə uyğunlaşdırma cədvəli | rədd | Hər yoxlayan tərəf və qurum Tamga-ya xas adları bilməli olar; Aİ istiqaməti ilə ziddiyyət təşkil edir. |
 | Hər iki formatda tək ad (`birthdate` mdoc-da da) | rədd | Aİ mdoc kodlaşdırması `birth_date` tələb edir; mdoc tərəfində Aİ-dən ayrılmaq demək olardı. |
 | Aİ PID tipindən və ad sahəsindən istifadə (`urn:eudi:pid:1`, `eu.europa.ec.eudi.pid.1`) | rədd | Sənəd PID deyil (TL8); Aİ ad sahəsi və tipi yalnız PID provayderinə məxsusdur. |
-| `age_over_18` əvəzinə köhnə PID qaydalar kitabı formatı (`age_equal_or_over.18`) | rədd | 2026/1731 PID dəstində yaş yoxdur; köhnə format qüvvədə olan reqlamentə əsaslanmır. ISO 18013-5 adı hər iki formatda başa düşülür. |
+| `age_over_18` əvəzinə köhnə PID Rulebook formatı (`age_equal_or_over.18`) | rədd | 2026/1731 PID dəstində yaş yoxdur; köhnə format qüvvədə olan reqlamentə əsaslanmır. ISO 18013-5 adı hər iki formatda başa düşülür. |
 
 # Qərar
 

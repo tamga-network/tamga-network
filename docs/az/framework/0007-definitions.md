@@ -22,12 +22,12 @@ source_version: "1.0.0"
 | Rəqəmsal sənəd növü | Rəqəmsal sənədin sahələrini, görünən adlarını və seçici paylaşım siyasətini müəyyən edən, daimi identifikatoru olan tərif (`urn:tamga:…`). |
 | Rəqəmsal sənəd növləri kataloqu | Sənəd növü təriflərinin və sxemlərinin dəyişməz fayllar kimi dərc edildiyi yer (`schemas.tamga.network`). |
 | Sənədi verən qurum (Attestation Provider) | Rəqəmsal sənədi verən qurum: universitet, peşə təşkilatı, dövlət qurumu, şirkət. |
-| Cihaz sübutu | Telefonun əməliyyat sisteminin, açarın cihazın təhlükəsiz zonasında yaradıldığını və tətbiqin dəyişdirilmədiyini təsdiqləyən imzalı bəyanatı (Apple App Attest, Android key attestation). |
+| Cihaz attestasiyası | Telefonun əməliyyat sisteminin, açarın cihazın təhlükəsiz zonasında yaradıldığını və tətbiqin dəyişdirilmədiyini təsdiqləyən imzalı bəyanatı (Apple App Attest, Android key attestation). |
 | Rəqəmsal cüzdan | Şəxsin rəqəmsal sənədlərini saxlayan və göstərən tətbiq. Şəbəkənin qaydalarına uyğun hər rəqəmsal cüzdan şəbəkədə istifadə oluna bilər; Tamga Wallet şəbəkənin ilk rəqəmsal cüzdanıdır. |
 | Cüzdan vahidi (Wallet unit) | Şəxsə verilən rəqəmsal cüzdanın müəyyən cihazdakı tam konfiqurasiyası: cüzdan nümunəsi (tətbiq), açarları qoruyan təhlükəsiz aparat hissəsi (WSCD) və ondan istifadə edən proqram təminatı (WSCA) birlikdə. Tamga-da təhlükəsiz aparat hissəsi telefonun öz təhlükəsiz zonasıdır; ayrıca sertifikatlaşdırılmış WSCA yoxdur. |
-| Cüzdan nümunəsi (Wallet Instance) | Cihazda quraşdırılmış rəqəmsal cüzdan tətbiqi (veb-tətbiq də ola bilər); cüzdan vahidinin proqram hissəsi. Cüzdan nümunəsi sübutu bu nümunə üçün verilir. |
-| Cüzdan nümunəsi sübutu (Wallet Instance Attestation, WIA) | Cüzdan provayderinin cüzdan vahidi üçün imzaladığı, ən çoxu 24 saat etibarlı bəyanat: cüzdan versiyası, açarın aparat hissəsində olması, PIN və ya biometriyanın aktiv olması. Sənədi verən qurum rəqəmsal sənədi verməzdən əvvəl onu yoxlayır. |
-| Cüzdan provayderi | Rəqəmsal cüzdanı təqdim edən, cüzdan vahidlərini qeydiyyata alan və cüzdan nümunəsi sübutunu və açar attestasiyasını imzalayan təşkilat. |
+| Cüzdan nümunəsi (Wallet Instance) | Cihazda quraşdırılmış rəqəmsal cüzdan tətbiqi (veb-tətbiq də ola bilər); cüzdan vahidinin proqram hissəsi. Cüzdan nümunəsi attestasiyası bu nümunə üçün verilir. |
+| Cüzdan nümunəsi attestasiyası (Wallet Instance Attestation, WIA) | Cüzdan provayderinin cüzdan vahidi üçün imzaladığı, ən çoxu 24 saat etibarlı bəyanat: cüzdan versiyası, açarın aparat hissəsində olması, PIN və ya biometriyanın aktiv olması. Sənədi verən qurum rəqəmsal sənədi verməzdən əvvəl onu yoxlayır. |
+| Cüzdan provayderi | Rəqəmsal cüzdanı təqdim edən, cüzdan vahidlərini qeydiyyata alan və cüzdan nümunəsi attestasiyasını və açar attestasiyasını imzalayan təşkilat. |
 | Lövbər jurnalı | Ləğv siyahısı dərclərini və sənəd növü təriflərinin heş dəyərlərini saatlıq imzalı qeydlərlə saxlayan, hamıya açıq jurnal. |
 | Reyestr mərhələsi | Etibar qeydlərinin bir neçə müstəqil operatorun apardığı ortaq reyestrə köçürüldüyü mərhələ. Ən azı iki müstəqil operator yazılı razılıq verdikdə başlayır. |
 | Yoxlama xətti | Yoxlayan tərəfin təqdimatı yoxladığı sabit addımlar: ilkin şərt, struktur, növ, etibar, status, siyasət. Nəticə qəbul, rədd və ya "hazırda yoxlanıla bilmədi" olur. |
@@ -38,7 +38,7 @@ source_version: "1.0.0"
 | Federasiya | Ölkə etibar siyahılarının öz sahibləri tərəfindən idarə olunduğu və siyahıların siyahısında bir araya gətirildiyi model. |
 | Müvəqqəti operator | İdarəetmə qurumu yaradılana qədər şəbəkəni və şəbəkənin öz xidmətlərini idarə edən hüquqi şəxs. Bu gün bu rolu Tamga Network (yaradılacaq fond) adından müvəqqəti operator daşıyır. Siyahılarda operatorun adı "Tamga Network" yazılır (`status = "provisional"`). Fond yaradıldıqda operatorluq ona ötürülür. |
 | Keçid kartı | Yaxın məsafədə təqdimatın daimi həlli tətbiq olunana qədər istifadə edilən, qısamüddətli və əhatəsi məhdud rəqəmsal sənəd təqdimatı. |
-| Etibar siyahısı | Bir ölkənin kök sertifikatlarını, sənədi verən qurumlarını və qeydiyyatdan keçmiş yoxlayan tərəflərini əhatə edən imzalı siyahı. Aİ-də "Trusted List" (ETSI TS 119 612) yalnız ixtisaslı etibar xidməti provayderlərini əhatə edir; Tamga-nın etibar siyahısı daha genişdir: bütün növləri bir siyahıda toplayan, LoTE-yə bənzəyən birləşmiş siyahıdır. |
+| Etibar siyahısı | Bir ölkənin kök sertifikatlarını, sənədi verən qurumlarını və qeydiyyatdan keçmiş yoxlayan tərəflərini əhatə edən imzalı siyahı. Aİ-də "Trusted List" (ETSI TS 119 612) yalnız kvalifikasiyalı etibar xidməti provayderlərini əhatə edir; Tamga-nın etibar siyahısı daha genişdir: bütün növləri bir siyahıda toplayan, LoTE-yə bənzəyən birləşmiş siyahıdır. |
 | Etibar siyahısı operatoru (Trusted List Scheme Operator) | Milli etibar siyahısını tərtib edən, imzalayan və dərc edən təşkilat. Bu gün Türkiyə üçün dövlət adından müvəqqəti olaraq Tamga. |
 | Təminat səviyyəsi | Şəxsin identifikasiyasının (T), sənədi verən qurumun akkreditasiyasının (I) və rəqəmsal cüzdanın təhlükəsizliyinin (W) səviyyəsi. |
 | Qeydiyyat orqanı (Registrar) | Sənədi verən qurumları, yoxlayan tərəfləri və cüzdan provayderlərini qeydiyyata alan təşkilat; hüquqi səlahiyyət vermir. |
@@ -52,9 +52,9 @@ source_version: "1.0.0"
 | Siyahıların siyahısı (LoTL) | Ölkə etibar siyahılarının ünvanlarını, imzalayanlarını və tanınma statuslarını göstərən imzalı siyahı. |
 | LoTE (List of Trusted Entities) | ETSI TS 119 602-yə əsasən müəyyən növdən olan etibarlı təşkilatların (cüzdan provayderləri, şəxsin identifikasiya məlumatları provayderləri, giriş sertifikatı orqanları, qeydiyyat sertifikatı provayderləri) imzalı siyahısı; Aİ-də hər növ üçün ayrıca siyahı var və onu Komissiya dərc edir. Tamga-da bütün növlər bir ölkə etibar siyahısındadır; eyni mənbədən LoTE görünüşü də dərc edilir. |
 | Ortaq reyestr | Etibar qeydlərinin bir neçə müstəqil operator tərəfindən aparıldığı reyestr (blokçeyn). Reyestr mərhələsində yaradılır. |
-| Seçici açıqlama (Selective disclosure) | Şəxsin rəqəmsal sənəddən yalnız tələb olunan sahələri göstərməsi. Sinonim: seçici paylaşım. |
+| Seçici paylaşım (Selective disclosure) | Şəxsin rəqəmsal sənəddən yalnız tələb olunan sahələri göstərməsi. |
 | Sıfır bilik sübutu | Bir məlumatın doğru olduğunu məlumatın özünü göstərmədən təsdiqləyən sübut; məsələn, doğum tarixini göstərmədən "18 yaşdan böyüyəm". |
-| Sxem sahibi (Attestation Scheme Provider) | Sənəd növünün qaydalar kitabını və maşınla oxunan sxemini yazan, dərc edən və saxlayan təşkilat. Tamga-da şəbəkə səviyyəli sənəd növləri üçün şəbəkə, milli sənəd növləri üçün həmin növün dövləti. |
+| Sxem sahibi (Attestation Scheme Provider) | Sənəd növünün rulebook-unu və maşınla oxunan sxemini yazan, dərc edən və saxlayan təşkilat. Tamga-da şəbəkə səviyyəli sənəd növləri üçün şəbəkə, milli sənəd növləri üçün həmin növün dövləti. |
 | Psevdonim | Rəqəmsal cüzdanın hər veb-sayt üçün ayrıca yaratdığı, sabit, lakin saytlar arasında uyğunlaşdırıla bilməyən hesab identifikatoru. |
 | Psevdonim toxumu | Şəxsiyyət xidmətinin şəxsin kimliyindən onu saxlamadan törətdiyi və yalnız rəqəmsal cüzdanda qalan gizli dəyər; psevdonimlər bundan törədilir. Göstərilə bilməyən ayrıca sənəd növü ilə verilir. |
 | Tamga Network | Bu çərçivənin müəyyən etdiyi etibar şəbəkəsi: qaydalar, etibar siyahıları, rəqəmsal sənəd növləri kataloqu və açıq mənbəli paketlər. Şəbəkə məhsul satmır. |

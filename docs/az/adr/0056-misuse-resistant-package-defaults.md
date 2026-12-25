@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-10-19
 last_updated: 2026-12-04
 summary: >
-  `@tamga-network/*` paketlərinin 0.7.0 versiyasında təhlükəsizlik yoxlamasından yan keçən defolt dəyərlər aradan qaldırılır: etibar lövbəri, qayıdış ünvanı icazə siyahısı, ləğv sorğusu və yoxlayan tərəfin qeydiyyatı məcburi giriş parametridir (bilərəkdən ötürmək üçün açıq `"none"` dəyəri); DPoP token və resurs son nöqtəsi üçün iki ayrı funksiya; ləğv siyahısını imzalayan sabitlənir; cihaz açarı olmayan mdoc etibarsızdır; rəqəmsal cüzdan yalnız `checkRp` təsdiqi ilə təqdimat edir; keçid kartı yalnız yoxlama axınının qəbul nəticəsindən verilir; qeydiyyat sertifikatı olmayan sorğu bu gündən rədd edilir (ADR-0026 K5-in 2028-ə qədərki xəbərdarlıq keçidinin əvəzinə); E4 yalnız audit qeydi yazıldıqda "yerinə yetirildi" sayılır; saniyə və millisaniyə tiplə ayrılır. Həmçinin: tipi ləğv siyahısından istifadə edən, lakin ləğv qeydi daşımayan rəqəmsal sənəd rədd edilir, etibar siyahısının geriyə sarma qorunması defolt olaraq aktivdir, saat sürüşməsi seçimləri 600 san ilə məhdudlaşır. Qəbul: 2026-10-19.
+  `@tamga-network/*` paketlərinin 0.7.0 versiyasında təhlükəsizlik yoxlamasından yan keçən defolt dəyərlər aradan qaldırılır: etibar lövbəri, qayıdış ünvanı icazə siyahısı, ləğv sorğusu və yoxlayan tərəfin qeydiyyatı məcburi giriş parametridir (bilərəkdən ötürmək üçün açıq `"none"` dəyəri); DPoP token və resurs son nöqtəsi üçün iki ayrı funksiya; ləğv siyahısını imzalayan sabitlənir; cihaz açarı olmayan mdoc etibarsızdır; rəqəmsal cüzdan yalnız `checkRp` təsdiqi ilə təqdimat edir; keçid kartı yalnız yoxlama xəttinin qəbul nəticəsindən verilir; qeydiyyat sertifikatı olmayan sorğu bu gündən rədd edilir (ADR-0026 K5-in 2028-ə qədərki xəbərdarlıq keçidinin əvəzinə); E4 yalnız audit qeydi yazıldıqda "yerinə yetirildi" sayılır; saniyə və millisaniyə tiplə ayrılır. Həmçinin: tipi ləğv siyahısından istifadə edən, lakin ləğv qeydi daşımayan rəqəmsal sənəd rədd edilir, etibar siyahısının geriyə sarma qorunması defolt olaraq aktivdir, saat sürüşməsi seçimləri 600 san ilə məhdudlaşır. Qəbul: 2026-10-19.
 domain: Trust
 related: ["[[ADR-0012]]", "[[ADR-0017]]", "[[ADR-0025]]", "[[ADR-0026]]", "[[ADR-0029]]", "[[ADR-0031]]", "[[ADR-0048]]", "[[SPEC-API-0001]]", "[[SPEC-CRED-0003]]", "[[SPEC-PROTO-0001]]", "[[SPEC-PROTO-0002]]", "[[SPEC-WALLET-0001]]"]
 translation_of: ADR-0056
@@ -149,7 +149,7 @@ Layihə rəhbərliyinin təsdiqi ilə: `"none"` (açıq ötürmə dəyəri), `st
 | MR1 | Qəbul qərarına təsir edən təhlükəsizlik giriş parametri (etibar lövbəri, qayıdış ünvanı siyahısı, ləğv sorğusu, RP qeydiyyatı, ləğv siyahısını imzalayan) verilmədikdə funksiya rədd edir; ötürmək yalnız açıq `"none"` dəyəri ilə mümkündür. |
 | MR2 | Ləğv statusunu yoxlamayan uğurlu nəticə bunu açıq şəkildə daşıyır (`statusChecked: false`, `clientStatus: "NOT_CHECKED"`). |
 | MR3 | Rəqəmsal cüzdan `checkRp` tərəfindən bu sorğuya bağlı verilmiş təsdiq olmadan təqdimat cavabı göndərmir. |
-| MR4 | Keçid kartı yalnız yoxlama axınının qəbul nəticəsindən və yoxlanılmış təqdimatın açarına verilir. |
+| MR4 | Keçid kartı yalnız yoxlama xəttinin qəbul nəticəsindən və yoxlanılmış təqdimatın açarına verilir. |
 | MR5 | Qeydiyyat sertifikatı olmayan sorğu (cüzdandan cüzdana yaxın məsafə istisna olmaqla) rədd edilir. |
 | MR6 | E4 yalnız audit qeydi yazıldıqda `checks_performed` sahəsindədir. |
 | MR7 | Zaman giriş parametrləri vahidi ilə işarələnir; yanlış vahid xəta verir, səssizcə şərh edilmir. |

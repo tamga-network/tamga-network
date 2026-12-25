@@ -46,7 +46,7 @@ qat Avropa İttifaqı (Aİ) standartları ilə eynidir, idarəetmə isə Türk d
 
 | # | Prinsip |
 |---|---|
-| G-A | **Qeydiyyat səlahiyyətləndirmə deyil.** Qeydiyyat qurumu qeydə alır, təsdiq etmir; qurumun rəqəmsal sənəd vermək üçün hüquqi səlahiyyəti (YÖK, nazirlik, peşə palatası) şəbəkədən kənarda verilir. Şəbəkə yalnız şəbəkə daxilindəki əhatəni (hansı sənəd növü, hansı sahələr) saxlayır. |
+| G-A | **Qeydiyyat səlahiyyətləndirmə deyil.** Qeydiyyat orqanı qeydə alır, təsdiq etmir; qurumun rəqəmsal sənəd vermək üçün hüquqi səlahiyyəti (YÖK, nazirlik, peşə palatası) şəbəkədən kənarda verilir. Şəbəkə yalnız şəbəkə daxilindəki əhatəni (hansı sənəd növü, hansı sahələr) saxlayır. |
 | G-B | **Yumşaq güc də məhdudlaşdırılır.** Kodla məhdudlaşdırıla bilməyən hər səlahiyyət (hostinq, domen adı, reyestrin aparılması, statistika) yazılı siyasət, ölçülə bilən hədd xəbərdarlığı və şəffaflıq hesabatı ilə məhdudlaşdırılır. |
 
 ## 1.3 Əhatə dairəsi
@@ -55,7 +55,7 @@ qat Avropa İttifaqı (Aİ) standartları ilə eynidir, idarəetmə isə Türk d
 |---|---|---|
 | Yurisdiksiya | Türkiyə (Türkiyə siyahısı yayımdadır) | TDT üzvləri (Azərbaycan, Qazaxıstan, Qırğızıstan, Özbəkistan) və müşahidəçilər (Macarıstan, Türkmənistan); hər biri üçün yer ayrılıb |
 | Sənəd növləri | Təhsil sənədləri (tələbə arayışı, diplom), şəxsiyyət sənədi, əlaqə sənədləri, tədbir bileti | Sektor sxemləri |
-| İştirakçılar | Sənəd verən qurumlar (universitetlər, bilet satıcıları), yoxlayan tərəflər (işəgötürənlər, veb-saytlar), Tamga (müvəqqəti siyahı operatoru və qeydiyyat qurumu), Tamga Wallet (şəbəkənin ilk rəqəmsal cüzdanı) | Peşə təşkilatları, dövlət qurumları, banklar, qaydalara uyğun hər rəqəmsal cüzdan |
+| İştirakçılar | Sənədi verən qurumlar (universitetlər, bilet satıcıları), yoxlayan tərəflər (işəgötürənlər, veb-saytlar), Tamga (müvəqqəti siyahı operatoru və qeydiyyat orqanı), Tamga Wallet (şəbəkənin ilk rəqəmsal cüzdanı) | Peşə təşkilatları, dövlət qurumları, banklar, qaydalara uyğun hər rəqəmsal cüzdan |
 | Şəxsin kimliyi ([[t:PID]]) | **Əhatədən kənar** — Tamga PID vermir | Dövlətin təyin etdiyi PID provayderi |
 
 ## 1.4 Hüquqi kontekst
@@ -74,29 +74,29 @@ qat Avropa İttifaqı (Aİ) standartları ilə eynidir, idarəetmə isə Türk d
 
 Risklər ekosistem səviyyəsində və mütənasib şəkildə nəzərdən keçirilir. Risk reyestri ([[FW-RISK-0001]]) Aİ-nin rəqəmsal cüzdan risk reyestrinin (İcra Reqlamenti (Aİ) 2024/2981 Əlavə I) skeletini izləyir; özünüqiymətləndirmədir, müstəqil audit və ya sertifikat deyil. Bu gün açıq şəkildə bəyan
 edilən qalıq risklər əsas sənəddədir (§6.6 və §7.4): yeganə operatorun imzasına əsaslanan lövbər, ləğvin qüvvəyə minmə müddəti, eyni
-[[t:issuer|sənəd verən qurumun]] rəqəmsal sənədlərinin birləşdirilməsi yolu ilə şəxsin əlaqələndirilə bilməsi.
+[[t:issuer|sənədi verən qurumun]] rəqəmsal sənədlərinin birləşdirilməsi yolu ilə şəxsin əlaqələndirilə bilməsi.
 
 ## 1.6 İdarəetmə orqanları və səlahiyyətlər
 
 | Mərhələ | Orqan | Səlahiyyət |
 |---|---|---|
-| **Siyahı mərhələsi (bu gün) və reyestr mərhələsi** | Tamga, müvəqqəti operator | Gündəlik istismar, infrastruktur, siyahı operatorluğu və qeydiyyat qurumu rolunun dövlət adına icrası, açıq paketlərin dərci |
+| **Siyahı mərhələsi (bu gün) və reyestr mərhələsi** | Tamga, müvəqqəti operator | Gündəlik istismar, infrastruktur, siyahı operatorluğu və qeydiyyat orqanı rolunun dövlət adına icrası, açıq paketlərin dərci |
 |  | Tamga texniki şurası | Spesifikasiya dəyişiklikləri, qərar qeydlərinin təsdiqi, şəbəkə səviyyəsində ümumi rəqəmsal sənəd növləri |
 |  | (hələ yoxdur) | Şura — üzv dövlət olmadıqca yaradılmır; bu müvəqqəti vəziyyət açıq şəkildə adlandırılır |
 | **Dövlətin qoşulması və sonrası** | Şura (üzv dövlətlər) | Üzvlərin qəbulu və çıxarılması, şəbəkə səviyyəsində ümumi rəqəmsal sənəd növləri, protokol yeniləmələri və bu sənədin siyasətləri; hamısı üçdə iki səslə |
-|  | Hər dövlət | Öz milli siyahısı və qeydləri (yalnız həmin dövlət yazır), qeydiyyat qurumu, siyahı operatorluğu, kök sertifikat |
+|  | Hər dövlət | Öz milli siyahısı və qeydləri (yalnız həmin dövlət yazır), qeydiyyat orqanı, siyahı operatorluğu, kök sertifikat |
 |  | İdarəetmə qurumu (fond və ya şura katibliyi) | Operatorluq, ötürülənədək |
 
 İdarəetmə qurumu ilk gündən yaradılmır: bir və ya iki dövlət qoşulmağa maraq göstərdikdə yaradılır və siyahılar ona ötürülür. O
 vaxtadək Tamga Network (yaradılacaq fond) adından müvəqqəti operator idarə edir; fond yaradıldıqda operatorluq ona ötürülür.
 
-**Ölçülə bilən təhvil hədləri:** host edilən sənəd verən qurumların payı 30%-i keçərsə, məsələ Şuranın gündəminə çıxarılır; dövlət
+**Ölçülə bilən təhvil hədləri:** host edilən sənədi verən qurumların payı 30%-i keçərsə, məsələ Şuranın gündəminə çıxarılır; dövlət
 operatorlarının sayı ən azı dördə çatdıqda ilk operatorun dəftər qovşaqları təhvil verilir; ilk dövlət operatoru istismara
 keçdikdə Şura yaradılır. Ortaq dəftər ən azı iki müstəqil operatorla başlayır.
 
 ## 1.7 Şəffaflıq
 
-Şəffaflıq hesabatı üç ayda bir dərc olunacaq. Məzmunu: siyahı versiyaları və dəyişikliklər, host edilən sənəd verən qurumların payı, sənəd növlərinin
+Şəffaflıq hesabatı üç ayda bir dərc olunacaq. Məzmunu: siyahı versiyaları və dəyişikliklər, host edilən sənədi verən qurumların payı, sənəd növlərinin
 istifadə sayğacları (ən azı 50-lik qruplar şəklində), insidentlər və audit nəticələri. Siyahıların dəyişikliklər jurnalı
 `trust.tamga.network` üzərində hamı üçün açıqdır.
 
@@ -123,15 +123,15 @@ Texniki təfərrüatlar tərtibatçı sənədlərindədir (Əlavə E).
 | Ox | Səviyyə | Kim müəyyən edir | Harada qeydə alınır |
 |---|---|---|---|
 | Sənəd sahibinin şəxsiyyətinin yoxlanması (T0–T3; eIDAS Low / Substantial / High) | Bağlama yolu | Sənədi verən qurum və ya qeydiyyat orqanı (yoxlayan tərəf deyil) | Sənədi verən qurumun audit qeydi; rəqəmsal sənəd növünün ilkin şərti |
-| Sənədi verən qurum (I1–I3) | Akkreditasiya | Qeydiyyat qurumu; I3-də müstəqil qiymətləndirmə | Etibar siyahısında (təminat və sinif sahələri) |
-| Rəqəmsal cüzdan (W1–W3) | Təhlükəsiz aparat (WSCD — Wallet Secure Cryptographic Device) səviyyəsi | Cüzdan provayderi (cüzdan nüsxəsinin sübutu və açar attestasiyası) | Siyahılar siyahısında, cüzdan provayderinin qeydində |
+| Sənədi verən qurum (I1–I3) | Akkreditasiya | Qeydiyyat orqanı; I3-də müstəqil qiymətləndirmə | Etibar siyahısında (təminat və sinif sahələri) |
+| Rəqəmsal cüzdan (W1–W3) | Təhlükəsiz aparat (WSCD — Wallet Secure Cryptographic Device) səviyyəsi | Cüzdan provayderi (cüzdan nümunəsi attestasiyası və açar attestasiyası) | Siyahılar siyahısında, cüzdan provayderinin qeydində |
 
 Xaricə yönəlik adlandırma eIDAS terminləri ilə aparılır (Low / Substantial / High; [[t:EAA]], QEAA qarşılığı, dövlət sənədi).
 İstifadəçiyə rəqəm göstərilmir.
 
 Rəqəmsal cüzdan səviyyələri: **W1** proqram açarı (sənəd verilmir, RB-WP-01), **W2** cihazın təhlükəsiz zonası, **W3** sertifikatlı təhlükəsiz
 aparat. Ən yüksək səviyyədə (W3) cüzdan provayderi aktivləşdirmə zamanı və W3 bəyan edən hər açar attestasiyasından əvvəl platformanın cihaz
-sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxlayır; W2-də cihaz sübutu ixtiyaridir (RB-WP-17,
+attestasiyasını (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxlayır; W2-də cihaz attestasiyası ixtiyaridir (RB-WP-17,
 [[ADR-0047]] K5).
 
 ## 2.3 Açarın qorunması tələbləri
@@ -174,7 +174,7 @@ Qapılar avtomatik uyğunluq yoxlamaları kimi qurulur; qapıdan keçilmədən q
 | **I1 — Qeydiyyatlı** | Domen adına sahiblik (DNS yoxlaması); əlaqə məlumatları; texniki uyğunluq (növ tərifi və uyğunluq test vektorları ilə sınaq sənədi) | Siyahıda EAA sinfi və I1 təminatı; yoxlayan tərəfin interfeysində "akkreditə olunmayıb" |
 | **I2 — Müqaviləli** | I1 + hüquqi şəxs statusu (MERSİS və Ticarət Reyestri Qəzeti və ya təsis qanunu) + imza səlahiyyətlisinin təsdiqi + **iştirak müqaviləsi** (§5.1) + X.509 sertifikat + KVKK əlavələri | I2 təminatı |
 | **I3 — Akkreditə olunmuş** | I2 + açarlar HSM-də (və ya kvalifikasiyalı e-Möhür) + audit və qeydlərin saxlanması öhdəliyi + insident bildirişi müddətləri + illik nəzərdən keçirmə + fəaliyyətin dayandırılması proseduru + məsuliyyət sığortası | I3 təminatı, kvalifikasiyalı sinif; sənəddə kvalifikasiyalı sənəd işarəsi |
-| **Dövlət** | Dövlət qurumu və ya səlahiyyətli mənbə adından; müvafiq dövlətin qeydiyyat qurumu qeydə alır | Dövlət sinfi; sənəddə dövlət sənədi işarəsi (dövlət iştirakı halında) |
+| **Dövlət** | Dövlət qurumu və ya səlahiyyətli mənbə adından; müvafiq dövlətin qeydiyyat orqanı qeydə alır | Dövlət sinfi; sənəddə dövlət sənədi işarəsi (dövlət iştirakı halında) |
 
 Qurum host edilən sənəd vermə xidmətindən öz sistemlərindən **özünə bağlı və əhatəsi məhdud API açarı ilə**
 istifadə edir; açar yalnız heşi ilə saxlanılır və 90 gündən bir yenilənir.
@@ -192,18 +192,18 @@ siyahıya əlavə olunur. Yoxlayan tərəf əhatə dairəsindən kənar sahə t�
 işlədə bilər və ya host edilən yoxlama xidmətindən ([[t:intermediary|vasitəçi]]) istifadə edə bilər; ikinci halda nəticə və dəyərlər yalnız
 imzalı bəyanatı ilə özünü sübut edən yoxlayan tərəfə və bir dəfə verilir.
 
-**[[t:registration-certificate|Qeydiyyat sertifikatı]].** Qeydiyyat qurumu (bu gün dövlət adından Tamga) hər istifadə üçün [[t:ETSI]] TS 119 475
+**[[t:registration-certificate|Qeydiyyat sertifikatı]].** Qeydiyyat orqanı (bu gün dövlət adından Tamga) hər istifadə üçün [[t:ETSI]] TS 119 475
 qeydiyyat sertifikatı yaradır (ən çox 12 ay etibarlıdır). Məzmun yalnız imzalı siyahıdakı qeyddən götürülür və [[t:LOTL|siyahılar siyahısında]]
-dərc edilən ayrıca qeydiyyat qurumu açarı ilə imzalanır. Yoxlayan tərəf sertifikatı sorğusu ilə birlikdə ötürür; cüzdan imzanı, müddəti
+dərc edilən ayrıca qeydiyyat orqanı açarı ilə imzalanır. Yoxlayan tərəf sertifikatı sorğusu ilə birlikdə ötürür; cüzdan imzanı, müddəti
 və yoxlayan tərəfin giriş sertifikatındakı qurum identifikasiya nömrəsi ilə əlaqəni yoxlayır, tələb edilən sahələri sertifikatla müqayisə edir.
 Sənədi verən qurumlar üçün də hər qurum üzrə bir qeydiyyat sertifikatı yaradılır. Qurum identifikasiya nömrəsi qeydə daxil edilməmiş iştirakçıya
-sertifikat yaradılmır. Sertifikat öz siyasətinin identifikatorunu və ünvanını daşıyır; qeydiyyat qurumu ləğv üçün açıq status siyahısı dərc edir,
+sertifikat yaradılmır. Sertifikat öz siyasətinin identifikatorunu və ünvanını daşıyır; qeydiyyat orqanı ləğv üçün açıq ləğv siyahısı dərc edir,
 cüzdan ləğv edilmiş sertifikatı qəbul etmir (Qeydiyyat Sertifikatı Siyasəti, [[FW-POL-0003]]; [[ADR-0068]]; bu gün sandbox-da).
 
 ### Cüzdan provayderi
 
 Cüzdan həlli bəyanatı (platformalar, təhlükəsiz aparat səviyyəsi, PIN və biometrika, ehtiyat nüsxə modeli; Tamga Rulebook-dakı cüzdan
-qaydalarına uyğun) verilir, uyğunluq testlərindən keçilir, cüzdan nümunəsi sübutunun ([[t:WIA]]) və açar attestasiyasının (KA) imza açarları
+qaydalarına uyğun) verilir, uyğunluq testlərindən keçilir, cüzdan nümunəsi attestasiyasının ([[t:WIA]]) və açar attestasiyasının (KA) imza açarları
 siyahılar siyahısına əlavə olunur. Dövlətlər qoşulduqda sertifikatlaşdırılmış cüzdan həlləri siyahısı tətbiq edilir (Aİ-nin 2025/849 saylı İcra Reqlamentinin
 qarşılığı).
 
@@ -221,7 +221,7 @@ cədvəli (məs., ISCED-F) aparılır və "uyğunlaşdırmada qarşılığı olm
 - **Çıxarılma:** qurum siyahıdan çıxarılır (varisi varsa, varis əlaqəsi ilə); ETSI görünüşündə "geri çəkilib" kimi göstərilir;
   tarixçə silinmir; varis ləğv siyahısını dərc etməyə davam edə bilər.
 - **Açarın və ya sertifikatın yenilənməsi:** yeni qurum identifikatoru köhnəsinə varis kimi bağlanır; köhnə sənədlər köhnə qeydlə
-  yoxlanılır; yenilənmə ən azı 30 gün əvvəl qeydiyyat qurumuna bildirilir.
+  yoxlanılır; yenilənmə ən azı 30 gün əvvəl qeydiyyat orqanına bildirilir.
 - **Könüllü çıxış:** bildirişdən 90 gün sonra baş verir; ləğv siyahısı varis və ya siyahı operatoru tərəfindən son
   versiyasında dondurulur.
 - **Dövlətin qoşulması və çıxışı:** üzvlük üçdə iki səslə olur; çıxış mövcud qeydləri etibarsız etmir; yenidən qəbul mümkündür.
@@ -308,9 +308,9 @@ fərdi məlumatlar və şəxsi açar ehtiva etmir.
 
 | Rol | Nə test edilir | Necə nümayiş etdirilir |
 |---|---|---|
-| Sənədi verən qurum | Növ təsvirinə uyğun rəqəmsal sənəd yaradılması, imza və sertifikat zənciri, ləğv siyahısının dərci, rəqəmsal cüzdan sübutlarının yoxlanılması | Uyğunluq vektorları ilə sınaq sənədi; nəticə hesabatı qeydiyyat müraciətinə əlavə edilir |
+| Sənədi verən qurum | Növ təsvirinə uyğun rəqəmsal sənəd yaradılması, imza və sertifikat zənciri, ləğv siyahısının dərci, rəqəmsal cüzdan attestasiyalarının yoxlanılması | Uyğunluq vektorları ilə sınaq sənədi; nəticə hesabatı qeydiyyat müraciətinə əlavə edilir |
 | Yoxlayan tərəf | İmzalanmış sorğu, yoxlama xəttinin addımları, köhnəlmiş siyahıda "yoxlanıla bilmədi" nəticəsi, əhatə dairəsindən kənar sahələrin tələb edilməməsi | Uyğunluq vektorları və öhdəlik testləri; nəticə hesabatı qeydiyyat müraciətinə əlavə edilir |
-| Cüzdan provayderi | Rəqəmsal cüzdan qaydaları (açarın qorunması, təsdiq ekranı, tarixçə, silmə), cüzdan nümunəsi sübutu və açar attestasiyası, təqdimetmə protokolu | Uyğunluq vektorları, öhdəlik testləri və cihaz üzərində nümayiş |
+| Cüzdan provayderi | Rəqəmsal cüzdan qaydaları (açarın qorunması, təsdiq ekranı, tarixçə, silmə), cüzdan nümunəsi attestasiyası və açar attestasiyası, təqdimat protokolu | Uyğunluq vektorları, öhdəlik testləri və cihaz üzərində nümayiş |
 
 Öhdəlik testləri ən azı bunları əhatə edir: köhnəlmiş siyahı "yoxlanıla bilmədi" nəticəsini verir; naməlum formatda əməliyyat dayanır; imza xətasında
 əməliyyat dayanır. Testlərin icra addımları tərtibatçı sənədlərində verilir (Əlavə E). Nəticələr qeydiyyat orqanına təqdim olunur; qeydiyyat orqanı
@@ -345,7 +345,7 @@ müəyyən edilmədikdə ləğv siyahısı dondurulur. Bu çərçivədə cərim�
 |---|---|---|
 | Sənədi verən qurumun imza açarı sızıb | Kritik | Sənədi verən qurumun fəaliyyəti dayandırılır; sertifikat ləğv edilir; təsirə məruz qalan sənədlər ləğv siyahısında ləğv edilir; sənədlərin yenidən verilməsi planı; bildiriş |
 | Siyahı imza açarına dair şübhə | Kritik | Rotasiya üçün nəzərdə tutulmuş ikinci sertifikata keçid; kök barmaq izi səhifəsi və şəffaflıq elanı |
-| Rəqəmsal cüzdan həllində boşluq | Kritik və ya yüksək | Mərhələli: versiyaya görə rəqəmsal cüzdan sübutlarının ləğvi və ya tək bir cüzdan vahidinin ləğvi; sənədi verən qurumlar yeni sənəd verərkən onları rədd edir |
+| Rəqəmsal cüzdan həllində boşluq | Kritik və ya yüksək | Mərhələli: versiyaya görə rəqəmsal cüzdan attestasiyalarının ləğvi və ya tək bir cüzdan vahidinin ləğvi; sənədi verən qurumlar yeni sənəd verərkən onları rədd edir |
 | Ləğv siyahısının dərci iki dövr buraxılıb | Yüksək | Yoxlayan tərəflər "yoxlanıla bilmədi" nəticəsini verir; operator müdaxilə edir |
 | Sənəd növləri kataloquna giriş yoxdur | Orta | Keşdəki növ təsviri (bütövlük heşi ilə) yoxlamanı davam etdirir |
 
@@ -372,7 +372,7 @@ orqanına ünvanlanır.
 | **İştirak müqaviləsi (sənədi verən qurum)** | Qurum ↔ sxem sahibi | Əhatə dairəsi, sinif və təminat, sənəd növü səlahiyyətləri, açarların idarə edilməsi (imza açarı qurumda), ləğv siyahısının dərci öhdəliyi, autentifikasiya səviyyələri, bildirişlər, KVKK əlavələri, xidmət səviyyələri, məsuliyyət, xitam, varislik |
 | **Hostinq əlavəsi** | Qurum ↔ operator | Sənəd vermə xidməti operatorda işləyir, imza açarı qurumda qalır; operatorun jurnal aparma qaydaları; host edilən qurumların siyahısı ictimaiyyətə açıqdır; hostinq payı həddi |
 | **Yoxlayan tərəf üçün istifadə şərtləri** | Yoxlayan tərəf ↔ sxem sahibi | Əhatə dairəsi, məlumatların minimallaşdırılması, həddindən artıq sorğu qadağası, sənəd sahələrinin və ləğv siyahısındakı mövqeyin qeydə alınmaması, birdəfəlik dəyər, "yoxlanıla bilmədi" nəticəsinin düzgün emalı, qeydiyyat məlumatlarının aktual saxlanılması |
-| **Cüzdan provayderi müqaviləsi** | Cüzdan provayderi ↔ sxem sahibi | Cüzdan nümunəsi sübutu və açar attestasiyası, təhlükəsiz aparat səviyyəsi, yeniləmə və ləğv müddətləri, bərpa açarının saxlanılmaması |
+| **Cüzdan provayderi müqaviləsi** | Cüzdan provayderi ↔ sxem sahibi | Cüzdan nümunəsi attestasiyası və açar attestasiyası, təhlükəsiz aparat səviyyəsi, yeniləmə və ləğv müddətləri, bərpa açarının saxlanılmaması |
 | **Məlumatların emalı müqaviləsi** | Sənədi verən qurum ↔ səlahiyyətli mənbə və ya operator (məlumatları emal edən) | KVKK maddə 12; uyğunlaşdırma cədvəli; saxlama müddətləri |
 | **Pilot iştirakçı bildirişi** | Pilot iştirakçıları | Pilotun hüdudları sadə dildə: etibar bu gün imzalanmış siyahılara əsaslanır, lövbər tək operatordadır, ləğv bir neçə dəqiqəyə qüvvəyə minir, iştirak könüllüdür, razılıq istənilən an geri götürülə bilər |
 | **Varislik müqaviləsi** | Operator ↔ əmanətçi və ya şura | Domen adı, kök sertifikatlar, siyahı arxivi, açarların ötürülməsi |
@@ -399,7 +399,7 @@ Bu rəqəmlər pilot məlumatları əsasında nəzərdən keçirilir; dəyişikl
 |---|---|---|
 | Sənədi verən qurum | Rəqəmsal sənədin məzmununun doğruluğu; autentifikasiyanın növün tələb etdiyi səviyyədə aparılması; vaxtında ləğv | I3 və kvalifikasiyalı sənədlərdə "doğruluq prezumpsiyası"; I1-də sübut yükü yoxlayan tərəfin üzərindədir |
 | Səlahiyyətli mənbə | Mənbə məlumatlarının doğruluğu | Sənədi verən quruma qarşı, müqavilə əsasında |
-| Cüzdan provayderi | Rəqəmsal cüzdan sübutlarındakı bəyanların doğruluğu; açar mühafizəsinin bəyan edilmiş səviyyədə olması | W2 və ya W3 bəyanı yanlışdırsa, məsuliyyət provayderin üzərindədir |
+| Cüzdan provayderi | Rəqəmsal cüzdan attestasiyalarındakı bəyanların doğruluğu; açar mühafizəsinin bəyan edilmiş səviyyədə olması | W2 və ya W3 bəyanı yanlışdırsa, məsuliyyət provayderin üzərindədir |
 | Yoxlayan tərəf | Öz siyasətini düzgün tətbiq etməsi; "yoxlanıla bilmədi" nəticəsini qəbul kimi saymaması; əhatə dairəsinə riayət etməsi | Yüksək riskli əməliyyatda əlavə şəxsiyyət yoxlaması yoxlayan tərəfin öhdəliyidir |
 | Operator (siyahı operatoru və qeydiyyat orqanı) | Siyahının bütövlüyü, dərc intervalı, qeydiyyatın doğruluğu, şəffaflıq | Qəsd və kobud ehtiyatsızlıq istisna olmaqla məhduddur (pilot iştirakçı bildirişi) |
 | Sənəd sahibi | PIN və cihaz təhlükəsizliyi; "sənədiniz rəqəmsal cüzdana əlavə edildi" bildirişinə etiraz | — |
@@ -411,7 +411,7 @@ göstəricisinin istifadəsi iştirak qaydalarına tabedir (RB-WP-18); qurumlara
 
 ## 5.5 Ödənişlər və maliyyələşmə
 
-Müvəqqəti dövrdə şəbəkə heç bir iştirakçıdan (sənəd verən qurum, yoxlayan tərəf, cüzdan təminatçısı, fiziki şəxs) siyahı
+Müvəqqəti dövrdə şəbəkə heç bir iştirakçıdan (sənədi verən qurum, yoxlayan tərəf, cüzdan provayderi, fiziki şəxs) siyahı
 qeydiyyatı, sənəd vermə, yoxlama, şəxsiyyət xidməti və ya siyahı xidməti üçün haqq almır; **fiziki şəxslər üçün şəbəkə həmişə
 ödənişsizdir** (eIDAS 2.0-da olduğu kimi). Fond qurulanda şəbəkə qrantlar, şərtsiz ianələr və dövlət və ya üzv töhfələri ilə
 maliyyələşir; o vaxta qədər xərcləri müvəqqəti operator qarşılayır. Maliyyə töhfəsi qeydiyyat qərarına, siyahıdakı yerə, qoşulma
@@ -479,7 +479,7 @@ ayrıca qərara alınır.
 | Addım | Nə ötürülür | Necə |
 |---|---|---|
 | 1 | Milli siyahı operatorluğu | Siyahıdakı operator sahəsi dəyişir; kök, qurum və rəqəmsal sənəd növü identifikatorları sabit qalır; dövlətə məxsus yeni imza sertifikatı növbəli şəkildə əlavə edilir |
-| 2 | Qeydiyyat qurumu | Qeydiyyat səlahiyyəti dövlətə keçir; Tamga artıq qeydiyyat apara bilməz |
+| 2 | Qeydiyyat orqanı | Qeydiyyat səlahiyyəti dövlətə keçir; Tamga artıq qeydiyyat apara bilməz |
 | 3 | Milli kök sertifikat | Kökün adı sabit qalır, operatoru dəyişir; ya da dövlətin kökü növbəli şəkildə əlavə edilir və köhnə kök istifadədən çıxarılır |
 | 4 | PID provayderi yeri | Dövlət doldurur; yüksək şəxsiyyət yoxlaması səviyyələri (yoxlayan tərəf üçün etibar mənbəyi kimi) PID-ə keçir |
 | 5 | Ortaq reyestr | Ən azı iki müstəqil operatorla reyestr mərhələsi; dövlət operatorları ilə dövlətin qoşulması; siyahı arxivi olduğu kimi köçürülür və ekvivalentlik testlərindən keçir |

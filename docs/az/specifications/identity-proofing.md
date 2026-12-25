@@ -4,7 +4,7 @@ title: "Şəxsiyyətin yoxlanılması"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Sənədi verən qurumun rəqəmsal sənədi verməzdən əvvəl tətbiq etdiyi şəxsiyyətin yoxlanılması (identity proofing) yollarını müəyyən edir: hər yolun təmin etdiyi sənəd sahibi səviyyəsi (T1–T3), onun ETSI TS 119 461 qarşısındakı vəziyyəti, hansı sənəd növünün hansı səviyyəni tələb etdiyi, nəticənin harada saxlanılacağı (sənədi verən qurumun audit qeydi; heç vaxt rəqəmsal sənədin özündə deyil) və uzaqdan şəxsiyyət yoxlama provayderi inteqrasiyasının protokol səviyyəsində qaydaları (dizayn: bu gün bağlı provayder yoxdur, axın yalnız sandbox-da nümunə şəxslə işləyir; provayder bağlantısına bağlı səkkiz qayda dayandırılıb — ADR-0108). Real şəbəkədə şəxsiyyət xidməti bu gün yeni sənəd kimi yalnız e-poçt sənədini verir; əvvəl verilmiş şəxsiyyət sənədləri üçün qüvvədə olan qaydalar §9.4-dədir. D-ID-2-nin tətbiqidir. Səviyyə cədvəli D-ASSUR-2 ilə qərara alınıb (2026-09-26); ETSI TS 119 461 qeydi 2026-11-24-də düzəldilib (ADR-0083 əlavəsi).
 translation_of: SPEC-ID-0003
@@ -15,7 +15,7 @@ source_version: "1.0.0"
 
 
 > **Qeyd (2026-11-25, [[ADR-0098]]):** Tamga şəxsiyyət xidmətinin kommersiya məqsədli məsafədən şəxsiyyət yoxlaması provayderi
-> ilə işləyən yolu çıxarıldı. Real şəbəkədə bu gün şəxsiyyət sənədi, təxəllüs toxumu və sürücülük vəsiqəsi məlumatları verilmir;
+> ilə işləyən yolu çıxarıldı. Real şəbəkədə bu gün şəxsiyyət sənədi, psevdonim toxumu və sürücülük vəsiqəsi məlumatları verilmir;
 > real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca
 > qərarla açılana qədər. Sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır. §4–§5 tarixidir.
 >
@@ -23,7 +23,7 @@ source_version: "1.0.0"
 > provayderli məsafədən yoxlamanı və şəxsiyyət sənədi axınını təsvir edən bölmələr "dizayn (bu gün yalnız sandbox)" kimi
 > işarələndi. §3 və §8-də provayder bağlantısının işləməsinə bağlı səkkiz qayda dayandırılıb (IP3, IP6, IP7, IP8, IP9, IP10, IDP5,
 > IDP8): mətnləri və kodları qalır, bu gün tətbiq edilmir. Qadağalar və məlumatların qorunması qaydaları qüvvədədir. Bu qeyd
-> əvvəlki qeydin "§3-ün ümumi qaydaları … qüvvədə qalır" cümləsinin yerini tutur.
+> əvvəlki qeyddən çıxarılmış "§3-ün ümumi qaydaları … qüvvədə qalır" cümləsinin yerini tutur.
 
 Bu sənəd qurumun rəqəmsal sənədi verməzdən əvvəl şəxsin həqiqətən həmin şəxs olduğunu necə yoxladığını ([[t:identity-proofing|şəxsiyyətin yoxlanılması]])
 izah edir. Oxucuları [[t:issuer|sənədi verən]] qurumlar və gələcəkdə şəxsiyyət yoxlama provayderi ilə inteqrasiya quracaq tərtibatçılardır.
@@ -67,9 +67,9 @@ Real şəbəkədə bu gün şəxsiyyət sənədi verilmir və şəxsiyyət xidm�
 |---|---|
 | Cüzdan | Şəxsiyyət sənədi olmadan qurulur və istifadə edilir; şəbəkə cüzdanı istifadə etmək üçün şəxsiyyət yoxlaması şərti qoymur (`ADR-0108/IDT1`) |
 | Şəxsiyyət xidmətinin verdiyi yeni sənəd | Yalnız e-poçt sənədi; telefon sənədi müəyyən edilib, hələ açılmayıb ([[FW-RB-0005]]) |
-| Şəxsiyyət sənədi, təxəllüs toxumu, sürücülük vəsiqəsi məlumatı | Verilmir; bu növlər üçün sorğu aydın xəta ilə rədd edilir (`ADR-0098/IDR2`) |
+| Şəxsiyyət sənədi, psevdonim toxumu, sürücülük vəsiqəsi məlumatı | Verilmir; bu növlər üçün sorğu aydın xəta ilə rədd edilir (`ADR-0098/IDR2`) |
 | Mağaza yoxlama kodu yolu | §9.2 ([[ADR-0033]]): ayrıca sınaq imzaçısı, real şəxs yoxdur; etibar siyahısı sınaq imzaçısını tanımırsa yol bağlıdır |
-| Əvvəl verilmiş şəxsiyyət sənədləri | Şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; qeyd yenilənmir, nüsxələri qeydin bitməsinə qədər yenilənir ([[ADR-0089]] K3). Qüvvədə olan qaydalar §9.4-dədir |
+| Əvvəl verilmiş şəxsiyyət sənədləri | Şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; qeyd yenilənmir, nüsxələri qeydin bitməsinə qədər yenilənir ([[ADR-0089]] K3). Cüzdan provayderi siyahıda dayandırılmış olduqda yeniləmə dayanır; provayder ləğv edilmiş, təqaüdə çıxmış (`RETIRED`) və ya siyahıda yoxdursa, qeyd ləğv edilir ([[ADR-0089]] K5). Qüvvədə olan qaydalar §9.4-dədir |
 | Qurum sənədləri | Şəxsiyyət tələb etməyən yollarla verilir: PIN-li təklif və bilet ([[ADR-0098]] K5). Şəxsiyyətə bağlı təklif və şəxsin başlatdığı sorğu yolu ([[ADR-0020]] K3, K4) yalnız sandbox-da işləyir |
 | Sandbox | Şəxsiyyət addımı nümunə şəxslə aparılır; real şəxsin sənədi və ya üzü emal edilmir (`ADR-0098/IDR3`) |
 
@@ -93,7 +93,7 @@ Aşağıdakı bölmələrin bugünkü vəziyyəti:
 | **T0** | — | — | Cihaz açarı + e-poçt/telefon OTP; şəxsiyyət iddiası yoxdur | Anonim / psevdonimli ssenarilər (beta-da istifadə olunmur) |
 | **T1** | Low | — | (a) e-poçtla təklif + **fərqli kanaldan** SMS `tx_code`; (b) OBS ekranında təklif (tək faktor); (c) bank mikro-köçürməsi / GSM xətt sahibliyi | Sənədi verən qurum / portal |
 | **T2** | Substantial | — (aşağıdakı qeydə baxın) | (a) **Lisenziyalı uzaqdan şəxsiyyət yoxlaması** (şəxsiyyət sənədi OCR/NFC + canlılıq + üz uyğunlaşdırması) — bu sənəddə "IDV provayderi"; dizayn: bu gün bağlı provayder yoxdur, yol yalnız sandbox-da nümunə şəxslə işləyir ([[ADR-0108]]); (b) OBS + MFA ekranında təklif; (c) qurumun **qeydiyyat masası** (üzbəüz, əməkdaş təsdiqi) | IDV provayderi / portal / masa |
-| **T3** | High | — | NES / Mobil İmza ilə nonce-un imzalanması (ilk mərhələdən etibarən); dövlət mərhələsində PID | Yalnız authorization code və ya üzbəüz; **pre-authorized ilə qadağandır** (ETSI TS 119 472-3 GEN-REQ-4.1) |
+| **T3** | High | — | NES / Mobil İmza ilə nonce-un imzalanması (dizayn; real şəbəkədə bu gün bu yol yoxdur, [[ADR-0098]] K2); dövlət mərhələsində PID | Yalnız authorization code və ya üzbəüz; **pre-authorized ilə qadağandır** (ETSI TS 119 472-3 GEN-REQ-4.1) |
 
 > **ETSI TS 119 461 qeydi (2026-11-24, [[ADR-0083]] əlavəsi).** ETSI TS 119 461 V2.1.1 şəxsiyyətin yoxlanılmasının yalnız iki
 > səviyyəsini müəyyən edir: Baseline və Extended; "Substantial" və ya "High" adlı səviyyəsi yoxdur. İcra Reqlamenti (Aİ) 2026/798
@@ -137,7 +137,7 @@ qaydaları qüvvədədir ([[PM-ASSUR-0001]] §Decay).
 # 3. Uzaqdan şəxsiyyət yoxlama provayderi — ümumi qaydalar
 
 > **Dizayn (bu gün yalnız sandbox) — [[ADR-0108]]:** real şəbəkədə bu gün bağlı provayder yoxdur. "Dayandırılıb" işarəli qaydalar
-> bu gün tətbiq edilmir; işarəsiz qaydalar qüvvədədir. Təfərrüat cədvəlin altındadır.
+> real şəbəkədə bu gün tətbiq edilmir; sandbox-dakı vəziyyətləri cədvəlin altında yazılıb. İşarəsiz qaydalar qüvvədədir.
 
 | # | Qayda |
 |---|---|
@@ -156,8 +156,13 @@ qaydaları qüvvədədir ([[PM-ASSUR-0001]] §Decay).
 **Dayandırma ([[ADR-0108]] K2).** IP3, IP6, IP7, IP8, IP9 və IP10 dayandırılıb: mətnləri və kodları qalır, kodlar başqa qayda üçün
 yenidən istifadə edilmir; bu gün tətbiq edilmir, çünki tətbiq ediləcəyi provayder bağlantısı yoxdur. Onları yalnız provayderi və
 ya real bir şəxsiyyət yolunu açan qərar yenidən qüvvəyə mindirir və ya dəyişdirir (`ADR-0108/IDT2`). Sandbox-da IP7-nin "qərar
-qərar ucundan təsdiqlənir" yarısı və IP10 (adapter interfeysi) nümunə şəxs provayderi ilə tətbiq edilir; IP3 və IP6 tətbiq
-edilmir (nümunə şəxs provayderinə gözlənilən şəxsiyyət məlumatı verilmir, bildiriş yoxdur).
+qərar ucundan təsdiqlənir" yarısı və IP10-un adapter interfeysi yarısı (§6-dakından daha dar interfeyslə) nümunə şəxs provayderi ilə tətbiq
+edilir; IP7-nin bildiriş yarısı, IP10-un provayder və iş axını identifikatoru parametri yarısı, IP3 və IP6 tətbiq
+edilmir (nümunə şəxs provayderinə gözlənilən şəxsiyyət məlumatı verilmir, bildiriş yoxdur). IP8-in birinci yarısı sandbox-da tətbiq
+edilir: nümunə şəxs təsdiqlənmədikdə kod və sənəd yaradılmır, cüzdana `access_denied` qayıdır; "qurumun qeydiyyat masasına müraciət
+edin" yönləndirməsi sandbox-da göstərilmir. IP8-in ikinci yarısı ("imtina səbəbi provayderin dilində çatdırılmır") sandbox-da tətbiq
+edilmir: nümunə şəxs provayderinin vəziyyəti xəta təsvirində cüzdana ötürülür; real provayder qoşularsa IP8 tətbiq edilməlidir. IP9 sandbox-da sınanmır: nümunə şəxs provayderi şəxsiyyət xidmətinin daxilində işləyir,
+provayder kəsintisi yaranmır.
 
 **Qüvvədə qalanlar.** IP1, IP2, IP4, IP5 və IP11 dayandırılmır (`ADR-0108/IDT3`). IP2 bu gün sandbox-ın nümunə şəxs provayderində
 tətbiq edilir; IP4 əvvəl verilmiş sənədlərin nəticə xülasələri üçün qüvvədədir; IP5 ləğv edilmiş provayderdə əvvəlki
@@ -181,7 +186,7 @@ saxlayır. Provayder dəyişsə, adapter dəyişir; aşağıdakı qaydalar dəyi
 | Nəticə | Qərar ucu: ümumi status, sənəd, canlılıq və üz uyğunlaşdırması alt yoxlamaları, oxunan ad/soyad/doğum tarixi | Yalnız statuslar + ad/soyad/doğum tarixi **uyğunluq nəticəsi** (boolean) saxlanılır; təsvir və video sahələri **oxunur, lakin saxlanılmır** |
 | Webhook | İmzalı hadisə bildirişi (HMAC-SHA256, vaxt möhürlü) | İmza + vaxt möhürü (±300 s) yoxlanılır; hadisə identifikatoru ilə təkrarların aradan qaldırılması; sonra qərar ucundan təsdiq (IP7). Uc nöqtə tez 200 qaytarır, emal növbəyə alınır |
 | İş axını | Sənəd + canlılıq + üz uyğunlaşdırması (+ NFC istəyə bağlı) | Tamga iş axını: **şəxsiyyət sənədi + passiv canlılıq + üz uyğunlaşdırması**; AML **söndürülüb** (məqsəd məhdudiyyəti); telefon/e-poçt **söndürülüb** (T1 artıq SMS ilə) |
-| Kanal | Yerləşdirilmiş ünvan (yönləndirmə) | Bu gün (siyahı mərhələsi): **yerləşdirilmiş ünvan** (şəxsiyyət xidməti `id.tamga.network` vasitəsilə, masaüstü/mobil brauzer). Cüzdandaxili SDK **istifadə olunmur** (şəxsiyyətin sübutu qurumun işidir, cüzdanın deyil) |
+| Kanal | Yerləşdirilmiş ünvan (yönləndirmə) | Ləğv edilməzdən əvvəl: **yerləşdirilmiş ünvan** (şəxsiyyət xidməti `id.tamga.network` vasitəsilə, masaüstü/mobil brauzer). Cüzdandaxili SDK **istifadə olunmur** (şəxsiyyətin sübutu qurumun işidir, cüzdanın deyil) |
 | Sınaq mühiti | Provayderin sınaq ssenariləri | Demo: sınaq ssenariləri ilə; e2e testdə saxta adapter |
 
 
@@ -207,8 +212,9 @@ məhdudiyyət tətbiq edilmir).
 
 # 6. Adapter interfeysi (tətbiq müqaviləsi)
 
-> **Dizayn (bu gün yalnız sandbox) — [[ADR-0108]]:** bu interfeys bu gün yalnız sandbox-ın nümunə şəxs provayderi üçün istifadə
-> edilir; real şəbəkədə arxasında provayder yoxdur.
+> **Dizayn (bu gün yalnız sandbox) — [[ADR-0108]]:** aşağıdakı interfeys provayderli yolun dizaynıdır. Sandbox-ın nümunə şəxs
+> provayderi daha dar interfeys tətbiq edir (sessiyanın açılması, qərarın alınması, sessiyanın silinməsi); gözlənilən şəxsiyyət və
+> bildiriş yoxlaması yoxdur. Real şəbəkədə arxasında provayder yoxdur.
 
 ```ts
 interface IdvProvider {
@@ -237,7 +243,7 @@ Saxlanılan qeyd (sənədi verən qurumun xidməti `data/<slug>/state.json › p
 # 7. Xəta və hədd davranışı
 
 > **Dizayn (bu gün yalnız sandbox) — [[ADR-0108]]:** ilk üç sətir (provayderdə fasilə, bildiriş imzası, bildirişin gəlməməsi)
-> provayderli yolun dizaynıdır və dayandırılmış IP6, IP7, IP9 və IDP8 ilə birlikdə oxunur; real şəbəkədə bu gün bağlı provayder
+> provayderli yolun dizaynıdır və dayandırılmış IP6, IP7, IP9, IDP5 və IDP8 ilə birlikdə oxunur; real şəbəkədə bu gün bağlı provayder
 > olmadığı üçün tətbiq edilmir. Qalan sətirlər qüvvədədir.
 
 | Vəziyyət | Davranış |
@@ -251,7 +257,7 @@ Saxlanılan qeyd (sənədi verən qurumun xidməti `data/<slug>/state.json › p
 
 ---
 
-# 8. İnvariantlar
+# 8. Dəyişməzlər
 
 | # | Dəyişməz qayda |
 |---|---|
@@ -264,18 +270,19 @@ Saxlanılan qeyd (sənədi verən qurumun xidməti `data/<slug>/state.json › p
 | **IDP7** | T3 heç bir məsafədən IDV nəticəsi ilə verilmir; T3 imza (NES/mobil imza) və ya PID tələb edir və pre-authorized axınla uyğun gəlmir. |
 | **IDP8** | Provayderdəki fasilə səviyyəni aşağı salmır; həmin səviyyəni tələb edən sənəd vermə dayanır. *Dayandırılıb ([[ADR-0108]]).* |
 | **IDP9** | Şəxsiyyət xidməti IDV nəticəsindən şəxsə aid sahələri yalnız sənədin verilməsi anınadək saxlayır; sənəd verildikdən sonra yalnız qeyri-şəffaf `subject_ref`, sənəd nömrəsinin hash-i, müddət və status indeksləri qalır; təsvir, selfi, video, OCR xam məlumatları Tamga-da ümumiyyətlə saxlanılmır (K4). |
-| **IDP10** | Milli şəxsiyyət nömrəsi (`personal_administrative_number`) yalnız `urn:tamga:id:IdentityAttestation:1` növündə və selective disclosure ilə ötürülür; başqa heç bir növə yazılmır; qurum uyğunlaşdırmadan sonra onu saxlamır və loglamır. |
+| **IDP10** | Milli şəxsiyyət nömrəsi (`personal_administrative_number`) yalnız `urn:tamga:id:IdentityAttestation:1` növündə və seçici paylaşım ilə ötürülür; başqa heç bir növə yazılmır; qurum uyğunlaşdırmadan sonra onu saxlamır və loglamır. |
 | **IDP11** | Şəxsiyyət attestation-ı verilməzdən əvvəl məlumatlandırma mətni göstərilir və açıq razılıq alınır; razılıq verilməyən sessiyada IDV başladılmır (`access_denied`). |
 
 **Dayandırma ([[ADR-0108]] K2).** IDP5 və IDP8 dayandırılıb: mətnləri və kodları qalır, bu gün tətbiq edilmir (bağlı provayder
-yoxdur). Sandbox-da IDP5-in "qərar qərar ucundan təsdiqlənir" yarısı nümunə şəxs provayderi ilə tətbiq edilir. Qalan qaydalar
+yoxdur). Sandbox-da IDP5-in "qərar qərar ucundan təsdiqlənir" yarısı nümunə şəxs provayderi ilə tətbiq edilir, bildiriş yarısı tətbiq edilmir (bildiriş yoxdur); IDP8 sandbox-da sınanmır
+(nümunə şəxs provayderi şəxsiyyət xidmətinin daxilində işləyir, provayder kəsintisi yaranmır). Qalan qaydalar
 qüvvədədir (`ADR-0108/IDT3`); IDP6 bu gün sandbox-ın nümunə şəxs provayderində tətbiq edilir.
 
 ---
 
 # 9. Tamga şəxsiyyət sənədi xidməti
 
-> **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə bu xidmət bu gün şəxsiyyət sənədi, təxəllüs toxumu və sürücülük vəsiqəsi
+> **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə bu xidmət bu gün şəxsiyyət sənədi, psevdonim toxumu və sürücülük vəsiqəsi
 > məlumatları vermir; bu növlər üçün sorğu aydın xəta ilə rədd edilir (`ADR-0098/IDR2`). E-poçt sənədi və mağaza yoxlama kodu
 > yolu (§9.2) təsirlənmir (telefon sənədi müəyyən edilib, hələ açılmayıb). Əvvəl verilmiş şəxsiyyət sənədləri şəxsiyyət qeydinin
 > bitməsinə qədər etibarlıdır; qeyd yenilənmir, nüsxələri qeydin bitməsinə qədər yenilənir (§9.4). Sandbox-da xidmət nümunə
@@ -292,16 +299,16 @@ I2; rəqəmsal sənəddə `category` claim-i yoxdur — [[ADR-0022]]) verdiyi kv
 | Element | Dəyər |
 |---|---|
 | `vct` | `urn:tamga:id:IdentityAttestation:1` (kataloq: `id/IdentityAttestation/1.0.0`) |
-| Claim-lər | `given_name`, `family_name`, `birthdate`, `nationalities` (massiv; hər element ayrıca açıqlanır), `personal_administrative_number` (TCKN), `document_type`, `document_number_hash` (açarlı SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, qapalı çoxluq), `place_of_birth` (şərti: yalnız yoxlanılan sənəd daşıyırsa), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (inzibati bitmə tarixi) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — hamısı selective disclosure ilə; portret yoxdur; LoA claim-i yoxdur (PR7) |
+| Claim-lər | `given_name`, `family_name`, `birthdate`, `nationalities` (massiv; hər element ayrıca açıqlanır), `personal_administrative_number` (TCKN), `document_type`, `document_number_hash` (açarlı SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, qapalı çoxluq), `place_of_birth` (şərti: yalnız yoxlanılan sənəd daşıyırsa), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (inzibati bitmə tarixi) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — hamısı seçici paylaşım ilə; portret yoxdur; LoA claim-i yoxdur (PR7) |
 | Müddət / status | `exp` nüsxənin texniki etibarlılığıdır (≤ 30 gün); inzibati bitmə tarixi `date_of_expiry` = şəxsiyyət qeydinin bitməsi (verilmə + ≤ 730 gün), hər nüsxədə eyni ([[ADR-0089]]; 2026-11-19); Token Status List (`https://id.tamga.network/status/{listId}`); eyni rəqəmsal sənəd yenidən yoxlandıqda köhnəsi ləğv edilir (K6) |
 | Axın | Rəqəmsal cüzdan: PAR (WUA) → brauzer `/authorize` (**KVKK üzrə məlumatlandırma + açıq razılıq**) → provayder (bu gün yalnız sandbox-un saxta provayderi, nümunə şəxslə) → `/idv/return` qərar sorğusu (qərar qərar ucundan təsdiqlənir: IDP5-in sandbox-da tətbiq edilən yarısı) → `code` → token (PKCE + WUA) → 10 nüsxə |
-| Qurumda istifadə | Sənədi verən qurumun xidməti rəqəmsal sənədi verərkən şəxsiyyət sənədinin **təqdim edilməsini** tələb edir (DCQL: TCKN, doğum tarixi, ad, soyad), T0 + A–E yoxlayır, qeydlə uyğunlaşdırır (TCKN + doğum tarixi; adın normallaşdırılması ilə bağlı xəbərdarlıq) — [[SPEC-PROTO-0001]] §11.2 |
+| Qurumda istifadə | Sənədi verən qurumun xidməti rəqəmsal sənədi verərkən şəxsiyyət sənədinin **təqdim edilməsini** tələb edir (DCQL: TCKN, doğum tarixi, ad, soyad), T0 + A–E yoxlayır, qeydlə uyğunlaşdırır (TCKN + doğum tarixi; adın normallaşdırılması ilə bağlı xəbərdarlıq) — [[SPEC-PROTO-0001]] §11.2 (bu gün yalnız sandbox, [[ADR-0098]] K5) |
 | Səviyyə | Dizayn: məsafədən sənəd + canlılıq + üz = **T2** (ləğv edilmiş yol; ETSI TS 119 461-ə görə standartdan kənar ehtiyat yol idi, TS 119 461 səviyyəsi iddia edilmədi — §1 qeydi); NFC çip = `document_chip_verified: true` yalnız passiv autentifikasiya, surət yoxlaması (AA və ya CA) və canlı üzün çipdəki fotoşəkillə uyğunluğu birlikdə uğurlu olduqda ([[ADR-0083]]/CV2; TS 119 461 uyğunluq hədəfi bu yoldur, TS 119 461 §9.2.3.4; hüquqi baxımdan T3 = NES/Mobil İmza, IDP7) |
 | Məlumat nəzarətçisi | Tamga Network (K4): saxlanılan qeyd + hash; silinmə tələbi = §9.1 (qeyd silinir, nüsxələr ləğv edilir; ləğv edilmiş provayderdəki sessiyanın silinməsi artıq xidmət vasitəsilə tələb edilə bilmir — §9.4 bənd 4); ləğv edilmiş provayderlə müqavilədə təsvirlərin saxlanması hədəfi ≤ 30 gündür (IP5; münasibət bitənə qədər qüvvədədir). **Vaxta əsaslanan silinmə (2026-10-28):** müddəti bitmiş və ya ləğv edilmiş qeyd ən gec 30 gün sonra (sandbox-da nümunə şəxs provayderindəki sessiyası ilə birlikdə), hadisə jurnalı sətirləri 365 gün sonra avtomatik silinir (`TAMGA_ID_RECORD_RETENTION_DAYS`, `TAMGA_ID_EVENT_LOG_DAYS`; müddətlər siyasət seçimidir, hüquqi təsdiq gözləyir) |
 | Webhook | Dizayn (dayandırılıb: IP6, IDP5): yeganə hədəf `https://id.tamga.network/idv/webhook`, hadisə `status.updated` idi; qurum üzrə ayrıca webhook yox idi. Bu gün bildiriş ünvanı yoxdur ([[ADR-0098]]) |
 | Yaş | Minimum yaş yoxdur (2026-10-08, [[ADR-0043]]). Cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir; şəbəkə cüzdanı istifadə etmək üçün şəxsiyyət yoxlaması şərti qoymur ([[ADR-0108]] K1, IDT1). Valideyn razılığı axını açıq məsələdir |
 
-Tətbiq: `apps/id` (operator repozitoriyası) (parametrlər, qeyd, tətbiq). Provayder interfeysi §6-dakı dizaynı izləyir; bu gün yalnız sandbox-ın nümunə şəxs provayderi (`FakeIdvProvider`) var, istinad provayder adapteri ləğv edildi ([[ADR-0098]]).
+Tətbiq: `apps/id` (operator repozitoriyası) (parametrlər, qeyd, tətbiq). Bu gün yalnız sandbox-ın nümunə şəxs provayderi (`FakeIdvProvider`) var və §6-dakı dizayndan daha dar interfeys tətbiq edir (sessiyanın açılması, qərarın alınması, sessiyanın silinməsi); istinad provayder adapteri ləğv edildi ([[ADR-0098]]).
 
 > **`issuing_country` (2026-10-11, layihə rəhbərliyinin qərarı).** Sahənin mənası Aİ PID-dəki mənadır: sənədi verən şəxsiyyət
 > provayderinin ölkəsi (İcra Reqlamenti (Aİ) 2026/1731). Əvvəl verilmiş sənədlərdə dəyər **skan edilmiş şəxsiyyət sənədini
@@ -363,6 +370,8 @@ Real şəbəkədə [[ADR-0098]]-dən əvvəl verilmiş, müddəti bitməmiş ş�
 
 1. **Etibarlılıq.** Sənəd şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; qeyd yenilənmir ([[ADR-0098]] K2). Qeydin nüsxələri
    qeydin bitməsinə qədər yenilənməyə davam edir ([[ADR-0089]] K3); şəxsiyyət yoxlaması yenidən aparılmır.
+   Cüzdan provayderi siyahıda dayandırılmış olduqda yeniləmə dayanır; provayder ləğv edilmiş, təqaüdə çıxmış (`RETIRED`) və ya
+   siyahıda yoxdursa, qeyd ləğv edilir ([[ADR-0089]] K5).
 2. **Məlumat məsuliyyəti.** Bu məlumat üçün məlumat nəzarətçisi şəbəkədir ([[ADR-0011]] K4, [[FW-RB-0003]] §4.4).
 3. **Təsvirin saxlanmaması.** Sənədin təsviri, selfi, video və OCR xam məlumatı saxlanılmır; sənəd verildikdən sonra şəxsə aid
    sahələr saxlanılmır (IP4, IDP4, IDP9, RB-AP-23, RB-AP-ID-03).
@@ -375,7 +384,7 @@ Real şəbəkədə [[ADR-0098]]-dən əvvəl verilmiş, müddəti bitməmiş ş�
 6. **Ləğv və bağlı sənədlər.** Cüzdan vahidi ləğv edildikdə qeydə bağlı nüsxələr ən gec 24 saat ərzində ləğv edilir
    (RB-AP-ID-12); şəxsiyyət növlərində dayandırma yoxdur, ləğv qalıcıdır (RB-AP-ID-13); bağlı sürücülük vəsiqəsi məlumatı şəxsiyyət
    sənədi ilə birlikdə ləğv edilir və ya silinir (RB-AP-ID-10).
-7. **Şəxsiyyət nömrəsi.** Milli şəxsiyyət nömrəsi yalnız şəxsiyyət sənədində və seçici açıqlama ilə daşınır; alan qurum
+7. **Şəxsiyyət nömrəsi.** Milli şəxsiyyət nömrəsi yalnız şəxsiyyət sənədində və seçici paylaşım ilə daşınır; alan qurum
    uyğunlaşdırma açarlarını saxlamır və jurnala yazmır (IDP10, RB-AP-ID-04, RB-RP-ID-01).
 8. **Yoxlama.** Etibar siyahısındakı şəxsiyyət xidməti qeydi yerində qalır; müddəti bitməmiş sənədlər yoxlanılmağa davam edir
    ([[ADR-0098]] K2).
@@ -389,6 +398,7 @@ Real şəbəkədə [[ADR-0098]]-dən əvvəl verilmiş, müddəti bitməmiş ş�
 - Dizayn (IP3 dayandırılıb, [[ADR-0108]]): `expected_details` provayderə ad/soyad/doğum tarixini ötürərdi (mənbə məlumatlarından);
   bu, uyğunlaşdırma keyfiyyətini artırır, lakin məlumat paylaşımıdır; alternativ (provayderdən gələn adın qurumda
   uyğunlaşdırılması) IP3-də müəyyən edilib. Hansının seçiləcəyinə provayderi və ya real bir şəxsiyyət yolunu açan qərar qərar verir.
+  (Təklif: standart olaraq paylaşmamaq; qərar gözləyir.)
 - Demoda sandbox istifadə olunur; real fərdi məlumatlar emal edilmir (GT1).
 
 # Açıq məsələlər
@@ -414,7 +424,13 @@ Real şəbəkədə [[ADR-0098]]-dən əvvəl verilmiş, müddəti bitməmiş ş�
 vəziyyətə görə yenidən quruldu, davranış dəyişmədi. Önə "Bu gün (real şəbəkə)" bölməsi gəldi; §2, §3, §6, §7, §9 və §9.3 "dizayn
 (bu gün yalnız sandbox)" kimi işarələndi; IP3, IP6, IP7, IP8, IP9, IP10, IDP5 və IDP8 dayandırıldı (mətn və kod qalır); əvvəl
 verilmiş şəxsiyyət sənədləri üçün qüvvədə olan qaydalar §9.4-də toplandı; "şərt şəxsiyyətin yoxlanılmasıdır" cümləsi qüvvədən
-düşdü (§9 "Yaş" sətri); açıq məsələlər 3 və 4 yeniləndi. Bölmə nömrələri və kodlar eynidir.
+düşdü (§9 "Yaş" sətri); açıq məsələlər 3 və 4 yeniləndi. Bölmə nömrələri və kodlar eynidir. 2026-12-26:
+dayandırılmış IP8, IP9 və IDP8-in sandbox-dakı qarşılığı §3 və §8-də işarələndi. Həmin gün ([[ADR-0108]] düzəlişi): yeniləmə
+istisnası "Bu gün (real şəbəkə)" cədvəlinə və §9.4 bənd 1-ə yazıldı ([[ADR-0089]] K5); §3 qeydi dayandırmanın real şəbəkəyə aid
+olduğunu bildirir və dayandırılmış hər qaydanın sandbox-dakı vəziyyəti yazıldı; §6 qeydi sandbox-ın daha dar interfeysini təsvir
+edir; §1-in T3 sətri və §4-ün "Kanal" sətri bugünkü vəziyyətə görə düzəldildi; məlumat paylaşımı təklifi təhlükəsizlik qeydlərinə
+qaytarıldı; IP8-in ikinci yarısının sandbox vəziyyəti §3-ə yazıldı (sandbox-da nümunə şəxs provayderinin vəziyyəti xəta təsvirində
+ötürülür).
 
 **Versiya qeydi (2026-11-19; audit turu — versiya 1.0 qalır).** §9 cədvəli şəxsiyyət xidmətinin bugünkü davranışına uyğunlaşdırıldı, davranış dəyişmədi: claim siyahısına `place_of_birth` (şərti), `issuing_authority` və `date_of_expiry` əlavə edildi ([[ADR-0091]]); müddət sətrində nüsxənin texniki `exp`-i (≤ 30 gün) inzibati bitmə tarixi `date_of_expiry`-dən ayrıldı ([[ADR-0089]]).
 
@@ -432,7 +448,7 @@ imzalayan cüzdan provayderinin siyahı identifikatorunu yazır və 6 saatlıq v
 baxır: `REVOKED` / `RETIRED` / siyahıda yoxdur → qeyd ləğv edilir (`wallet-provider-invalid`); `SUSPENDED` → dayandırma (yeni
 nüsxə, yeniləmə, ZK yoxdur; dayandırma götürüləndə davam edir); siyahı oxunmur → dəyişiklik yoxdur (IR6).
 
-**Versiya qeydi (2026-11-23).** Çip yolunun `/chip/submit` müqaviləsi (bağlı yol; bugünkü davranış dəyişmədi). Cavab `{ result, next }`; `result` dəyəri `verified`, `fallback` və ya `rejected`. `verified` və `fallback`: `next` avtorizasiya serverindədir və brauzer görünüşündə açılır. `rejected`: axın bağlanır, `code` sabit rədd kodudur və cüzdan axını özü bitirir; `next`-ə (öz geri dönüş ünvanına xəta yönləndirməsi) keçmir. Çip oxunmadıqda (imtina, oxuyucu yoxdur, NFC bağlıdır, oxuma xətası, ekran bağlandı) cüzdan eyni cüzdan sübutu ilə (WIA + PoP) və çip məlumatı olmadan `{ handle, fallback: <səbəb> }` göndərir; tutacaq istifadə olunur, cavab `fallback`, kod `wallet_<səbəb>`. Foto yoluna açarsız giriş yoxdur.
+**Versiya qeydi (2026-11-23).** Çip yolunun `/chip/submit` müqaviləsi (bağlı yol; bugünkü davranış dəyişmədi). Cavab `{ result, next }`; `result` dəyəri `verified`, `fallback` və ya `rejected`. `verified` və `fallback`: `next` avtorizasiya serverindədir və brauzer görünüşündə açılır. `rejected`: axın bağlanır, `code` sabit rədd kodudur və cüzdan axını özü bitirir; `next`-ə (öz geri dönüş ünvanına xəta yönləndirməsi) keçmir. Çip oxunmadıqda (imtina, oxuyucu yoxdur, NFC bağlıdır, oxuma xətası, ekran bağlandı) cüzdan eyni cüzdan attestasiyası ilə (WIA + PoP) və çip məlumatı olmadan `{ handle, fallback: <səbəb> }` göndərir; tutacaq istifadə olunur, cavab `fallback`, kod `wallet_<səbəb>`. Foto yoluna açarsız giriş yoxdur.
 
 **Versiya qeydi (2026-11-13, ikinci; layihə rəhbərliyinin təsdiqi ilə).** [[ADR-0083]] K11 və CV7 dəyişdi: çip yolunun kodu
 indi yazılır, lakin standart olaraq bağlı açarın arxasında durur — açar açıq olduqda şəxsiyyət xidməti serverdə (real şəbəkə və

@@ -62,7 +62,7 @@ Hər qurum üçün bir **mənbə bağlantısı** müəyyən edilir (`tenants/<sl
    bağlantı və QR kod qaytarılır. **E-poçtu və ya mesajı qurum özü göndərir**; Tamga əlaqə ünvanını görmür.
 3. Şəxs bağlantını rəqəmsal cüzdanda açır. Rəqəmsal cüzdan [[t:PAR|PAR-da]] `issuer_state`-i göndərir. Avtorizasiya zamanı şəxs Tamga şəxsiyyət sənədini
    təqdim edir (mövcud sətirdaxili axın).
-4. Qurumun [[t:issuer|sənəd verəni]] şəxsiyyət sənədini yoxlayır və T.C. şəxsiyyət nömrəsi + doğum tarixinin heşini təklifdəki heşlə müqayisə edir. Uyğun gəlmədikdə
+4. Qurumun [[t:issuer|sənədi verəni]] şəxsiyyət sənədini yoxlayır və T.C. şəxsiyyət nömrəsi + doğum tarixinin heşini təklifdəki heşlə müqayisə edir. Uyğun gəlmədikdə
    rəqəmsal sənəd verilmir. Təklifi başqası açsa belə, rəqəmsal sənədi ala bilməz.
 5. Rəqəmsal sənəd məlumatları imza anında mənbədən (`fetch`) oxunur.
 6. `tx_code` ilə əvvəlcədən avtorizasiya olunmuş təklif şəxsiyyət sənədi olmayanlar üçün **ehtiyat** variant kimi qalır. Kod təkliflə eyni kanaldan göndərilmir
@@ -71,7 +71,7 @@ Hər qurum üçün bir **mənbə bağlantısı** müəyyən edilir (`tenants/<sl
 
 ## K4 — Yol B: şəxs başladır
 
-Şəxs rəqəmsal cüzdanda qurumu seçir və şəxsiyyətini təqdim edir. Qurumun sənəd verəni mənbə bağlantısına `lookup` ilə sorğu göndərir (`sandbox` rejimində qeyd reyestri).
+Şəxs rəqəmsal cüzdanda qurumu seçir və şəxsiyyətini təqdim edir. Qurumun sənədi verəni mənbə bağlantısına `lookup` ilə sorğu göndərir (`sandbox` rejimində qeyd reyestri).
 Qeyd varsa, rəqəmsal sənəd verilir; qeyd yoxdursa, "qurum qeydlərində tapılmadı" cavabı qaytarılır. Cavab saxlanmır.
 
 ## K5 — Yeniləmə və ləğv
@@ -83,7 +83,7 @@ Qurum ləğvi API-dən və ya Konsoldan həyata keçirir ([[ADR-0016]]).
 
 - **OpenAPI:** Tamga API-si (təklif, ləğv) və qurumun sorğu nöqtəsi müqaviləsi.
 - **Node SDK:** `@tamga-network/issuer/client`-ə şəxsiyyətə bağlı təklif əlavə edilir.
-- Sənəd verəni qurumun öz serverində işlətmək imkanı saxlanılır ([[ADR-0016]]).
+- Sənədi verəni qurumun öz serverində işlətmək imkanı saxlanılır ([[ADR-0016]]).
 
 ## K7 — Qurum Konsolu
 
@@ -100,7 +100,7 @@ Qurum ləğvi API-dən və ya Konsoldan həyata keçirir ([[ADR-0016]]).
 | Təklif e-poçtunu Tamga göndərir | rədd | Tamga əlaqə ünvanını görür; layihə rəhbərliyi qurumun göndərməsini istədi |
 | Şəxsiyyət bağı yoxdur, yalnız tx_code | rədd (ehtiyat) | Bağlantını ələ keçirən rəqəmsal sənədi ala bilər |
 
-# İnvariantlar
+# Dəyişməzlər
 
 | Kod | Qayda |
 |---|---|

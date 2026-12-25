@@ -218,7 +218,7 @@ Bu körpü **birtərəfli tanınmadır**; Tamga-nın əsas etibar zənciri milli
 
 > Qərarın əsası: [[ADR-0066]] (2026-10-29; [[RS-EIDAS-0001]] §5.1, ETSI TS 119 612 V2.4.1). AB-nin imza yoxlama alətləri və
 > Komissiyanın üçüncü ölkələr üçün açdığı aralıq yol (TC AdES LOTL) milli siyahını bu XML formatında tələb edir. Tamga-nın öz XML
-> siyahısı həmin siyahıya **daxil olmur** (o, dövlətin nəzarət etdiyi imza və möhür sertifikatı təminatçıları üçündür); qazanc
+> siyahısı həmin siyahıya **daxil olmur** (o, dövlətin nəzarət etdiyi imza və möhür sertifikatı provayderləri üçündür); qazanc
 > dövlətə hazır alət və şablon, AB alətlərinin isə Tamga siyahısını XML kimi də oxuya bilməsidir.
 
 **Prinsip:** Səlahiyyətli mənbə imzalı Tamga ölkə siyahısıdır ([[SPEC-TRUST-0001]]). Siyahı dərc edən (`apps/trust-publisher`,
@@ -236,7 +236,7 @@ qeydlər və identifikatorlar dəyişmir.
 | `SchemeTypeCommunityRules` | `https://arf.tamga.network/trust-framework` + `…/tl/schemerules/<CC>` |
 | `SchemeInformationURI` | `…/tl/` + dərc yerinin `archive/` ünvanı |
 
-AB mənasında "üzv dövlət tərəfindən bildirilmiş" və ya "ixtisaslı" iddiası daşıyan ETSI URI-ləri (`EUgeneric`, `EUappropriate`,
+AB mənasında "üzv dövlət tərəfindən bildirilmiş" və ya "kvalifikasiyalı" iddiası daşıyan ETSI URI-ləri (`EUgeneric`, `EUappropriate`,
 `granted`, `recognisedatnationallevel`, `…/QC`, `…/NationalRootCA-QC`) **istifadə olunmur** (TX2). URI-lərin mənası
 [ETSI XML etibar siyahısı](/concepts/etsi-trusted-list) səhifəsində müəyyən edilir.
 
@@ -244,17 +244,17 @@ AB mənasında "üzv dövlət tərəfindən bildirilmiş" və ya "ixtisaslı" id
 
 | Tamga | URI | Qeyd |
 |---|---|---|
-| Milli kök CA (`root_cas`) | `http://uri.etsi.org/TrstSvc/Svctype/CA/PKC` | İxtisaslı olmayan sertifikat verən xidmət (§5.5.1.2) |
-| Sənəd verən — sinfi yoxdur və ya ümumi | `http://uri.etsi.org/TrstSvc/Svctype/EAA` | İxtisaslı olmayan EAA verilməsi |
-| Sənəd verən — dövlət mənbəyi (PuB-EAA qarşılığı) | `…/tl/Svctype/EAA/Pub-EAA` | Tamga kökü: ETSI URI-si iddia daşıyardı |
-| Sənəd verən — Tamga-da akkreditə olunmuş (QEAA qarşılığı) | `…/tl/Svctype/EAA/Q` | Tamga kökü; AB mənasında ixtisaslı deyil |
-| Sənəd verənin status siyahısı imzası (`delegate_keys`, məqsəd `status_list`) | `…/tl/Svctype/EAA/StatusList` | Ayrıca xidmət, ayrıca sertifikat |
-| Pul kisəsi təminatçısının həlli (LOTL `wallet_providers`) | `http://uri.etsi.org/19602/SvcType/WalletSolution/Issuance` | TS 119 602 növü (LoTE ilə eyni) |
+| Milli kök CA (`root_cas`) | `http://uri.etsi.org/TrstSvc/Svctype/CA/PKC` | Kvalifikasiyalı olmayan sertifikat verən xidmət (§5.5.1.2) |
+| Sənədi verən qurum — sinfi yoxdur və ya ümumi | `http://uri.etsi.org/TrstSvc/Svctype/EAA` | Kvalifikasiyalı olmayan EAA verilməsi |
+| Sənədi verən qurum — dövlət mənbəyi (PuB-EAA qarşılığı) | `…/tl/Svctype/EAA/Pub-EAA` | Tamga kökü: ETSI URI-si iddia daşıyardı |
+| Sənədi verən qurum — Tamga-da akkreditə olunmuş (QEAA qarşılığı) | `…/tl/Svctype/EAA/Q` | Tamga kökü; AB mənasında kvalifikasiyalı deyil |
+| Sənədi verən qurumun ləğv siyahısı imzası (`delegate_keys`, məqsəd `status_list`) | `…/tl/Svctype/EAA/StatusList` | Ayrıca xidmət, ayrıca sertifikat |
+| Cüzdan provayderinin həlli (LOTL `wallet_providers`) | `http://uri.etsi.org/19602/SvcType/WalletSolution/Issuance` | TS 119 602 növü (LoTE ilə eyni) |
 
 JSON ölkə siyahısındakı `root_cas[].service_type` eyni ETSI URI-ni (`http://uri.etsi.org/TrstSvc/Svctype/CA/PKC`) daşıyır; siyahı
-naşiri ixtisaslı iddia daşıyan dəyəri (məs. köhnə `NationalRootCA-QC`) rədd edir (0.7.4).
+naşiri kvalifikasiyalı iddia daşıyan dəyəri (məs. köhnə `NationalRootCA-QC`) rədd edir (0.7.4).
 
-**Siyahıda olmayanlar:** yoxlayan tərəflər (etibarlı xidmət təminatçısı deyillər; qeydləri JSON siyahısında və qeydiyyat
+**Siyahıda olmayanlar:** yoxlayan tərəflər (etibarlı xidmət provayderi deyillər; qeydləri JSON siyahısında və qeydiyyat
 sertifikatlarındadır — [[ADR-0026]]), `RESERVED` / `PROVISIONAL` qeydlər, şəxsi məlumat (XC3, XC4).
 
 **Status uyğunlaşdırılması (Tamga statusu → `ServiceStatus`, birbaşa):**
@@ -279,16 +279,16 @@ SigningCertificateV2, DataObjectFormat), KeyInfo-da yalnız imzalayanın sertifi
 imza sertifikatıdır (`tl-xml-signer-1`, kök tərəfindən verilən yarpaq) və §5.7.1 profilinə uyğundur: subyekt `C` = slotun ölkə
 kodu, `O` = `SchemeOperatorName`; basicConstraints CA=false; keyUsage yalnız digitalSignature + nonRepudiation; SKI və AKI;
 extendedKeyUsage `id-tsl-kp-tslSigning` (0.4.0.2231.3.0). Barmaq izi LOTL-da slotun ayrı `xml_signing_keys` sahəsindədir (JSON imzalayanları `signing_keys`-də; XML imzalayanı JSON siyahısını yoxlamır — [[ADR-0066]] 0.7.4 tətbiq qeydi); XML oxuyucusu imzalayanı orada axtarır. Real şəbəkədə
-uyğun olmayan imzalayanla və ya çatışmayan dərc məlumatı ilə (operator, qurum, pul kisəsi təminatçısı poçt ünvanları) XML dərc
+uyğun olmayan imzalayanla və ya çatışmayan dərc məlumatı ilə (operator, qurum, cüzdan provayderi poçt ünvanları) XML dərc
 olunmur (TX3).
 
 **Dərc:** bayraq `TAMGA_TL119612` (defolt bağlı, TX5). Sandbox-da açıqdır (`trust.sandbox.tamga.network/tl-tr.xml`, "TEST" işarəli
 yer tutucu ünvanlarla); real şəbəkədə (`trust.tamga.network/tl-<cc>.xml`) poçt ünvanları tamamlandıqdan sonra. Server `.xml`-i
 `application/vnd.etsi.tsl+xml`, `.sha2`-ni `text/plain` kimi, ən çox 4 saatlıq keşlə təqdim edir (§6.1, §6.2).
 
-**Köhnə uyğunlaşdırma çıxarıldı (2026-10-29):** bu bölmənin əvvəlki versiyasındakı cədvəl (sənəd verən → `CA/QC`, `ACTIVE` →
-`granted` / `recognisedatnationallevel`, `NationalRootCA-QC`) AB mənasında ixtisaslı xidmət iddiası daşıdığı üçün [[ADR-0066]] ilə
-çıxarıldı; Tamga-nın sənəd verənləri ixtisaslı deyil ([[ADR-0022]]).
+**Köhnə uyğunlaşdırma çıxarıldı (2026-10-29):** bu bölmənin əvvəlki versiyasındakı cədvəl (sənədi verən qurum → `CA/QC`, `ACTIVE` →
+`granted` / `recognisedatnationallevel`, `NationalRootCA-QC`) AB mənasında kvalifikasiyalı xidmət iddiası daşıdığı üçün [[ADR-0066]] ilə
+çıxarıldı; Tamga-nın sənədi verən qurumları kvalifikasiyalı deyil ([[ADR-0022]]).
 
 ### 8.1.1 LoTE proyeksiyası (ETSI TS 119 602, JSON) — tətbiq edilib (2026-09-29)
 

@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-09-09
 last_updated: 2026-12-25
 summary: >
-  [[ADR-0007]] qərarlarının normativ tətbiqi. schemas.tamga.network URL sxemini və ad sahələrini, hər vct ünvanında dərc edilən SD-JWT VC Type Metadata sənədinin strukturunu, vct#integrity dəyərinin necə hesablandığını, kök tip TamgaBaseCredential-ı, SchemaRegistry və IssuerRegistry müqavilə interfeyslərini, sxemlərin dərc xəttini (repo → CI → hash → CDN → zəncir), yoxlayan tərəfdəki altı addımlı həll etmə alqoritmini, versiyalaşdırma və istifadədən çıxarma qaydalarını, çoxdilli sahə strukturunu və doqquz invariantı müəyyən edir.
+  [[ADR-0007]] qərarlarının normativ tətbiqi. schemas.tamga.network URL sxemini və ad sahələrini, hər vct ünvanında dərc edilən SD-JWT VC Type Metadata sənədinin strukturunu, vct#integrity dəyərinin necə hesablandığını, kök tip TamgaBaseCredential-ı, SchemaRegistry və IssuerRegistry müqavilə interfeyslərini, sxemlərin dərc xəttini (repo → CI → hash → CDN → zəncir), yoxlayan tərəfdəki altı addımlı həll etmə alqoritmini, versiyalaşdırma və istifadədən çıxarma qaydalarını, çoxdilli sahə strukturunu və doqquz dəyişməzi müəyyən edir.
 translation_of: SPEC-SCHEMA-0001
 source_version: "1.0.0"
 ---
@@ -52,7 +52,7 @@ metadata sətir formatı).
 
 ## 1.1 Ümumi format
 
-> **İnkişaf mərhələsi ([[ADR-0029]]):** beta buraxılışına qədər sxemlər eyni versiya yolunda yerində düzəldilir; D1 və kiçik versiya qaydası beta (`SCHEMA_STAGE = "stable"`) ilə tətbiq edilir. Kataloq və `lotl.schemas[]` qeydi `content_hashes` sahəsini daşıyır; yoxlayan tərəf (B4) və rəqəmsal cüzdan sənədin `vct#integrity` dəyərini bu siyahıda axtarır. İnkişaf mərhələsində siyahıda yalnız aktual heş olur. Kataloq qeydi həmçinin `rulebookURI` daşıyır: növün Tamga ARF saytındakı qaydalar kitabı (AB TS11 adı, ARF R27; [[ADR-0091]] K1). Yalnız kataloqdadır; növ metadatasına və `lotl.schemas[]`-a daxil olmur, heşləri dəyişmir.
+> **İnkişaf mərhələsi ([[ADR-0029]]):** beta buraxılışına qədər sxemlər eyni versiya yolunda yerində düzəldilir; D1 və kiçik versiya qaydası beta (`SCHEMA_STAGE = "stable"`) ilə tətbiq edilir. Kataloq və `lotl.schemas[]` qeydi `content_hashes` sahəsini daşıyır; yoxlayan tərəf (B4) və rəqəmsal cüzdan sənədin `vct#integrity` dəyərini bu siyahıda axtarır. İnkişaf mərhələsində siyahıda yalnız aktual heş olur. Kataloq qeydi həmçinin `rulebookURI` daşıyır: növün Tamga ARF saytındakı rulebook-u (AB TS11 adı, ARF R27; [[ADR-0091]] K1). Yalnız kataloqdadır; növ metadatasına və `lotl.schemas[]`-a daxil olmur, heşləri dəyişmir.
 
 > **ADR-0010 (D-SCHEMA-4):** Tipin **identifikatoru** `vct = urn:tamga:<domain>:<Type>:<major>` (dövlət mərhələsində dövlətə məxsus `urn:tamga:<cc>:<domain>:<Type>:<major>`), `schemaId = keccak256(vct)`. Aşağıdakı HTTPS yolları identifikator deyil, **`metadata_url` / `schema_uri`**-dir (yerləşdirmə ünvanı; kataloq `schemas.tamga.network/v1/catalogue.json` `vct → metadata_url + content_hash` verir, IETF SD-JWT VC-19 §5.3.2 registry yolu). `vct#integrity` məcburidir (ETSI TS 119 472-1). Domen adı dəyişsə də, identifikator dəyişmir (D-NAME-1).
 
@@ -216,12 +216,12 @@ NATIONAL sxemlərdə yalnız sahib dövlətin dili + `en-US` məcburidir.
 
 | Dəyər | Məna | Tamga-da istifadə |
 |---|---|---|
-| `always` | Claim selective disclosure ilə **məcburi olaraq** gizlədilə bilən olmalıdır | Həssas sahələr (şəxsiyyət nömrəsi, doğum tarixi) |
+| `always` | Claim seçici paylaşım ilə **məcburi olaraq** gizlədilə bilən olmalıdır | Həssas sahələr (şəxsiyyət nömrəsi, doğum tarixi) |
 | `allowed` | Sənədi verən qurum seçə bilər | Defolt |
-| `never` | Selective disclosure ilə gizlədilə **bilməz**, həmişə görünür | `iss`, `vct`, `cnf`, `status`, `iat` |
+| `never` | Seçici paylaşım ilə gizlədilə **bilməz**, həmişə görünür | `iss`, `vct`, `cnf`, `status`, `iat` |
 
 **Tamga qaydası:** `sd: "never"` yalnız protokol claim-lərində istifadə edilir.
-Heç bir **fərdi məlumat** sahəsi `never` ola bilməz. Bu, §11 invariantlarında
+Heç bir **fərdi məlumat** sahəsi `never` ola bilməz. Bu, §11 dəyişməzlərində
 məcburi tətbiq edilir.
 
 ## 2.4 `tamga` genişləndirmə bloku
@@ -393,7 +393,7 @@ interface ISchemaRegistry {
   icra etdiyi təklifdən gələ bilər ([[ADR-0002]] Səviyyə 1).
 - `tier == NATIONAL` → `onlyOwnerState(stateCode)` ([[SPEC-BC-0001]] §0).
 
-**İnvariant:** Qeydiyyatdan keçmiş sxemin `vctURI` və `contentHash` sahələri **heç vaxt
+**Dəyişməz:** Qeydiyyatdan keçmiş sxemin `vctURI` və `contentHash` sahələri **heç vaxt
 yenilənmir.** Dəyişiklik = yeni versiya = yeni `schemaId`. `deprecateSchema`
 və `revokeSchema` yalnız `status` sahəsini dəyişir.
 

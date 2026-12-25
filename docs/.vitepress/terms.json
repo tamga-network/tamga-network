@@ -19,7 +19,7 @@
     "tr": "İmzalı listelerin özetlerinin eklendiği, herkese açık ve geri alınamaz kayıt; bir listenin sessizce değiştirilmediği denetlenebilir.",
     "tr_label": "çapa günlüğü",
     "az": "İmzalanmış siyahıların heşlərinin açıq, yalnız əlavə edilə bilən jurnalı — bu sayədə hər kəs siyahının sükutla dəyişdirilmədiyini yoxlaya bilər.",
-    "az_label": "anchor log"
+    "az_label": "lövbər jurnalı"
   },
   "ARF": {
     "label": "ARF",
@@ -87,7 +87,7 @@
     "tr": "Telefonun işletim sisteminden (App Attest, Play Integrity) gelen, gerçek cihazda değiştirilmemiş uygulamanın çalıştığına dair kanıt.",
     "tr_label": "cihaz kanıtı",
     "az": "Telefonun əməliyyat sisteminin (App Attest, Play Integrity) həqiqi, dəyişdirilməmiş tətbiqin real cihazda işlədiyinə dair sübutu.",
-    "az_label": "cihaz atribut sənədi"
+    "az_label": "cihaz attestasiyası"
   },
   "disclosure": {
     "label": "disclosure",
@@ -216,7 +216,7 @@
     "expansion": "Key Binding JWT",
     "en": "A short token the wallet signs with the credential's key at presentation time, proving the holder has the key.",
     "tr": "Cüzdanın gösterme anında belge anahtarıyla imzaladığı kısa belirteç; anahtarın belge sahibinde olduğunu kanıtlar.",
-    "az": "Rəqəmsal cüzdanın təqdimetmə zamanı rəqəmsal sənədin açarı ilə imzaladığı qısa token, sənəd sahibinin həmin açara sahib olduğunu sübut edir."
+    "az": "Rəqəmsal cüzdanın təqdimat zamanı rəqəmsal sənədin açarı ilə imzaladığı qısa token, sənəd sahibinin həmin açara sahib olduğunu sübut edir."
   },
   "key-attestation": {
     "label": "key attestation",
@@ -249,7 +249,7 @@
     "label": "Longfellow ZK",
     "en": "An open zero-knowledge proof system for mdoc credentials; Tamga uses it to prove facts such as age over 18 without revealing the birth date.",
     "tr": "mdoc belgeleri için açık bir sıfır bilgi ispatı sistemi; Tamga doğum tarihini göstermeden \"18 yaşından büyük\" gibi bilgileri kanıtlamak için kullanır.",
-    "az": "mdoc rəqəmsal sənədləri üçün açıq sıfır-bilik sübutu (zero-knowledge proof) sistemi; Tamga bundan doğum tarixini açıqlamadan 18 yaşdan yuxarı olmaq kimi faktları sübut etmək üçün istifadə edir."
+    "az": "mdoc rəqəmsal sənədləri üçün açıq sıfır bilik sübutu (zero-knowledge proof) sistemi; Tamga bundan doğum tarixini açıqlamadan 18 yaşdan yuxarı olmaq kimi faktları sübut etmək üçün istifadə edir."
   },
   "LoTE": {
     "label": "LoTE",
@@ -276,13 +276,13 @@
     "label": "mdoc",
     "en": "The ISO/IEC 18013-5 mobile document format, encoded in CBOR; used for in-person presentation and for the mobile driving licence.",
     "tr": "ISO/IEC 18013-5 mobil belge biçimi, CBOR ile kodlanır; yüz yüze gösterme ve mobil ehliyet için kullanılır.",
-    "az": "CBOR-da kodlaşdırılmış ISO/IEC 18013-5 mobil sənəd formatı; üzbəüz təqdimetmə və mobil sürücülük vəsiqəsi üçün istifadə olunur."
+    "az": "CBOR-da kodlaşdırılmış ISO/IEC 18013-5 mobil sənəd formatı; üzbəüz təqdimat və mobil sürücülük vəsiqəsi üçün istifadə olunur."
   },
   "nonce": {
     "label": "nonce",
     "en": "A random value used once; the verifier sends it and the wallet signs it, so an old presentation cannot be replayed.",
     "tr": "Bir kez kullanılan rastgele değer; doğrulayıcı gönderir, cüzdan imzalar, böylece eski bir gösterme yeniden kullanılamaz.",
-    "az": "Bir dəfə istifadə olunan təsadüfi dəyər; yoxlayan tərəf onu göndərir, rəqəmsal cüzdan isə imzalayır, beləliklə köhnə təqdimetmə təkrarlana bilməz."
+    "az": "Bir dəfə istifadə olunan təsadüfi dəyər; yoxlayan tərəf onu göndərir, rəqəmsal cüzdan isə imzalayır, beləliklə köhnə təqdimat təkrarlana bilməz."
   },
   "OpenID4VCI": {
     "label": "OpenID4VCI",
@@ -296,7 +296,7 @@
     "expansion": "OpenID for Verifiable Presentations",
     "en": "The protocol a verifier uses to request a credential from a wallet and receive the presentation.",
     "tr": "Doğrulayıcının cüzdandan belge istediği ve gösterimi aldığı protokol.",
-    "az": "Yoxlayan tərəfin rəqəmsal cüzdandan rəqəmsal sənəd tələb etmək və təqdimetməni almaq üçün istifadə etdiyi protokol."
+    "az": "Yoxlayan tərəfin rəqəmsal cüzdandan rəqəmsal sənəd tələb etmək və təqdimatı almaq üçün istifadə etdiyi protokol."
   },
   "OTS": {
     "label": "OTS",
@@ -407,7 +407,7 @@
     "en": "Withdrawing a credential before it expires; the issuer marks it in a status list that verifiers check.",
     "tr": "Bir belgenin süresi dolmadan geçersiz kılınması; belge veren bunu doğrulayıcıların denetlediği iptal listesinde işaretler.",
     "tr_label": "iptal",
-    "az": "Müddəti bitmədən əvvəl rəqəmsal sənədin geri çəkilməsi; sənədi verən qurum bunu yoxlayan tərəflərin yoxladığı status siyahısında qeyd edir.",
+    "az": "Müddəti bitmədən əvvəl rəqəmsal sənədin geri çəkilməsi; sənədi verən qurum bunu yoxlayan tərəflərin yoxladığı ləğv siyahısında qeyd edir.",
     "az_label": "ləğv"
   },
   "root-ca": {
@@ -429,7 +429,7 @@
     "label": "rulebook",
     "en": "A set of binding rules. The Tamga Rulebook holds the rules for all participants; each credential type has its own rulebook that branches from it.",
     "tr": "Bağlayıcı kurallar seti. Tamga Rulebook tüm katılımcıların kurallarını taşır; her belge türünün ondan dallanan kendi rulebook'u vardır.",
-    "az": "Məcburi qaydalar toplusu. Tamga Rulebook bütün iştirakçılar üçün qaydaları saxlayır; hər rəqəmsal sənəd növünün ondan şaxələnən öz qaydalar kitabı var."
+    "az": "Məcburi qaydalar toplusu. Tamga Rulebook bütün iştirakçılar üçün qaydaları saxlayır; hər rəqəmsal sənəd növünün ondan şaxələnən öz rulebook-u var."
   },
   "salted-hash": {
     "label": "salted hash",
@@ -456,7 +456,8 @@
     "label": "selective disclosure",
     "en": "Showing only the fields a verifier asks for from a credential, and nothing else.",
     "tr": "Seçici açıklama (eşanlamlı: seçici paylaşım): bir belgeden yalnız doğrulayıcının istediği alanların gösterilmesi, fazlasının değil.",
-    "az": "Rəqəmsal sənəddən yalnız yoxlayan tərəfin soruşduğu sahələrin göstərilməsi, başqa heç nəyin göstərilməməsi."
+    "az": "Rəqəmsal sənəddən yalnız yoxlayan tərəfin soruşduğu sahələrin göstərilməsi, başqa heç nəyin göstərilməməsi.",
+    "az_label": "seçici paylaşım"
   },
   "status-list": {
     "label": "status list",
@@ -464,7 +465,7 @@
     "tr": "Her belgenin tek bir konumu olduğu sıkıştırılmış, imzalı liste; geçerli, askıda ya da iptal olduğunu söyler.",
     "tr_label": "iptal listesi",
     "az": "Sıxılmış, imzalanmış siyahı, burada hər rəqəmsal sənədin etibarlı, dayandırılmış və ya ləğv edilmiş olduğunu bildirən bir mövqeyi var.",
-    "az_label": "status siyahısı"
+    "az_label": "ləğv siyahısı"
   },
   "TLSO": {
     "label": "TLSO",
@@ -478,7 +479,7 @@
     "en": "The wallet's on-device record of issuances and presentations; only the holder can export it.",
     "tr": "Cüzdanın cihazda tuttuğu verme ve gösterme kaydı; yalnız kişi dışa aktarabilir.",
     "tr_label": "işlem günlüğü",
-    "az": "Rəqəmsal cüzdanın cihaz üzərindəki verilmə və təqdimetmə qeydi; onu yalnız sənəd sahibi ixrac edə bilər.",
+    "az": "Rəqəmsal cüzdanın cihaz üzərindəki verilmə və təqdimat qeydi; onu yalnız sənəd sahibi ixrac edə bilər.",
     "az_label": "əməliyyat jurnalı"
   },
   "trust-anchor": {
@@ -527,8 +528,8 @@
     "en": "The fixed sequence of checks a verifier runs on a presentation: signature, issuer, trust list, status, holder binding, policy.",
     "tr": "Doğrulayıcının bir gösterimde yaptığı sabit denetim sırası: imza, belge veren, güven listesi, status, holder binding, politika.",
     "tr_label": "doğrulama hattı",
-    "az": "Yoxlayan tərəfin bir təqdimetmə üzərində icra etdiyi sabit yoxlamalar ardıcıllığı: imza, sənədi verən qurum, etibar siyahısı, status, sənəd sahibi bağlılığı, siyasət.",
-    "az_label": "yoxlama kəməri"
+    "az": "Yoxlayan tərəfin bir təqdimat üzərində icra etdiyi sabit yoxlamalar ardıcıllığı: imza, sənədi verən qurum, etibar siyahısı, status, sənəd sahibi bağlılığı, siyasət.",
+    "az_label": "yoxlama xətti"
   },
   "verifier": {
     "label": "verifier",
@@ -543,7 +544,7 @@
     "en": "The organisation that offers a wallet, registers its wallet units and signs wallet and key attestations. Each wallet runs its own provider; the network does not run one, it lists them in the trusted list.",
     "tr": "Cüzdanı sunan, cüzdan birimlerini kaydeden ve cüzdan ile anahtar kanıtlarını imzalayan kuruluş. Her cüzdan kendi sağlayıcısını işletir; ağ sağlayıcı işletmez, güven listesinde listeler.",
     "tr_label": "cüzdan sağlayıcısı",
-    "az": "Rəqəmsal cüzdan təklif edən, onun cüzdan vahidlərini qeydiyyata alan və cüzdan və açar atribut sənədlərini imzalayan təşkilat. Hər rəqəmsal cüzdanın öz provayderi var; şəbəkə özü provayder işlətmir, onları etibar siyahısında sadalayır.",
+    "az": "Rəqəmsal cüzdan təklif edən, onun cüzdan vahidlərini qeydiyyata alan və cüzdan nümunəsi attestasiyasını və açar attestasiyasını imzalayan təşkilat. Hər rəqəmsal cüzdanın öz provayderi var; şəbəkə özü provayder işlətmir, onları etibar siyahısında sadalayır.",
     "az_label": "cüzdan provayderi"
   },
   "wallet-unit": {
@@ -578,7 +579,7 @@
     "expansion": "Wallet Unit Attestation",
     "en": "An attestation by the wallet provider about a wallet unit and the security of its keys; in the current EU texts it is split into WIA and key attestation.",
     "tr": "Cüzdan sağlayıcısının bir cüzdan birimi ve anahtarlarının güvenliği hakkındaki attestation'ı; güncel AB metinlerinde WIA ve key attestation olarak ikiye ayrılır.",
-    "az": "Cüzdan provayderinin cüzdan vahidi və onun açarlarının təhlükəsizliyi haqqında verdiyi atribut sənədi; cari Aİ mətnlərində bu, WIA və açar atribut sənədinə bölünür."
+    "az": "Cüzdan provayderinin cüzdan vahidi və onun açarlarının təhlükəsizliyi haqqında verdiyi attestasiya; cari Aİ mətnlərində bu, WIA və açar attestasiyasına bölünür."
   },
   "x509_hash": {
     "label": "x509_hash",

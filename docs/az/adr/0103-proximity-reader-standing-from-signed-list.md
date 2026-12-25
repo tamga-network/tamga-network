@@ -8,10 +8,10 @@ created: 2026-12-04
 last_updated: 2026-12-04
 summary: >
   Yaxın məsafədə (QR + Bluetooth) cüzdan oxuyucunun giriş sertifikatını siyahıdakı kök CA-lara bağlayaraq qəbul edir, lakin
-  oxuyucunun aid olduğu yoxlayan qeydinin statusuna baxmır. Qeydiyyat sertifikatının status siyahısı təzə deyilsə, dayandırılmış və
+  oxuyucunun aid olduğu yoxlayan qeydinin statusuna baxmır. Qeydiyyat sertifikatının ləğv siyahısı təzə deyilsə, dayandırılmış və
   ya ləğv edilmiş yoxlayan yalnız "status yoxlanıla bilmədi" xəbərdarlığı ilə keçir. Qərar: cüzdan nüvəsi cüzdanın onsuz da
   saxladığı imzalı siyahıdan oxuyucunun yoxlayan qeydini tapır və qeyd ACTIVE deyilsə sorğunu rədd edir (uzaqdan axındakı
-  yoxlamanın eynisi). Ləğv siyahısı (CRL) çəkilmir; ADR-0087 AR5 eyni qalır. Status siyahısı yoxlanıla bilmirsə, xəbərdarlıq qaydası
+  yoxlamanın eynisi). Ləğv siyahısı (CRL) çəkilmir; ADR-0087 AR5 eyni qalır. Ləğv siyahısı yoxlanıla bilmirsə, xəbərdarlıq qaydası
   (ADR-0068 WRS4) eyni qalır. Qəbul: 2026-12-04.
 domain: Wallet
 related: ["[[ADR-0026]]", "[[ADR-0056]]", "[[ADR-0058]]", "[[ADR-0068]]", "[[ADR-0069]]", "[[ADR-0087]]", "[[SPEC-WALLET-0001]]", "[[SPEC-TRUST-0001]]"]
@@ -31,10 +31,10 @@ bu məlumata bu gün baxmır. Qərar: cüzdan bu məlumata baxır; dayandırılm
 - Yaxın məsafədə (ISO 18013-5) oxuyucu özünü giriş sertifikatı ilə tanıdır və qeydiyyat sertifikatını ([[ADR-0026]] K5) göndərir.
   Cüzdan sertifikatı iki yolla qəbul edir: barmaq izi siyahıdakı aktiv qeyddə durursa və ya zəncir siyahıdakı kök CA-ya
   bağlanırsa. İkinci yolda yoxlayan qeydinin statusuna baxılmır.
-- Yoxlayan dayandırılanda naşir iki şey edir: qeydiyyat sertifikatını status siyahısında ləğv edir ([[ADR-0068]] WRS3) və giriş
-  sertifikatını ləğv siyahısına (CRL) qoyur ([[ADR-0087]] AR1). Cüzdan status siyahısını yalnız təzədirsə (24 saat) görür; CRL-i
+- Yoxlayan dayandırılanda naşir iki şey edir: qeydiyyat sertifikatını ləğv siyahısında ləğv edir ([[ADR-0068]] WRS3) və giriş
+  sertifikatını ləğv siyahısına (CRL) qoyur ([[ADR-0087]] AR1). Cüzdan ləğv siyahısını yalnız təzədirsə (24 saat) görür; CRL-i
   heç çəkmir ([[ADR-0087]] K7, AR5: etibar imzalı siyahıdan alınır).
-- Status siyahısı təzə deyilsə (cüzdan bir gündən artıq oflayndır, keş yoxdur) [[ADR-0068]] rədd etməyi deyil, xəbərdar etməyi
+- Ləğv siyahısı təzə deyilsə (cüzdan bir gündən artıq oflayndır, keş yoxdur) [[ADR-0068]] rədd etməyi deyil, xəbərdar etməyi
   seçdi ("oflayn və yaxın məsafədə lüzumsuz rədd"). Sertifikatda status sahəsi ümumiyyətlə yoxdursa, xəbərdarlıq da çıxmır.
 - Bir təhlükəsizlik yoxlaması (2026-12) göstərdi ki, buna görə dayandırılmış yoxlayan giriş açarını və müddəti bitməmiş qeydiyyat
   sertifikatını (ən çox 12 ay) əlində saxladıqca yaxın məsafədə qeydiyyatlı və adı təsdiqlənmiş tərəf kimi görünə bilər. Məlumat
@@ -62,11 +62,11 @@ bu məlumata bu gün baxmır. Qərar: cüzdan bu məlumata baxır; dayandırılm
   köhnəlibsə, bugünkü köhnəlmiş siyahı qaydası qüvvədədir. Dayandırma siyahının növbəti dərcində (eyni dərcdə, [[ADR-0087]] AR1)
   bütün cüzdanlara çatır; xəbərdarlıq pəncərəsi 12 aydan siyahı yeniləmə intervalına enir.
 - **K4 — CRL çəkilmir.** Giriş sertifikatının ləğvi CRL ilə eyni məlumatı daşıyan imzalı siyahıdan oxunur; [[ADR-0087]] AR5 eyni
-  qalır. Qeydiyyat sertifikatının status siyahısı təzə deyilsə, xəbərdarlıq qaydası ([[ADR-0068]] WRS4) eyni qalır; ləğv qəti rədd
+  qalır. Qeydiyyat sertifikatının ləğv siyahısı təzə deyilsə, xəbərdarlıq qaydası ([[ADR-0068]] WRS4) eyni qalır; ləğv qəti rədd
   olmaqda davam edir.
 - **K5 — Hansı kod dəyişir.** Cüzdan nüvəsinin yaxın məsafə yoxlaması (siyahı mənbəyini və ya qeyd axtarış funksiyasını alır, qeyd
   ACTIVE deyilsə rədd), siyahı naşiri (K2a-dakı qurum identifikatoru yoxlaması), paket sənədi və testləri (dayandırılmış qeyd,
-  qeydi olmayan oxuyucu, köhnəlmiş status siyahısı). Tamga Wallet yeni nüvə versiyasını alır; təsdiq ekranına yeni rədd mesajı
+  qeydi olmayan oxuyucu, köhnəlmiş ləğv siyahısı). Tamga Wallet yeni nüvə versiyasını alır; təsdiq ekranına yeni rədd mesajı
   əlavə edilir. Cüzdanlar arası paylaşım (oxuyucu sertifikatı yoxdur) təsirlənmir.
 
 # Əsaslandırma / alternativlər

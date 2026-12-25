@@ -78,7 +78,7 @@ gəlir: `category`, `assurance`, `class`, `recognized_by`. Cüzdan provayderlər
 
 ## K4 — Rəqəmsal sənəd vermə (xarici rəqəmsal cüzdanlar)
 
-Qurum əhatə dairəsində `wallet_provider` olan xarici siyahının tanıdığı provayderin cüzdan sübutunu ([[t:WIA]]/[[t:WUA]]) qəbul edir.
+Qurum əhatə dairəsində `wallet_provider` olan xarici siyahının tanıdığı provayderin cüzdan attestasiyasını ([[t:WIA]]/[[t:WUA]]) qəbul edir.
 Əhatə dairəsindəki `min_key_storage` qurumun öz siyasətindən sərtdirsə, o tətbiq olunur. Defolt dəyişmir: LOTL-a xarici siyahı əlavə edilmədikcə
 yalnız Tamga siyahısındakı provayderlər tanınır.
 
@@ -92,7 +92,7 @@ yalnız Tamga siyahısındakı provayderlər tanınır.
 - **D:** Ləğv siyahısını imzalayan qurumun xarici siyahıdakı ləğv xidməti sertifikatıdır (o olmadıqda lövbərin özü).
 - **E:** E1–E3 dəyişmir; iç-içə yollar (`address.locality`) üçün əhatə dairəsi sahənin özü və ya onun valideyni üzərindən qiymətləndirilir.
 
-## K6 — İç-içə selective disclosure
+## K6 — İç-içə seçici paylaşım
 
 [[t:SD-JWT-VC]] həlli RFC 9901 §7.1-ə uyğun aparılır. Obyekt daxilində `_sd`, massiv elementlərində `{"...": özet}` istifadə olunur; açıqlanan
 dəyərlər rekursiv həll edilir; hər [[t:disclosure]] dəqiq bir dəfə istifadə olunur; uyğun gəlməyən disclosure rədd edilir. Yollar `a.b` və `a[i]`
@@ -120,7 +120,7 @@ yolları (`["address","locality"]`, `["nationalities", null]`) bu formata çevri
 
 **Məlum məhdudiyyətlər:**
 
-- Xarici cüzdan provayderlərinin cüzdan sübutu **formatları** (WIA sahələri) istehsalçıya görə fərqlənə bilər. Real xarici
+- Xarici cüzdan provayderlərinin cüzdan attestasiyası **formatları** (WIA sahələri) istehsalçıya görə fərqlənə bilər. Real xarici
   rəqəmsal cüzdanla qarşılıqlı işləmə testi ayrıca aparılmalıdır.
 - `access_ca` əhatə dairəsi müəyyən edilib, lakin yalnız saxlanılır. Xarici giriş sertifikatlı yoxlayan tərəflərin rəqəmsal cüzdanda göstərilməsi növbəti işdir.
 - Rəqəmsal cüzdanın xarici siyahıları oxuması defolt olaraq söndürülüb (`externalLists`). Onun aktivləşdirilməsi xarici qurumların rəqəmsal sənədlərinin rəqəmsal cüzdanda tanınması üçün
@@ -133,15 +133,15 @@ Tətbiq edildi (2026-10-01):
 - `@tamga-network/trust`: növ, LoTE oxuyucusu, anbar, `TrustSource` və HTTP / kataloq yükləyiciləri.
 - Dərc edən: qeydin yoxlanılması və `external-fetch`.
 - `@tamga-network/verifier`: lövbər üzərindən xarici qurumun müəyyən edilməsi, xarici növlər və iç-içə yollar.
-- `@tamga-network/sd-jwt` və wallet-core: iç-içə selective disclosure.
+- `@tamga-network/sd-jwt` və wallet-core: iç-içə seçici paylaşım.
 - `@tamga-network/issuer` və qurum servisi: xarici provayderin açar anbarı qaydası.
 - `@tamga-network/schemas`: xarici növ tərifləri.
 - Tamga Verify: xarici lövbərlər kök toplusundadır.
 - Testlər: sintetik xarici LoTE ilə federasiya uyğunluq testləri; iç-içə açıqlama üzrə vahid testləri.
 - **Tətbiq qeydi (2026-11-11; qərarın məzmunu dəyişmədi) — FD3-də "çatışmayan / yoxlanıla bilməyən" və FD2-də ləğv xidməti.**
   `@tamga-network/trust` 0.8.3: LOTL-da aktiv olub yüklənə bilməmiş (verilməmiş, imzası və ya ərazisi yoxlanılmamış, geri
-  çəkilmiş) xarici siyahıya bağlı sorğular da UNKNOWN qaytarır — naməlum pul kisəsi təminatçısı açarı (siyahı pul kisəsi
-  təminatçılarına zamin ola bilirsə) və Tamga kökü olmayan naməlum lövbər (siyahı həmin sənəd növünə zamin ola bilirsə). Əvvəl
+  çəkilmiş) xarici siyahıya bağlı sorğular da UNKNOWN qaytarır — naməlum cüzdan provayderi açarı (siyahı cüzdan
+  provayderlərinə zamin ola bilirsə) və Tamga kökü olmayan naməlum lövbər (siyahı həmin sənəd növünə zamin ola bilirsə). Əvvəl
   bu sorğular "yoxdur" cavabı alırdı; UNKNOWN yalnız yüklənmiş, lakin müddəti keçmiş siyahıda qaytarılırdı. Tamga siyahılarına
   bağlı sorğular təsirlənmir. Oxuma dəstinə `unavailableExternalListFor(vct)` əlavə edildi: sənəd növünə zamin ola bilən, lakin
   hazırda istifadə edilə bilməyən xarici siyahını bildirir (zənciri heç bir kökə bağlanmayan sənəddə nəticənin RƏDD yox,

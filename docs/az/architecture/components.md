@@ -433,7 +433,7 @@ Hansı komponent hansı açarı saxlayır — [[ARCH-0004]] §4-ün məntiqi qar
 | Rəqəmsal cüzdanın cihaz açarı | İstifadəçi | Secure Enclave | KB-JWT | Cihaz dəyişdirildikdə |
 | TLS | Hər xidmət | ACME/avtomatlaşdırma | HTTPS | 90 gün |
 
-**İnvariant K1:** Sənəd imzalama açarı ilə status imzalama açarı
+**Dəyişməz K1:** Sənəd imzalama açarı ilə status imzalama açarı
 **heç vaxt eyni ola bilməz.** Eyni olsaydı, hər dərc intervalında imza atmaq üçün HSM-dəki
 diplom açarını daim onlayn xidmətə açıq saxlamaq lazım gələrdi.
 
@@ -466,14 +466,14 @@ itmir, yalnız aktuallıq azalır.
 
 ---
 
-# 10. İnvariantlar
+# 10. Dəyişməzlər
 
-> **Kod fərqi:** `CMP*` bu sənədin **invariantlarıdır**. §4.1-dəki `A1…E4`
+> **Kod fərqi:** `CMP*` bu sənədin **dəyişməzləridir**. §4.1-dəki `A1…E4`
 > isə yoxlama xəttinin **addım kodlarıdır** və kanonikdir — [[ARCH-0004]] §5.2
 > və [[SPEC-API-0001]] `failed_step` sahəsində eynilə istifadə olunur. Bu ikisi
 > qarışdırılmamalıdır.
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **CMP1** | Yoxlayan tərəfin xidməti zəncirə birbaşa sorğu göndərmir; indeksləyicidən oxuyur (§2.1). |
 | **CMP2** | İndeksləyici naməlum implementasiya versiyası gördükdə **dayanır və həyəcan siqnalı verir** (§2.2). |

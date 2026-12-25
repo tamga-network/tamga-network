@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-12
-last_updated: 2026-11-12
+last_updated: 2026-12-26
 summary: >
   The identity service hands identity verification over to an external identity verification provider. If an attacker starts the
   flow from their own wallet and relays the verification link to someone else, that person verifies with their own identity and
@@ -19,6 +19,10 @@ related: ["[[ADR-0011]]", "[[ADR-0025]]", "[[ADR-0040]]", "[[ADR-0042]]", "[[SPE
 translation_of: ADR-0080
 source_version: 1.0.0
 ---
+
+> **Note (2026-12-26, [[ADR-0108]]):** the scope of the sentence "identity verification happens only in the identity service" in
+> the Context was narrowed by the correction of [[ADR-0108]]: only the identity service talks to a remote identity verification
+> provider. The institutions' own identity proofing paths (e-mail and SMS, the registration desk) are outside this sentence.
 
 # In short
 

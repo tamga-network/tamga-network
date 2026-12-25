@@ -8,7 +8,7 @@ created: 2026-11-25
 last_updated: 2026-11-25
 summary: >
   Şəxsiyyət xidmətinin kommersiya məsafədən şəxsiyyət yoxlaması provayderi ilə (sənəd fotoşəkli + üz + canlılıq) işləyən yolu
-  ləğv edilir: real şəbəkədə də, sandbox-da da. Real şəbəkədə şəxsiyyət xidməti şəxsiyyət sənədi, təxəllüs toxumu və sürücülük
+  ləğv edilir: real şəbəkədə də, sandbox-da da. Real şəbəkədə şəxsiyyət xidməti şəxsiyyət sənədi, psevdonim toxumu və sürücülük
   vəsiqəsi məlumatı vermir; real bir şəxsiyyət yolu (dövlətin PID-i, kvalifikasiyalı e-imza sertifikatı ilə şəxsiyyət və ya
   şəxsiyyət vəsiqəsinin çipi) ayrıca ADR ilə açılana qədər. Sandbox-da tək yol saxta şəxsdir (PID verilmiş və şəxsiyyət
   yoxlanmış sayılır). Əlaqə sənədləri və qurum sənədlərinin PIN-li təklifi təsirlənmir. Çip yolu bağlı qalır; açılış şərtinə üz
@@ -49,7 +49,7 @@ ADR tələb edir. Provayderlə hesab və müqavilə münasibətinin sonlandırı
 
 ## K2 — Real şəbəkədə şəxsiyyət sənədi verilmir
 
-Real şəbəkədə şəxsiyyət xidməti bu növləri **vermir**: şəxsiyyət sənədi (`urn:tamga:id:IdentityAttestation:1`), təxəllüs toxumu
+Real şəbəkədə şəxsiyyət xidməti bu növləri **vermir**: şəxsiyyət sənədi (`urn:tamga:id:IdentityAttestation:1`), psevdonim toxumu
 (`urn:tamga:id:PseudonymSeed:1`, [[ADR-0031]] — şəxsin şəxsiyyətindən törədilir) və sürücülük vəsiqəsi məlumatı ([[ADR-0039]]).
 Xidmət bu növlərin sorğusunu açıq bir xəta ilə rədd edir; cüzdan şəxsiyyət ekranında real şəbəkədə "hələ verilmir" deyir. Yenidən
 açılış yalnız real bir şəxsiyyət yolu ilə və ayrıca ADR ilə olur. Namizədlər:
@@ -109,9 +109,9 @@ bir şəxsiyyət yolu açılana qədər yalnız sandbox-da işləyir. Qurum sor�
   saxta provayderlə olduğu kimi işləyir. Serverdəki provayder mühit dəyişənləri və webhook ünvanı ləğv edilir.
 - Cüzdan: şəxsiyyət yoxlaması veb görünüşünün icazə siyahısından provayder ünvanları çıxır; real şəbəkədə şəxsiyyət ekranı "hələ
   verilmir" deyir. Şəxsiyyət sənədi olmadan quraşdırma dəyişmir.
-- Sənədlər: [[SPEC-ID-0003]], Şəxsiyyət qaydalar kitabı, sandbox bələdçisi (real şəxsiyyətlə sınaq bölməsi), qurum bələdçiləri,
+- Sənədlər: [[SPEC-ID-0003]], Şəxsiyyət rulebook-u, sandbox bələdçisi (real şəxsiyyətlə sınaq bölməsi), qurum bələdçiləri,
   çərçivə sənədləri və məlumatlandırma mətnləri provayderdən bəhs etməyəcək şəkildə yenilənir.
-- Real şəbəkədə "Tamga ilə daxil ol" (təxəllüs) və şəxsiyyət uyğunlaşdırmalı qurum sənədləri real bir şəxsiyyət yolu gələnə
+- Real şəbəkədə "Tamga ilə daxil ol" (psevdonim) və şəxsiyyət uyğunlaşdırmalı qurum sənədləri real bir şəxsiyyət yolu gələnə
   qədər yoxdur.
 - Dəyişdirilən qərarlar: [[ADR-0011]] (şəxsiyyət sübutu üsulu), [[ADR-0039]] (sürücülük vəsiqəsi mənbəyi), [[ADR-0040]] (ləğv
   edilir), [[ADR-0083]] K1(b) fotoşəkil yolu və K11 açılış şərti.

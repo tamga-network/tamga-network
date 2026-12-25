@@ -4,7 +4,7 @@ title: "Roller"
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga Network'teki rollerin ayrıntısı: işletmeci ve liste işletmecisi, kayıt kurumu, belge veren, yetkili kaynak,
   doğrulayıcı, cüzdan sağlayıcısı, kişi, devlet ve denetçi. Her rol için ne yaptığı, bugün kimin üstlendiği, bağlı olduğu
@@ -27,9 +27,9 @@ Rulebook'tadır (Ek B); burada her rolün hangi kural grubuna bağlı olduğu g�
 |---|---|---|---|
 | İşletmeci ve liste işletmecisi | Tamga, geçici işletmeci | RB-OP | — |
 | Kayıt kurumu | Tamga, devlet adına geçici olarak | RB-REG | — |
-| Belge veren | Üniversiteler, bilet satıcıları; Tamga kimlik servisi (kimlik belgesi için, geçici) | RB-AP, RB-AP-ID | [[FW-ONB-0001]] §2 |
+| Belge veren | Gerçek ağda henüz katılmış kurum yok (Tamga kimlik servisi e-posta belgesi verir); sandbox'ta örnek üniversite ve bilet satıcısı | RB-AP, RB-AP-ID | [[FW-ONB-0001]] §2 |
 | Yetkili kaynak | Kurumların kayıt sistemleri | RB-AS | Belge verenin sözleşmesiyle |
-| Doğrulayıcı | İşverenler, web siteleri, kapılar | RB-RP | [[FW-ONB-0001]] §3 |
+| Doğrulayıcı | Gerçek ağda yalnız barındırılan doğrulayıcı (Tamga Verify); sandbox'ta kurgusal işveren, web sitesi ve kurum | RB-RP | [[FW-ONB-0001]] §3 |
 | Cüzdan sağlayıcısı | Cüzdanı sunan kuruluşlar (ilki Tamga Wallet) | RB-WP | [[FW-ONB-0001]] §4 |
 | Kişi (belge sahibi) | Cüzdanı kullanan herkes | RB-H | Gönüllü |
 | Devlet | Henüz yok; her üye devlet için yer ayrılmıştır | Ek A §1.6, §7 | [[FW-ONB-0001]] §5 |
@@ -107,7 +107,8 @@ kaynak verinin şemaya eşlemesini belgelemek, ulusal kimlik numarasını ortak 
 kapıda bilet, web sitesine girişte takma ad. Kendi yazılımını çalıştırabilir ya da barındırılan doğrulayıcıyı
 ([[t:intermediary|aracı]], Tamga Verify) kullanabilir.
 
-**Bugün kim.** Kaydolan işverenler, web siteleri ve etkinlik kapıları.
+**Bugün kim.** Gerçek ağda bugün tek kayıtlı doğrulayıcı barındırılan doğrulayıcıdır (Tamga Verify); kayıtlı dış işveren, web sitesi
+ya da etkinlik kapısı henüz yoktur. Sandbox'ta kurgusal doğrulayıcılar vardır (örnek işveren, web sitesi ve kurum).
 
 **Yükümlülükler.** Ek B §7 (RB-RP-01…13, RB-RP-ID-01): kayıtlı olmak ve kapsamını aşan alan istememek, imzalı istek ve
 şifreli yanıt, şartnamedeki doğrulama hattını eksiksiz uygulamak, "doğrulanamadı" sonucunu ret gibi işlememek, alan

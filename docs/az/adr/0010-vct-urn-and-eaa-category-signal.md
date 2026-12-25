@@ -133,9 +133,9 @@ kvalifikasiyalı sinfini müəyyən edərsə, `urn:tamga:<cc>:eaa:qualified` alt
 *Tətbiq qeydi (2026-11-12; layihə rəhbərliyinin təsdiqi ilə) — mdoc və ZK təqdimatında sinif siqnalı.* Kateqoriya siqnalı
 SD-JWT VC-nin `category` claim-idir; mdoc (ISO/IEC 18013-5) sənədində və ZK təqdimatında belə element yoxdur. Bu formatlarda
 yoxlayan tərəf `C4`-ü tətbiq etmir və nəticədə `checks_skipped`-də göstərir. Sənədi verən qurumun sinfi hər formatda nəticə
-obyektində (`issuer.class`) etibar siyahısındakı qeyddən qayıdır; etibar edən tərəf sinfi həmişə eyni yerdən oxuyur. `C4` saxta
+obyektində (`issuer.class`) etibar siyahısındakı qeyddən qayıdır; yoxlayan tərəf sinfi həmişə eyni yerdən oxuyur. `C4` saxta
 siqnala qarşı uyğunluq yoxlamasıdır: siqnal daşımayan formatda saxta siqnal ola bilməz, buna görə addımın tətbiq edilməməsi
-etibarı zəiflətmir. Bu gün mdoc yalnız şəxsiyyət növlərində verilir ([[ADR-0013]]) və bu növlərin sənəd verəni `EAA`
+etibarı zəiflətmir. Bu gün mdoc yalnız şəxsiyyət növlərində verilir ([[ADR-0013]]) və bu növlərin sənədi verən qurumu `EAA`
 sinfindədir (siqnal onsuz da gözlənilmir). `PUB` və ya `QUALIFIED` sinfindəki qurum mdoc verməyə başlamazdan əvvəl mdoc-da sinif
 siqnalının daşınıb-daşınmayacağı ayrıca qərarla müəyyən edilir (daşınacaqsa yeni element adı lazımdır). Kod dəyişmədi.
 
@@ -204,7 +204,7 @@ eIDAS bunu etmir; PR7 bunu etmir; PM-TRUST-0001 əsaslandırması qüvvədədir.
 2. [[SPEC-SCHEMA-0001]] v2.0.0: §1 "URL sxemi" → "URN sxemi + kataloq"; §1.4 həlletmə; §7 Ş3;
    §9 versiyalaşdırma; D1 yenidən ifadə; `tamga` blokuna `category_allowed`.
 3. [[SPEC-SCHEMA-0002]] v2.0.0, [[SPEC-SCHEMA-0003]] v1.1.0: vct dəyərləri.
-4. [[SPEC-CRED-0002]] v1.3.0: `category` claim-i (ixtiyari, reyestrlə uyğun gəlməlidir), yeni invariant
+4. [[SPEC-CRED-0002]] v1.3.0: `category` claim-i (ixtiyari, reyestrlə uyğun gəlməlidir), yeni dəyişməz
    **C18** "`category` yalnız reyestrdəki `class` dəyərinə bərabər olduqda qəbul edilir; sənəd sahibinin təminat səviyyəsi claim-i
    yoxdur".
 5. [[SPEC-API-0001]] v1.2.0: **C4** addımı (kateqoriya ↔ reyestr), nəticə obyektinə `issuer.class`.

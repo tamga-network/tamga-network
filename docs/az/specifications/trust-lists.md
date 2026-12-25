@@ -54,7 +54,7 @@ replay edilir (§7); rəqəmsal sənədlər, rəqəmsal cüzdan və yoxlama xət
    Yoxlayan tərəf yalnız `.jws` istifadə edir; `x5c[0]` barmaq izini `keys/root-fingerprints.json` (lotl) və ya
    `lotl.national_lists[].signing_keys` (tl) ilə tutuşdurur.
 5. **ETSI uyğunlaşdırması** — statuslar Tamga enum-u ilə; ETSI TS 119 612 XML görünüşü (`tl-<cc>.xml`) [[SPEC-ID-0002]] §8.1
-   profili ilə, eyni imzalı siyahıdan və eyni versiya ilə yaradılır; status URI-ləri Tamga kökündəndir, ixtisaslı xidmət iddiası
+   profili ilə, eyni imzalı siyahıdan və eyni versiya ilə yaradılır; status URI-ləri Tamga kökündəndir, kvalifikasiyalı xidmət iddiası
    yoxdur ([[ADR-0066]]).
 6. **Tezlik** — `lotl`/`tl-<cc>`: `next_update` ≤ 90 gün, dəyişiklik olmasa belə yenidən imzalanır; dəyişiklik ≤ 24 saat ərzində
    dərc olunur; `anchors.jsonl` saatlıq (heartbeat daxil).
@@ -122,7 +122,7 @@ CHANGELOG.md                  public change log
 | `state_code`, `version`, `issued_at`, `next_update`, `previous_version_hash`, `operator`, `environment` | Namespace = dövlət; imza yalnız həmin namespace-in açarı ilə (N1-in siyahı mərhələsində oxunuşu); `environment` LOTL-dakı ilə eyni qaydaya əsasən yoxlanılır |
 | `root_cas[]` `{ca_id, legal_name, cert_fingerprint_sha256, cert_pem, service_type, operator, status: ACTIVE\|ROLLING_OVER\|RETIRED\|REVOKED, valid_from/until, successor_ca_id, status_history[]}` | `RootCARegistry` (CA1–CA3); `ca_id = keccak256(cc ‖ SHA-256(rootDER))` |
 | `issuers[]` `{issuer_id, slug, legal_name, category, assurance: I1..I3, class: PUB\|QUALIFIED\|EAA, assurance_basis, parent_ca_id, cert_fingerprint_sha256, issuer_url, status_list_base, status, valid_from/until, successor_id, status_history[], schema_authorizations[{schema_id, vct, allowed, valid_from, valid_until}], delegate_keys[], authentic_source, test_institution?}` | `IssuerRegistry` (I1–I4, R1–R2); `issuer_id = keccak256(cc ‖ SHA-256(leafDER))`; səlahiyyət **zaman pəncərəlidir** (I3). `test_institution: true` yalnız sandbox siyahısında: sandbox-da özü tərəfindən açılmış test qurumu ([[ADR-0041]]; sertifikatı sandbox aralıq sertifikat orqanından verilir, rəqəmsal sənədləri yarpaq + aralıq zəncir daşıyır); real şəbəkə siyahısında olmur. İstəyə bağlı `revocation_policy_uri` ([[ADR-0047]] K2): qurumun şəbəkənin ümumi ləğv siyasətinə əlavə etdiyi şərtlərin səhifəsi (https); ümumi şərtləri daralda bilməz; rəqəmsal cüzdan onu qurum səhifəsində göstərir |
-| `relying_parties[]` `{rp_id, client_id, dns_name, legal_name, access_cert_fingerprint_sha256, status, registered_at, scopes[{scope_id, service_id?, purpose, purpose_localized?, vct, claims[], format?, mdoc_namespace?, valid_from, valid_until}], status_history[]}` | `RelyingPartyRegistry`; `client_id` = OpenID4VP client identifier `x509_hash:` (dərcedici giriş sertifikatından hesablayır; [[ADR-0034]]), `dns_name` = daimi qeyd identifikatoru (SAN); `scopes[]` = ARF qeydiyyat sertifikatının ekvivalenti (AP6). **Qeydiyyat məlumatları ([[ADR-0024]], 2026-09-29):** istəyə bağlı `trade_name`, `identifiers[]`, `postal_address`, `info_uri`, `contact` (qurumun **vəzifə ünvanı**: `destek@…`, `info@…` və ya https səhifəsi — şəxs adı daşıyan poçt qutusu deyil; siyahı açıq və daimidir, şəxsi məlumat daşımır), `service_description`, `is_public_sector_body`, `entitlements[]`, `supervisory_authority`, `uses_intermediaries[]` / `served_relying_parties[]`, `scopes[].privacy_policy_uri`; `issuers[]` eyni identifikasiya/əlaqə sahələrini və sinifdən törədilən `entitlements` dəyərini daşıyır. Dərcedici 2026-09-30 və ondan sonra qeydə alınan iştirakçı üçün məcburi sahə çatışmadıqda dərc etmir. **Qeydiyyat sertifikatları ([[ADR-0026]]):** dərcedici hər qüvvədə olan istifadə və hər sənədi verən qurum üçün `wrprc/` altında ETSI TS 119 475 `rc-wrp+jwt` yaradır (kataloq `wrprc/index.json`; qeydiyyat orqanının açarı LOTL `national_lists[].roles.registrar.signing_keys`); `sub` = `identifiers[]` sahəsindən semantik identifikator (`VATTR-`, `NTRTR-`). İstifadənin istəyə bağlı `service_id` sahəsi ([[ADR-0046]], ARF RPRC_17a) qeydiyyat sertifikatına `service_id` kimi daxil olur; yoxdursa `scope_id`. İstəyə bağlı `format` (defolt `dc+sd-jwt` · `mso_mdoc` · `mso_mdoc_zk`) və mdoc formatında məcburi `mdoc_namespace`: qeydiyyat sertifikatının `credentials` elementi istifadənin təqdimat formatında yazılır (SD-JWT VC: `vct_values` + `[sahə]`; mdoc: `doctype_value` + `[ad sahəsi, element]`, element adları CIR 2026/1731 Cədvəl 6) — AB cüzdanı sorğunu format, tip və yol ilə müqayisə edir (ETSI TS 119 475 Əlavə B.2.9, ARF RPRC_21); doğrulayıcı da istifadəni eyni formatla seçir. **Giriş qrupları ([[ADR-0012]] K5, [[ADR-0069]]):** istəyə bağlı `terminal_groups[{group_id, institution_id, label?, allowed_policies[], cert_fingerprints[]?, offline_allowed?, valid_from, valid_until?}]` — `group_id` bütün siyahıda unikal; aktiv qrupda `institution_id` (eyni siyahıdakı sənəd verənin `slug`-ı və ya yoxlayan tərəfin `dns_name`-i) və ən azı bir `allowed_policies` məcburidir; dərcedici yoxlayır (TG1). Yoxlayıcı qrupun qurumunu buradan oxuyur (`TrustSource.terminalGroup`); `cert_fingerprints` sertifikatlı giriş üçündür (hazırlıq). |
+| `relying_parties[]` `{rp_id, client_id, dns_name, legal_name, access_cert_fingerprint_sha256, status, registered_at, scopes[{scope_id, service_id?, purpose, purpose_localized?, vct, claims[], format?, mdoc_namespace?, valid_from, valid_until}], status_history[]}` | `RelyingPartyRegistry`; `client_id` = OpenID4VP client identifier `x509_hash:` (dərcedici giriş sertifikatından hesablayır; [[ADR-0034]]), `dns_name` = daimi qeyd identifikatoru (SAN); `scopes[]` = ARF qeydiyyat sertifikatının ekvivalenti (AP6). **Qeydiyyat məlumatları ([[ADR-0024]], 2026-09-29):** istəyə bağlı `trade_name`, `identifiers[]`, `postal_address`, `info_uri`, `contact` (qurumun **vəzifə ünvanı**: `destek@…`, `info@…` və ya https səhifəsi — şəxs adı daşıyan poçt qutusu deyil; siyahı açıq və daimidir, şəxsi məlumat daşımır), `service_description`, `is_public_sector_body`, `entitlements[]`, `supervisory_authority`, `uses_intermediaries[]` / `served_relying_parties[]`, `scopes[].privacy_policy_uri`; `issuers[]` eyni identifikasiya/əlaqə sahələrini və sinifdən törədilən `entitlements` dəyərini daşıyır. Dərcedici 2026-09-30 və ondan sonra qeydə alınan iştirakçı üçün məcburi sahə çatışmadıqda dərc etmir. **Qeydiyyat sertifikatları ([[ADR-0026]]):** dərcedici hər qüvvədə olan istifadə və hər sənədi verən qurum üçün `wrprc/` altında ETSI TS 119 475 `rc-wrp+jwt` yaradır (kataloq `wrprc/index.json`; qeydiyyat orqanının açarı LOTL `national_lists[].roles.registrar.signing_keys`); `sub` = `identifiers[]` sahəsindən semantik identifikator (`VATTR-`, `NTRTR-`). İstifadənin istəyə bağlı `service_id` sahəsi ([[ADR-0046]], ARF RPRC_17a) qeydiyyat sertifikatına `service_id` kimi daxil olur; yoxdursa `scope_id`. İstəyə bağlı `format` (defolt `dc+sd-jwt` · `mso_mdoc` · `mso_mdoc_zk`) və mdoc formatında məcburi `mdoc_namespace`: qeydiyyat sertifikatının `credentials` elementi istifadənin təqdimat formatında yazılır (SD-JWT VC: `vct_values` + `[sahə]`; mdoc: `doctype_value` + `[ad sahəsi, element]`, element adları CIR 2026/1731 Cədvəl 6) — AB cüzdanı sorğunu format, tip və yol ilə müqayisə edir (ETSI TS 119 475 Əlavə B.2.9, ARF RPRC_21); yoxlayan tərəf da istifadəni eyni formatla seçir. **Giriş qrupları ([[ADR-0012]] K5, [[ADR-0069]]):** istəyə bağlı `terminal_groups[{group_id, institution_id, label?, allowed_policies[], cert_fingerprints[]?, offline_allowed?, valid_from, valid_until?}]` — `group_id` bütün siyahıda unikal; aktiv qrupda `institution_id` (eyni siyahıdakı sənədi verən qurumun `slug`-ı və ya yoxlayan tərəfin `dns_name`-i) və ən azı bir `allowed_policies` məcburidir; dərcedici yoxlayır (TG1). Yoxlayıcı qrupun qurumunu buradan oxuyur (`TrustSource.terminalGroup`); `cert_fingerprints` sertifikatlı giriş üçündür (hazırlıq). |
 | `national_schemas[]` | `SchemaRegistry` (NATIONAL) |
 
 Status lüğəti: `ACTIVE | SUSPENDED | REVOKED | RETIRED` (+ kök: `ROLLING_OVER`). Tarixçə silinmir; yoxlama
@@ -133,7 +133,7 @@ yoxlayan tərəf üçün `rp-status <dns_name> <STATUS>`, tək istifadə və ya 
 İstifadənin və qapı qrupunun başlanğıcı dəyişmir; bitməsi yalnız açıq dövrün bağlanması istiqamətində dəyişir və yeni bitmə
 sətrin başlanğıcından və ya əvvəlki imzalı siyahının dərc anından əvvəl ola bilməz (əvvəlki siyahının "açıq" dediyi dövr geriyə
 dönük bağlana bilməz). Dövrün açıq olub-olmadığı da əvvəlki imzalı siyahının dərc anına görə müəyyən edilir.
-Nəşriyyatçı bunu yoxlayır: əvvəlki dərc olunmuş versiyadakı sənəd verən, etibar edən tərəf və ya keçid qrupu yeni siyahıda
+Nəşriyyatçı bunu yoxlayır: əvvəlki dərc olunmuş versiyadakı sənədi verən qurum, yoxlayan tərəf və ya keçid qrupu yeni siyahıda
 yoxdursa, dərc dayanır. Yeganə istisna reyestrdə açıq yazılmış, sayları tam uyğun gələn təsdiqlənmiş çıxarma qeydidir
 (`removals.json`; yalnız siyahı, tarix, çıxarmadan əvvəlki imzalı versiyanın nömrəsi, saylar və qısa əsas — ad və ya kimlik
 daşımır; qeyd yalnız həmin versiyadan sonrakı dərcdə keçir, başqa dərcdə yenidən istifadə edilə bilməz); onda siyahı dərc olunur və açıq dəyişiklik
@@ -149,7 +149,7 @@ və s., [[SPEC-ID-0002]] §8.1) qalır və LoTE-yə daxil edilmir.
 
 # 5. `anchors.jsonl` — lövbər jurnalı
 
-> **Tətbiq edildi (2026-11-04), [[ADR-0074]] K4:** qeydiyyat sertifikatı status siyahısı və siyahı görünüşləri üçün iki yeni sətir növü (`registration_status`, `list_view`). Yükləyici bu növləri tanıyır; naməlum növ yenə də yükləyicini DAYANDIRIR. Buna görə dərc edən bu sətirləri yalnız zəncir proyeksiyası açıq olduqda (`TAMGA_CHAIN_ENABLED=1`; istehsalda bağlıdır) yazır. **Zəncirin açılma şərti (2026-11-05):** bu növləri tanıyan ən aşağı yükləyici versiyası `@tamga-network/trust` **0.8.1**-dir; yeni sətir növləri yalnız siyahını oxuyan istehlakçılar (yoxlayan tərəflər, rəqəmsal cüzdanlar, sənədi verən qurumların xidmətləri) ən azı bu versiyaya keçdikdən sonra yazılır — bayraq bundan əvvəl açılmır. `status_list` sətrində `bits`/`size` birlikdə gəlir, `size × bits` 8-in misli olur və `size` ≤ 2^32 − 1-dir (zəncirdəki `uint32`); `list_view` üçün monotonluq açarı (`file`, `source_file`) cütüdür; nəzarət nöqtəsindəki `list_views[]` sətirlə eyni format qaydasına tabedir.
+> **Tətbiq edildi (2026-11-04), [[ADR-0074]] K4:** qeydiyyat sertifikatı ləğv siyahısı və siyahı görünüşləri üçün iki yeni sətir növü (`registration_status`, `list_view`). Yükləyici bu növləri tanıyır; naməlum növ yenə də yükləyicini DAYANDIRIR. Buna görə dərc edən bu sətirləri yalnız zəncir proyeksiyası açıq olduqda (`TAMGA_CHAIN_ENABLED=1`; istehsalda bağlıdır) yazır. **Zəncirin açılma şərti (2026-11-05):** bu növləri tanıyan ən aşağı yükləyici versiyası `@tamga-network/trust` **0.8.1**-dir; yeni sətir növləri yalnız siyahını oxuyan istehlakçılar (yoxlayan tərəflər, rəqəmsal cüzdanlar, sənədi verən qurumların xidmətləri) ən azı bu versiyaya keçdikdən sonra yazılır — bayraq bundan əvvəl açılmır. `status_list` sətrində `bits`/`size` birlikdə gəlir, `size × bits` 8-in misli olur və `size` ≤ 2^32 − 1-dir (zəncirdəki `uint32`); `list_view` üçün monotonluq açarı (`file`, `source_file`) cütüdür; nəzarət nöqtəsindəki `list_views[]` sətirlə eyni format qaydasına tabedir.
 
 Hər sətir müstəqil JWS-dir; payload `{seq, previous_hash, ts, kind, …}`:
 
@@ -159,7 +159,7 @@ Hər sətir müstəqil JWS-dir; payload `{seq, previous_hash, ts, kind, …}`:
 | `schema` | `schema_id, vct, content_hash` | `SchemaRegistry` contentHash (D8: CDN-də dərcdən **sonra**) |
 | `heartbeat` | — | Saatlıq tezlik (S5 məntiqi operator tərəfində) |
 | `checkpoint` | `archive: { file, sha256, seq_from, seq_to, lines }`, `state: { status_lists[], schemas[], registration_status[]?, list_views[]? }` | Arxiv nəzarət nöqtəsi (TL12); `state` = arxivə köçürülən sətirlərin yaratdığı son vəziyyət |
-| `registration_status` | `list_uri, content_hash, list_version, published_at` | Qeydiyyat sertifikatı status siyahısının ([[ADR-0068]]) hər dərcində; siyahı lövbəri reyestrində `anchorList`, açar `keccak256("tamga:registration-status:<mühit>:<ad>")` (`<ad>` = ünvanın `/status/`-dan sonrakı hissəsi), versiya = `list_version` |
+| `registration_status` | `list_uri, content_hash, list_version, published_at` | Qeydiyyat sertifikatı ləğv siyahısının ([[ADR-0068]]) hər dərcində; siyahı lövbəri reyestrində `anchorList`, açar `keccak256("tamga:registration-status:<mühit>:<ad>")` (`<ad>` = ünvanın `/status/`-dan sonrakı hissəsi), versiya = `list_version` |
 | `list_view` | `file, format, source_file, source_version, content_hash` | Siyahı görünüşünün ([[ADR-0066]]: `tl-<cc>.xml`, `lote/<növ>.jws`) hər yaradılışında; `anchorList`, açar `keccak256("tamga:trust-list-view:<mühit>:<fayl>")`, versiya = mənbə siyahının versiyası |
 
 Qaydalar: saatda ≥1 sətir; `list_version` hər qurum üzrə monotondur (L1/S3); `content_hash` yoxlayan tərəf tərəfindən D5-də Status List
@@ -214,10 +214,10 @@ qeydi bu qayda ilə seçir; nəticə siyahıların yüklənmə ardıcıllığın
 verilərsə, digər AKTİV siyahılar ixtiyaridir: çatışmayan, köhnəlmiş, geri sarılmış (geri sarma yaddaşı hər siyahı üçün ayrıdır)
 və ya yoxlanıla bilməyən siyahı yüklənmir və yalnız həmin ölkəyə dair suallar UNKNOWN qaytarır; ümumi təzəlik pozulmur. Məcburi
 siyahı yüklənməzsə mənbə sağlam deyil. Siyahılar arası təcrid: hər qurum və kök CA identifikatoru siyahının öz ölkə kodu ilə
-törədilməlidir ([[SPEC-ID-0002]]); bir siyahı başqa siyahının qurum (identifikator və ya sertifikat), kök, etibar edən tərəf müştəri
+törədilməlidir ([[SPEC-ID-0002]]); bir siyahı başqa siyahının qurum (identifikator və ya sertifikat), kök, yoxlayan tərəf müştəri
 identifikatoru və ya sxem qeydini (şəbəkə sxemləri daxil) daşıya bilməz — belə siyahı yüklənmir (məcburidirsə yükləmə dayanır).
-Buna görə ölkələrarası etibar edən tərəf devri ([[ADR-0075]]) yeni ölkənin giriş sertifikatı (yeni müştəri identifikatoru) ilə
-aparılır. İxtiyari siyahı etibar edən tərəf qeydini yalnız LOTL-dakı qeydiyyat orqanı rolu aktivdirsə daşıya bilər; onun
+Buna görə ölkələrarası yoxlayan tərəf devri ([[ADR-0075]]) yeni ölkənin giriş sertifikatı (yeni müştəri identifikatoru) ilə
+aparılır. İxtiyari siyahı yoxlayan tərəf qeydini yalnız LOTL-dakı qeydiyyat orqanı rolu aktivdirsə daşıya bilər; onun
 qurumları yalnız öz kök CA-sına bağlanır. Qurum identifikatoru sertifikatdan, qeydiyyatda olduğu siyahının ölkə kodu ilə həll
 olunur (`resolveIssuerId`).
 
@@ -245,9 +245,9 @@ Təhvil: yalnız `operator` sahəsi dəyişir.
 
 ---
 
-# 8. İnvariantlar
+# 8. Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **TL1** | Hər siyahıda `operator.status` var və siyahı mərhələsi boyunca `"provisional"` olaraq qalır; `on_behalf_of` boş buraxılmır. |
 | **TL2** | Siyahı və lövbər jurnalı versiyaları monoton artır; hər versiya özündən əvvəlkinin hash-ini daşıyır; heç bir sətir/qeyd silinmir (status dəyişikliyi `status_history`-ə əlavə edilir). Yeganə istisna ilk iştirakçı qurum siyahıya daxil olmazdan əvvəl çıxarılan sınaq qeydləridir ([[ADR-0081]]). |
@@ -308,7 +308,7 @@ istehlakçılar yeniləndikdən sonra), `bits`/`size` format qaydası və `list_
   (`previous_version`: çıxarmadan əvvəlki imzalı versiyanın nömrəsi, məcburi; `previous_version_hash`: həmin versiyanın `.jws`
   xülasəsi, istəyə bağlı) və başqa keçiddə keçmir. Tarixçə sətirləri məzmunu ilə qorunur: `status_history` sətri olduğu kimi
   qalmalıdır (məs. `invalidates_from`-u dəyişdirilən sətir silinmiş sayılır); sxem səlahiyyəti sətrində yeganə sərbəst dəyişiklik
-  açıq dövrün bağlanmasıdır (`valid_until` yox → tarix). Sayılanlara sənəd verənin `delegate_keys` sətri və LOTL-dakı
+  açıq dövrün bağlanmasıdır (`valid_until` yox → tarix). Sayılanlara sənədi verən qurumun `delegate_keys` sətri və LOTL-dakı
   `national_lists`, `wallet_providers`, `external_lists` qeydləri əlavə olundu (eyni adlı istəyə bağlı saylar): ləğv siyahısı
   açarı yenilənəndə köhnə açar siyahıdan atılmır, bitmə tarixi (`valid_to`) ilə qalır. Siyahıda qalan istifadə (`scopes`) və keçid
   qrupu (`terminal_groups`) sətrinin etibarlılıq sahələri də qorunur: `valid_from` dəyişmir; `valid_until` yalnız açıq dövrün
@@ -344,11 +344,11 @@ dərc olunmadığını yazır ([[ADR-0070]] tətbiq qeydi); yükləyicinin və d
 **Versiya qeydi (2026-11-15; layihə rəhbərliyinin təsdiqi ilə) — [[ADR-0087]].** §2-yə giriş sertifikatlarının ləğv siyahısı
 əlavə olundu: `crl/<authority>.crl` (RFC 5280 v2 CRL; AKI, CRLNumber, hər qeyddə reasonCode) və `access-crl-state.json`.
 Tənzimləmə qeydiyyat reyestrində `national_lists[].roles.access_ca.crl`-dədir (`issuers[{ca, uri}]`; LOTL-ə yazılmır, TL11
-icazə siyahısındadır). Yoxlayıcının qeydiyyatı dayandırılanda və ya ləğv ediləndə onun giriş sertifikatı eyni dərcdə
+icazə siyahısındadır). Yoxlayan tərəfin qeydiyyatı dayandırılanda və ya ləğv ediləndə onun giriş sertifikatı eyni dərcdə
 `privilegeWithdrawn`, qeydiyyat bitəndə `cessationOfOperation`, sertifikat reyestrdən çıxanda `superseded` ilə CRL-ə düşür;
 `certificateHold` yoxdur. Aktiv qeydiyyat ləğv edilmiş giriş sertifikatını göstərirsə, siyahı imzalanmadan dərc dayanır (AR3).
 Səlahiyyətli orqanın açarı dərcçidədirsə, CRL hər dərcdə və saatlıq heartbeat-də imzalanır; oflayn orqanın (kök) CRL-i orqanın
-öz kompüterində imzalanır, dərcçi yoxlayıb dərc edir. Qeydiyyat sertifikatlarının status siyahısı (§2 `status/wrprc/<n>`,
+öz kompüterində imzalanır, dərcçi yoxlayıb dərc edir. Qeydiyyat sertifikatlarının ləğv siyahısı (§2 `status/wrprc/<n>`,
 [[ADR-0068]]) dəyişmədi; qeydiyyat sertifikatları CRL-ə düşmür.
 
 **Versiya qeydi (2026-11-18; layihə rəhbərliyinin təsdiqi ilə) — [[ADR-0090]].** CRL-in dərc ünvanı etibar siyahısı domenindən

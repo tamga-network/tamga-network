@@ -49,7 +49,7 @@ Bu bölmə bələdçinin qalanını oxumaq üçün kifayətdir. Texniki terminl�
 
 | Termin | Mənası |
 |---|---|
-| Blockchain / reyestr | Bir neçə kompüterin eyni qeydi birlikdə saxladığı, əlavə edilmiş qeydin sonradan dəyişdirilə bilmədiyi məlumat strukturu. Qeydlər bloklar şəklində düzülür; hər blok əvvəlkinin həşini daşıyır. Tamga-da "ortaq reyestr" |
+| Blockchain / reyestr | Bir neçə kompüterin eyni qeydi birlikdə saxladığı, əlavə edilmiş qeydin sonradan dəyişdirilə bilmədiyi məlumat strukturu. Qeydlər bloklar şəklində düzülür; hər blok əvvəlkinin heşini daşıyır. Tamga-da "ortaq reyestr" |
 | Qovşaq (node) | Reyestrin nüsxəsini işlədən proqram və onun işlədiyi maşın. Tamga-da qovşaq proqramı Hyperledger Besu-dur (Java ilə yazılıb, tək JVM prosesi) |
 | Validator | Blok təklif edən və imzalayan qovşaq. Tam qovşaq (full node) zənciri yoxlayır və oxuyur, amma blok imzalamır |
 | QBFT | Besu-nun konsensus üsulu. Validatorlar hər bloka səs verir; blok validatorların üçdə ikisindən çoxu qəbul edəndə qətiləşir və bir daha geri alınmır |
@@ -65,7 +65,7 @@ Bu bölmə bələdçinin qalanını oxumaq üçün kifayətdir. Texniki terminl�
 | RPC (JSON-RPC) | Proqramın qovşağa sorğu verdiyi və ya əməliyyat göndərdiyi HTTP interfeysi (standart port 8545). İdarəetmə metodları (`admin_`, `perm_`, `qbft_`) yalnız qovşağın özündən istifadə olunur; kənara heç açılmır və ya yalnız qorunan proksidən açılır |
 | Kontrakt (smart contract) | Zəncirdə işləyən proqram. Tamga-nın kontraktları etibar qeydlərinin zəncirdəki qarşılığını saxlayır (Governance, qurum, yoxlayan tərəf, sənəd növü, ləğv siyahısı lövbəri, siyahı lövbəri…) |
 | Governance | Üzvlüyü və şəbəkə qərarlarını saxlayan kontrakt: dövlətlər üzv olur, qərarlar 2/3 səslə qəbul edilir. Dövlətin validator ünvanı burada yazılıdır; icazə siyahısı buradan hazırlanır |
-| Lövbər (anchor) | Bir məlumatın həşinin zəncirə yazılması. Tamga-da hər imzalanmış siyahı versiyasının həşi siyahı lövbəri qeydinə yazılır (`trust:chain-submit`); siyahının sonradan dəyişmədiyi bu həşlə göstərilir |
+| Lövbər (anchor) | Bir məlumatın heşinin zəncirə yazılması. Tamga-da hər imzalanmış siyahı versiyasının heşi siyahı lövbəri qeydinə yazılır (`trust:chain-submit`); siyahının sonradan dəyişmədiyi bu heşlə göstərilir |
 | Təkrar oynatma (replay) | İmzalanmış siyahıların bütün tarixçəsinin, siyahıdakı tarixlərlə kontraktlara bir dəfə köçürülməsi (`trust:chain-replay`, [[ADR-0073]]) |
 | Ekvivalentlik testi | Eyni sualların həm imzalanmış siyahıya, həm zəncirə verilib cavabların müqayisə edilməsi. Qəbul və ya rədd cavabında bir fərqə belə yol verilmir |
 
@@ -111,7 +111,7 @@ eyni alətlər. Yol A-dan B-yə keçmək üçün heç nəyi yenidən öyrənmək
 | Java və Besu | skript endirir | skript endirir |
 
 Java və Besu-nu əl ilə qurmaq lazım deyil: skriptlər **Temurin JDK 25** və **Besu 26.11.0**-ı rəsmi buraxılış səhifələrindən
-endirir, sha256 həşini depodakı sabit dəyərlə müqayisə edir (uyğun gəlməsə faylı silir və dayanır) və açır. Docker lazım deyil.
+endirir, sha256 heşini depodakı sabit dəyərlə müqayisə edir (uyğun gəlməsə faylı silir və dayanır) və açır. Docker lazım deyil.
 
 **Avadanlıq (ölçülmüş).** Yol B-nin GitHub Actions-dakı işi (Ubuntu 24.04, 4 CPU, 16 GB yaddaş; 4 validator + 1 əlavə qovşaq eyni
 maşında; qovşaq başına Java yığını `-Xmx768m`):
@@ -341,7 +341,7 @@ bash network/testnet/deploy-and-wire.sh --keep     # sonda qovşaqları işlək 
 | 3 | İmzalanmış siyahı arxivi kontraktlara təkrar oynadılır; ekvivalentlik testi | 111 əməliyyat; 557 sual, 0 qərar fərqi |
 | 4 | Siyahılar lövbərlənir (`trust:chain-submit`), hər siyahı yoxlanılır (`trust:chain-check`) | 3 yazı; 2 siyahı üçün YES |
 | 5 | Digər genesis validatorlarının dövlətləri (XA, XB) Governance-a 2/3 səslə qəbul edilir | 4 üzv |
-| 6 | Hər qovşaq icazə siyahısını **öz qovşağından** hazırlayır, yükləyir, yoxlayır; paylaşılan həşlər eynidir; icazəsiz hesab rədd edilir | 7 hesab, 4 qovşaq, 4 qovşaqda eyni həş; #9 rədd edildi, #3 yazdı |
+| 6 | Hər qovşaq icazə siyahısını **öz qovşağından** hazırlayır, yükləyir, yoxlayır; paylaşılan heşlər eynidir; icazəsiz hesab rədd edilir | 7 hesab, 4 qovşaq, 4 qovşaqda eyni heş; #9 rədd edildi, #3 yazdı |
 | 7 | Qovşaq 5 qəbul edilir, icazə siyahısına girir, sinxronlaşır, səslə validator olur (blok təklif edir), səslə çıxarılır | 4-dən 3 səslə 9 san-də 5 validator, qovşaq 5 blok təklif etdi; 5-dən 3 səslə 10 san-də yenidən 4 |
 | 8 | Bir validator dayananda bloklar davam edir; ikincisi dayananda dayanır; yenidən başladılanda davam edir | 1 dayandı → davam etdi; 2 dayandı → 20 san blok yoxdur; yenidən başlatma → 66 san-də davam |
 | 9 | RPC qorunması (metod filtri + nginx qarşılıqlı TLS) | 32 yoxlama keçdi, nginx mTLS sınandı |
@@ -539,9 +539,9 @@ for n in 1 2 3 4; do
 done
 ```
 
-- `render` hər qovşağın **öz** JSON-RPC-sindən oxuyur və hesabat çap edir: blok, hesab və qovşaq sayı, `sha256` (faylın həşi) və
-  `shared_sha256` (operatorun öz oxuma qovşaqları xaric həş). **Bütün validatorlarda `shared_sha256` eyni olmalıdır** (LP3).
-  Qovşaq hələ sinxronlaşmayıbsa, köhnə blokda hazırlayır və həş fərqli çıxır: əvvəlcə sinxronlaşmasını gözləyin.
+- `render` hər qovşağın **öz** JSON-RPC-sindən oxuyur və hesabat çap edir: blok, hesab və qovşaq sayı, `sha256` (faylın heşi) və
+  `shared_sha256` (operatorun öz oxuma qovşaqları xaric heş). **Bütün validatorlarda `shared_sha256` eyni olmalıdır** (LP3).
+  Qovşaq hələ sinxronlaşmayıbsa, köhnə blokda hazırlayır və heş fərqli çıxır: əvvəlcə sinxronlaşmasını gözləyin.
 - `perm_reloadPermissionsFromFile` qovşağa faylı yenidən oxutdurur; qovşaq yenidən başladılmır.
 - Besu faylı yükləyərkən öz formatında yenidən yazır (şərhlər itir). Buna görə hazırlanmış fayl `permissions_config.rendered.toml`-da
   qalır və `check` faylı qovşağın yaddaşındakı siyahı ilə **məna baxımından** müqayisə edir.
@@ -557,7 +557,7 @@ Yol A-da bütün bu addımları `besu-dev.ps1 -Apply -Permissioned` edir.
 
 ## Siyahıların zəncirə lövbərlənməsi
 
-Zəncirsiz sistemin imzalanmış siyahılarının (`lotl.jws`, `tl-<cc>.jws`) və lövbər jurnalının həşini zəncirdəki siyahı lövbəri
+Zəncirsiz sistemin imzalanmış siyahılarının (`lotl.jws`, `tl-<cc>.jws`) və lövbər jurnalının heşini zəncirdəki siyahı lövbəri
 qeydinə yazmaq. Test şəbəkəsində lövbərlənən `npm run setup`-ın yaratdığı **yerli** siyahılardır (`apps/trust-publisher/dist/`);
 canlı sistemin siyahılarına toxunulmur.
 
@@ -584,16 +584,16 @@ PowerShell-də (Yol A) eyni dəyişənlər `$env:TAMGA_CHAIN_ENABLED = "1"` şə
 | `TAMGA_CHAIN_ANCHORER_KEY` | Yazıçı açarı (yalnız `chain-submit`) |
 
 - Sağlam olmayan dəst (imza və ya versiya zənciri pozulub) lövbərlənmir.
-- Eyni versiya eyni həşlə ikinci dəfə yazılmır (`SKIP`); fərqli həş `CONFLICT` verir, yazılmır və əmr xəta kodu ilə bitir.
-- `chain-check` cavabları: **YES** (həş zəncirdə təsdiqlənib), **NO** (zəncirdə fərqli həş təsdiqlənib: ikili danışıq əlaməti),
+- Eyni versiya eyni heşlə ikinci dəfə yazılmır (`SKIP`); fərqli heş `CONFLICT` verir, yazılmır və əmr xəta kodu ilə bitir.
+- `chain-check` cavabları: **YES** (heş zəncirdə təsdiqlənib), **NO** (zəncirdə fərqli heş təsdiqlənib: ikili danışıq əlaməti),
   **UNKNOWN** (zəncir bağlıdır, əlçatmazdır və ya hədd dolmayıb). Bu yoxlama yoxlama nəticəsini heç vaxt pisləşdirmir.
-- A və B yollarında yazıçı həddi 1, C yolunda 2-dir (iki yazıçı); real şəbəkədə ən azı 2 müstəqil yazıçı eyni həşi göndərmədən lövbər təsdiqlənmir
+- A və B yollarında yazıçı həddi 1, C yolunda 2-dir (iki yazıçı); real şəbəkədə ən azı 2 müstəqil yazıçı eyni heşi göndərmədən lövbər təsdiqlənmir
   ([[ADR-0051]] CH3).
 
 Qurumların ləğv siyahısı lövbərləri də zəncirdəki siyahı qeydinə düşür; bunun üçün lövbər sətri siyahının bit sayını və ölçüsünü
 daşıyır (`trust:anchor --token <token faylı>`, [[SPEC-TRUST-0001]] §5).
 
-Bayraq açıq olduqda lövbər jurnalına qeydiyyat sertifikatı status siyahısı və siyahı görünüşü sətirləri (`registration_status`,
+Bayraq açıq olduqda lövbər jurnalına qeydiyyat sertifikatı ləğv siyahısı və siyahı görünüşü sətirləri (`registration_status`,
 `list_view`) də yazılır. Test şəbəkəsində problem yoxdur; real şəbəkədə zəncir yalnız siyahını oxuyan bütün istehlakçıların
 yükləyicisi ən azı `@tamga-network/trust` **0.8.1** olduqda açılır — köhnə yükləyici naməlum sətir növündə dayanır (2026-11-05).
 
@@ -607,10 +607,10 @@ npx tsx apps/chain-indexer/scripts/besu-smoke.ts http://127.0.0.1:8546
 ```
 
 Skript zəncirin saatına görə nümunə siyahı arxivi yaradır, müvəqqəti qovluğa yazır və `trust:chain-replay`-i həmin qovluqla işlədir:
-arxivi yoxlayır (imza, versiya zənciri, lövbər zənciri), deterministik oynatma planı və onun həşini çıxarır, yerli zəncirdə
+arxivi yoxlayır (imza, versiya zənciri, lövbər zənciri), deterministik oynatma planı və onun heşini çıxarır, yerli zəncirdə
 miqrasiya pəncərəsini Governance səsi ilə açır, əməliyyatları yazır, zənciri indeksləyir və ekvivalentlik testini edir. Testdə eyni
 suallar həm siyahıya, həm zəncirə verilir — bu qurum o tarixdə etibarlı idimi, bu sənəd növünü verə bilərdimi, bu ölkə həmin qurumu
-tanıyırmı, bu siyahı versiyasının həşi nədir — hər qeydə alınmış an və hər sərhəd anı üçün (bir saniyə əvvəl, tam o an, bir saniyə
+tanıyırmı, bu siyahı versiyasının heşi nədir — hər qeydə alınmış an və hər sərhəd anı üçün (bir saniyə əvvəl, tam o an, bir saniyə
 sonra).
 
 | Çıxış kodu | Mənası |

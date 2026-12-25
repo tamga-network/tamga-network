@@ -70,7 +70,7 @@ Hər iki tipdə mövcud olan sahələr:
 `awarding_body_id` qurumun milli qeydiyyat nömrəsidir (Türkiyədə YÖK qurum
 kodu). `iss` ilə qarışdırılmamalıdır: `iss` kriptoqrafik [[t:issuer|sənədi verən qurumun]] identifikatorudur,
 `awarding_body_id` isə inzibati qurum identifikatorudur. Bunlar eyni qurum olmaya bilər — bir
-universitet adına mərkəzləşdirilmiş sənəd verən xidmət imzalaya bilər.
+universitet adına mərkəzləşdirilmiş sənədi verən xidmət imzalaya bilər.
 
 ## 1.2 Şəxsiyyət nömrəsi ilə bağlı qərar
 
@@ -123,7 +123,7 @@ Saxta təqdimat edən şəxsin əlində sənəd sahibinin şəxsiyyət nömrəsi
 prosedur uyğunlaşdırması eyni qalardı.
 
 Bunun əksinə, şəxsiyyət nömrəsini əlavə etməyin qəti bir dəyəri var: şəbəkə üzrə
-daimi və unikal **korrelyasiya açarı** yaradır. Müxtəlif sənəd verənlərdən
+daimi və unikal **korrelyasiya açarı** yaradır. Müxtəlif sənədi verən qurumlardan
 alınmış sənədlər, müxtəlif yoxlayan tərəflərə edilmiş təqdimatlar eyni nömrə üzərindən
 birləşdirilə bilən hala gəlir.
 
@@ -401,7 +401,7 @@ Bu, sxemin ən vacib dizayn qərarıdır.
 
 İşəgötürən "məzundurmu" sualını verir; "hansı balla məzun olub" sualını verməyə əksər
 hallarda haqqı yoxdur və praktikada buna ehtiyacı da yoxdur. Qiyməti `sd: always`
-etmək sənədi verən qurumun onu **məcburi olaraq** selective disclosure ilə gizlədilə bilən etməsini
+etmək sənədi verən qurumun onu **məcburi olaraq** seçici paylaşım ilə gizlədilə bilən etməsini
 təmin edir — yəni məzun diplomu qiymətini göstərmədən təqdim edə bilər.
 
 Kağız diplomda bu mümkün deyil: sənədi təqdim edirsiniz, üzərindəki hər şey görünür.
@@ -801,9 +801,9 @@ Pilotdan əvvəl YÖK-ün aktual nəşri əsasında yoxlanılmalıdır.
 
 ---
 
-# 7. İnvariantlar
+# 7. Dəyişməzlər
 
-| # | İnvariant |
+| # | Dəyişməz |
 |---|---|
 | **E1** | Milli şəxsiyyət nömrəsi bu iki NETWORK sxemində yer almır (§1.2). |
 | **E2** | `grade` və `thesis_title` həmişə `sd: always`-dir (§3.3). |

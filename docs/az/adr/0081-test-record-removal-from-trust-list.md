@@ -32,7 +32,7 @@ sınaq qeydlərinin və yalnız ilk real qurum qoşulana qədər çıxarıla bil
   qeyd silinmir; status dəyişikliyi `status_history`-ə əlavə edilir. Əsas: yoxlama rəqəmsal sənədin verildiyi andakı statusa
   baxır; qeydi silinən qurumun əvvəlki sənədləri qiymətləndirilə bilməz.
 - **Fakt.** 2026-11-11-də real şəbəkənin ölkə siyahısından, qurumların qoşulmasından əvvəlki sınaq dövründən qalan qeydlər
-  çıxarıldı (siyahı versiyası 241): iki sınaq qurumuna aid iki sənəd verən qeydi, bir etibar edən tərəf qeydi və iki keçid
+  çıxarıldı (siyahı versiyası 241): iki sınaq qurumuna aid iki sənədi verən qurum qeydi, bir yoxlayan tərəf qeydi və iki keçid
   qrupu. Qeydlər artıq `REVOKED` statusunda idi və heç bir real qurum tərəfindən istifadə edilməmişdi. Çıxarma açıq dəyişiklik
   jurnalına adsız sətirlə yazıldı; əvvəlki siyahı versiyaları arxivdədir.
 - Bu istisna indiyədək yalnız SPEC-TRUST-0001 §4-də qeyd kimi dururdu; bir qərara bağlı deyildi. Sərhədi yazılmamış istisna
@@ -42,8 +42,8 @@ sınaq qeydlərinin və yalnız ilk real qurum qoşulana qədər çıxarıla bil
 
 ## Dərcçidəki çıxarma yolu (bugünkü davranış)
 
-Siyahı dərcçisi hər dərcdə yeni siyahını əvvəlki dərcin **imzalı** versiyası ilə müqayisə edir. Əvvəlki versiyada olan sənəd
-verən, etibar edən tərəf, keçid qrupu, kök CA və ya sxem yeni siyahıda yoxdursa (yaxud siyahıda qalan qeyddən bir istifadə, sxem
+Siyahı dərcçisi hər dərcdə yeni siyahını əvvəlki dərcin **imzalı** versiyası ilə müqayisə edir. Əvvəlki versiyada olan sənədi
+verən qurum, yoxlayan tərəf, keçid qrupu, kök CA və ya sxem yeni siyahıda yoxdursa (yaxud siyahıda qalan qeyddən bir istifadə, sxem
 səlahiyyəti və ya status tarixçəsi sətri əskilibsə) **dərc dayanır**. Məqsəd mənbə faylından səhvən silinən qeydin səssizcə
 dərcdən çıxmamasıdır.
 
@@ -61,14 +61,14 @@ gəlir. Sandbox-da bu yoxlama tətbiq edilmir (sınaq qurumları orada hər gec�
 - **K1 — Ümumi qayda dəyişmir.** Real qurumun qeydi silinmir. Qurum ayrılarsa, bağlanarsa və ya şəbəkədən çıxarılarsa, qeydinin
   statusu dəyişir (`SUSPENDED`, `REVOKED`, `RETIRED`) və tarixçəsi siyahıda qalır. Kök CA və sxem qeydləri üçün də eynidir.
 - **K2 — İstisna dardır: yalnız sınaq qeydi.** Çıxarıla bilən qeyd bu şərtlərin **hamısına** cavab verir: (i) qurumların
-  qoşulmasından əvvəl, sınaq məqsədilə daxil edilib; (ii) heç bir real şəxsə rəqəmsal sənəd verməyib (sənəd verən qeydidirsə) və
-  heç bir real təqdimat almayıb (etibar edən tərəf qeydi və ya keçid qrupudursa); (iii) çıxarma ilk iştirakçı qurum real
+  qoşulmasından əvvəl, sınaq məqsədilə daxil edilib; (ii) heç bir real şəxsə rəqəmsal sənəd verməyib (sənədi verən qurum qeydidirsə) və
+  heç bir real təqdimat almayıb (yoxlayan tərəf qeydi və ya keçid qrupudursa); (iii) çıxarma ilk iştirakçı qurum real
   şəbəkənin siyahısına daxil olmazdan əvvəl edilir. Çıxarma layihə rəhbərliyinin qərarı ilə edilir və əsası açıq dəyişiklik
   jurnalına yazılır; sətir ad və kimlik daşımır.
 - **K3 — İstisna özü bağlanır.** İlk iştirakçı qurumun real şəbəkənin siyahısına daxil olduğu dərcdən sonra real şəbəkənin
   siyahısından heç bir qeyd çıxarılmır. Sınaq yalnız sandbox-da aparılır; real şəbəkənin siyahısına sınaq qeydi daxil edilmir.
-  *İştirakçı qurum:* sınaq məqsədilə daxil edilməmiş və şəbəkənin müvəqqəti operatorunun öz xidməti olmayan sənəd verən və ya
-  etibar edən tərəf.
+  *İştirakçı qurum:* sınaq məqsədilə daxil edilməmiş və şəbəkənin müvəqqəti operatorunun öz xidməti olmayan sənədi verən qurum və ya
+  yoxlayan tərəf.
 - **K4 — Arxiv qalır.** Çıxarılan qeydləri daşıyan imzalı siyahı versiyaları arxivdə durur və dəyişdirilmir. Versiya nömrəsi və
   xülasə zənciri çıxarma ilə qırılmır: çıxarmanın edildiyi versiya da özündən əvvəlkinin xülasəsini daşıyır. İstəyən hər kəs
   qeydin hansı versiyalarda olduğunu arxivdən görə bilər.
@@ -88,9 +88,9 @@ gəlir. Sandbox-da bu yoxlama tətbiq edilmir (sınaq qurumları orada hər gec�
 
 | Kod | Qayda |
 |---|---|
-| RR1 | Real şəbəkənin etibar siyahısından qeyd silinmir: sənəd verən, etibar edən tərəf, keçid qrupu, kök CA və sxem qeydi bağlananda statusu dəyişir, tarixçəsi siyahıda qalır ([[SPEC-TRUST-0001]]/TL2). Real qurumun qeydi üçün istisna yoxdur. |
+| RR1 | Real şəbəkənin etibar siyahısından qeyd silinmir: sənədi verən qurum, yoxlayan tərəf, keçid qrupu, kök CA və sxem qeydi bağlananda statusu dəyişir, tarixçəsi siyahıda qalır ([[SPEC-TRUST-0001]]/TL2). Real qurumun qeydi üçün istisna yoxdur. |
 | RR2 | Siyahıdan yalnız sınaq qeydi çıxarıla bilər: qurumların qoşulmasından əvvəl sınaq məqsədilə daxil edilmiş, heç bir real şəxsə rəqəmsal sənəd verməmiş və heç bir real təqdimat almamış qeyd. Çıxarma layihə rəhbərliyinin qərarı ilə edilir; əsası, qeydlərin sayı və qərarın tarixi açıq dəyişiklik jurnalına ad və kimlik daşımayan sətirlə yazılır. Dərcçi sayları tam uyğun gələn təsdiqlənmiş çıxarma qeydi olmadan qeydi azalmış siyahını dərc etmir. |
-| RR3 | İstisna ilk iştirakçı qurumun (sınaq məqsədilə daxil edilməmiş və şəbəkənin müvəqqəti operatorunun öz xidməti olmayan sənəd verən və ya etibar edən tərəf) real şəbəkənin siyahısına daxil olduğu dərclə bağlanır; bundan sonra real şəbəkənin siyahısından heç bir qeyd çıxarılmır. Sınaq yalnız sandbox-da aparılır; real şəbəkənin siyahısına sınaq qeydi daxil edilmir. |
+| RR3 | İstisna ilk iştirakçı qurumun (sınaq məqsədilə daxil edilməmiş və şəbəkənin müvəqqəti operatorunun öz xidməti olmayan sənədi verən qurum və ya yoxlayan tərəf) real şəbəkənin siyahısına daxil olduğu dərclə bağlanır; bundan sonra real şəbəkənin siyahısından heç bir qeyd çıxarılmır. Sınaq yalnız sandbox-da aparılır; real şəbəkənin siyahısına sınaq qeydi daxil edilmir. |
 | RR4 | Çıxarılan qeydləri daşıyan imzalı siyahı versiyaları arxivdə qalır və dəyişdirilmir; çıxarma versiya nömrəsini və xülasə zəncirini qırmır. |
 
 # Nəticələr
@@ -102,7 +102,7 @@ gəlir. Sandbox-da bu yoxlama tətbiq edilmir (sınaq qurumları orada hər gec�
   reyestrinə yeni çıxarma qeydi yazılmır. Bağlanmanın dərcçidə maşınla məcbur edilməsi ilk qurumun qoşulması ilə birlikdə ələ
   alınır.
 - **Tətbiq qeydi (2026-11-16; qərarın məzmunu dəyişməyib) — RR3 maşınla məcbur edilir.** Dərcçi əvvəlki imzalı siyahıda və ya
-  yeni mənbədə müvəqqəti operatorun öz qeydi ([[ADR-0070]] OP2 dəyəri ilə tanınan) olmayan sənəd verən və ya yoxlayıcı görərsə,
+  yeni mənbədə müvəqqəti operatorun öz qeydi ([[ADR-0070]] OP2 dəyəri ilə tanınan) olmayan sənədi verən qurum və ya yoxlayan tərəf görərsə,
   istisnanı bağlanmış sayır: həmin dərcdən başlayaraq təsdiqlənmiş çıxarma qeydi olsa belə, qeydi azaldan siyahı dərc edilmir
   (real şəbəkə; sandbox-da tətbiq olunmur). RR3-ə görə real şəbəkənin siyahısında sınaq qeydi olmadığından operatorun öz qeydi
   olmayan hər qeyd iştirakçı sayılır.
@@ -115,7 +115,7 @@ gəlir. Sandbox-da bu yoxlama tətbiq edilmir (sınaq qurumları orada hər gec�
   qarşılanmırdı. 2026-11-11 istifadəsinin qeydi 240 → 241 versiya keçidinə bağlandı. Eyni turda RR1-in maşınla yoxlanılan
   hissəsi genişləndi: siyahıda qalan qeyddə tarixçə sətri dəyişdirilə bilməz (məs. ləğvin sənədləri etibarsız edən tarixi irəli
   çəkilə bilməz), bağlanmış sxem səlahiyyəti yenidən açıla bilməz; səlahiyyətli açarın və LOTL qeydlərinin (ölkə siyahısı qeydi,
-  cüzdan təminatçısı, xarici siyahı) silinməsi də sayılır ([[SPEC-TRUST-0001]] versiya qeydi, TL2).
+  cüzdan provayderi, xarici siyahı) silinməsi də sayılır ([[SPEC-TRUST-0001]] versiya qeydi, TL2).
 - [[SPEC-TRUST-0001]] §4 və TL2 bu qərara istinad edir.
 - Zəncirə keçiddə ([[ADR-0009]]) arxiv versiyaları ardıcıl yenidən oynadılır. Çıxarılmış sınaq qeydləri arxiv versiyalarında
   var; yenidən oynatmanın onları necə emal etdiyi ekvivalentlik testində ([[SPEC-TRUST-0001]]/TL10) yoxlanılır.

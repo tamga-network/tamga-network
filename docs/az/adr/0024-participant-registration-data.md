@@ -20,7 +20,7 @@ Hazırkı [[t:verifier]] qeydi yalnız bunları daşıyır:
 - giriş sertifikatının barmaq izi,
 - istifadə əhatələri (məqsəd + tələb olunan sahələr).
 
-Aİ boşluq təhlilində (2026-09-29) bunun natamam olduğu üzə çıxdı. Aİ-də hər yoxlayan tərəf milli qeydiyyat qurumuna ümumi məlumat dəsti
+Aİ boşluq təhlilində (2026-09-29) bunun natamam olduğu üzə çıxdı. Aİ-də hər yoxlayan tərəf milli qeydiyyat orqanına ümumi məlumat dəsti
 bildirir (CIR 2025/848 Əlavə I; TS6 v1.2.2). Rəqəmsal cüzdan təsdiq ekranında məxfilik siyasətinin keçidini göstərməlidir (RPA_10).
 İstifadəçinin silinmə tələbi (TS7) və məlumatların mühafizəsi orqanına şikayəti (TS8) də bu qeyddəki əlaqə məlumatlarına əsaslanır.
 
@@ -75,7 +75,7 @@ yazılmır.
 > **Əlavə (2026-11-24) — AB-nin qeydiyyat dəyərləri (CIR 2025/848 Əlavə I):** (1) Səlahiyyət növləri AB-nin onudur: mövcud beşə
 > ETSI TS 119 475 Əlavə A-nın qalan beşi əlavə edilir — `qcert_for_eseal_provider`, `qcert_for_esig_provider`,
 > `rqsealcds_provider`, `rqsigcds_provider`, `esig_eseal_creation_provider`. Kvalifikasiyalı növlər (`qeaa_provider`, `qcert_*`,
-> `rq*`) və `pid_provider` real şəbəkədə verilə bilməz — yoxlayıcı qeydində, attestasiya verəndə (`QUALIFIED` sinfi `qeaa_provider`
+> `rq*`) və `pid_provider` real şəbəkədə verilə bilməz — yoxlayan tərəf qeydində, attestasiya verəndə (`QUALIFIED` sinfi `qeaa_provider`
 > deməkdir) və qeydiyyat alətində nəşr dayanır (Tamga-nın AB statusu yoxdur; TL8); sandbox-da nümunə
 > üçün sərbəstdir. Zəncir proyeksiyası yeni növləri daşımır (zəncir bağlıdır). (2) Qurum identifikator növləri
 > (`identifiers[].scheme`) icazəli siyahıdan: AB adları AB TS2-nin növ adları ilə eyni — `EUID` (AB TS5 defoltu), `EORI-No`, `LEI`,

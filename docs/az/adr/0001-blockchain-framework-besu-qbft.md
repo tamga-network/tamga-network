@@ -38,7 +38,7 @@ Qiymətləndirmə Tamga-nın tələblərinə əsasən aparıldı: icazəlilik, b
 
 Alt qərarlar:
 - Şəbəkə **icazəli, müstəqil özəl şəbəkə** kimi qurulur (öz genesis-i, öz chain ID-si). Ethereum əsas şəbəkəsinə və ya başqa şəbəkəyə bağlı deyil.
-- **Consensus:** QBFT (2/3+ ixtisaslı çoxluq, single-block finality). Validatorların səs gücü bərabərdir (PoA).
+- **Consensus:** QBFT (2/3+ kvalifikasiyalı çoxluq, single-block finality). Validatorların səs gücü bərabərdir (PoA).
 - **Validator = dövlətlər; full node = etibarlı qurumlar.** (Miqyaslanma və bərabər səlahiyyət prinsipi üçün.)
 - **Ağıllı müqavilə:** EVM / Solidity — gələcək aktiv, transfer və ödəniş imkanları bu qatda hazırlanır.
 - QBFT ilə IBFT 2.0 arasında yekun tənzimləmə tətbiq mərhələsində dəqiqləşdirilir (ADR yenilənə bilər).

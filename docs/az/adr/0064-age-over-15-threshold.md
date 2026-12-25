@@ -7,7 +7,7 @@ version: 1.0.0
 created: 2026-10-23
 last_updated: 2026-10-23
 summary: >
-  Şəxsiyyət sənədi bu gün bir yaş sahəsi daşıyır: `age_over_18`. Bu qərar ikinci həddi əlavə edir: `age_over_15`, SD-JWT VC-də və mdoc-da (`tamga.id.1`) eyni adla, ISO/IEC 18013-5-in `age_over_NN` nümunəsinə görə. Şəxsiyyət sənədinin yaş həddləri qapalı çoxluqdur (bu gün 15 və 18) və yalnız ADR ilə dəyişir. Məxfilik `age_over_18` ilə eynidir: şəxsiyyət xidməti dəyəri buraxılış anında doğum tarixindən törədir, sahə seçici açıqlanır, yoxlayan tərəf doğum tarixini görmür. Sıfır bilik sübutu sxemi bərabərlik sübutudur, hədd sxemdə sabit deyil; eyni sxem `age_over_15 = true` sübut edir, ZK nüsxəsi hər iki həddi daşıyır. Səbəblərdən biri Türkiyədə 7578 saylı Qanunla sosial şəbəkələr üçün gətirilən 15 yaş qaydasıdır (qüvvəyə minmə 2026-11-01); qərar hüquqi rəy deyil. Əvvəl verilmiş rəqəmsal sənədlər sahəni yenidən veriləndə alır (inkişaf mərhələsi, ADR-0029). Qəbul: 2026-10-23.
+  Şəxsiyyət sənədi bu gün bir yaş sahəsi daşıyır: `age_over_18`. Bu qərar ikinci həddi əlavə edir: `age_over_15`, SD-JWT VC-də və mdoc-da (`tamga.id.1`) eyni adla, ISO/IEC 18013-5-in `age_over_NN` nümunəsinə görə. Şəxsiyyət sənədinin yaş həddləri qapalı çoxluqdur (bu gün 15 və 18) və yalnız ADR ilə dəyişir. Məxfilik `age_over_18` ilə eynidir: şəxsiyyət xidməti dəyəri buraxılış anında doğum tarixindən törədir, sahə seçici paylaşılır, yoxlayan tərəf doğum tarixini görmür. Sıfır bilik sübutu sxemi bərabərlik sübutudur, hədd sxemdə sabit deyil; eyni sxem `age_over_15 = true` sübut edir, ZK nüsxəsi hər iki həddi daşıyır. Səbəblərdən biri Türkiyədə 7578 saylı Qanunla sosial şəbəkələr üçün gətirilən 15 yaş qaydasıdır (qüvvəyə minmə 2026-11-01); qərar hüquqi rəy deyil. Əvvəl verilmiş rəqəmsal sənədlər sahəni yenidən veriləndə alır (inkişaf mərhələsi, ADR-0029). Qəbul: 2026-10-23.
 domain: Identity
 related: ["[[ADR-0011]]", "[[ADR-0013]]", "[[ADR-0029]]", "[[ADR-0032]]", "[[ADR-0039]]", "[[ADR-0043]]", "[[ADR-0044]]", "[[ADR-0045]]", "[[FW-RB-0003]]", "[[SPEC-ID-0003]]", "[[SPEC-SCHEMA-0003]]"]
 translation_of: ADR-0064
@@ -46,7 +46,7 @@ doğum tarixi paylaşılmır. Sıfır bilik sübutu da eyni sxemlə işləyir. Y
 - Dəyəri şəxsiyyət xidməti buraxılış anında doğum tarixindən törədir; qayda `age_over_18` ilə eynidir: xidmət saatının UTC təqvim
   günü, şəxs 15-ci doğum gününün başladığı gün həddi keçir, 29 fevralda doğulanlar uzun olmayan illərdə 1 martda. 15 yaşdan kiçik
   şəxsin sənədində dəyər `false`-dur.
-- Sahə seçici açıqlanır (`sd: always`), törəmə sahələr siyahısındadır, sxemdə məcburi deyil (`age_over_18` kimi).
+- Sahə seçici paylaşılır (`sd: always`), törəmə sahələr siyahısındadır, sxemdə məcburi deyil (`age_over_18` kimi).
 
 ## K2 — `age_over_NN` nümunəsi və qapalı çoxluq
 
@@ -92,8 +92,8 @@ doğum tarixi paylaşılmır. Sıfır bilik sübutu da eyni sxemlə işləyir. Y
 
 | Seçim | Nəticə | Səbəb |
 |---|---|---|
-| Yoxlayan tərəf doğum tarixini istəsin, yaşı özü hesablasın | rədd | Lazım olandan çox məlumat; seçici açıqlamanın məqsədinə ziddir |
-| Rəqəmsal cüzdan həddi doğum tarixindən özü hesablasın | rədd | Sənədi verənin imzası dəyəri əhatə etmir; yoxlayan tərəf nəticəyə etibar edə bilməz |
+| Yoxlayan tərəf doğum tarixini istəsin, yaşı özü hesablasın | rədd | Lazım olandan çox məlumat; seçici paylaşımın məqsədinə ziddir |
+| Rəqəmsal cüzdan həddi doğum tarixindən özü hesablasın | rədd | Sənədi verən qurumun imzası dəyəri əhatə etmir; yoxlayan tərəf nəticəyə etibar edə bilməz |
 | Şəxsiyyət sənədində açıq hədd çoxluğu (istənilən NN) | rədd | Sənəddə hədsiz sahə, yoxlayan tərəflər arasında uyğunsuzluq; çoxluq şüurlu böyüməlidir |
 | Həddi ZK sxeminin parametri etmək (aralıq sübutu) | rədd (bu gün) | Yeni sxem və yoxlayan tərəfdə dəyişiklik tələb edir; bərabərlik sxemi kifayətdir |
 | 13, 16 və 21-i də indi əlavə etmək | rədd (bu gün) | Konkret ehtiyac yoxdur; hər hədd ehtiyac yarananda ayrıca ADR ilə |
@@ -104,7 +104,7 @@ doğum tarixi paylaşılmır. Sıfır bilik sübutu da eyni sxemlə işləyir. Y
 | Kod | Qayda |
 |---|---|
 | YE1 | Şəxsiyyət sənədinin yaş sahələri ISO/IEC 18013-5 `age_over_NN` adı və boolean dəyərlə, SD-JWT VC-də və mdoc-da eyni adla daşınır. Hədd çoxluğu qapalıdır (bu gün 15, 18 və 21; [[ADR-0092]]); yeni hədd yalnız ADR ilə əlavə edilir. |
-| YE2 | Yaş sahəsi buraxılış anında şəxsiyyət xidmətində doğum tarixindən törədilir və seçici açıqlanır; yaş yoxlaması doğum tarixini açmır; şəbəkənin yoxlama siyasətləri tək hədd istəyir. |
+| YE2 | Yaş sahəsi buraxılış anında şəxsiyyət xidmətində doğum tarixindən törədilir və seçici paylaşılır; yaş yoxlaması doğum tarixini açmır; şəbəkənin yoxlama siyasətləri tək hədd istəyir. |
 | YE3 | ZK nüsxəsi şəxsiyyət sənədinin yaş sahələrindən başqa fərdi sahə daşımır; yeni yaş həddi bərabərlik sxemi ilə sübut edilir, sxem qeydi dəyişmir. |
 
 # Nəticələr

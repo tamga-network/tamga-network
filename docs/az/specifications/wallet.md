@@ -130,7 +130,7 @@ ehtiyat nüsxə hazırlanmadı və hazırlanmır:
 
 Cüzdanda toxum sözləri və şəxsdən saxlaması tələb olunan bərpa ifadəsi yoxdur.
 Cüzdanın daşıdığı yeganə şey şəxsin öz parolu ilə şifrələdiyi köçürmə faylıdır.
-Sayt təxəllüslərinin toxumu ayrı şeydir: şəxsiyyət xidmətindən gəlir, cihazın
+Sayt psevdonimlərinin toxumu ayrı şeydir: şəxsiyyət xidmətindən gəlir, cihazın
 təhlükəsiz anbarında qalır və daşınmır (§5.4, WL15).
 
 ---
@@ -163,9 +163,9 @@ Yoxlayan tərəfə təqdimat üçün təhlükəsiz zonadakı açara çıxışın
 Doğrulamanın yolu açarın harada saxlandığından asılıdır:
 
 - **Təhlükəsiz aparat açarı olan cihazda** sənəd açarı telefonun kilidinə bağlıdır: yalnız kilid açıq olduqda və cihazın
-  biometriyası və ya cihaz parolu ilə istifadə olunur. Təqdimetmə təsdiqi bu əməliyyat sistemi sorğusudur (tək sorğu); tətbiqin ayarları
+  biometriyası və ya cihaz parolu ilə istifadə olunur. Təqdimat təsdiqi bu əməliyyat sistemi sorğusudur (tək sorğu); tətbiqin ayarları
   onu söndürə bilməz. Bu yolda tətbiq PIN-i və tətbiqdaxili biometriya yalnız cüzdanın kilidini açır.
-- **Proqram açarı yolunda** (təhlükəsiz aparatdan istifadə edə bilməyən mühit; yalnız inkişaf yığımında və sandbox-da keçərli müvəqqəti kənarlaşma) təqdimetmə təsdiqi tətbiq PIN-i və ya
+- **Proqram açarı yolunda** (təhlükəsiz aparatdan istifadə edə bilməyən mühit; yalnız inkişaf yığımında və sandbox-da keçərli müvəqqəti kənarlaşma) təqdimat təsdiqi tətbiq PIN-i və ya
   tətbiqdaxili biometriyadır.
 
 | Qayda | Dəyər |
@@ -273,7 +273,7 @@ Oflayn təkrar istifadə səssiz edilmir: xəbərdarlıq və şəxsin razılığ
 
 ## 4.2 Ardıcıl açıqlama dəsti
 
-**İnvariant WL6:** Eyni yoxlayan tərəfə eyni `vct` üçün edilən təkrar təqdimatlarda
+**Dəyişməz WL6:** Eyni yoxlayan tərəfə eyni `vct` üçün edilən təkrar təqdimatlarda
 rəqəmsal cüzdan **eyni açıqlama dəstindən** istifadə edir.
 
 Səbəb [[SPEC-SCHEMA-0002]] Təhlükəsizlik Qeydlərində göstərilib: dəyişən dəst hansı
@@ -298,7 +298,7 @@ tərəfin daimi kimliyinə görə, yalnız sahə adları və tarixlər — dəy�
 | 0, **tanış** yoxlayan tərəf | Sabit eşləmə sayəsində mövcud nüsxədən istifadə olunur — problem yoxdur |
 | 0, **yeni** yoxlayan tərəf | İstifadəçiyə seçim: (a) yenilə, (b) mövcud nüsxəni təkrar istifadə et — **korrelyasiya xəbərdarlığı ilə** |
 
-**İnvariant WL7:** İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR5 şərtləri daxilində aparılır.
+**Dəyişməz WL7:** İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR5 şərtləri daxilində aparılır.
 Yeniləmə tokeni olan qurum sənədləri qurumun
 elan etdiyi həddə, tətbiq ön planda və kilid açıq olduqda, təsadüfi gecikmə ilə yenilənir; şəxsiyyət və əlaqə sənədlərində yeniləmə
 istifadəçi əməliyyatıdır (yeganə istisna §4.5-dəki ZK nüsxələridir). İstifadəçi bunu parametrlərdən söndürə bilər.
@@ -311,7 +311,7 @@ imzalatdırır; istifadəçi eyni nüsxəni bilərəkdən təkrar istifadə edə
 
 ## 4.5 ZK nüsxələri ([[ADR-0044]])
 
-Sıfır bilikli sübutla təqdimat (`mso_mdoc_zk`, [[ADR-0032]]) ləğv siyahısındakı mövqeyi açıqlamır. Buna görə ZK ilə şəxsiyyət sənədinin
+Sıfır bilik sübutu ilə təqdimat (`mso_mdoc_zk`, [[ADR-0032]]) ləğv siyahısındakı mövqeyi açıqlamır. Buna görə ZK ilə şəxsiyyət sənədinin
 özü deyil, şəxsiyyət xidmətinin ayrıca verdiyi **qısa ömürlü ZK nüsxəsi** göstərilir:
 
 | Mövzu | Qayda |
@@ -379,7 +379,7 @@ məhsulun dəyərini bir baxışda izah edir.
 göstərilir. Adi axında heç bir xəbərdarlıq yoxdur. Xəbərdarlığı hər təqdimata əlavə etsək,
 o görünməz olar.
 
-**İnvariant WL8:** Həddindən artıq tələb xəbərdarlığı təsdiq düyməsinin yanındakı mətn
+**Dəyişməz WL8:** Həddindən artıq tələb xəbərdarlığı təsdiq düyməsinin yanındakı mətn
 deyil; ayrıca vizual blok və gecikməli düymə tələb edir.
 
 ## 5.3 Təkrarlanan fərqli sorğular
@@ -430,7 +430,7 @@ Issuer metadata-sında `credential_metadata.embedded_disclosure_policy` kimi gə
   olmalıdır. Etibar kökü elementi seriya nömrəsi uyğun gələn və `issuer_dn`-i sertifikatın verən adına bərabər olan sertifikatla uyğunlaşır
   (IssuerSerial; özünü imzalayan kökdə verənin adı subyekt adı ilə eynidir; subyekt adı ilə uyğunlaşma yoxdur). Ad və seriya nömrəsi
   kopyalana bildiyi üçün yalnız imza zənciri yarpaqdan həmin sertifikata qədər yoxlanmış və etibara bağlanmış sertifikatlar sayılır:
-  qeydiyyat sertifikatı zənciri imzalı siyahıdakı qeydiyyat qurumunun açarından başlayır (onu birbaşa imzalayan özünü imzalayan kök də
+  qeydiyyat sertifikatı zənciri imzalı siyahıdakı qeydiyyat orqanının açarından başlayır (onu birbaşa imzalayan özünü imzalayan kök də
   sayılır); giriş sertifikatı zənciri yalnız imzalı siyahıdan gələn etibarlı CA barmaq izinə çatdıqda sayılır. Element yalnız
   yoxlanıla bilməyən sertifikatla uyğun gəlirsə, nəticə "qiymətləndirilə bilməz"dir (xəbərdarlıq, standart seçim "Paylaşma"), heç vaxt "keçdi"
   deyil. İstinad tətbiqi: `@tamga-network/wallet-core`
@@ -439,12 +439,12 @@ Issuer metadata-sında `credential_metadata.embedded_disclosure_policy` kimi gə
   göstərilməsini istəyir"), `info_uri` varsa "Qaydanı oxu"; standart düymə **"Paylaşma"**, "Yenə də paylaş" gecikmə ilə aktivləşir (§5.2 nümunəsi).
   Qəti blok yoxdur; son qərar şəxsə məxsusdur.
 
-**İnvariant EP2/EP3** ([[ADR-0046]]): siyasət sənəd qəbul edilərkən saxlanılır və təqdimat zamanı şəbəkə sorğusu etmədən qiymətləndirilir; uyğun gəlmirsə, ayrıca
+**Dəyişməz EP2/EP3** ([[ADR-0046]]): siyasət sənəd qəbul edilərkən saxlanılır və təqdimat zamanı şəbəkə sorğusu etmədən qiymətləndirilir; uyğun gəlmirsə, ayrıca
 xəbərdarlıq göstərilir, standart seçim paylaşmamaqdır.
 
 ## 5.6 Qurum üstünlükləri, xarici siyahılar, cüzdandan cüzdana (kod 0.5.0)
 
-- **Qurumun cüzdan sübutu üstünlükləri (Aİ ARF WUA_05a, WUA_32):** cüzdan sənəd tələb edərkən qurumun metadata-sındakı
+- **Qurumun cüzdan attestasiyası üstünlükləri (Aİ ARF WUA_05a, WUA_32):** cüzdan sənəd tələb edərkən qurumun metadata-sındakı
   `key_attestations_required` tələbini və `preferred_*` ləğv yoxlama müddəti üstünlüklərini oxuyur; tələbə cavab verməyən KA-nı göndərmir,
   yoxlama müddəti qısa qalan WIA və KA əvəzinə provayderdən daha uzun müddətlisini istəyir ([[SPEC-PROTO-0001]]).
 - **Xarici siyahılar (ADR-0036; ARF ISSU_10b):** cüzdan LOTL-dakı xarici siyahıları (ETSI TS 119 602 LoTE və ETSI TS 119 612 TL) imzaçıları
@@ -460,9 +460,9 @@ xəbərdarlıq göstərilir, standart seçim paylaşmamaqdır.
 - **Qeydiyyat sertifikatı olmayan sorğu ([[ADR-0026]] K5; [[ADR-0056]] K10):** şəxsdən soruşulmadan rədd edilir (`registration_missing`;
   təfərrüat [[SPEC-PROTO-0002]] §7.5); cüzdandan cüzdana yaxın məsafə istisnadır. Yaxın məsafədə qeydiyyat sertifikatı `requestInfo.euWrprc` ilə gəlir
   və uzaqdan axında olduğu kimi yoxlanılır; etibarsızdırsa, cüzdan şəxsdən soruşmadan rədd edir (`presentProximity` `registrarKeys`).
-- **Qeydiyyat sertifikatının ləğv statusu ([[ADR-0068]] K5):** sertifikat `status.status_list` daşıyırsa cüzdan qeydiyyat orqanının status
+- **Qeydiyyat sertifikatının ləğv statusu ([[ADR-0068]] K5):** sertifikat `status.status_list` daşıyırsa cüzdan qeydiyyat orqanının ləğv
   siyahısını alır (imzalayan LOTL-dakı qeydiyyat orqanı açarıdır; `fetchRegistrationStatuses`), yoxlanmış siyahını keşə yazır və şəbəkə
-  olmadıqda müddəti bitməmiş nüsxədən istifadə edir. Ləğv edilmiş sertifikat → sorğu etibarsızdır, məlumat göndərilmir; sənəd verən
+  olmadıqda müddəti bitməmiş nüsxədən istifadə edir. Ləğv edilmiş sertifikat → sorğu etibarsızdır, məlumat göndərilmir; sənədi verən qurum
   üçün sənəd istənmir. Status yoxlana bilmirsə `registration_status_unknown` xəbərdarlığı. Xarab `status` və ya `policy_id` → sertifikat etibarsızdır.
 - **Cüzdandan cüzdana təqdimat təklifi (Aİ TS9 v1.1):** təqdim edən tərəf icazə siyahısında olan və sənədində mövcud olan sahələri QR-dakı
   DeviceEngagement-ə (`-1`) təklif kimi yerləşdirir. Təklifdən kənar və ya saxlama niyyətli sorğuda heç bir sahə göndərmədən
@@ -489,7 +489,7 @@ xəbərdarlıq göstərilir, standart seçim paylaşmamaqdır.
 | Nə vaxt yüklənmir | **Təqdimat anında** |
 | Etibarlılıq | Müddətsiz — `vct#integrity` məzmunu müəyyən edir ([[SPEC-SCHEMA-0001]] §7.1) |
 
-**İnvariant WL9:** Cüzdan təqdimat anında `schemas.tamga.network`-ə sorğu göndərmir.
+**Dəyişməz WL9:** Cüzdan təqdimat anında `schemas.tamga.network`-ə sorğu göndərmir.
 Göndərsəydi, sxem serveri "kim hansı növ sənədi nə vaxt istifadə etdi" məlumatını
 toplayardı.
 
@@ -513,7 +513,7 @@ Cihazdan kənara çıxa bilən yeganə daimi məlumat şəxsin başlatdığı k�
 |---|---|
 | Yenidən alınacaq sənədlərin siyahısı (tip, qurum, qurumun ünvanı) | Sənəd dəyərləri və nüsxələr (LX2) |
 | Şəxs istəsə əməliyyat jurnalı ([[ADR-0027]]) | Sənəd sahibinin açarları (WL1) |
-| | `verifier_map`, təxəllüs toxumu (WL15) |
+| | `verifier_map`, psevdonim toxumu (WL15) |
 
 `verifier_map` niyə daxil deyil: yeni cihazda onsuz da yeni nüsxələr alınacaq, köhnə
 uyğunlaşdırmanın mənası yoxdur. Bundan əlavə, o, hansı yoxlayan tərəflərə təqdimat edildiyini daşıyır — WL4 ilə
@@ -558,7 +558,7 @@ və şəxsiyyətini qurumun öz proseduru ilə sübut edir ([[SPEC-PROTO-0001]] 
 Bu fəlakət deyil: sənədlər onsuz da qurumda yenidən yaradıla bilən
 məlumatlardır. İtirilən **giriş imkanıdır**, məlumat deyil.
 
-**İnvariant WL10:** Tamga heç bir halda istifadəçi adından bərpa açarı
+**Dəyişməz WL10:** Tamga heç bir halda istifadəçi adından bərpa açarı
 saxlamır. Saxlasaydı, bütün cüzdanları aça biləcək mərkəz yaranardı.
 
 ## 7.5 Aİ TS10 köçürmə faylı
@@ -583,7 +583,7 @@ Parametrlər → **Cüzdanı sıfırla və məlumatlarımı sil** (mağaza qayda
    tanıyır; qeydi və hadisə sətirlərini silir, bütün nüsxələri ləğv edir; uzaqdan şəxsiyyət doğrulaması provayderindən
    istifadə edilibsə, oradakı sessiyanı və təsvirləri sildirir ([[SPEC-ID-0003]] §9.1; bu gün provayder yoxdur, [[ADR-0098]]).
 2. **Cüzdan provayderi** — cüzdan vahidinin açarı ilə imzalanmış `POST {wp}/units/delete`: cüzdan vahidi ləğv edilir (WIA bitləri), sonra qeyd
-   (açıq açar, versiya, cihaz sübutu məlumatı) silinir ([[ADR-0025]]).
+   (açıq açar, versiya, cihaz attestasiyası məlumatı) silinir ([[ADR-0025]]).
 3. **Cihaz** — bütün rəqəmsal sənədlər və açarlar, psevdonim toxumu, jurnal, PIN (WL1: bərpa yoxdur).
 
 Şəbəkə olmasa da 3-cü addım yerinə yetirilir; 1–2 yerinə yetirilə bilmirsə, şəxsə bildirilir və e-poçt yolu göstərilir. Qurumların (sənədi verən qurum, yoxlayan tərəf) saxladığı
@@ -591,7 +591,7 @@ məlumatlar qurumdadır; yol TS7 silmə tələbidir (Tarixçə → "Məlumatlar�
 
 ---
 
-# 8. İnvariantlar
+# 8. Dəyişməzlər
 
 | # | Dəyişməz qayda |
 |---|---|

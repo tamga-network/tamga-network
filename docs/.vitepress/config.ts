@@ -201,7 +201,7 @@ const T = {
       issuer: "Sənəd vermə API-si",
       "institution-source": "Qurumun sorğu nöqtəsi",
       "trust-lists": "Etibar siyahıları",
-      "status-lists": "Status siyahıları",
+      "status-lists": "Ləğv siyahıları",
       "schema-catalogue": "Sxem kataloqu",
     },
     outline: "Bu səhifədə",

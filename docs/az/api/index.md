@@ -1,6 +1,6 @@
 ---
 title: API arayış kitabçası
-description: "Tamga Network-un açıq HTTP interfeysləri — Tamga Verify, sənəd vermə xidməti, etibar siyahıları, status siyahıları və sxem kataloqu."
+description: "Tamga Network-un açıq HTTP interfeysləri — Tamga Verify, sənəd vermə xidməti, etibar siyahıları, ləğv siyahıları və sxem kataloqu."
 outline: [2, 3]
 pageClass: api-page
 ---
@@ -45,7 +45,7 @@ xətaları aradan qaldırmaq üçün istifadə edin.
 </a>
 
 <a class="tg-card" href="/api/status-lists">
-<strong>Status siyahıları</strong>
+<strong>Ləğv siyahıları</strong>
 <span>Hər rəqəmsal sənədin ləğv statusu — hər siyahı üçün imzalı bir bit massivi, fərdi məlumatlar yoxdur.</span>
 </a>
 
@@ -64,7 +64,7 @@ xətaları aradan qaldırmaq üçün istifadə edin.
 | [Sənəd vermə](/api/issuer) | `https://issuer.tamga.network/{slug}/api/v1` | əhatə dairəli API açarı `tmg_<slug>_…` | qurumun serveri |
 | [Qurum sorğu uc nöqtəsi](/api/institution-source) | Sizin ünvanınız | yerləşdirilmiş xidmətin imzalı sorğusu (Siz yoxlayırsınız) | yerləşdirilmiş sənəd vermə xidməti |
 | [Etibar siyahıları](/api/trust-lists) | `https://trust.tamga.network` | yoxdur — açıq, imzalı fayllar | hər kəs, `TrustSource` ilə |
-| [Status siyahıları](/api/status-lists) | `https://status.tamga.network` | yoxdur — açıq, imzalı tokenlər | yoxlayan tərəflər |
+| [Ləğv siyahıları](/api/status-lists) | `https://status.tamga.network` | yoxdur — açıq, imzalı tokenlər | yoxlayan tərəflər |
 | [Sxem kataloqu](/api/schema-catalogue) | `https://schemas.tamga.network/v1` | yoxdur — açıq | sənədi verən qurumlar, yoxlayan tərəflər, rəqəmsal cüzdanlar |
 
 ## Mühitlər
@@ -94,7 +94,7 @@ Hər xidmətin eyni qaydalarla ayrıca test şəbəkəsində işləyən sandbox 
   deyil.
 - **Jurnalda fərdi məlumatlar yoxdur.** Rəqəmsal sənəd dəyərlərini, status indeksini və şəxsiyyət uyğunlaşdırma açarlarını öz tərəfinizdə də
   heç vaxt jurnala yazmayın ([[SPEC-API-0001]] AP3–AP4).
-- **Reyestrlər keşlənə bilər.** Etibar siyahıları, status siyahıları və kataloq statikdir; CORS `*` və qısa keş müddəti ilə
+- **Reyestrlər keşlənə bilər.** Etibar siyahıları, ləğv siyahıları və kataloq statikdir; CORS `*` və qısa keş müddəti ilə
   təqdim olunur. Həmişə nəqliyyat qatına deyil, imzaya etibar edin.
 
 ## Standart protokol uc nöqtələri
@@ -113,14 +113,14 @@ burada sadalanır. Məcburi profillər: [[SPEC-PROTO-0001]] və [[SPEC-PROTO-000
 | <span class="api-method post">POST</span> `/{slug}/par` · <span class="api-method get">GET</span> `/{slug}/authorize` | Push edilmiş avtorizasiya sorğusu və avtorizasiya — şəxsiyyətə bağlı təkliflər və rəqəmsal cüzdandan başladılan sorğular |
 | <span class="api-method post">POST</span> `/{slug}/token` | Token (əvvəlcədən avtorizasiya edilmiş kod, avtorizasiya kodu, yeniləmə tokeni); [[t:DPoP]] ilə bağlı |
 | <span class="api-method post">POST</span> `/{slug}/nonce` | Açar sübutları üçün yeni `c_nonce` |
-| <span class="api-method post">POST</span> `/{slug}/credential` | Rəqəmsal sənədin verilməsi (DPoP, açar sübutu, rəqəmsal cüzdan sübutu) |
-| <span class="api-method get">GET</span> `https://status.tamga.network/{list_id}` | Qurumun [status siyahıları](/api/status-lists) |
+| <span class="api-method post">POST</span> `/{slug}/credential` | Rəqəmsal sənədin verilməsi (DPoP, açar sübutu, rəqəmsal cüzdan attestasiyası) |
+| <span class="api-method get">GET</span> `https://status.tamga.network/{list_id}` | Qurumun [ləğv siyahıları](/api/status-lists) |
 
 ### Şəxsiyyət xidməti — `https://id.tamga.network`
 
 Müvəqqəti şəxsiyyət sənədi provayderi ([[ADR-0022]]). Eyni OpenID4VCI uc nöqtələri, `{slug}` hissəsi olmadan:
 `/.well-known/openid-credential-issuer`, `/.well-known/oauth-authorization-server`, `/par`, `/authorize`, `/token`,
-`/nonce`, `/credential`; status siyahıları `/status/{list_id}` altındadır. Şəxsiyyətin təsdiqi yalnız bu xidmətin daxilində aparılır.
+`/nonce`, `/credential`; ləğv siyahıları `/status/{list_id}` altındadır. Şəxsiyyətin təsdiqi yalnız bu xidmətin daxilində aparılır.
 
 ### Tamga Verify — `https://verify.tamga.network`
 
@@ -141,5 +141,5 @@ yarada və ya test sorğusu göndərə bilərsiniz:
 | Sənəd vermə API-si | [`tamga-issuer-api.openapi.yaml`](/api/tamga-issuer-api.openapi.yaml) |
 | Qurum sorğu uc nöqtəsi | [`institution-source.openapi.yaml`](/api/institution-source.openapi.yaml) |
 | Etibar siyahıları | [`trust-lists.openapi.yaml`](/api/trust-lists.openapi.yaml) |
-| Status siyahıları | [`status-lists.openapi.yaml`](/api/status-lists.openapi.yaml) |
+| Ləğv siyahıları | [`status-lists.openapi.yaml`](/api/status-lists.openapi.yaml) |
 | Sxem kataloqu | [`schema-catalogue.openapi.yaml`](/api/schema-catalogue.openapi.yaml) |

@@ -36,8 +36,8 @@ Bu sənəddə adı və ya kodu çəkilən dövlətlər üçün yer ayrılıb; bu
 | | Zəncirsiz rejim (bu gün) | Zəncirli rejim (gələcəkdə) |
 |---|---|---|
 | Etibarın əsası | İmzalanmış siyahılar: [[t:LOTL]] → milli siyahılar → qurumlar | Eyni imzalanmış siyahılar + ortaq reyestrdə onların proyeksiyası |
-| Kim imzalayır | Siyahı operatoru (bu gün müvəqqəti olaraq Tamga Network) | Siyahı operatoru; əlavə olaraq müstəqil operatorlar siyahının həşinə şahidlik edir |
-| Yoxlama | Oflayn: əvvəlcədən endirilmiş siyahı və status siyahıları ilə | Eyni; zəncir yoxlaması istəyə bağlı əlavədir |
+| Kim imzalayır | Siyahı operatoru (bu gün müvəqqəti olaraq Tamga Network) | Siyahı operatoru; əlavə olaraq müstəqil operatorlar siyahının heşinə şahidlik edir |
+| Yoxlama | Oflayn: əvvəlcədən endirilmiş siyahı və ləğv siyahıları ilə | Eyni; zəncir yoxlaması istəyə bağlı əlavədir |
 | Mənbə | Siyahı | Yenə siyahı; ziddiyyətdə siyahı üstündür |
 | Vəziyyət | Real şəbəkədə canlı | Kod yazılıb və sınaqdan keçib; istehsalda söndürülüb |
 
@@ -60,13 +60,13 @@ Tamga LOTL  (kök açarı hamı bir dəfə sabitləyir)
    [[t:verifier|yoxlayan tərəflərini]] daşıyır.
 3. **Qurum** (universitet, xəstəxana, bilet satıcısı) siyahıdakı sertifikatı ilə sənəd imzalayır.
 
-Rəqəmsal cüzdan və yoxlayan tərəf siyahıları və status siyahılarını **əvvəlcədən** endirir. Sənəd gəldikdə quruma və ya Tamga-ya
+Rəqəmsal cüzdan və yoxlayan tərəf siyahıları və ləğv siyahılarını **əvvəlcədən** endirir. Sənəd gəldikdə quruma və ya Tamga-ya
 sorğu göndərmir: imzanı, qurumun siyahıdakı qeydini və ləğv vəziyyətini öz əlindəki nüsxə ilə yoxlayır. Siyahı `next_update`
 tarixinədək etibarlıdır; bu tarix keçərsə və ya siyahı endirilə bilməzsə nəticə `INDETERMINATE` (hazırda yoxlanıla bilmir) olur,
 heç vaxt səhv "qəbul" və ya "rədd" olmur.
 
-Hər siyahı versiyası əvvəlkinin həşini daşıyır; sətir silinmir, yalnız vəziyyət dəyişir. Siyahı operatoru həmçinin saatlıq
-imzalanan [[t:anchor-log|lövbər jurnalı]] dərc edir: status siyahısı nəşrlərinin və sənəd növlərinin həşləri ardıcıllıqla buraya
+Hər siyahı versiyası əvvəlkinin heşini daşıyır; sətir silinmir, yalnız vəziyyət dəyişir. Siyahı operatoru həmçinin saatlıq
+imzalanan [[t:anchor-log|lövbər jurnalı]] dərc edir: ləğv siyahısı nəşrlərinin və sənəd növlərinin heşləri ardıcıllıqla buraya
 yazılır.
 
 **Zəif tərəfi:** siyahını tək bir operator imzalayır. Açıq jurnal və auditlər operatorun iki yoxlayan tərəfə iki fərqli siyahı
@@ -77,12 +77,12 @@ göstərməsini (ikili danışıq) çəkindirir, amma onu qeyri-mümkün etmir.
 Ortaq reyestr dövlətlərin və müstəqil operatorların birlikdə işlətdiyi icazəli blokçeyndir: Hyperledger Besu, QBFT konsensusu.
 İki şey əlavə edir ([[ADR-0051]], [[ADR-0053]], [[ADR-0055]]):
 
-- **Müstəqil şahidlik.** Siyahı versiyasının həşi yalnız hədd sayda müstəqil operator eyni həşi göndərdikdə "təsdiqlənmiş" olur.
-  Tək operator təsdiqlənmiş həş yarada bilməz; iki fərqli həş zəncirdə hamının gözü önündə ziddiyyət hadisəsi kimi görünür.
+- **Müstəqil şahidlik.** Siyahı versiyasının heşi yalnız hədd sayda müstəqil operator eyni heşi göndərdikdə "təsdiqlənmiş" olur.
+  Tək operator təsdiqlənmiş heş yarada bilməz; iki fərqli heş zəncirdə hamının gözü önündə ziddiyyət hadisəsi kimi görünür.
 - **Kodda idarəetmə.** Üzvlük, ortaq sənəd növləri və yeniləmələr dövlətlərin 2/3 səsi ilə; yeniləmədə 7 gün gözləmə.
 
-Zəncirə **yalnız həşlər və qapalı çoxluq dəyərləri** yazılır: siyahı versiyasının həşi, qeydlərin həşləri, barmaq izləri,
-tarixlər, vəziyyətlər. Şəxsi məlumat, sənəd, sənədin həşi, ləğv biti və sərbəst mətn zəncirə heç vaxt düşmür; status siyahıları
+Zəncirə **yalnız heşlər və qapalı çoxluq dəyərləri** yazılır: siyahı versiyasının heşi, qeydlərin heşləri, barmaq izləri,
+tarixlər, vəziyyətlər. Şəxsi məlumat, sənəd, sənədin heşi, ləğv biti və sərbəst mətn zəncirə heç vaxt düşmür; ləğv siyahıları
 zəncirdən kənarda qalır ([[ADR-0008]], [[ADR-0074]]).
 
 **Nə vaxt açılır?** Ən azı iki müstəqil operator validator işlətməyi yazılı şəkildə qəbul etdikdə və dizayn müstəqil təhlükəsizlik
@@ -121,14 +121,14 @@ Zəncir açıldıqda heç bir qurumun identifikatoru dəyişmir, heç bir sənə
 
 ### 3. Hər nəşrdə lövbər
 
-Siyahı nəşriyyatçısı hər yeni siyahı versiyasının həşini (versiya, məzmun həşi, əvvəlki həş, nəşr vaxtı) və lövbər jurnalının son
-sətrinin həşini zəncirdəki siyahı lövbəri reyestrinə yazır (`trust:chain-submit`). Eyni versiya üçün eyni həş ikinci dəfə
-yazılmır; təsdiqlənmiş versiya üçün fərqli həş gələrsə yazılmır və operatora ziddiyyət bildirilir. Siyahıdakı hər etibar qeydinin
-(qurum, yoxlayan tərəf, sənəd növü, cüzdan provayderi, keçid qrupu…) zəncirdə qarşılığı var; yalnız həş və qapalı çoxluq dəyəri
+Siyahı nəşriyyatçısı hər yeni siyahı versiyasının heşini (versiya, məzmun heşi, əvvəlki heş, nəşr vaxtı) və lövbər jurnalının son
+sətrinin heşini zəncirdəki siyahı lövbəri reyestrinə yazır (`trust:chain-submit`). Eyni versiya üçün eyni heş ikinci dəfə
+yazılmır; təsdiqlənmiş versiya üçün fərqli heş gələrsə yazılmır və operatora ziddiyyət bildirilir. Siyahıdakı hər etibar qeydinin
+(qurum, yoxlayan tərəf, sənəd növü, cüzdan provayderi, keçid qrupu…) zəncirdə qarşılığı var; yalnız heş və qapalı çoxluq dəyəri
 kimi ([[ADR-0074]]).
 
-Yoxlayan tərəfdə `trust:chain-check` siyahının həşinin zəncirdə təsdiqlənib-təsdiqlənmədiyini soruşur: **bəli**, **xeyr**
-(fərqli həş: ikili danışıq əlaməti, həyəcan siqnalı) və ya **naməlum** (zəncir söndürülüb, əlçatmazdır və ya hədd dolmayıb). Bu
+Yoxlayan tərəfdə `trust:chain-check` siyahının heşinin zəncirdə təsdiqlənib-təsdiqlənmədiyini soruşur: **bəli**, **xeyr**
+(fərqli heş: ikili danışıq əlaməti, həyəcan siqnalı) və ya **naməlum** (zəncir söndürülüb, əlçatmazdır və ya hədd dolmayıb). Bu
 yoxlama yoxlama nəticəsini pisləşdirmir.
 
 ### 4. Keçiddə təkrar oynatma və ekvivalentlik testi
@@ -136,12 +136,12 @@ yoxlama yoxlama nəticəsini pisləşdirmir.
 Zəncir açıldıqda siyahıların bütün tarixçəsi kontraktlara **bir dəfə** təkrar oynadılır (`trust:chain-replay`), siyahıdakı
 tarixlərlə ([[ADR-0073]]):
 
-- Dövlətlər 2/3 səslə **miqrasiya pəncərəsi** açır. Təklif açıq arxivdən yaradılan oynatma planının həşini daşıyır; hər kəs planı
+- Dövlətlər 2/3 səslə **miqrasiya pəncərəsi** açır. Təklif açıq arxivdən yaradılan oynatma planının heşini daşıyır; hər kəs planı
   yenidən yaradıb müqayisə edə bilər.
 - Pəncərə ən çox 30 gün açıq qalır və bağlandıqdan sonra bir daha açıla bilməz.
 - Oynatmanın sonunda **ekvivalentlik testi** işləyir: eyni suallar həm siyahıya, həm zəncirə verilir. Suallar bunlardır: bu qurum
   həmin tarixdə etibarlı idimi, bu sənəd növünü həmin tarixdə verə bilərdimi, bu ölkə həmin qurumu tanıyırmı, bu siyahı
-  versiyasının həşi nədir? Hər qeydə alınmış an və hər sərhəd anı (bir saniyə əvvəl, tam həmin an, bir saniyə sonra) soruşulur.
+  versiyasının heşi nədir? Hər qeydə alınmış an və hər sərhəd anı (bir saniyə əvvəl, tam həmin an, bir saniyə sonra) soruşulur.
 - **Qəbul və rədd cavablarında tək bir fərq belə olarsa miqrasiya bağlanmır.**
 
 Sandbox (test şəbəkəsi) zəncirə yazılmır və təkrar oynadılmır ([[ADR-0074]] K7).
@@ -152,9 +152,9 @@ Sandbox (test şəbəkəsi) zəncirə yazılmır və təkrar oynadılmır ([[ADR
 |---|---|---|
 | **Sənədi verən qurum** | Siyahıya qeyd, qurum sertifikatı, sənəd vermə | **Heç nə.** Eyni identifikator, eyni sertifikat, eyni xidmət; verilmiş sənədlər etibarlı qalır |
 | **Yoxlayan tərəf** | Etibar məlumatını `TrustSource` ilə siyahıdan oxuyur, kökü sabitləyir | **Məcburi heç nə yoxdur.** İstəsəniz zəncir yoxlaması əlavə olunur; nəticə pisləşmir |
-| **Rəqəmsal cüzdan** | Siyahını və status siyahılarını əvvəlcədən endirir | **Heç nə** |
+| **Rəqəmsal cüzdan** | Siyahını və ləğv siyahılarını əvvəlcədən endirir | **Heç nə** |
 | **Dövlət** | Öz milli siyahısını idarə edir və ya Tamga-nın vəkalətən idarə etdiyi siyahını təhvil alır | Siyahını idarə etməyə **davam edir** (mənbə siyahı qalır). Əlavə olaraq validator qovşağı işlədir, milli qeydlərinin zəncirdəki qarşılığını öz açarları ilə yazır, idarəetmədə səs verir |
-| **Şəbəkə operatoru** | LOTL-u imzalayır, lövbər jurnalını və siyahıları dərc edir | Əlavə olaraq siyahı həşlərini zəncirə yazır, şəbəkə səviyyəli qeydləri idarəetmə təklifi ilə yazır |
+| **Şəbəkə operatoru** | LOTL-u imzalayır, lövbər jurnalını və siyahıları dərc edir | Əlavə olaraq siyahı heşlərini zəncirə yazır, şəbəkə səviyyəli qeydləri idarəetmə təklifi ilə yazır |
 
 Qısaca: **qurum, yoxlayan tərəf və rəqəmsal cüzdan üçün iki rejim eynidir.** Dəyişən dövlətin və operatorların işidir: milli
 siyahı bu gün də idarə olunur; zəncir açılanda yanına bir qovşaq əlavə olunur.
@@ -184,8 +184,8 @@ siyahı bu gün də idarə olunur; zəncir açılanda yanına bir qovşaq əlav�
 | [[t:issuer]] (issuer) | Şəxsə rəqəmsal sənəd verən qurum: universitet, xəstəxana, bilet satıcısı |
 | [[t:verifier]] (verifier) | Sənədi şəxsdən istəyən və yoxlayan tərəf: işəgötürən, veb-sayt, tədbir keçidi |
 | Cüzdan vahidi ([[t:wallet-unit]]) | Şəxsin cihazındakı tək cüzdan quraşdırması; cüzdan provayderi ona attestasiya verir |
-| [[t:anchor-log]] | Siyahı operatorunun saatlıq imzaladığı, yalnız həş daşıyan, yalnız əlavə edilə bilən açıq jurnal |
-| Lövbər (anchor) | Bir məlumatın həşinin dəyişdirilə bilməyən qeydə yazılması; məlumatın sonradan dəyişmədiyi bu həşlə göstərilir |
+| [[t:anchor-log]] | Siyahı operatorunun saatlıq imzaladığı, yalnız heş daşıyan, yalnız əlavə edilə bilən açıq jurnal |
+| Lövbər (anchor) | Bir məlumatın heşinin dəyişdirilə bilməyən qeydə yazılması; məlumatın sonradan dəyişmədiyi bu heşlə göstərilir |
 | [[t:ledger]] (ledger) | Bir neçə müstəqil operatorun birlikdə saxladığı qeyd; Tamga-da icazəli Besu zənciri |
 | Qovşaq (node) | Ortaq reyestrin nüsxəsini işlədən server. Tam qovşaq zənciri yoxlayır və oxuyur, imzalamır |
 | [[t:validator]] | Blok təklif edən və imzalayan qovşaq; Tamga-da hər üzv dövlətin bir validatoru olur |
@@ -204,7 +204,7 @@ siyahı bu gün də idarə olunur; zəncir açılanda yanına bir qovşaq əlav�
 |---|---|
 | [[ADR-0009]] K4 | Ortaq reyestr ən azı iki müstəqil operatorun yazılı razılığı olmadan qurulmur |
 | [[ADR-0051]] CH1 | Zəncir siyahının proyeksiyasıdır; ziddiyyətdə siyahı üstündür; zəncirin cavabı yoxlama üçün lazım deyil |
-| [[ADR-0051]] CH2 | Siyahı lövbərinə yalnız həş yazılır; məzmun, sənəd və ya şəxsi məlumat yazılmır |
+| [[ADR-0051]] CH2 | Siyahı lövbərinə yalnız heş yazılır; məzmun, sənəd və ya şəxsi məlumat yazılmır |
 | [[ADR-0051]] CH3 | Lövbər yalnız hədd sayda müstəqil yazıcı eyni məlumatı göndərdikdə təsdiqlənir; istehsalda hədd ən azı 2-dir |
 | [[ADR-0073]] CE6 | Ekvivalentlik testində qəbul/rədd fərqi qalmayınca miqrasiya bağlanmır |
 | [[ADR-0074]] PJ4 | Sandbox siyahıları istehsal zəncirinə yazılmır |

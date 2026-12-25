@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-09-03
 last_updated: 2026-10-30
 summary: >
-  Tamga rəqəmsal sənəd formatını və vermə/təqdimetmə protokollarını QƏRAR kimi sabitləşdirir: əsas format SD-JWT VC, ikinci dərəcəli format mdoc/ISO 18013-5 (2-ci faza); vermə OpenID4VCI, təqdimetmə OpenID4VP, imza ES256 (P-256). Holder binding (`cnf` + cihaz açarı) İSTİSNASIZ MƏCBURİDİR — bu, rəqəmsal sənədin başqasının rəqəmsal cüzdanına götürülməsi boşluğunun (holder binding problemi) yeganə həllidir. Wallet Unit Attestation (WUA) əvvəldən tətbiq edilir. Revocation Token Status List-ə ([[SPEC-BC-0001]]) həvalə edilir. Tam spesifikasiya → SPEC-CRED-0001.
+  Tamga rəqəmsal sənəd formatını və vermə/təqdimat protokollarını QƏRAR kimi sabitləşdirir: əsas format SD-JWT VC, ikinci dərəcəli format mdoc/ISO 18013-5 (2-ci faza); vermə OpenID4VCI, təqdimat OpenID4VP, imza ES256 (P-256). Holder binding (`cnf` + cihaz açarı) İSTİSNASIZ MƏCBURİDİR — bu, rəqəmsal sənədin başqasının rəqəmsal cüzdanına götürülməsi boşluğunun (holder binding problemi) yeganə həllidir. Wallet Unit Attestation (WUA) əvvəldən tətbiq edilir. Revocation Token Status List-ə ([[SPEC-BC-0001]]) həvalə edilir. Tam spesifikasiya → SPEC-CRED-0001.
 domain: Credentials
 translation_of: ADR-0006
 source_version: "1.0.0"
@@ -42,9 +42,9 @@ kimi açıq qalırdı. Bu ADR hər ikisini bağlayır. [[ADR-0001]] (Besu/EVM) v
 
 SD-JWT VC əsas formatdır: [[t:selective-disclosure]] daxilidir, EUDI [[t:ARF]] əsas formatıdır,
 kitabxanalar boldur, JSON-LD-dən sadədir. [[t:mdoc]]/ISO 18013-5 ikinci dərəcəlidir (2-ci faza; oflayn/
-fiziki təqdimetmə, [[t:mDL]] uyğunluğu).
+fiziki təqdimat, [[t:mDL]] uyğunluğu).
 
-## Qərar 2 — Protokollar: OpenID4VCI (vermə), OpenID4VP (təqdimetmə)
+## Qərar 2 — Protokollar: OpenID4VCI (vermə), OpenID4VP (təqdimat)
 
 Faktiki standartlardır ([[t:OpenID4VCI]], [[t:OpenID4VP]]); qurumların mövcud OIDC infrastrukturuna uyğun gəlir, [[t:verifier]] inteqrasiyası asandır.
 
@@ -55,7 +55,7 @@ Mobil secure element (Secure Enclave/StrongBox) və HSM-lərdə universal dəst�
 ## Qərar 4 — Holder binding istisnasız məcburidir (`cnf` + cihaz açarı)
 
 Hər rəqəmsal sənəd [[t:issuance]] anında [[t:holder|sənəd sahibinin]] **cihazda yaradılmış** açarına `cnf` ilə
-bağlanır; təqdimetmə zamanı sənəd sahibi [[t:nonce|nonce-u]] həmin açarla imzalayır ([[t:KB-JWT]]). Bu, [[t:holder-binding]] boşluğunun
+bağlanır; təqdimat zamanı sənəd sahibi [[t:nonce|nonce-u]] həmin açarla imzalayır ([[t:KB-JWT]]). Bu, [[t:holder-binding]] boşluğunun
 **yeganə** həllidir və söndürülə bilməz. Açar aparatda yaradılır, xaricə ixrac edilə bilməz →
 rəqəmsal sənəd başqasına ötürülə bilməz.
 

@@ -74,11 +74,11 @@ qolun cəhdidir; 5-də yalnız o qol bağlanır (tək qollu təqdimatda təqdima
 ## K4 — Limitlər
 *(2026-10-29 tarixli dəyişiklik qeydi ilə dəyişdi; ilkin mətn: "təqdimat başına ən çox 10 qol; növbəti çəkiliş 429".)* Qol sayında
 sabit limit və qanuni çəkilişə 429 yoxdur. Yaddaş üç yolla məhduddur: qol sıxılmış saxlanır (imzalı obyekt çəkənə verilir və
-saxlanmır; qolda `state`-in həşi, `nonce`, şəxsi açar, `kid` və vaxtlar); qol sayı yumşaq limiti (10) keçəndə yeni çəkiliş əvvəlcə
+saxlanmır; qolda `state`-in heşi, `nonce`, şəxsi açar, `kid` və vaxtlar); qol sayı yumşaq limiti (10) keçəndə yeni çəkiliş əvvəlcə
 bağlanmış, sonra **heç cavab almamış və ən azı 120 san yaşı olan ən köhnə** qolun yerini tutur; sərt tavanda (32) yaş şərti düşür.
 **Cavabı emal olunan qol heç vaxt atılmır.** Bütün təqdimatlar üçün ortaq qol büdcəsi (20 000) var. Çəkiliş sürət limiti müştəri
 ünvanı başınadır (proksidə; tətbiqdə ümumi tavan), təqdimat başına deyil. Bağlanmış və ya müddəti keçmiş təqdimat üçün qol açılmır
-(404). Atılmış qola gələn cavab naməlum qol kimi emal olunur (cəhd sayılmır). İmtina `kid` daşımadığı üçün `state`-in həşi ilə
+(404). Atılmış qola gələn cavab naməlum qol kimi emal olunur (cəhd sayılmır). İmtina `kid` daşımadığı üçün `state`-in heşi ilə
 tapılır (xətti axtarış yoxdur), bərabərlik sabit vaxtlıdır. İmtinaların sayı qolların sayı ilə məhduddur.
 
 ## K5 — Brauzer yolu (DC API) ayrıdır
@@ -96,15 +96,15 @@ yolu ilə qayıdır), bu yolda cəhd limiti təqdimat başınadır. Bu yolun ba�
 | Variant | Nəticə | Səbəb |
 |---|---|---|
 | İlk imtina təqdimatı bağlayır (geniş istifadə olunan yoxlayıcı tətbiqləri) | rədd | QR-ı görən hər kəs real şəxsin əməliyyatını poza bilər |
-| İmzalı imtina (cüzdan imtinanı cihaz açarı ilə imzalayır) | rədd | Standartdan kənar; imtinanı yoxlayıcının gözündə şəxsin cihazına bağlayır — ARF RPA_11 (şəxs imtina edəndə yoxlayıcı heç nə öyrənməməlidir) və PV5 ilə ziddiyyət təşkil edir; hansı sənədin açarı ilə imzalanacağı sualı cavabsızdır |
-| İmtina heç vaxt təqdimatı bağlamır | rədd | Adi tək cüzdanlı axında şəxs "vermirəm" deyəndə etibar edən tərəf müddət bitənədək gözləyər; pis təcrübə |
+| İmzalı imtina (cüzdan imtinanı cihaz açarı ilə imzalayır) | rədd | Standartdan kənar; imtinanı yoxlayan tərəfin gözündə şəxsin cihazına bağlayır — ARF RPA_11 (şəxs imtina edəndə yoxlayan tərəf heç nə öyrənməməlidir) və PV5 ilə ziddiyyət təşkil edir; hansı sənədin açarı ilə imzalanacağı sualı cavabsızdır |
+| İmtina heç vaxt təqdimatı bağlamır | rədd | Adi tək cüzdanlı axında şəxs "vermirəm" deyəndə yoxlayan tərəf müddət bitənədək gözləyər; pis təcrübə |
 | **Hər çəkiliş ayrıca qol + yumşaq imtina (+ qol və sürət limitləri)** | **seçildi** | Standart daxilində; saxta imtina yalnız saxtakarın öz qolunu bağlayır; adi axında (bir çəkiliş) imtina dərhal görünür; OpenID uyğunluq testindəki "sorğu iki dəfə çəkilir" ssenarisi ikinci qolla tamamlanır |
 | İmtina yalnız `request_uri_method=post` + `wallet_nonce` ilə | rədd (tək başına) | Cüzdanların çoxu GET işlədir; hücumçunun öz çəkilişində də `wallet_nonce` olur. POST dəstəklənir, amma qoruma qollardan gəlir |
 
 # Qalan risk
 
 Hücumçu QR-ı real cüzdandan **əvvəl** çəkib dərhal imtina etsə, təqdimatın bir qolu olur və təqdimat REJECTED olur. QR-ı görən birinin
-öz sənədi ilə də cavab verə bilməsi kimi, bu, cihazlararası axının məlum hüdududur (OpenID4VP 1.0 §14); etibar edən tərəf yeni təqdimat
+öz sənədi ilə də cavab verə bilməsi kimi, bu, cihazlararası axının məlum hüdududur (OpenID4VP 1.0 §14); yoxlayan tərəf yeni təqdimat
 açır. QR yalnız şəxsə göstərilməli, təqdimat müddəti qısa saxlanmalıdır (5 dəq).
 
 **Atma (dəyişiklik qeydi 2026-10-29).** Yaddaş məhdud və çəkiliş kimlik doğrulamasız olduğu üçün atma tam önlənə bilməz: QR-ı görən
@@ -163,6 +163,6 @@ RQ1–RQ6) dəyişmədi.
   yaşlı (≥ 120 san) ən köhnə qol atılır, sərt tavanda (32) yaş şərti düşür, emal olunan qol heç vaxt atılmır, ortaq qol büdcəsi
   (20 000); çəkiliş sürət limiti müştəri ünvanı başına (proksi + tətbiqdə ümumi tavan), təqdimat başına deyil. Qalan risk "Atma"
   paraqrafındadır. Həmçinin: qol vəziyyət maşını iki yerdə ayrıca yazılmır, `@tamga-network/verifier` `BranchSet` ortaq vahiddir;
-  imtina axtarışı `state` həşi ilədir (xətti axtarış yoxdur, sabit vaxtlı bərabərlik); tək istifadə kilidi cavab açılmazdan ƏVVƏL
+  imtina axtarışı `state` heşi ilədir (xətti axtarış yoxdur, sabit vaxtlı bərabərlik); tək istifadə kilidi cavab açılmazdan ƏVVƏL
   alınır və açıldıqdan sonra qol yenidən yoxlanılır (qurumun xidmətində kilit açılmadan sonra alınırdı); təqdimatla birlikdə ilk
   sorğu obyekti artıq yaradılmır (`initialRequestObject: false`). RQ1–RQ4 və RQ6 dəyişmir.

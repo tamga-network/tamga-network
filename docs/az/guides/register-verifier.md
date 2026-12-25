@@ -32,7 +32,7 @@ Qeydiyyat bu üç sualın cavabını siyahıya yazdırmaqdır.
 |---|---|---|
 | Daimi identifikator | domen adınız (`dns_name`) | müraciətiniz |
 | Klient identifikatoru (`client_id`) | `x509_hash:…` | giriş sertifikatınızdan hesablanır ([[ADR-0034]]) |
-| Giriş sertifikatı | X.509, domen adınız və qurum identifikasiya nömrəniz ilə | qeydiyyat qurumu, sizin CSR-ınız əsasında |
+| Giriş sertifikatı | X.509, domen adınız və qurum identifikasiya nömrəniz ilə | qeydiyyat orqanı, sizin CSR-ınız əsasında |
 | Əhatələr | hər istifadə üçün məqsəd, rəqəmsal sənəd növü, sahələr | müraciətiniz |
 | Qeydiyyat sertifikatı | hər istifadə üçün bir `rc-wrp+jwt` | dərc zamanı avtomatik yaradılır ([[ADR-0026]]) |
 
@@ -45,7 +45,7 @@ openssl ecparam -name prime256v1 -genkey -noout -out rp.key.pem
 openssl req -new -key rp.key.pem -subj "/CN=shop.example.com/O=Example Shop Ltd./C=TR" -out rp.csr.pem
 ```
 
-Qeydiyyat qurumu giriş sertifikatına domen adınızı (SAN) və qurum identifikasiya nömrənizi (`organizationIdentifier`, məsələn
+Qeydiyyat orqanı giriş sertifikatına domen adınızı (SAN) və qurum identifikasiya nömrənizi (`organizationIdentifier`, məsələn
 `VATTR-…`) yazır. Rəqəmsal cüzdan qeydiyyat sertifikatındakı identifikasiya nömrəsinin bu nömrə ilə üst-üstə düşdüyünü yoxlayır.
 
 ## 2. Müraciət faylı
@@ -81,7 +81,7 @@ Tam nümunə: repozitoriyada `apps/trust-publisher/registry/examples/rp-applicat
 
 **Məcburi sahələr** ([[ADR-0024]]): ticarət adı, rəsmi identifikasiya nömrəsi, poçt ünvanı, əlaqə (dəstək ünvanı, e-poçt və ya
 telefon), xidmətin təsviri, dövlət qurumu olub-olmamağınız, səlahiyyət növü (`entitlements`), məlumatların qorunması orqanı və müraciət yolu,
-hər əhatə üçün məxfilik siyasətinin ünvanı. Çatışmayan sahə varsa, qeydiyyat aparılmır; qeydiyyat qurumu bütün çatışmazlıqları bir dəfəyə bildirir.
+hər əhatə üçün məxfilik siyasətinin ünvanı. Çatışmayan sahə varsa, qeydiyyat aparılmır; qeydiyyat orqanı bütün çatışmazlıqları bir dəfəyə bildirir.
 
 ## 3. Əhatəni dar saxlayın
 
@@ -99,7 +99,7 @@ olub-olmadığını (`is_enrolled`) soruşur; adı, məktəbi, nömrəni soruşm
 
 Siyahı hər dəfə dərc edildikdə, hər etibarlı əhatəniz üçün bir [[t:registration-certificate|qeydiyyat sertifikatı]] (WRPRC,
 ETSI TS 119 475) yaradılır və `trust.tamga.network/wrprc/` altında dərc olunur (kataloq: `wrprc/index.json`). Məzmun yalnız
-imzalanmış siyahıdakı qeydinizdən gəlir; ayrıca qeydiyyat qurumu açarı ilə imzalanır; ən çoxu 12 ay etibarlıdır.
+imzalanmış siyahıdakı qeydinizdən gəlir; ayrıca qeydiyyat orqanı açarı ilə imzalanır; ən çoxu 12 ay etibarlıdır.
 
 Təqdimat sorğunuzda bu sertifikatı `verifier_info` daxilində (`registration_cert`) göndərirsiniz. Rəqəmsal cüzdan imzanı, müddəti, identifikasiya
 nömrəsinin uyğunluğunu və tələb olunan sahələrin sertifikatdakı əhatəyə uyğunluğunu yoxlayır ([[ADR-0026]]).

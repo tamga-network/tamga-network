@@ -22,7 +22,7 @@ Aİ boşluq təhlili (2026-09-29) və 27 sentyabr kod müqayisəsi (K5 tapıntı
 - [[t:eIDAS]] 2.0-da "kvalifikasiyalı" ([[t:QEAA]] / [[t:QTSP]]) hüquqi statusdur. Bu status müstəqil uyğunluğun qiymətləndirilməsi qurumunun auditini və
   nəzarət orqanının nəzarətini tələb edir.
 - [[FW-TF-0001]] I3-ü "müstəqil qiymətləndirmə" şərtinə bağlayır.
-- Tamga həm siyahı operatoru, həm qeydiyyat qurumu, həm də şəxsiyyət xidmətidir. Özünü ən yüksək sinfə özü qeydiyyata alıb; müstəqil
+- Tamga həm siyahı operatoru, həm qeydiyyat orqanı, həm də şəxsiyyət xidmətidir. Özünü ən yüksək sinfə özü qeydiyyata alıb; müstəqil
   qiymətləndirmə yoxdur. Şəxsiyyəti məsafədən yoxlayan tərəfin (provayderin) ETSI TS 119 461-ə uyğunluğu yalnız bəyan səviyyəsindədir.
 
 Bu vəziyyət Aİ tərəfi ilə danışıqlarda şişirdilmiş iddia kimi qəbul edilir; hüquqi və reputasiya riski daşıyır.

@@ -16,11 +16,11 @@ source_version: "1.0.0"
 
 # Kontekst
 
-- **Aİ qaydası (giriş sertifikatı).** ETSI TS 119 411-8 V1.1.1 (2025-10) etibar edən tərəflərin giriş sertifikatlarının siyasətidir;
+- **Aİ qaydası (giriş sertifikatı).** ETSI TS 119 411-8 V1.1.1 (2025-10) yoxlayan tərəflərin giriş sertifikatlarının siyasətidir;
   CIR 2025/848 Əlavə IV və CIR 2026/1730 ona istinad edir. Hüquqi şəxsə verilən sertifikatda (§6.6.1):
   - GEN-6.1.1-04: `CN` şəxsin tanıyacağı ticarət adı və ya xidmət adı **ola bilər**;
   - GEN-6.6.1-05: `organizationIdentifier` **məcburidir** (EN 319 412-1 §5.1.4);
-  - GEN-6.6.1-07: etibar edən tərəfin əlaqə məlumatı SAN-da **məcburidir** — ən azı biri: dəstək veb ünvanı (URI), telefon
+  - GEN-6.6.1-07: yoxlayan tərəfin əlaqə məlumatı SAN-da **məcburidir** — ən azı biri: dəstək veb ünvanı (URI), telefon
     (`otherName`, `id-at-telephoneNumber`) və ya e-poçt (`rfc822Name`);
   - GEN-6.6.1-08: eyni qurumun müxtəlif instansiyaları üçün əlavə sertifikatlar `OU` ilə ayrıla bilər;
   - GEN-6.6.1-03 / -06: siyasət identifikatoru (ETSI `NCP-l-eudiwrp` = 0.4.0.194118.1.2 və ya provayderin OID-i) və CPS ünvanı.

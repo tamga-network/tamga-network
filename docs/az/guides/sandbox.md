@@ -107,7 +107,7 @@ və sənədləri ayrı saxlanmalıdır. Məsələn, şəbəkənin ilk rəqəmsal
 ### Cüzdan provayderinizi sandbox siyahısında qeydiyyata aldırın
 
 Sandbox-dakı sənədi verən qurumlar və şəxsiyyət xidməti, real şəbəkədə olduğu kimi, yalnız siyahıda qeydiyyatda olan cüzdan provayderinin
-imzaladığı cüzdan nümunəsi sübutunu (WIA) və açar attestasiyasını (KA) qəbul edir. Buna görə rəqəmsal cüzdanınızı sınamazdan əvvəl öz
+imzaladığı cüzdan nümunəsi attestasiyasını (WIA) və açar attestasiyasını (KA) qəbul edir. Buna görə rəqəmsal cüzdanınızı sınamazdan əvvəl öz
 provayderiniz sandbox siyahısının `wallet_providers[]` bölməsində qeydiyyatda olmalıdır:
 
 1. Test üçün ayrıca provayder imza açarı yaradın; real şəbəkədəki açarınızı sandbox-da istifadə etməyin.
@@ -213,9 +213,9 @@ ACCEPTED ya da REJECTED, yoxlamalar və — yalnız sandbox nümunə məlumatın
 ## 7. Ləğvi və dayandırmanı sınayın
 
 Diplom və biletin təklif səhifəsində **ləğv et**, **dayandır** və **geri al** düymələri var. Hazır statuslu şəxslərdə
-(yuxarıdakı cədvəl) bu addım rəqəmsal sənəd verilən kimi avtomatik yerinə yetirilir. Dəyişiklik sənədi verən qurum növbəti status siyahısını
+(yuxarıdakı cədvəl) bu addım rəqəmsal sənəd verilən kimi avtomatik yerinə yetirilir. Dəyişiklik sənədi verən qurum növbəti ləğv siyahısını
 dərc etdikdə qüvvəyə minir (sabit intervallı dərc; dərhal deyil). Sonra eyni rəqəmsal sənədi nümunə yoxlayan tərəfdə yenidən
-təqdim edin: ləğv edilmiş və ya dayandırılmış sənəd qəbul edilməməlidir. Tələbə sənədi qısamüddətlidir və status siyahısı daşımır.
+təqdim edin: ləğv edilmiş və ya dayandırılmış sənəd qəbul edilməməlidir. Tələbə sənədi qısamüddətlidir və ləğv siyahısı daşımır.
 
 ## 8. Şəxsiyyət addımı: nümunə şəxslə
 

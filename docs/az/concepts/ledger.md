@@ -13,8 +13,8 @@ söndürülüb ([[ADR-0009]], [[ADR-0051]]).
 Bu gün siyahıları bir operator imzalayır. Açıq jurnal və auditlər operatorun iki yoxlayan tərəfə iki fərqli siyahı göstərməsinin
 (ikili danışıq) **qarşısını çəkindirir**, amma onu qeyri-mümkün etmir. Reyestr iki şey əlavə edə bilər:
 
-- **Müstəqil şahidlik.** Siyahı versiyasının həşi yalnız hədd sayda müstəqil operator eyni həşi göndərdikdə təsdiqlənir; tək operator
-  təsdiqlənmiş həş yarada bilməz, fərqli həşlər zəncirdə ziddiyyət hadisəsi kimi görünür ([[ADR-0053]]).
+- **Müstəqil şahidlik.** Siyahı versiyasının heşi yalnız hədd sayda müstəqil operator eyni heşi göndərdikdə təsdiqlənir; tək operator
+  təsdiqlənmiş heş yarada bilməz, fərqli heşlər zəncirdə ziddiyyət hadisəsi kimi görünür ([[ADR-0053]]).
 - **Kodda idarəetmə.** Üzvlük, ümumi sənəd növləri və yeniləmələr dövlətlərin 2/3 səsi ilə; yeniləmədə 7 gün gözləmə ([[ADR-0055]]).
 
 Hər ikisi imzalayanların sayından asılıdır. Buna görə reyestr **ən azı iki müstəqil operator** validator işlətməyi yazılı qəbul
@@ -27,8 +27,8 @@ Zəncir imzalanmış siyahıların və lövbər jurnalının **proyeksiyasıdır
 | | |
 |---|---|
 | Mənbə | İmzalanmış siyahılar (`lotl`, `tl-<cc>`) və lövbər jurnalı; ziddiyyətdə siyahı keçərlidir |
-| Zəncirə gedən | Siyahı versiyalarının həşləri; siyahılardakı hər etibar qeydi (qurum, yoxlayan tərəf, sənəd növü, cüzdan təminatçısı, terminal qrupu…) yalnız həş, barmaq izi, tarix, status və qapalı çoxluq dəyəri kimi ([[ADR-0074]]) |
-| Zəncirə heç vaxt girməyən | Şəxsi məlumat, rəqəmsal sənəd, sənəd həşi, ləğv biti, sərbəst mətn; təfərrüat yalnız `SHA-256(JCS(…))` həşi kimi |
+| Zəncirə gedən | Siyahı versiyalarının heşləri; siyahılardakı hər etibar qeydi (qurum, yoxlayan tərəf, sənəd növü, cüzdan provayderi, terminal qrupu…) yalnız heş, barmaq izi, tarix, status və qapalı çoxluq dəyəri kimi ([[ADR-0074]]) |
+| Zəncirə heç vaxt girməyən | Şəxsi məlumat, rəqəmsal sənəd, sənəd heşi, ləğv biti, sərbəst mətn; təfərrüat yalnız `SHA-256(JCS(…))` heşi kimi |
 | Yoxlama | Reyestrdən asılı deyil; `TrustSource` siyahıdan oxuyur. Zəncir yoxlaması könüllüdür: bəli / xeyr (həyəcan, nəticə dəyişmir) / bilinmir (nəticə pisləşmir) |
 
 ## Keçid necə olur?

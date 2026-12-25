@@ -13,7 +13,38 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
   IP10, IDP5, IDP8) are suspended — text and codes stay, prohibitions and data protection rules stay in force; the specification
   gains a "Today (real network)" section (the identity service issues only the e-mail credential as a new credential; the phone
   credential is defined but not yet opened) and §9.4 with the rules for identity credentials issued earlier; its provider-based
-  sections and the Identity Rulebook §4.2–§4.4 are marked "design (sandbox only today)". New rules IDT1–IDT4.
+  sections and the Identity Rulebook §4.3 are marked "design (sandbox only today)"; §4.2 and §4.4 of the rulebook were updated. New
+  rules IDT1–IDT4.
+
+- ADR-0108 follow-up (2026-12-26; tr / en / az, no code change): the Identity Rulebook §2.2 and §4.6 describe `issuing_country`
+  for credentials issued earlier, as the specification does; risk TR14 states that the risk does not arise on the real network
+  today and that IDP5 is suspended; the identity proofing specification marks the sandbox counterpart of IP8, IP9 and IDP8;
+  the roles annex says that the only registered verifier on the real network is the hosted verifier; the privacy concept page
+  marks site pseudonyms and the zero-knowledge age proof as sandbox only today; ADR-0043 keeps a single ADR-0108 note.
+
+- ADR-0108 correction (2026-12-26, with project management approval; tr / en / az, no code change): IDT3 is narrowed (only the
+  identity service talks to a remote identity verification provider); the rules for identity credentials issued earlier state the
+  renewal exception of ADR-0089 K5 (renewal stops while the wallet provider is suspended in the list; the record is revoked if the
+  provider is revoked, retired or not listed); in the Tamga Rulebook the part of RB-AP-24 that maps a provider's result to a level
+  is suspended ("the level is not passed to the verifier" stays in force, as does RB-AP-25), which makes nine suspended rules. The
+  identity proofing specification says that suspension concerns the real network and gives the sandbox state of every suspended
+  rule, describes the sandbox's narrower provider interface and restores the data-sharing proposal; the Identity Rulebook puts the
+  behaviour before the provider's removal in the past tense and separates administrative and technical validity in its validity
+  table; the roles annex says that no institution has joined the real network yet; the summary of ADR-0043 no longer repeats the
+  withdrawn condition. Consistency follow-up of the same approval: IDT4 mentions the renewal exception (ADR-0089 K5); K2 of
+  ADR-0108 describes IP10 and the §6 interface as the specification does; the specification says that in the sandbox the
+  sample-person provider's status is passed on in the error description (the second half of IP8 is not applied there); the Tamga
+  Rulebook gives the sandbox state of RB-AP-24; the pseudonym seed row of the Identity Rulebook says the seed is issued once and
+  not again when copies are renewed; ADR-0040 and ADR-0080 carry a dated note on the narrowed sentence; the Azerbaijani texts use
+  one term for the identity verification provider.
+- Decisions: ADR-0109 drafted (Proposed, 2026-12-26; tr / en, no code change, no rule text changed): for a request outside the
+  verifier's registered scope the wallet warns and the decision is the person's; the hosted verifier's refusal stays. The Education
+  Rulebook §4.5 and the server verification guide carry a dated note pointing to the draft.
+
+- Azerbaijani docs, terminology (2026-12-26): one form per term in text, page titles, summaries and headings (some heading anchors
+  changed) — "rulebook" is not translated; status list "ləğv siyahısı"; qualified "kvalifikasiyalı"; suspension "dayandırma";
+  selective disclosure "seçici paylaşım"; attestation "attestasiya"; verification pipeline "yoxlama xətti"; invariant "dəyişməz".
+  The Azerbaijani labels in the term list follow the same forms. The translation is still under native review.
 
 - Docs and Tamga ARF text review (2026-12-25): the status tables, guides and specifications now say that the identity credential,
   site sign-in with pseudonyms and the zero-knowledge age proof run in the sandbox only, and that the real network issues the e-mail

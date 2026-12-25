@@ -6,7 +6,7 @@ version: 1.0.0
 created: 2026-10-11
 last_updated: 2026-12-04
 summary: >
-  Tamga şəbəkəsində sənədi verənlərin (şəxsiyyət xidməti və qurumlar) verdiyi rəqəmsal sənədlərin hansı şərtlərlə ləğv edildiyini, ləğvi kimin tələb edə biləcəyini, müvəqqəti dayandırmanı, ləğv siyahısının necə dərc edildiyini və ləğvin nə qədər müddətdə qüvvəyə mindiyini bir yerdə toplayan siyasət (Avropa İttifaqı (Aİ) ARF VCR_05). Sənəd növlərinin rulebook-larındakı ləğv qaydalarını və onların əsaslandığı qərarları toplayır; yeni qayda müəyyən etmir. Cüzdan sübutlarının (WIA, KA) ləğvi Cüzdan Sübutu Siyasətində verilib.
+  Tamga şəbəkəsində sənədi verənlərin (şəxsiyyət xidməti və qurumlar) verdiyi rəqəmsal sənədlərin hansı şərtlərlə ləğv edildiyini, ləğvi kimin tələb edə biləcəyini, dayandırmanı, ləğv siyahısının necə dərc edildiyini və ləğvin nə qədər müddətdə qüvvəyə mindiyini bir yerdə toplayan siyasət (Avropa İttifaqı (Aİ) ARF VCR_05). Sənəd növlərinin rulebook-larındakı ləğv qaydalarını və onların əsaslandığı qərarları toplayır; yeni qayda müəyyən etmir. Cüzdan attestasiyalarının (WIA, KA) ləğvi Cüzdan Attestasiyası Siyasətində verilib.
 translation_of: FW-POL-0001
 source_version: "1.0.0"
 ---
@@ -14,9 +14,9 @@ source_version: "1.0.0"
 # 1. Əhatə dairəsi və status
 
 Aİ ARF (VCR_05) ləğv edilə bilən rəqəmsal sənəd verən hər bir provayderdən verdiyi sənədin hansı şərtlərlə ləğv ediləcəyini göstərən
-siyasətinin olmasını tələb edir. Bu sənəd Tamga şəbəkəsindəki bütün [[t:issuer|sənədi verənlər]] üçün həmin siyasətdir: Tamga Network şəxsiyyət xidməti
+siyasətinin olmasını tələb edir. Bu sənəd Tamga şəbəkəsindəki bütün [[t:issuer|sənədi verən qurumlar]] üçün həmin siyasətdir: Tamga Network şəxsiyyət xidməti
 və etibar siyahısındakı hər bir qurum. Əhatə dairəsi Əlavə C-dəki sənəd növləridir (Education, Identity, Event Ticket, Contact rulebook-ları).
-Cüzdan provayderlərinin verdiyi cüzdan nüsxəsi sübutu (WIA) və açar attestasiyası (KA) üçün şərtlər [[FW-POL-0002]] sənədindədir.
+Cüzdan provayderlərinin verdiyi cüzdan nümunəsi attestasiyası (WIA) və açar attestasiyası (KA) üçün şərtlər [[FW-POL-0002]] sənədindədir.
 
 Siyasət qərar vermir: şərtlər Tamga Rulebook-dan (Əlavə B), növlərin rulebook-larından və onların əsaslandığı qərarlardan toplanıb;
 mənbə hər sətirdə göstərilib. Ziddiyyət olduqda mənbə üstünlük təşkil edir (RB-ENF-05).
@@ -84,7 +84,7 @@ ləğv statusunun dəstəklənmə müddətindən asılı deyil (Aİ ISSU_12d tə
 
 ## 3.4 Qurumun əlavə şərtləri
 
-Bu siyasət bütün sənədi verənlər üçün ümumidir. Qurum öz sənədləri üçün **əlavə** ləğv şərtlərini öz səhifəsində dərc edə bilər
+Bu siyasət bütün sənədi verən qurumlar üçün ümumidir. Qurum öz sənədləri üçün **əlavə** ləğv şərtlərini öz səhifəsində dərc edə bilər
 (**MAY**); keçid etibar siyahısındakı qeydinin `revocation_policy_uri` sahəsində yer alır və cüzdan onu qurum səhifəsində göstərir
 (RB-AP-27, [[ADR-0047]] K2). Əlavə şərtlər bu siyasətin şərtlərini daralda bilməz; ziddiyyət olduqda bu siyasət üstünlük təşkil edir.
 
@@ -109,9 +109,9 @@ Bu siyasət bütün sənədi verənlər üçün ümumidir. Qurum öz sənədlər
 | Sənədi verən qurum | Öz qeydinə əsasən; ləğv siyahısı uyğunlaşdırması yalnız sənədi verən qurumda saxlanılır (RB-AP-09, RB-AP-22). Qurumun əlavə şərtləri `revocation_policy_uri` səhifəsindədir (§3.4) |
 | Sxem sahibi və operator | Sənəd ləğv etmir; sənədi verən qurumun fəaliyyətini dayandırır və ya sertifikatını ləğv edir (Əlavə A §4.5–§4.6). Təcili halda düzgün vasitə zolaqdankənar yayım deyil, sənədi verən qurumun fəaliyyətinin dayandırılmasıdır ([[SPEC-CRED-0003]] §5.3) |
 
-# 5. Müvəqqəti dayandırma
+# 5. Dayandırma
 
-Müvəqqəti dayandırma yalnız sxemi `suspension_allowed: true` olan növlərdə istifadə edilir (RB-AP-28, [[ADR-0048]] K2); hazırda bu, diplomdur ([[FW-RB-0002]]
+Dayandırma yalnız sxemi `suspension_allowed: true` olan növlərdə istifadə edilir (RB-AP-28, [[ADR-0048]] K2); hazırda bu, diplomdur ([[FW-RB-0002]]
 §6.2). Bu növlərin ləğv siyahısı hər sənəd üçün iki bit daşıyır (`bits = 2`): etibarlı, ləğv edilib, dayandırılıb. Dayandırma sənədi verən qurum hər hansı iddianı
 araşdırarkən istifadə edilir və araşdırma bitdikdə ya aradan qaldırılır, ya da ləğvə çevrilir. **Şəxsiyyət xidmətinin növlərində dayandırma yoxdur:** status yalnız
 etibarlı və ya ləğv edilmiş olur, ləğv daimidir və siyahılar `bits = 1` ilə dərc edilir (Aİ PID qaydası; RB-AP-ID-13, [[ADR-0048]] K1). Şəxsiyyət

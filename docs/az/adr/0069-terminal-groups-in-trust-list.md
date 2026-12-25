@@ -42,7 +42,7 @@ Yoxlayan tərəf qeydinin `terminal_groups[]` elementi:
 | Sahə | Məcburi | Mənası |
 |---|---|---|
 | `group_id` | bəli | Qrup identifikatoru (`[a-z0-9-]{1,40}`); giriş siyasətindəki `terminal_group` ilə eyni. Bütün siyahıda unikaldır. |
-| `institution_id` | aktiv qrupda bəli | Qrupun girişlərini idarə edən qurum: eyni siyahıdakı sənəd verənin `slug`-ı və ya yoxlayan tərəfin `dns_name`-i (sertifikat yenilənməsindən təsirlənməyən daimi identifikatorlar). |
+| `institution_id` | aktiv qrupda bəli | Qrupun girişlərini idarə edən qurum: eyni siyahıdakı sənədi verən qurumun `slug`-ı və ya yoxlayan tərəfin `dns_name`-i (sertifikat yenilənməsindən təsirlənməyən daimi identifikatorlar). |
 | `label` | xeyr | İnsan üçün ad. |
 | `allowed_policies[]` | aktiv qrupda bəli (ən azı bir) | Qrupun girişlərinin xidmət etdiyi giriş siyasətləri (`policy_id`). |
 | `cert_fingerprints[]` | xeyr | Giriş cihazı sertifikatlarının SHA-256 barmaq izləri (onaltılıq, kiçik hərf); bir barmaq izi yalnız bir qrupda. |

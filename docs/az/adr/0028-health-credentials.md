@@ -67,7 +67,7 @@ Heç biri Tamga tərəfindən verilmir; Tamga yalnız host edilən sənəd verm�
 **Palata üzvlük sənədi:**
 - `family_name`, `given_name`, `profession`,
 - `chamber_name`,
-- `membership_number` (selective disclosure),
+- `membership_number` (seçici paylaşım),
 - `membership_status`, `member_since`.
 
 **Qurum vəzifə sənədi (sektordan asılı olmayan):**

@@ -80,7 +80,7 @@ imzalanır.
 
 ## 4. Qeydiyyat
 
-Sənədi verən qurumlar və yoxlayan tərəflər siyahıya qeydiyyat qurumu tərəfindən əlavə edilir (bu gün müvəqqəti olaraq Tamga); dəyişikliklər ən geci
+Sənədi verən qurumlar və yoxlayan tərəflər siyahıya qeydiyyat orqanı tərəfindən əlavə edilir (bu gün müvəqqəti olaraq Tamga); dəyişikliklər ən geci
 24 saat ərzində dərc olunur. Müraciət faylı, sertifikat sorğusu və məcburi qeydiyyat məlumatları ayrıca bələdçilərdədir:
 
 - Sənədi verən qurum kimi: [[GUIDE-0007]]

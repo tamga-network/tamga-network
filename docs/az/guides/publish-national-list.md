@@ -74,7 +74,7 @@ Bu, hazırkı Türkiyə qeydidir. Təhvil zamanı eyni qeyddə yalnız `operator
 Siyahınız [[SPEC-TRUST-0001]] formatındadır və aşağıdakı qaydalara uyğun olmalıdır:
 
 - **İmza:** ES256; imzalayanın sertifikatı LOTL qeydindəki `signing_certs` ilə uyğun gəlir. Növbə ilə dəyişdirilən (rotasiya edilən) ən azı iki imzalayan tövsiyə olunur.
-- **Versiya zənciri:** hər dərc əvvəlkinin həşini (`previous_version_hash`) daşıyır; versiya geri qayıtmır; sətir silinmir, statusu dəyişir.
+- **Versiya zənciri:** hər dərc əvvəlkinin heşini (`previous_version_hash`) daşıyır; versiya geri qayıtmır; sətir silinmir, statusu dəyişir.
 - **Aktuallıq:** `next_update` ən gec 90 gün sonra; dəyişikliklər ən gec 24 saat ərzində dərc olunur. Köhnəlmiş siyahı yoxlayan tərəfdə
   "yoxlanıla bilmədi" nəticəsini verir.
 - **Fərdi məlumatlar yoxdur:** siyahıda, [[t:anchor-log|lövbər jurnalında]] və dəyişiklik qeydində fərdi məlumatlar olmur.
@@ -138,7 +138,7 @@ addımında bunu soruşur (`isRecognizedBy`). Ölkələr arasında qarşılıql�
 
 ## Təhvil
 
-Tamga-nın vəkalətən üzərinə götürdüyü rollar (siyahı operatoru, qeydiyyat qurumu, kök CA, müvəqqəti şəxsiyyət provayderi) təhvil verilə bilən şəkildə
+Tamga-nın vəkalətən üzərinə götürdüyü rollar (siyahı operatoru, qeydiyyat orqanı, kök CA, müvəqqəti şəxsiyyət provayderi) təhvil verilə bilən şəkildə
 layihələndirilib. Təhvil zamanı rəqəmsal sənəd, rəqəmsal cüzdan və yoxlayan tərəf tərəfində yalnız ünvan və imzalayan dəyişir; identifikatorlar və verilmiş rəqəmsal sənədlər
 qüvvədə qalır ([[ADR-0035]] PO3). Ölkə siyahısının Aİ-nin gözlədiyi ETSI TS 119 612 təqdimatı dövlət mərhələsindən əvvəl dərcediciyə
 əlavə ediləcək.

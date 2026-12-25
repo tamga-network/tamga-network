@@ -52,7 +52,7 @@ pəncərəsi + təkrar siyahısı ilə kifayətlənilir. Tək QR-ın ölçüsü 
   `alg: ES256`, `kid: cnf_kid`. Terminal şəxsi tanımır, yalnız "etibarlı keçid hüququ" görür; şəxsiyyət `pass_grant` vasitəsilə RP-nin
   qeydiyyat sistemində uyğunlaşdırılır (kampus onsuz da tələbəni tanıyır).
 - `pass_grant` cüzdanda saxlanılır (`WalletState.passes[]`), rəqəmsal sənədin nüsxəsinə və onun açarına bağlıdır (WL5 qorunur: bir RP = bir nüsxə).
-  Rəqəmsal sənəd [[t:revocation]] olduqda/müddəti bitdikdə grant qüvvədən düşür; RP grant-ı müddətindən əvvəl ləğv edə bilər (RP status siyahısı, Faza 1).
+  Rəqəmsal sənəd [[t:revocation]] olduqda/müddəti bitdikdə grant qüvvədən düşür; RP grant-ı müddətindən əvvəl ləğv edə bilər (RP ləğv siyahısı, Faza 1).
 - Ekran: canlı saat + 60 s geri sayım; ekran görüntüsü müddət bitdikdən sonra yararsız olur.
 
 ## K3 — Təkrar oxutma

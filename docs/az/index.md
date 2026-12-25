@@ -73,7 +73,7 @@ server kodu tələb olunmur: [Veb sayta "Tamga ilə daxil ol"](/guides/sign-in-w
 
 <a class="tg-card" href="/concepts/">
 <strong>Anlayışlar</strong>
-<span>Etibar siyahıları, rəqəmsal sənəd formatları, vermə və təqdimetmə, məxfilik, ləğv — qısa və sadə.</span>
+<span>Etibar siyahıları, rəqəmsal sənəd formatları, vermə və təqdimat, məxfilik, ləğv — qısa və sadə.</span>
 </a>
 
 <a class="tg-card" href="/packages/">
@@ -83,7 +83,7 @@ server kodu tələb olunmur: [Veb sayta "Tamga ilə daxil ol"](/guides/sign-in-w
 
 <a class="tg-card" href="/api/">
 <strong>API arayış kitabçası</strong>
-<span>Tamga Verify, rəqəmsal sənədlərin verilməsi, etibar siyahıları, status siyahıları və sxem kataloqu — bütün son nöqtələri ilə.</span>
+<span>Tamga Verify, rəqəmsal sənədlərin verilməsi, etibar siyahıları, ləğv siyahıları və sxem kataloqu — bütün son nöqtələri ilə.</span>
 </a>
 
 <a class="tg-card" href="/specifications/">

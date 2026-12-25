@@ -69,7 +69,7 @@ göstərir və vəziyyəti izləyir; təsdiqlənmiş dəyərlər serverinizə bi
 ## 2. Öz serverinizdə rəqəmsal sənədin yoxlanılması
 
 Host edilən [[t:verifier|yoxlayan tərəf]] xidməti olmadan: etibar siyahılarını yoxlayır, [[t:status-list|ləğv siyahılarını]] əvvəlcədən yükləyir, imzalı sorğu yaradır, şifrələnmiş
-cavabı deşifrə edir və yoxlama zəncirini (T0 + A–E) işə salır. Nəticə üç dəyərlidir: `ACCEPTED`, `REJECTED`, `INDETERMINATE`
+cavabı deşifrə edir və yoxlama xəttini (T0 + A–E) işə salır. Nəticə üç dəyərlidir: `ACCEPTED`, `REJECTED`, `INDETERMINATE`
 ("hazırda yoxlamaq mümkün olmadı" — bu, rəqəmsal sənədin etibarsız olması demək deyil). Təfərrüat: [[GUIDE-0002]].
 
 <<< @/../examples/02-verify-own-server/verifier.ts

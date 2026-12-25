@@ -1,12 +1,12 @@
 ---
 document_id: ADR-0047
-title: "Cüzdan vahidinin ləğvi, cüzdandan kənar ləğv yolu və cihaz sübutu"
+title: "Cüzdan vahidinin ləğvi, cüzdandan kənar ləğv yolu və cihaz attestasiyası"
 status: Active
 version: 1.0.0
 created: 2026-10-12
 last_updated: 2026-10-14
 summary: >
-  Aİ Attestation Rulebook şablonu üzərində işdə açıq qalan doqquz məsələ üzrə qərar. Cüzdan vahidinin ləğvi qurumların rəqəmsal sənədlərini ləğv etmir (rəqəmsal sənədlər cihaz açarına bağlıdır, vahid ləğv edildikdə istifadə edilə bilmir); qurumlar əlavə ləğv şərtlərini istəyə bağlı `revocation_policy_uri` keçidi ilə dərc edə bilər; itirilmiş və ya oğurlanmış telefondan ləğv istifadəçi hesabı olmadan, quraşdırma zamanı verilən ləğv sirri ilə həyata keçirilir; hər cüzdan provayderi şəxsin vahidin ləğv edildiyini cüzdandan kənarda öyrənə biləcəyi ən azı bir yol təqdim edir; cihaz sübutu yalnız ən yüksək cüzdan səviyyəsində (W3) məcburidir. Bundan əlavə: kvalifikasiyalı olmayan EAA göstəricisi yazılmır (ETSI), rəqəmsal sənədə etibar lövbərinin yeri sahəsi əlavə edilmir, diplomda I3 qərarı pilotdan sonraya təxirə salınır. ADR-0025 K4-ü dəyişdirir. Qəbul: 2026-10-12.
+  Aİ Attestation Rulebook şablonu üzərində işdə açıq qalan doqquz məsələ üzrə qərar. Cüzdan vahidinin ləğvi qurumların rəqəmsal sənədlərini ləğv etmir (rəqəmsal sənədlər cihaz açarına bağlıdır, vahid ləğv edildikdə istifadə edilə bilmir); qurumlar əlavə ləğv şərtlərini istəyə bağlı `revocation_policy_uri` keçidi ilə dərc edə bilər; itirilmiş və ya oğurlanmış telefondan ləğv istifadəçi hesabı olmadan, quraşdırma zamanı verilən ləğv sirri ilə həyata keçirilir; hər cüzdan provayderi şəxsin vahidin ləğv edildiyini cüzdandan kənarda öyrənə biləcəyi ən azı bir yol təqdim edir; cihaz attestasiyası yalnız ən yüksək cüzdan səviyyəsində (W3) məcburidir. Bundan əlavə: kvalifikasiyalı olmayan EAA göstəricisi yazılmır (ETSI), rəqəmsal sənədə etibar lövbərinin yeri sahəsi əlavə edilmir, diplomda I3 qərarı pilotdan sonraya təxirə salınır. ADR-0025 K4-ü dəyişdirir. Qəbul: 2026-10-12.
 domain: Wallet
 related: ["[[ADR-0025]]", "[[ADR-0024]]", "[[ADR-0022]]", "[[ADR-0042]]", "[[FW-POL-0001]]", "[[FW-POL-0002]]", "[[FW-RB-0001]]", "[[FW-RB-0002]]", "[[SPEC-TRUST-0001]]"]
 translation_of: ADR-0047
@@ -31,7 +31,7 @@ yazır (K9).
 | 5 | WIA/KA siyasətinin ETSI TS 119 471 bənd 6–7 ilə uzlaşdırılması | WURevocation_03 | Sətir-sətir müqayisə edilməyib |
 | 6 | İtirilmiş və ya oğurlanmış telefondan ləğv | WIAM_06 (provayderdə istifadəçi hesabı), WURevocation_10 | [[ADR-0025]] K4: "istifadəçi hesabı tələb edir; növbəti addım" |
 | 7 | Ləğvin şəxsə cüzdandan kənar bildirilməsi | WURevocation_14, WURevocation_16 | Şəbəkə qaydası yoxdur |
-| 8 | Aktivləşdirmədə cihaz sübutu | WIAM_04, WIAM_08 | Cüzdan provayderinin qərarı |
+| 8 | Aktivləşdirmədə cihaz attestasiyası | WIAM_04, WIAM_08 | Cüzdan provayderinin qərarı |
 | 9 | Diplomda I3 akkreditasiyası | — | "Pilotdan sonra" |
 
 Tamga-da hesab yoxdur və fərdi məlumatlar minimum saxlanılır ([[ADR-0025]] WIA2). Şəbəkə rəqəmsal cüzdan idarə etmir, cüzdanları etibar siyahısındakı
@@ -101,14 +101,14 @@ kimi yazılır, üsul isə provayderə aiddir.
 - Üsul provayderə aiddir; bu yol fərdi məlumatların toplanmasını məcburi etmir. Tamga Wallet bunu hamıya açıq təhlükəsizlik bildirişləri və bağlama
   kodu ilə açılan, məlumat saxlamayan "cüzdanımın vəziyyəti" səhifəsi ilə həyata keçirir (cüzdanın WA-ADR-0008 qərarı).
 
-## K5 — Cihaz sübutu yalnız ən yüksək cüzdan səviyyəsində məcburidir
+## K5 — Cihaz attestasiyası yalnız ən yüksək cüzdan səviyyəsində məcburidir
 
 - Cüzdan səviyyələri Trust Framework-dəki üç səviyyədir: W1 proqram açarı (rəqəmsal sənəd verilmir, RB-WP-01), W2 cihazın təhlükəsiz zonası,
   W3 sertifikatlı təhlükəsiz aparat.
-- **W3:** cüzdan provayderi vahidi aktivləşdirərkən və W3 bəyan edən hər KA-dan əvvəl platformanın cihaz sübutunu (Apple App Attest,
+- **W3:** cüzdan provayderi vahidi aktivləşdirərkən və W3 bəyan edən hər KA-dan əvvəl platformanın cihaz attestasiyasını (Apple App Attest,
   Android açar attestasiyası, Play Integrity) **MUST** yoxlasın; yoxlanılmamış cihaza W3 KA verilmir ([[ADR-0025]] WIA3 "səviyyə
   həqiqəti əks etdirir").
-- **W2:** cihaz sübutu istəyə bağlıdır (**MAY**); bu, cüzdan provayderinin qərarıdır. Tamga Wallet canlı mühitdə yalnız aparat sübutu
+- **W2:** cihaz attestasiyası istəyə bağlıdır (**MAY**); bu, cüzdan provayderinin qərarıdır. Tamga Wallet canlı mühitdə yalnız aparat sübutu
   yoxlanılmış cihaza WIA verir (cüzdanın WA-ADR-0005 qərarı); bu, şəbəkənin minimum tələbindən yuxarıdır.
 
 ## K6 — Kvalifikasiyalı olmayan EAA göstəricisi yazılmır (ARB_12)
@@ -133,7 +133,7 @@ Rəqəmsal sənəddə ayrıca etibar lövbərinin yeri sahəsi olmur; etibar lö
 
 ## K8 — WIA/KA siyasəti ETSI TS 119 471-in 6–7-ci bəndləri ilə uyğunlaşdırılır (WURevocation_03)
 
-Cüzdan Sübutu Siyasəti ([[FW-POL-0002]]) TS 119 471 V1.1.1-in 6-cı və 7-ci bəndləri ilə sətir-sətir müqayisə edilir; qarşılığı
+Cüzdan Attestasiyası Siyasəti ([[FW-POL-0002]]) TS 119 471 V1.1.1-in 6-cı və 7-ci bəndləri ilə sətir-sətir müqayisə edilir; qarşılığı
 olmayan bəndlər siyasətə cüzdan provayderinin öhdəliyi kimi əlavə olunur (tətbiq bəyannaməsi, şərtlər və qaydalar, informasiya
 təhlükəsizliyi siyasəti, müstəqillik, çoxfaktorlu şəxsiyyət yoxlanışı (autentifikasiya), açar mərasimi və aparat təhlükəsizlik modulu, qeydlər, ehtiyat nüsxə, böhran,
 fəaliyyətin dayandırılması, məxfilik, təchizat zənciri). İcra Reqlamenti (Aİ) 2025/1569-un TS 119 471-ə gətirdiyi dəyişikliklər ayrıca nəzərdən keçirilir.
@@ -152,7 +152,7 @@ Diplom növündə I3 (akkreditə olunmuş) sənədi verən qurumu məcburi etmə
 | 4 | Ayrıca sahə yoxdur, `info_uri` səhifəsində izah edilsin | rədd | Şəxs şərtləri tapa bilmir; rəqəmsal cüzdan ayrıca göstərə bilmir |
 | 6 | Provayderdə istifadəçi hesabı (WIAM_06 hərfi) | rədd | "Hesab yoxdur" prinsipi; fərdi məlumatlar |
 | 7 | Push və ya SMS ilə bildiriş | rədd (şəbəkə qaydası kimi) | Push rəqəmsal cüzdandan asılı deyil deyə bilməz; SMS itirilmiş telefona gedir və fərdi məlumat tələb edir |
-| 8 | Hər səviyyədə cihaz sübutu məcburidir | rədd | Cihaz sübutu hər platformada və hər cihazda yoxdur; W2 rəqəmsal cüzdanları kənarda qalır |
+| 8 | Hər səviyyədə cihaz attestasiyası məcburidir | rədd | Cihaz attestasiyası hər platformada və hər cihazda yoxdur; W2 rəqəmsal cüzdanları kənarda qalır |
 | 1 | Şablonun `eaa:eu:non-qualified` dəyəri | rədd | ETSI-nin məcburi profili ilə ziddiyyət təşkil edir |
 | 2 | İstəyə bağlı `trust_anchor` sahəsi | rədd | K7 |
 
@@ -164,7 +164,7 @@ Diplom növündə I3 (akkreditə olunmuş) sənədi verən qurumu məcburi etmə
 | WR2 | Qurumun `revocation_policy_uri` səhifəsi şəbəkənin ümumi ləğv siyasətinə yalnız şərt əlavə edir; ümumi şərtləri daralda bilməz. |
 | WR3 | Cüzdan provayderi telefonsuz işləyən və istifadəçi hesabı tələb etməyən vahid ləğvi yolu təqdim edir. |
 | WR4 | Cüzdan provayderi şəxsin vahidin ləğv edildiyini rəqəmsal cüzdandan kənarda öyrənə biləcəyi ən azı bir yol təqdim edir. |
-| WR5 | W3 səviyyəsini bəyan edən KA yalnız platformanın cihaz sübutu yoxlanılmış vahidə verilir. |
+| WR5 | W3 səviyyəsini bəyan edən KA yalnız platformanın cihaz attestasiyası yoxlanılmış vahidə verilir. |
 
 # ARF uyğunlaşdırması
 

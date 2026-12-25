@@ -4,7 +4,7 @@ title: "Real identity checks in sandbox"
 status: Superseded
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-11-25
+last_updated: 2026-12-26
 summary: >
   In the sandbox the identity flow offers two options: "Verify with your real identity" and "Quick trial (made-up
   person)". The real path is open to everyone (the invitation code remains as an optional mode) and shares the real network's
@@ -25,6 +25,10 @@ source_version: 1.0.0
 > **Note (2026-10-28):** "the real path is open to everyone" in the summary is the original text. After the GDPR/KVKK
 > preliminary review the default mode is `invite`: until the legal review ends the real path opens only with a valid invitation
 > code, the quick trial is open to everyone; the open mode (`open`) applies only when set explicitly (RI1, D-ID-9).
+
+> **Note (2026-12-26, [[ADR-0108]]):** the scope of the sentence "identity verification happens only in the identity service" in
+> the Context was narrowed by the correction of [[ADR-0108]]: only the identity service talks to a remote identity verification
+> provider. The institutions' own identity proofing paths (e-mail and SMS, the registration desk) are outside this sentence.
 
 # In brief
 
