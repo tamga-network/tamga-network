@@ -4,7 +4,7 @@ title: "Şəxsiyyətin yoxlanılması"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Sənədi verən qurumun rəqəmsal sənədi verməzdən əvvəl tətbiq etdiyi şəxsiyyətin yoxlanılması (identity proofing) yollarını müəyyən edir: hər yolun təmin etdiyi sənəd sahibi səviyyəsi (T1–T3), onun ETSI TS 119 461 qarşısındakı vəziyyəti, hansı sənəd növünün hansı səviyyəni tələb etdiyi, nəticənin harada saxlanılacağı (sənədi verən qurumun audit qeydi; heç vaxt rəqəmsal sənədin özündə deyil) və uzaqdan şəxsiyyət yoxlama provayderi (istinad adapteri) inteqrasiyasının protokol səviyyəsində qaydaları: sessiyanın yaradılması, nəticənin alınması, webhook-un yoxlanılması, məlumatların minimallaşdırılması, xəta və vaxt aşımı davranışı. D-ID-2-nin tətbiqidir. Səviyyə cədvəli D-ASSUR-2 ilə qərara alınıb (2026-09-26); ETSI TS 119 461 qeydi 2026-11-24-də düzəldilib (ADR-0083 əlavəsi).
 translation_of: SPEC-ID-0003
@@ -33,9 +33,9 @@ izah edir. Oxucuları [[t:issuer|sənədi verən]] qurumlar və şəxsiyyət yox
 Hər sənəd növü minimum etibarlılıq səviyyəsi ([[t:LoA]]) tələb edir: tələbə sənədi üçün e-poçt və SMS kifayətdir, diplom üçün daha güclü
 yoxlama lazımdır (məsələn, şəxsiyyət vəsiqəsi + canlılıq testi + üz uyğunlaşdırması və ya qurumun qeydiyyat masası). Qurum bu səviyyəni
 rəqəmsal sənədi verməzdən əvvəl təmin edir; təmin edə bilmirsə, sənədi vermir.
-Uzaqdan yoxlamanı lisenziyalı provayder aparır; qurum yalnız nəticənin qısa xülasəsini saxlayır, şəxsiyyət təsvirləri saxlanılmır və
-səviyyə rəqəmsal sənədin içinə yazılmır. Dövlət şəxsiyyət sənədi gələnə qədər Tamga-nın şəxsiyyət xidməti bu yoxlamanı aparır və nəticəni ayrıca
-şəxsiyyət sənədi kimi rəqəmsal cüzdana verir.
+Uzaqdan yoxlama üçün provayderdən istifadə edən qurum yalnız nəticənin qısa xülasəsini saxlayır; şəxsiyyət təsvirləri saxlanılmır və
+səviyyə rəqəmsal sənədin içinə yazılmır. Tamga-nın şəxsiyyət xidməti bu gün real şəbəkədə şəxsiyyət sənədi vermir: dövlətin şəxsiyyət məlumatı (PID)
+kimi real şəxsiyyət yolu açılana qədər şəxsiyyət addımı yalnız sandbox-da, nümunə şəxslə sınaqdan keçirilir.
 
 ---
 
@@ -90,7 +90,7 @@ Wallet OpenID4VCI (SPEC-PROTO-0001) — unchanged
 ```
 
 Şəxsiyyətin yoxlanılması **təklif yaradılmazdan əvvəl** başa çatır; təklifin özü və `tx_code` qaydaları dəyişmir
-(PR1, PR3, DB-5). Nəticə 12 ay (TÖVSİYƏ) ərzində eyni şəxs üçün təkrar istifadə oluna bilər; assurance decay
+(PR1, PR3). Nəticə 12 ay ərzində eyni şəxs üçün təkrar istifadə oluna bilər (müddət təklifdir, qərar gözləyir); assurance decay
 qaydaları qüvvədədir ([[PM-ASSUR-0001]] §Decay).
 
 ---
@@ -226,7 +226,7 @@ I2; rəqəmsal sənəddə `category` claim-i yoxdur — [[ADR-0022]]) verdiyi kv
 | `vct` | `urn:tamga:id:IdentityAttestation:1` (kataloq: `id/IdentityAttestation/1.0.0`) |
 | Claim-lər | `given_name`, `family_name`, `birthdate`, `nationalities` (massiv; hər element ayrıca açıqlanır), `personal_administrative_number` (TCKN), `document_type`, `document_number_hash` (açarlı SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, qapalı çoxluq), `place_of_birth` (şərti: yalnız yoxlanılan sənəd daşıyırsa), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (inzibati bitmə tarixi) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — hamısı selective disclosure ilə; portret yoxdur; LoA claim-i yoxdur (PR7) |
 | Müddət / status | `exp` nüsxənin texniki etibarlılığıdır (≤ 30 gün); inzibati bitmə tarixi `date_of_expiry` = şəxsiyyət qeydinin bitməsi (verilmə + ≤ 730 gün), hər nüsxədə eyni ([[ADR-0089]]; 2026-11-19); Token Status List (`https://id.tamga.network/status/{listId}`); eyni rəqəmsal sənəd yenidən yoxlandıqda köhnəsi ləğv edilir (K6) |
-| Axın | Rəqəmsal cüzdan: PAR (WUA) → brauzer `/authorize` (**KVKK üzrə məlumatlandırma + açıq razılıq**) → provayder (istinad adapteri; demo: FAKE, kənarlaşma S-15) → `/idv/return` qərar sorğusu (webhook yalnız tətikdir, IDP5) → `code` → token (PKCE + WUA) → 10 nüsxə |
+| Axın | Rəqəmsal cüzdan: PAR (WUA) → brauzer `/authorize` (**KVKK üzrə məlumatlandırma + açıq razılıq**) → provayder (bu gün yalnız sandbox-un saxta provayderi, nümunə şəxslə) → `/idv/return` qərar sorğusu (webhook yalnız tətikdir, IDP5) → `code` → token (PKCE + WUA) → 10 nüsxə |
 | Qurumda istifadə | Sənədi verən qurumun xidməti rəqəmsal sənədi verərkən şəxsiyyət sənədinin **təqdim edilməsini** tələb edir (DCQL: TCKN, doğum tarixi, ad, soyad), T0 + A–E yoxlayır, qeydlə uyğunlaşdırır (TCKN + doğum tarixi; adın normallaşdırılması ilə bağlı xəbərdarlıq) — [[SPEC-PROTO-0001]] §11.2 |
 | Səviyyə | Məsafədən sənəd + canlılıq + üz = **T2** (ETSI TS 119 461-ə görə standartdan kənar ehtiyat yol; TS 119 461 səviyyəsi iddia edilmir — §1 qeydi); NFC çip = `document_chip_verified: true` yalnız passiv autentifikasiya, surət yoxlaması (AA və ya CA) və canlı üzün çipdəki fotoşəkillə uyğunluğu birlikdə uğurlu olduqda ([[ADR-0083]]/CV2; TS 119 461 uyğunluq hədəfi bu yoldur, TS 119 461 §9.2.3.4; hüquqi baxımdan T3 = NES/Mobil İmza, IDP7) |
 | Məlumat nəzarətçisi | Tamga Network (K4): saxlanılan qeyd + hash; silinmə tələbi = §9.1 (qeyd silinir, nüsxələr ləğv edilir, provayderdəki sessiyanın silinməsi tələb olunur); provayder müqaviləsində təsvirlərin saxlanması hədəfi ≤ 30 gün. **Vaxta əsaslanan silinmə (2026-10-28):** müddəti bitmiş və ya ləğv edilmiş qeyd ən gec 30 gün sonra provayder sessiyası ilə birlikdə, hadisə jurnalı sətirləri 365 gün sonra avtomatik silinir (`TAMGA_ID_RECORD_RETENTION_DAYS`, `TAMGA_ID_EVENT_LOG_DAYS`; müddətlər siyasət seçimidir, hüquqi təsdiq gözləyir) |
@@ -291,12 +291,12 @@ kartdakı kateqoriyaları və tarixləri verir. Bu, rəsmi sürücülük vəsiq�
   provayder seçimi (məlumatların yeri, saxlanma müddəti, sub-prosessorlar) müqavilə ilə tənzimlənir.
 - `expected_details` provayderə ad/soyad/doğum tarixini ötürür (mənbə məlumatlarından); bu, uyğunlaşdırma
   keyfiyyətini artırır, lakin məlumat paylaşımıdır; alternativ (provayderdən gələn adın qurumda
-  uyğunlaşdırılması) IP3-də müəyyən edilib və tenantın seçiminə buraxılır (TƏKLİF: standart olaraq paylaşmamaq).
+  uyğunlaşdırılması) IP3-də müəyyən edilib və tenantın seçiminə buraxılır (təklif: standart olaraq paylaşmamaq; qərar gözləyir).
 - Demoda sandbox istifadə olunur; real fərdi məlumatlar emal edilmir (GT1).
 
 # Açıq məsələlər
 
-1. Nəticənin təkrar istifadə müddəti (12 ay) və cəhd limitləri — rəqəmlər TƏKLİFDİR.
+1. Nəticənin təkrar istifadə müddəti (12 ay) və cəhd limitləri — rəqəmlər təklifdir, qərar gözləyir.
 2. Rəqəmsal cüzdan daxilində IDV (SDK) heç vaxt olmayacaqmı? Dövlət mərhələsində PID ilə lüzumsuz olur; hələlik yox.
 3. Provayder müxtəlifliyi: ikinci adapter (yerli provayder / e-Devlet) — təchizatçı asılılığı (vendor lock-in) üçün tripwire.
 4. Azyaşlılar ([[ADR-0043]]): valideyn razılığı axını (GDPR m. 8; Türkiyə hüququnda 18 yaşdan kiçiklərin məhdud fəaliyyət qabiliyyəti — hüquqi araşdırma) və

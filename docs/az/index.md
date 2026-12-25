@@ -4,7 +4,7 @@ title: Tamga Tərtibatçı Sənədləri
 hero:
   name: Tamga Docs
   text: Yoxlanıla bilən rəqəmsal sənədləri məhsulunuza əlavə edin
-  tagline: Diplomu, tələbə sənədini, şəxsiyyət sənədini və bileti saniyələr ərzində yoxlayın və ya onları şəxslərin rəqəmsal cüzdanına verin. Aİ-nin rəqəmsal şəxsiyyət standartları (OpenID4VC, SD-JWT VC, ISO mdoc) və açıq mənbəli paketlərlə.
+  tagline: Diplomu, tələbə sənədini və bileti saniyələr ərzində yoxlayın və ya onları şəxslərin rəqəmsal cüzdanına verin. Aİ-nin rəqəmsal şəxsiyyət standartları (OpenID4VC, SD-JWT VC, ISO mdoc) və açıq mənbəli paketlərlə.
   actions:
     - theme: brand
       text: Başlanğıc
@@ -103,7 +103,7 @@ server kodu tələb olunmur: [Veb sayta "Tamga ilə daxil ol"](/guides/sign-in-w
 | `verify.tamga.network` | Tamga Verify — host edilən yoxlayan tərəf və səhifə dəsti |
 | `status.tamga.network` | Ləğv siyahıları |
 | `console.tamga.network` | Qurum Konsolu — sənədi verən qurumların idarəetmə ekranı |
-| `id.tamga.network` | Şəxsiyyət xidməti — müvəqqəti şəxsiyyət sənədi (dövlət PID-i gələnədək) |
+| `id.tamga.network` | Şəxsiyyət xidməti — bu gün e-poçt sənədi verir; şəxsiyyət sənədi real şəbəkədə verilmir, yalnız sandbox-da nümunə şəxslə sınaqdan keçirilir |
 | `docs.tamga.network` | Bu sənədlər |
 | `arf.tamga.network` | Tamga ARF — çərçivə və qaydalar |
 

@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-RB-0002 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-11-16 · **Licence** CC BY 4.0
+**Document** FW-RB-0002 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -178,8 +178,8 @@ A multilingual string is an object from a language tag (`tr-TR`, `en-US` …) to
 carries at least `tr-TR` and `en-US` display information, RB-SCH-03).
 
 **Hidden by default.** `grade`, `thesis_title`, `birth_date`, `family_name` and `given_name` are not disclosed without the person's
-explicit approval. In the employer's "graduation check" scenario `is_graduate`, `qualification_title`, `eqf_level`, `isced_f_code`,
-`awarding_body_name` and `awarding_date` are disclosed; `birth_date`, `grade` and `thesis_title` are not.
+explicit approval. In the employer's "graduation check" scenario `is_graduate`, `qualification_title`, `eqf_level` and
+`awarding_body_name` are disclosed; `birth_date`, `grade` and `thesis_title` are not.
 
 **Example (diploma; the JWT claim set with disclosures resolved):**
 
@@ -281,9 +281,7 @@ The level is not written into the [[t:credential]]; it is a prerequisite of the 
         { "path": ["is_graduate"] },
         { "path": ["qualification_title"] },
         { "path": ["eqf_level"] },
-        { "path": ["isced_f_code"] },
-        { "path": ["awarding_body_name"] },
-        { "path": ["awarding_date"] }
+        { "path": ["awarding_body_name"] }
       ]
     }
   ]

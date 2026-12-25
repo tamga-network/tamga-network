@@ -4,7 +4,7 @@ title: "Education Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Eğitim alanındaki iki ortak belge türünün (öğrenci belgesi, diploma) rulebook'u, AB Attestation Rulebook şablonunun bölüm
   yapısıyla: öznitelikler ve üst veri, hukuki kategori, SD-JWT VC kodlaması ve seçici açıklama, kullanım ve belge verme
@@ -172,8 +172,8 @@ Belgeler [[t:SD-JWT-VC]] olarak, HAIP 1.0'ın SD-JWT VC profiline uygun verilir 
 `en-US` görüntüleme bilgisi taşır, RB-SCH-03).
 
 **Varsayılan gizlilik.** `grade`, `thesis_title`, `birth_date`, `family_name`, `given_name` kişi açıkça onaylamadan açılmaz. İşverenin
-"mezuniyet teyidi" senaryosunda `is_graduate`, `qualification_title`, `eqf_level`, `isced_f_code`, `awarding_body_name`,
-`awarding_date` açılır; `birth_date`, `grade` ve `thesis_title` açılmaz.
+"mezuniyet teyidi" senaryosunda `is_graduate`, `qualification_title`, `eqf_level` ve `awarding_body_name` açılır;
+`birth_date`, `grade` ve `thesis_title` açılmaz.
 
 **Örnek (diploma; JWT claim kümesi, açıklamalar çözülmüş hâliyle):**
 
@@ -274,9 +274,7 @@ Yalnız e-posta ve SMS ile **diploma verilmez**.
       { "path": ["is_graduate"] },
       { "path": ["qualification_title"] },
       { "path": ["eqf_level"] },
-      { "path": ["isced_f_code"] },
-      { "path": ["awarding_body_name"] },
-      { "path": ["awarding_date"] }
+      { "path": ["awarding_body_name"] }
     ]
   }]
 }

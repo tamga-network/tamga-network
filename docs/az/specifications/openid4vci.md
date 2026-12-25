@@ -4,7 +4,7 @@ title: "OpenID4VCI profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Rəqəmsal sənədin rəqəmsal cüzdana necə daxil olduğunu müəyyən edir. OpenID4VCI 1.0 Final üzərində Tamga profili: issuer metadata, credential offer (QR + tx_code), pre-authorized və authorization code axını seçimi, Nonce Endpoint-dən c_nonce, openid4vci-proof+jwt açar sübutu, credential endpoint, təxirə salınmış sənəd verilməsi və bildiriş ucunun bugünkü vəziyyəti (hər ikisi təqdim edilmir). İki açıq məsələ bağlanır: batch partiyasının ölçüsü 10 olaraq sabitlənir və batch nüsxələrinin HƏR BİRİ FƏRQLİ cihaz açarından istifadə edir — eyni `cnf` istifadə edilsəydi, nüsxələr bir-biri ilə əlaqələndirilə bilərdi və batch-in bütün mənası itərdi. Bundan əlavə, sənəd verilməsi anındakı holder binding üsulunun holder assurance səviyyəsinə (T1/T2/T3) uyğunluğu verilir.
 translation_of: SPEC-PROTO-0001
@@ -673,7 +673,7 @@ Authentication (HAIP) — token sorğusunda iki başlıq:
 | `OAuth-Client-Attestation-PoP` | `typ: oauth-client-attestation-pop+jwt`; `iss` = WUA `sub`, `aud` = `credential_issuer`, `iat` (±300 s), `jti`; WUA `cnf` açarı ilə imzalanmış | imza, aud, iat, jti |
 
 Xəta: `invalid_client` (çatışmır/etibarsızdır). Nəticə (`solution_id`, `key_storage`) token qeydinə və audit jurnalına yazılır;
-**rəqəmsal sənədə daxil edilmir**. Demo: `key_storage: software` qəbul edilir (kənarlaşma S-9/S-14); pilot: `secure_enclave`/`strongbox`.
+**rəqəmsal sənədə daxil edilmir**. Sandbox və yerli inkişaf `key_storage: software` qəbul edir (müvəqqəti kənarlaşma); real şəbəkədəki aşağı hədlər §11.1.1-dədir.
 
 ### 11.1.1 WIA + KA — Aİ TS3 ([[ADR-0025]], 2026-09-29)
 
@@ -696,7 +696,7 @@ KA-dakı səviyyəyə əsasən tətbiq edir.
 Metadata `proof_types_supported.jwt.key_attestations_required` qəbul edilən səviyyələri elan edir (ARF ISSU_27d). **Real şəbəkədə
 şəxsiyyət xidməti yalnız KA-lı tək proof-u qəbul edir və açar yaddaşının aşağı həddi `tee`-dir** (təhlükəsizlik turu 2026-10-24):
 KA-sız hər açar üçün proof və `software` səviyyəsi `invalid_proof` ilə rədd edilir; elan edilən səviyyələr buna uyğun daralır.
-Sandbox və yerli inkişaf `software`-i qəbul etməyə davam edir (kənarlaşma S-9). Qurum sənəd verənlərində aşağı hədd icarəçinin
+Sandbox və yerli inkişaf `software`-i qəbul etməyə davam edir (müvəqqəti kənarlaşma). Qurum sənəd verənlərində aşağı hədd icarəçinin
 `min_key_storage` siyasətidir (standart `software`; qurumun siyasəti ilə yüksəldilir).
 
 **Ləğv dəstəyi müddəti üzrə üstünlük (Aİ TS3 §2.4; ARF WUA_32, ISSU_12c; kod 0.5.0).** Qurum alacağı KA-nın qalan ləğv dəstəyi müddəti
@@ -867,7 +867,7 @@ məhz budur.
    2 nüsxə qaldıqda bildiriş; tükəndikdə **tanış** yoxlayan tərəfdə problem yoxdur
    (sabit uyğunlaşdırma), **yeni** yoxlayan tərəfdə istifadəçiyə seçim təqdim olunur — yeniləmək
    və ya korrelyasiya xəbərdarlığı ilə mövcud nüsxəni yenidən istifadə etmək.
-2. ~~Wallet Unit Attestation (WUA) sənəd verilməsi anında məcburi olmalıdırmı?~~ — **BAĞLANDI (§11.1, DB-16):**
+2. ~~Wallet Unit Attestation (WUA) sənəd verilməsi anında məcburi olmalıdırmı?~~ — **BAĞLANDI (§11.1):**
    məcburidir; cüzdan provayderinin qeydi siyahı mərhələsində etibar siyahısındadır (`lotl.wallet_providers[]`), Provider xidmətini rəqəmsal cüzdanı təqdim edən təşkilat idarə edir ([[ADR-0042]]); şəbəkə idarə etmir.
 3. ~~Authorization code axını ilk mərhələdə ümumiyyətlə tətbiq olunacaqmı?~~ — **BAĞLANDI (§11.2, [[ADR-0011]] D-ID-6):** tətbiq edildi;
    PAR + PKCE + WUA klient identifikatoru; qurumda kimlik attestation təqdimatı, Tamga kimlik xidmətində brauzer + IDV.

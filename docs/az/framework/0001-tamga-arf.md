@@ -4,7 +4,7 @@ title: "Arxitektura və İstinad Çərçivəsi"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Tamga Network-un arxitektura və istinad çərçivəsinin əsas sənədi. Avropa İttifaqının (Aİ) EUDI ARF-i ilə eyni strukturu izləyir: istifadə ssenariləri, rollar, arxitektura, məlumat modeli, etibar modeli, təhlükəsizlik və idarəetmə. Məcburi qaydalar əlavələrdədir (A Trust Framework, B Tamga Rulebook, C rəqəmsal sənəd növü rulebook-ları); terminlər Əlavə D-də, mənbələr Əlavə E-dədir.
 translation_of: FW-ARF-0001
@@ -45,7 +45,8 @@ Tamga [[t:ARF]], Aİ ARF-i kimi, əsas sənəd və əlavələrdən ibarətdir:
 | Əlavə C — Rulebook-lar | Tamga Rulebook-dan törəyən rəqəmsal sənəd növü qaydaları: Education Rulebook (tələbə sənədi, diplom), Identity Rulebook (şəxsiyyət sənədi, sürücülük vəsiqəsi məlumatı), Event Ticket Rulebook (tədbir bileti), Contact Rulebook (e-poçt, telefon); Aİ Attestation Rulebook şablonunun strukturu ilə |
 | Əlavə D — Təriflər | Terminlər və abbreviaturlar |
 | Əlavə E — Mənbələr | Standartlar, qərar qeydləri, spesifikasiyalar və qayda mənbələri |
-| Siyasətlər | Ləğv Siyasəti; Cüzdan Sübutu Siyasəti (WIA və KA) |
+| Siyasətlər | Ləğv Siyasəti; Cüzdan Sübutu Siyasəti (WIA və KA); Qeydiyyat Sertifikatı Siyasəti |
+| Risk reyestri | Aİ cüzdan risk reyestrindəki hər risk və təhdid üçün Tamga-nın tədbiri və vəziyyəti (özünüqiymətləndirmə) |
 | Oxuma yolu · Rollar · Qoşulma prosesi | Köməkçi səhifələr: hər rol üçün oxuma ardıcıllığı, rolların təfərrüatı, qoşulma addımları |
 
 Türkcə mətn mənbədir; ingiliscə mətn eyni versiyanın rəsmi tərcüməsidir. Hər iki dil həmişə eyni versiyadadır.
@@ -105,7 +106,10 @@ yol xəritəsindədir və ayrıca qərarlarla açılır.
   skan edir; təklif birdəfəlikdir və lazım gələrsə ayrıca kanalla göndərilən əməliyyat kodu ilə qorunur.
 - **Cüzdanın başlatdığı vermə.** Şəxs cüzdanda qurumu seçir və rəqəmsal sənədini tələb edir. Qurum şəxsin kimliyini cüzdandakı
   yoxlanılmış şəxsiyyət sənədinin təqdimatı ilə uyğunlaşdırır və məlumatları imzalama anında öz sistemindən ([[t:authentic-source]]) oxuyur. Şəxsə aid
-  məlumatlar Tamga-da saxlanılmır.
+  məlumatlar Tamga-da saxlanılmır. Bu yol şəxsiyyət sənədinə əsaslanır və bu gün yalnız sandbox-da işləyir.
+
+Real şəbəkədə bu gün şəxsiyyət sənədi verilmir. E-poçt sənədini şəxs cüzdandan özü tələb edir və ünvanına gələn kodla alır.
+Qurum sənədləri, şəbəkəyə qurum qoşulduqda, bu müddətdə qurumun başlatdığı, əməliyyat kodu (PIN) ilə qorunan təkliflə verilir.
 
 Hər iki yolda cüzdan cüzdan provayderinin imzaladığı cüzdan instansiyası sübutunu ([[t:WIA]]) təqdim edir; qurum yalnız etibar siyahısında tanınan
 provayderlərin cüzdanlarına rəqəmsal sənəd verir. Rəqəmsal sənədlər bir neçə nüsxə şəklində verilir; cüzdan hər yoxlayan tərəfə ayrıca nüsxə təqdim edir.
@@ -120,7 +124,7 @@ yalnız təsdiqlənmiş sahələri ehtiva edir.
 
 Yoxlayan tərəf öz yoxlama proqram təminatını işlədə və ya Tamga Verify-dan (host edilən yoxlayan tərəf xidməti) istifadə edə bilər. Təqdimat
 cüzdan keçidi ilə (eyni cihazda) və ya başqa cihazda QR kodla həyata keçirilir. Brauzer vasitəsilə təqdimat (Digital Credentials
-API) üçün yoxlayan tərəf hazırdır; şəbəkədəki ilk cüzdanda Android kodu yazılıb, hələ tətbiqə daxil edilməyib və cihazda sınaqdan keçirilməyib; iOS hələ yoxdur.
+API) üçün yoxlayan tərəf hazırdır; şəbəkədəki ilk cüzdanda Android kodu yazılıb, cihazda hələ sınaqdan keçirilməyib; iOS hələ yoxdur.
 
 ## 2.3 Üzbəüz təqdimat
 
@@ -135,6 +139,8 @@ sayta xas psevdonimdir: iki fərqli sayt eyni şəxsi uyğunlaşdıra bilməz. [
 dəyişib şəxsiyyətini yenidən təsdiqlədikdə eyni psevdonimlər geri qayıdır. Gündəlik giriş passkey ilə edilir və heç bir rəqəmsal sənəd
 sahəsi paylaşılmır.
 
+Psevdonim şəxsiyyət sənədindən törədildiyi üçün sayta giriş bu gün yalnız sandbox-da işləyir; real şəbəkədə şəxsiyyət sənədi verilmir.
+
 ## 2.5 Bilet və qapı
 
 Tədbir bileti cüzdana fərdi məlumatlar olmadan gəlir. Qapıda bilet birdəfəlikdir: ilk keçiddən sonra bilet istifadə olunmuş sayılır, eyni
@@ -144,9 +150,10 @@ biletin ikinci dəfə istifadəsi rədd edilir.
 
 Şəxs doğum tarixini və ya şəxsiyyət nömrəsini göstərmədən "18 yaşdan böyüyəm" məlumatını sübut edə bilər. Rəqəmsal cüzdan qurumun
 imzaladığı rəqəmsal sənədi dəyişmədən bu sənəd haqqında sıfır bilik sübutu yaradır. Yoxlayan tərəf yalnız etibar siyahısında
-dərc olunan sübut sxemlərini qəbul edir. Yoxlayan tərəf hissəsi istifadəyə verilib. Cüzdan tərəfi şəbəkənin açıq sübut paketinə qoşulub;
+dərc olunan sübut sxemlərini qəbul edir. Yoxlayan tərəf hissəsi hazırdır. Cüzdan tərəfi şəbəkənin açıq sübut paketinə qoşulub;
 Android yerli kitabxanası hazırdır, iOS kitabxanası gözlənilir; cihaz testi hələ aparılmayıb. Sübut dəstəklənmədikdə
-təqdimat adi qaydada aparılır.
+təqdimat adi qaydada aparılır. Sübut şəxsiyyət sənədi üzərində yaradıldığı üçün bu gün yalnız sandbox-da sınaqdan keçirilə bilər; real şəbəkədə
+şəxsiyyət sənədi verilmir.
 
 ## 2.7 Şəxsin nəzarəti
 
@@ -161,16 +168,17 @@ təqdimat adi qaydada aparılır.
 
 | Funksiya | Vəziyyət |
 |---|---|
-| Qurum və cüzdan tərəfindən başladılan sənəd verilməsi, uzaqdan təqdimat, Tamga Verify | İstifadəyə verilib |
-| Veb saytlara giriş, hər sayt üçün ayrıca psevdonim | İstifadəyə verilib |
+| Qurumun başlatdığı sənəd verilməsi (əməliyyat kodlu təklif), uzaqdan təqdimat, Tamga Verify | İstifadəyə verilib |
+| Cüzdanın başlatdığı sənəd verilməsi | E-poçt sənədi istifadəyə verilib; şəxsiyyət sənədi ilə uyğunlaşdırma yalnız sandbox-da |
+| Veb saytlara giriş, hər sayt üçün ayrıca psevdonim | Yalnız sandbox-da; psevdonim şəxsiyyət sənədindən törədilir |
 | Bilet və birdəfəlik giriş keçidi | İstifadəyə verilib (sandbox; real şəbəkədə giriş siyasəti müəyyən edilməyib) |
 | Məlumatların silinməsi, tarixçə, ixrac | İstifadəyə verilib |
-| Sıfır bilik sübutu — yoxlayan tərəf hissəsi | İstifadəyə verilib |
+| Sıfır bilik sübutu — yoxlayan tərəf hissəsi | Yoxlayan tərəf hazırdır; sübut şəxsiyyət sənədi tələb etdiyi üçün bu gün yalnız sandbox-da |
 | Sıfır bilik sübutu — cüzdan tərəfi | Cüzdana qoşulub; Android yerli kitabxanası hazırdır, iOS gözlənilir; cihaz testi hələ aparılmayıb |
 | Bluetooth ilə yaxın məsafədən təqdimat | Kodlaşdırılıb; cihaz testi gözlənilir |
-| Brauzer vasitəsilə təqdimat (Digital Credentials API) | Yoxlayan tərəf hazırdır; ilk siyahıdakı cüzdanda Android kodu yazılıb, hələ tətbiqə daxil edilməyib və cihazda sınaqdan keçirilməyib; iOS yoxdur |
+| Brauzer vasitəsilə təqdimat (Digital Credentials API) | Yoxlayan tərəf hazırdır; ilk siyahıdakı cüzdanda Android kodu yazılıb, cihazda hələ sınaqdan keçirilməyib; iOS yoxdur |
 | Aparat açarları və cihaz sübutu | Kodlaşdırılıb; cihaz testi gözlənilir |
-| Sandbox (hamı üçün açıq; şəxsiyyətin təsdiqi gündəlik/aylıq limitlə) | İstifadəyə verilib |
+| Sandbox (hamı üçün açıq; şəxsiyyət addımı yalnız nümunə şəxslə) | İstifadəyə verilib |
 | Sənədi verən qurumun paylaşım qaydası (daxil edilmiş açıqlama siyasəti) | İstifadəyə verilib (paketlər npm-də 0.5.0-dan bəri) |
 | Qurumun cüzdan sübutu üstünlükləri (açar anbarı tələbi, ləğv üçün yeniləmə müddəti) | İstifadəyə verilib (paketlər npm-də 0.5.0-dan bəri) |
 | Aİ-nin köhnə etibar siyahısı formatı (ETSI TS 119 612, XML) və cüzdanda xarici siyahılar | Oxuma istifadəyə verilib (paketlər npm-də 0.5.0-dan bəri); Tamga siyahılarının XML görünüşü sandbox-da, real şəbəkədə fondla ([[ADR-0066]]) |
@@ -179,9 +187,6 @@ təqdimat adi qaydada aparılır.
 | Paket API-lərində təhlükəsiz standart parametrlər; qeydiyyat sertifikatı olmayan sorğunun rədd edilməsi ([[ADR-0056]]) | İstifadəyə verilib (paketlər npm-də 0.7.0-dan bəri) |
 | Bir giriş tokeni ilə bir neçə sənəd sorğusu, cüzdan nümunəsinin açarına bağlı yeniləmə tokeni, ayrıca konfiqurasiya ilə təxəllüs toxumu ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | İstifadəyə verilib (paketlər npm-də 0.7.2-dən bəri) |
 | Cüzdan provayderinin qeydiyyatı | Tamga Wallet-ın provayderi (`TAMGA-WP-1`) real və sandbox etibar siyahılarında `ACTIVE` |
-
-> **Qeyd (2026-11-25, [[ADR-0098]]):** sandbox-da şəxsiyyət addımı yalnız nümunə şəxslə aparılır; yuxarıdakı "hamı üçün açıq,
-> gündəlik/aylıq limitlə" real şəxsiyyət təsdiqi çıxarıldı.
 
 ---
 
@@ -197,18 +202,14 @@ Tamga-nın bu gün üzərinə götürdüyü dövlət rolları müvəqqətidir v�
 | Milli kök sertifikat orqanı | Qurum sertifikatlarının köküdür | Tamga, müvəqqəti; kök identifikatoru təhvil zamanı dəyişmir | Dövlətin kökü və ya səlahiyyətli sertifikat provayderi |
 | Giriş və qeydiyyat sertifikatı provayderi | Yoxlayan tərəflərə giriş və qeydiyyat sertifikatı verir | Tamga, müvəqqəti | Dövlət |
 | Şəxsiyyət məlumatları provayderi (PID Provider) | Şəxsin şəxsiyyət məlumatlarını ən yüksək təminat səviyyəsində verir | Boş; Tamga bu rolu üzərinə götürmür | Dövlət |
-| Müvəqqəti şəxsiyyət sənədi provayderi | PID provayderi olmadıqda uzaqdan şəxsiyyət təsdiqi ilə şəxsiyyət sənədi verir | Tamga şəxsiyyət xidməti | PID provayderi təhvil alır |
-| Sənədi verən qurum (Attestation Provider) | Elektron atribut sənədi verir | Universitetlər, bilet satıcıları | Qurumlar və dövlət qurumları |
+| Müvəqqəti şəxsiyyət sənədi provayderi | PID provayderi olmadıqda şəxsiyyət sənədi verir | Faktiki olaraq boşdur: real şəbəkədə şəxsiyyət sənədi verilmir; real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açılır. Sandbox-da Tamga şəxsiyyət xidməti, nümunə şəxslə | PID provayderi təhvil alır |
+| Sənədi verən qurum (Attestation Provider) | Elektron atribut sənədi verir | Real şəbəkəyə hələ qoşulmuş qurum yoxdur (Tamga şəxsiyyət xidməti e-poçt sənədi verir); sandbox-da nümunə universitet və bilet satıcısı | Qurumlar və dövlət qurumları |
 | Səlahiyyətli mənbə | Məlumatın əsl sahibi olan sistem | Qurumun öz sistemi | Eyni, həmçinin dövlət mənbələri |
 | Cüzdan provayderi | Rəqəmsal cüzdanı təqdim edir; cüzdan nüsxəsi sübutunu və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum (birincisi Tamga Wallet; ayrıca məhsul). Şəbəkə cüzdan provayderi idarə etmir, onları siyahıya salır | Qaydalara əməl edən istənilən provayder |
 | Yoxlayan tərəf (Relying Party) | Rəqəmsal sənəd tələb edir və yoxlayır; qeydiyyatdadır və əhatə dairəsi məhduddur | İşəgötürən, veb sayt, qurum | Eyni |
 | Vasitəçi yoxlayan tərəf (Intermediary) | Yoxlayan tərəf adından sənəd tələb edir və yoxlayır | Tamga Verify | Eyni |
 | Sənəd sahibi (Holder) | Sənədi rəqəmsal cüzdanında saxlayır və kimə göstərəcəyinə qərar verir | Tələbə, məzun, istifadəçi | Vətəndaş |
 | Reyestr operatoru | Ortaq reyestrin bir qovşağını idarə edir | Yoxdur | Ən azı iki müstəqil qurum |
-
-> **Qeyd (2026-11-25, [[ADR-0098]]):** real şəbəkədə Tamga şəxsiyyət xidməti bu gün şəxsiyyət sənədi vermir; müvəqqəti
-> şəxsiyyət sənədi provayderi rolu real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya
-> şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açılana qədər faktiki olaraq boşdur. Sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır.
 
 Rolların ayrılması qaydası: Tamga yerləşdirdiyi heç bir xidmətdə qurumların imzalama açarını saxlamır. Sənəd vermə xidməti Tamga-da
 işləsə də, sənədin imza açarı quruma məxsusdur. Hər rolun nə etdiyi, öhdəlikləri və nəyə ehtiyac duyduğu **Rollar**
@@ -222,11 +223,11 @@ səhifəsində verilib ([[FW-ROLE-0001]]).
 
 | Komponent | Vəzifə | Sahibi |
 |---|---|---|
-| Rəqəmsal cüzdan | Şəxsin sənədlərini saxlayır, göstərir, tarixçəni və psevdonimləri idarə edir | Cüzdanı təqdim edən qurum; şəbəkənin ilk cüzdanı Tamga Wallet (ayrıca məhsul, açıq mənbə) |
+| Rəqəmsal cüzdan | Şəxsin sənədlərini saxlayır, göstərir, tarixçəni və psevdonimləri idarə edir | Cüzdanı təqdim edən qurum; şəbəkənin ilk cüzdanı Tamga Wallet (ayrıca məhsul; açıq mənbə lisenziyası (EUPL-1.2) ilə dərc olunmağa hazırlanır, mənbə kodu hələ dərc olunmayıb) |
 | Cüzdan provayderi | Cüzdan vahidini qeydiyyata alır; cüzdan nüsxəsi sübutunu və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum; şəbəkə idarə etmir, etibar siyahısına daxil edir (Tamga Wallet-ınkı cüzdanın operatorundadır, `provider.tamgawallet.com`) |
 | Sənəd vermə xidməti | Qurumlar adından OpenID4VCI ilə sənəd verir, ləğv siyahılarını dərc edir | Yerləşdirilmiş xidmət (qurum öz xidmətini də işlədə bilər) |
 | Qurum Konsolu | Qurum əməkdaşlarının sənədləri, qeydləri, API açarlarını və istifadəçiləri idarə etdiyi interfeys | Yerləşdirilmiş xidmət |
-| Şəxsiyyət xidməti | Müvəqqəti şəxsiyyət sənədi verir; psevdonim toxumunu (seed) törədir | Tamga, müvəqqəti |
+| Şəxsiyyət xidməti | Real şəbəkədə e-poçt sənədi verir; şəxsiyyət sənədi və psevdonim toxumu (seed) bu gün yalnız sandbox-da, nümunə şəxslə | Tamga, müvəqqəti |
 | Tamga Verify | Yoxlayan tərəflər adından sənəd tələb edir və yoxlayır | Yerləşdirilmiş xidmət (yoxlayan tərəf öz proqram təminatını da işlədə bilər) |
 | Etibar siyahısı nəşriyyatçısı | Siyahılar siyahısını, milli siyahını və lövbər jurnalını imzalayır və dərc edir | Tamga, müvəqqəti |
 | Sənəd növləri kataloqu | Sənəd növlərinin təriflərini və sxemlərini dəyişməz fayllar kimi dərc edir | Tamga |

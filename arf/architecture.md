@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-ARF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
+**Document** FW-ARF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -54,7 +54,8 @@ Like the EU ARF, Tamga ARF consists of a main document and annexes:
 | Annex C — Rulebooks               | Credential-type rules that branch from the Tamga Rulebook: Education Rulebook (student certificate, diploma), Identity Rulebook (identity credential, driving licence information), Event Ticket Rulebook (event ticket), Contact Rulebook (email, phone); in the structure of the EU Attestation Rulebook template |
 | Annex D — Definitions             | Terms and abbreviations                                                                                                                                                                     |
 | Annex E — References              | Standards, decision records, specifications and rule sources                                                                                                                                |
-| Policies | Revocation Policy; Wallet Attestation Policy (WIA and KA) |
+| Policies | Revocation Policy; Wallet Attestation Policy (WIA and KA); Registration Certificate Policy |
+| Risk register | Tamga's measure and status for every risk and threat in the EU wallet risk register (a self-assessment) |
 | Reading path · Roles · Onboarding | Supporting pages: reading order per role, the roles in detail, the steps of joining                                                                                                         |
 
 The Turkish text is the source; the English text is the official translation of the same version. The two languages are
@@ -118,7 +119,12 @@ A person obtains a credential in one of two ways:
   separate channel.
 - **Wallet-initiated issuance.** The person selects the institution in the wallet and requests the credential. The
   institution matches the person through a presentation of the verified identity credential in the wallet and reads the
-  data from its own system (the [[t:authentic-source]]) at signing time. Personal data is not stored at Tamga.
+  data from its own system (the [[t:authentic-source]]) at signing time. Personal data is not stored at Tamga. This path
+  relies on the identity credential and works only in the sandbox today.
+
+No identity credential is issued on the real network today. A person requests the email credential from the wallet and
+receives it after entering the code sent to the address. Once institutions join, their credentials are issued for now
+through an issuer-initiated offer protected by a transaction code (PIN).
 
 In both cases the wallet presents a wallet instance [[t:attestation]] ([[t:WIA]]) signed by its wallet provider; the institution issues only to
 wallets of providers recognised in the trusted list. Credentials are issued as a batch of copies; the wallet shows a
@@ -135,7 +141,7 @@ approved fields.
 
 A verifier may run its own verification software or use Tamga Verify (the hosted verifier). Presentation happens through a
 wallet link (same device) or across devices through a QR code. For presentation through the browser (Digital Credentials API)
-the verifier is ready; in the first listed wallet the Android code is written but not yet built into the app or device-tested; no iOS yet.
+the verifier is ready; in the first listed wallet the Android code is written but not yet tested on a device; no iOS yet.
 
 ### 2.3 In-person presentation
 
@@ -154,6 +160,9 @@ but does not mandate it; Tamga meets the same rules with a signed pseudonym toke
 rate limit is not proven, and the identity service could in theory derive the pseudonym (the lasting fix is derivation with a
 zero-knowledge proof).
 
+Because the pseudonym is derived from the identity credential, website sign-in works only in the sandbox today; on the real
+network no identity credential is issued.
+
 ### 2.5 Tickets and gates
 
 An event ticket arrives in the wallet without personal data. At the gate the ticket is single-use: the first entry consumes
@@ -163,8 +172,8 @@ it and a second use of the same ticket is refused.
 
 A person can prove "I am over 18" without showing the date of birth or the identity number. The wallet produces a
 zero-knowledge proof about the credential the institution signed, without changing that credential. The verifier accepts
-only proof circuits published in the trusted list. The verifier side is live. The wallet side is wired to the network's open
-prover package; the Android native library is ready, the iOS library is pending; device testing has not started yet. Where proofs are not supported, the presentation is made in the usual way.
+only proof circuits published in the trusted list. The verifier side is ready. The wallet side is wired to the network's open
+prover package; the Android native library is ready, the iOS library is pending; device testing has not started yet. Where proofs are not supported, the presentation is made in the usual way. Because the proof is produced over the identity credential, it can be tried only in the sandbox today; on the real network no identity credential is issued.
 
 ### 2.7 The person's control
 
@@ -179,14 +188,15 @@ prover package; the Android native library is ready, the iOS library is pending;
 
 | Function                                                                  | Status                                                                                                    |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Issuer- and wallet-initiated issuance, remote presentation, Tamga Verify  | Live                                                                                                      |
-| Website sign-in, per-site pseudonyms                                      | Live                                                                                                      |
+| Issuer-initiated issuance (offer with a transaction code), remote presentation, Tamga Verify | Live |
+| Wallet-initiated issuance | Email credential live; matching through the identity credential sandbox only |
+| Website sign-in, per-site pseudonyms | Sandbox only; the pseudonym is derived from the identity credential |
 | Tickets and single-use gate entry                                         | Live (sandbox; no gate policy is defined on the real network)                                             |
 | Data deletion, history, export                                            | Live                                                                                                      |
-| Zero-knowledge proof — verifier side                                      | Live                                                                                                      |
+| Zero-knowledge proof — verifier side | Verifier ready; the proof needs the identity credential, so sandbox only today |
 | Zero-knowledge proof — wallet side                                        | Wired to the wallet; Android native library ready, iOS pending; device testing not started yet            |
 | Bluetooth proximity presentation                                          | Implemented; device testing pending                                                                       |
-| Browser presentation (Digital Credentials API)                            | Verifier ready; first listed wallet: Android code written, not yet built or device-tested; no iOS yet     |
+| Browser presentation (Digital Credentials API)                            | Verifier ready; first listed wallet: Android code written, not yet tested on a device; no iOS yet |
 | Hardware-backed keys and device attestation                               | Implemented; device testing pending                                                                       |
 | Issuer's sharing rule (embedded disclosure policy)                        | Released (packages on npm since 0.5.0)                                                                    |
 | Issuer's wallet attestation preferences (key storage requirement, revocation maintenance period) | Released (packages on npm since 0.5.0) |
@@ -196,10 +206,7 @@ prover package; the Android native library is ready, the iOS library is pending;
 | Misuse-resistant defaults in the package APIs; rejection of requests without a registration certificate ([[ADR-0056]]) | Released (packages on npm since 0.7.0) |
 | Several credential requests per access token, refresh token bound to the wallet instance key, pseudonym seed as its own credential configuration ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | Released (packages on npm since 0.7.2) |
 | Wallet provider registration | Tamga Wallet's provider (`TAMGA-WP-1`) is `ACTIVE` in the production and sandbox trust lists |
-| Sandbox (open to everyone; identity verification with daily/monthly caps) | Live                                                                                                      |
-
-> **Note (2026-11-25, [[ADR-0098]]):** in the sandbox the identity step uses a sample person only; the real identity
-> verification "open to everyone, with daily/monthly caps" above was removed.
+| Sandbox (open to everyone; the identity step uses a sample person only) | Live |
 
 ---
 
@@ -215,19 +222,14 @@ when empty. The state roles Tamga holds today are provisional and carried out on
 | National root certification authority              | The root of institutional certificates                                                        | Tamga, provisionally; the root identifier does not change at hand-over                                                                            | The state root or a qualified certificate provider |
 | Access and registration certificate provider       | Issues access and registration certificates to verifiers                                      | Tamga, provisionally                                                                                                                              | The state                                          |
 | Person Identification Data Provider (PID Provider) | Issues person identity data at the highest assurance level                                    | Empty; Tamga does not take this role                                                                                                              | The state                                          |
-| Provisional identity credential provider           | Issues an identity credential after remote identity verification while no PID Provider exists | The Tamga identity service                                                                                                                        | Taken over by the PID Provider                     |
-| Attestation Provider                               | Issues electronic attestations of attributes                                                  | Universities, ticket sellers                                                                                                                      | Institutions and public bodies                     |
+| Provisional identity credential provider           | Issues an identity credential while no PID Provider exists | In practice empty: on the real network no identity credential is issued; a real identity path (the state PID, identity from a qualified e-signature certificate, or the ID card chip) is opened by a separate decision. In the sandbox, the Tamga identity service with a sample person | Taken over by the PID Provider                     |
+| Attestation Provider                               | Issues electronic attestations of attributes                                                  | No institution has joined the real network yet (the Tamga identity service issues the email credential); in the sandbox, a sample university and ticket seller | Institutions and public bodies                     |
 | Authentic Source                                   | The system that owns the data                                                                 | The institution's own system                                                                                                                      | The same, plus public sources                      |
 | Wallet Provider                                    | Provides the wallet; signs wallet instance attestations and key attestations                  | The organisation that offers the wallet (the first is Tamga Wallet; a separate product). The network does not run wallet providers; it lists them | Every provider that follows the rules              |
 | Relying Party                                      | Requests and verifies credentials; registered and limited in scope                            | Employers, websites, institutions                                                                                                                 | The same                                           |
 | Intermediary                                       | Requests and verifies credentials on behalf of a relying party                                | Tamga Verify                                                                                                                                      | The same                                           |
 | Holder                                             | Carries the credential in the wallet and decides whom to show it to                           | Students, graduates, users                                                                                                                        | Citizens                                           |
 | Ledger operator                                    | Runs a node of the shared ledger                                                              | None                                                                                                                                              | At least two independent institutions              |
-
-> **Note (2026-11-25, [[ADR-0098]]):** on the real network the Tamga identity service issues no identity credential today;
-> the provisional identity credential provider role is in practice empty until a real identity path (the state PID, identity
-> from a qualified e-signature certificate, or the ID card chip) is opened by a separate decision. In the sandbox the identity
-> step uses a sample person.
 
 Separation rule: Tamga does not hold institutions' signing keys in any service it hosts. Even when the issuing service runs
 at Tamga, the signing key of the credential belongs to the institution. What each role does, its obligations and what it
@@ -241,11 +243,11 @@ needs are on the **Roles** page ([[FW-ROLE-0001]]).
 
 | Component                 | Task                                                                                                     | Owner                                                                                                                                                                                         |
 | ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wallet                    | Holds and presents the person's credentials; manages history and pseudonyms                              | The organisation that offers the wallet; the network's first wallet is Tamga Wallet (a separate, open-source product)                                                                         |
+| Wallet                    | Holds and presents the person's credentials; manages history and pseudonyms                              | The organisation that offers the wallet; the network's first wallet is Tamga Wallet (a separate product; it is being prepared for release under an open-source licence (EUPL-1.2), and its source code has not been published yet) |
 | Wallet provider           | Registers wallet units; signs wallet instance attestations and key attestations                          | The organisation that offers the wallet; the network does not run it but lists it in the trusted list (Tamga Wallet's provider is run by the wallet's operator at `provider.tamgawallet.com`) |
 | Issuing service           | Issues credentials with OpenID4VCI on behalf of institutions; publishes revocation lists                 | Hosted service (an institution may run its own)                                                                                                                                               |
 | Institution Console       | Where institution staff manage credentials, records, API keys and users                                  | Hosted service                                                                                                                                                                                |
-| Identity service          | Issues the provisional identity credential; derives the pseudonym seed                                   | Tamga, provisionally                                                                                                                                                                          |
+| Identity service          | Issues the email credential on the real network; the identity credential and the pseudonym seed only in the sandbox today, with a sample person | Tamga, provisionally                                                                                                                                                                          |
 | Tamga Verify              | Requests and verifies credentials on behalf of relying parties                                           | Hosted service (a relying party may run its own software)                                                                                                                                     |
 | Trusted-list publisher    | Signs and publishes the list of lists, the national list and the anchor log                              | Tamga, provisionally                                                                                                                                                                          |
 | Credential type catalogue | Publishes credential type definitions and schemas as immutable files                                     | Tamga                                                                                                                                                                                         |

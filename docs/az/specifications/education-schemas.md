@@ -4,7 +4,7 @@ title: "Təhsil sxemləri"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Pilotun iki rəqəmsal sənəd tipini normativ şəkildə müəyyən edir. TamgaStudentCredential: qısamüddətli (90 gün), ləğv siyahısından istifadə etmir, tələbəlik statusunu sübut edir. TamgaDiplomaCredential: uzunmüddətli, ləğv siyahısından istifadə edir, məzuniyyəti sübut edir. Hər ikisi üçün tam JSON Schema, Type Metadata, ELM v3 uyğunluq cədvəli, seçici paylaşım siyasəti, törəmə boolean claim-lər, nümunə payload və universitetin tələbə məlumat sistemi (OBS) üzrə sahə uyğunluğu verilir. Əhatə dairəsi qəsdən dar saxlanılıb — transkript, mikro-credential və digər tiplər pilotdan sonraya saxlanılıb.
 translation_of: SPEC-SCHEMA-0002
@@ -542,16 +542,16 @@ Ayşə işəgötürənə müraciət edir. İşəgötürən bakalavr diplomu axta
 | `is_graduate` | ✓ | Sualın özü |
 | `qualification_title` | ✓ | Hansı ixtisas |
 | `eqf_level` | ✓ | Səviyyə — maşın tərəfindən oxunan |
-| `isced_f_code` | ✓ | Sahə kodu — beynəlxalq səviyyədə tanınır |
 | `awarding_body_name` | ✓ | Hansı qurum |
-| `awarding_date` | ✓ | Stajın hesablanması |
-| `family_name`, `given_name` | ✓ | Müraciət onsuz da ad ilə edilir |
+| `family_name`, `given_name` | ✗ | Məzun olmanın təsdiqi üçün lazım deyil |
+| `isced_f_code` | ✗ | Məzun olmanın təsdiqi üçün lazım deyil |
+| `awarding_date` | ✗ | Məzun olmanın təsdiqi üçün lazım deyil |
 | `birth_date` | ✗ | Yaş ayrı-seçkiliyi riski |
 | `grade` | ✗ | İşəgötürənin ehtiyacı yoxdur |
 | `thesis_title` | ✗ | Baxışları/maraq dairəsini sızdırır |
 | `credit_points`, `mode_of_study` | ✗ | Əlaqəsizdir |
 
-Təqdim edilən SD-JWT-də yalnız ilk yeddi sahə disclosure kimi yer alır. Qalanlar
+Təqdim edilən SD-JWT-də yalnız ✓ işarəli sahələr disclosure kimi yer alır. Qalanlar
 `_sd` daxilində hash kimi qalır və işəgötürən onların mövcudluğunu belə ayırd edə bilmir —
 disclosure sayı sabit olmadığı üçün hansı sahələrin gizlədildiyi də bəlli
 olmur.

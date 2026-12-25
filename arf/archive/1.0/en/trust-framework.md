@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-TF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
+**Document** FW-TF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -111,7 +111,7 @@ in production, the council is formed. The shared ledger starts with at least two
 
 ### 1.7 Transparency
 
-A transparency report is published every three months: list versions and changes, the share of hosted issuers, credential
+A transparency report will be published every three months. Its content: list versions and changes, the share of hosted issuers, credential
 type usage counters (in groups of at least 50), incidents and audit findings. The change log of the lists is public at
 `trust.tamga.network`.
 
@@ -153,7 +153,7 @@ attestation, Play Integrity) at activation and before every key attestation that
 
 | Key                               | Requirement                                                                                                                                                                       |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| List signing key                  | At least two rolling certificates; KMS or HSM; rotation announced at least 30 days ahead, the new key is signed with the old one                                                  |
+| List signing key                  | At least two rolling certificates; KMS or HSM (the decision for the real network is a cloud key service in an EU region; the migration has not been done yet, [[ADR-0106]]); rotation announced at least 30 days ahead, the new key is signed with the old one                                                  |
 | Root certificate                  | Offline ceremony (two people, minutes); fingerprint published on a permanent page                                                                                                 |
 | The issuer's signing key          | Under the institution's control; in an HSM at I3; **not held at Tamga**                                                                                                           |
 | Revocation list key               | Separate and online                                                                                                                                                               |
@@ -268,7 +268,7 @@ verification (document, liveness, face match; NFC may be added) it issues the Ta
 4. Institutions receive the credential only through **presentation**, within their registered scope, and only to match it with
    their own records; they do not store the matching keys.
 5. The agreement with the remote identity verification provider refers to ETSI TS 119 461.
-6. The quarterly transparency report includes the numbers of credentials issued and revoked; it contains no personal data.
+6. The quarterly transparency report, once published, includes the numbers of credentials issued and revoked; it contains no personal data.
 
 The technical profile is in [[SPEC-ID-0003]] §9.
 

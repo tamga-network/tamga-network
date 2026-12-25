@@ -4,7 +4,7 @@ title: "Cüzdan kuralları"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Cüzdanın anahtar, depo, cihaz değişimi ve onay tasarımını tanımlar. Merkezî bulgu
   bir GERİLİMİN çözümüdür: [[SPEC-CRED-0001]] §3 belge sahibi anahtarının güvenli
@@ -172,7 +172,7 @@ Doğrulamanın yolu anahtarın nerede durduğuna bağlıdır:
 - **Güvenli donanım anahtarı olan cihazda** belge anahtarı telefonun kilidine bağlıdır: yalnız kilit açıkken ve cihazın
   biyometrisi ya da cihaz parolasıyla kullanılır. Sunum onayı bu işletim sistemi istemidir (tek istem); uygulamanın ayarları
   bunu kapatamaz. Uygulama PIN'i ve uygulama içi biyometri bu yolda yalnız cüzdanın kilidini açar.
-- **Yazılım anahtarı yolunda** (güvenli donanımı kullanamayan ortam, geçici sapma S-9) sunum onayı uygulama PIN'i ya da
+- **Yazılım anahtarı yolunda** (güvenli donanımı kullanamayan ortam; yalnız geliştirme derlemesinde ve sandbox'ta geçerli, geçici bir sapma) sunum onayı uygulama PIN'i ya da
   uygulama içi biyometridir.
 
 | Kural | Değer |
@@ -254,7 +254,7 @@ Doğrulayıcı sunumu alıp hata dönse ya da yanıt yolda kaybolsa da kopya o d
 yenidir). Bu yüzden her yakın alan oturumu **yeni bir kopya** kullanır.
 
 Kopyaların bitmesi kişiyi kapıda bırakmamalıdır. **Hedef davranış** (karar 2026-11-12; **cüzdan çekirdeği: hazır**
-(`@tamga-network/wallet-core` 0.8.4), **uygulama ekranları: bekliyor**, mağaza yayınından önce):
+(`@tamga-network/wallet-core` 0.8.4), **uygulama ekranları: yazıldı, cihazda henüz denenmedi**):
 
 | Durum | Cüzdan davranışı |
 |---|---|
@@ -273,8 +273,7 @@ Kopyaların bitmesi kişiyi kapıda bırakmamalıdır. **Hedef davranış** (kar
   hep aynı kopyada toplanır ve cihazdaki sunum günlüğünde işaretlenir ("yeniden kullanıldı").
 - Seçenek verilmezse davranış değişmez: kullanılmamış kopya kalmadıysa sunum yapılmaz, kopya yeniden kullanılmaz.
 
-**Bugünkü uygulama (Tamga Wallet):** uyarı ekranı ve sunumdan önce yenileme henüz yok; kullanılmamış kopya kalmadıysa sunum
-yapılmaz — kişi belgeyi yeniler (§4.3).
+**Bugünkü uygulama (Tamga Wallet):** uyarı ekranı ve sunumdan önce yenileme uygulamada yazıldı; cihazda henüz denenmedi.
 
 ## 4.2 Tutarlı açıklama seti
 
@@ -289,8 +288,8 @@ Doğrulayıcı daha az alan isterse cüzdan **fazlasını sunmaz** — kesişim 
 yeni isteğin kendisi geçerlidir; ama kullanıcıya "bu doğrulayıcıya daha önce şu
 alanları vermiştiniz" bilgisi gösterilir.
 
-**Uygulama notu (2026-11-12).** Önceki paylaşım bildirimi **ekranda henüz yok**; cüzdanın ilk güncellemesinde, sade hâliyle
-gelir: onay ekranında "bu doğrulayıcıyla daha önce şunları paylaştınız" satırı ve bu kez yeni istenen alanların vurgusu. Cüzdan
+**Uygulama notu.** Önceki paylaşım bildirimi Tamga Wallet'ta yazıldı, cihazda henüz denenmedi: onay ekranında "bu
+doğrulayıcıyla daha önce şunları paylaştınız" satırı ve bu kez yeni istenen alanların işareti. Cüzdan
 çekirdeği bunun verisini hazır verir (`sharedBefore`, 0.8.4): cihazdaki sunum günlüğünden, doğrulayıcının kalıcı kimliğine göre,
 yalnız alan adları ve tarihler — değer yok. Kuralın metni değişmedi.
 
@@ -725,6 +724,6 @@ sertifikası denetimi, yakın alanda okuyucunun doğrulayıcı kaydı imzalı li
 bağlanması (§5.7). Kod: `@tamga-network/wallet-core`'un sonraki sürümü; ardından Tamga Wallet.
 
 **2026-11-12:** [[ADR-0078]] — yedek yok, taşınan tek şey taşıma dosyası (WL2 metni; §1.3, §1.4, §2.1, §7, §8). Uygulama
-notları: WL6 önceki paylaşım bildirimi ilk güncellemede (§4.2); yakın alanda kopya bitince hedef davranış (§4.1) — ikisinin
-de cüzdan çekirdeği kısmı 0.8.4'te hazır, uygulama ekranları bekliyor.
+notları: WL6 önceki paylaşım bildirimi (§4.2) ve yakın alanda kopya bitince hedef davranış (§4.1): cüzdan çekirdeği 0.8.4'te
+hazır; uygulama ekranları yazıldı, cihazda henüz denenmedi.
 

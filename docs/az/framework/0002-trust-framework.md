@@ -4,7 +4,7 @@ title: "Əlavə A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-08
+last_updated: 2026-12-25
 summary: >
   Tamga ekosisteminin idarəetmə çərçivəsi. World Bank-ın "Digital Wallets: Trust Frameworks" beşqatlı modeli əsasında qurulmuşdur: strategiya (vizyon, prinsiplər, hüquqi kontekst, risk, idarəetmə orqanları), texnologiya (əsas sənədə istinad), sxem qaydaları (rollar, qoşulma qapıları, həyat dövrü, təminat), uyğunluq (rejim, ISO/IEC 17000 rolları, uyğunluq testi, nəzarət, sanksiyalar, insidentlərə cavab) və müqavilələr (müqavilələr toplusu, xidmət səviyyələri, məsuliyyət, müqaviləyə xitam, varislik). eIDAS 2.0 və onun icra aktları qatının Türk dünyasındakı qarşılığıdır və dövlət öz üzərinə götürdükdə ona təhvil veriləcək aktivdir.
 translation_of: FW-TF-0001
@@ -96,7 +96,7 @@ keçdikdə Şura yaradılır. Ortaq dəftər ən azı iki müstəqil operatorla 
 
 ## 1.7 Şəffaflıq
 
-Üç ayda bir şəffaflıq hesabatı dərc olunur: siyahı versiyaları və dəyişikliklər, host edilən sənəd verən qurumların payı, sənəd növlərinin
+Şəffaflıq hesabatı üç ayda bir dərc olunacaq. Məzmunu: siyahı versiyaları və dəyişikliklər, host edilən sənəd verən qurumların payı, sənəd növlərinin
 istifadə sayğacları (ən azı 50-lik qruplar şəklində), insidentlər və audit nəticələri. Siyahıların dəyişikliklər jurnalı
 `trust.tamga.network` üzərində hamı üçün açıqdır.
 
@@ -138,7 +138,7 @@ sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) yoxla
 
 | Açar | Tələb |
 |---|---|
-| Siyahının imza açarı | Ən azı iki növbəli sertifikat; KMS və ya HSM (real şəbəkədə Aİ regionunda bulud açar xidməti, [[ADR-0106]]); rotasiya ən azı 30 gün əvvəl elan edilir, yeni açar köhnəsi ilə imzalanır |
+| Siyahının imza açarı | Ən azı iki növbəli sertifikat; KMS və ya HSM (real şəbəkə üçün qərar Aİ regionunda bulud açar xidmətidir; köçürmə hələ aparılmayıb, [[ADR-0106]]); rotasiya ən azı 30 gün əvvəl elan edilir, yeni açar köhnəsi ilə imzalanır |
 | Kök sertifikat | Oflayn mərasim (iki nəfər, protokol); barmaq izi daimi bir səhifədə dərc edilir |
 | Sənədi verən qurumun imza açarı | Qurumun nəzarətindədir; I3-də HSM-də; **Tamga-da saxlanılmır** |
 | Ləğv siyahısının açarı | Ayrı və onlayn |
@@ -246,7 +246,7 @@ təsdiqindən (sənəd, canlılıq yoxlaması, üz uyğunlaşdırması; NFC əla
 4. Qurumlar (yoxlayan tərəf kimi) rəqəmsal sənədi yalnız **təqdimat** yolu ilə, qeydə alınmış əhatə dairələri çərçivəsində və öz qeydləri ilə uyğunlaşdırmaq üçün alır;
    uyğunlaşdırma açarlarını saxlamır.
 5. Məsafədən şəxsiyyət yoxlaması provayderi ilə bağlanan müqavilə ETSI TS 119 461-ə istinad edir.
-6. Rüblük şəffaflıq hesabatı verilmiş və ləğv edilmiş rəqəmsal sənədlərin sayını əhatə edir; şəxsi məlumat əhatə etmir.
+6. Dərc olunacaq rüblük şəffaflıq hesabatı verilmiş və ləğv edilmiş rəqəmsal sənədlərin sayını əhatə edir; şəxsi məlumat əhatə etmir.
 
 Texniki profil [[SPEC-ID-0003]] §9-dadır.
 

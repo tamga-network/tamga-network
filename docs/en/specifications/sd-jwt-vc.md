@@ -4,7 +4,7 @@ title: "SD-JWT VC profile"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-04
+last_updated: 2026-12-25
 summary: >
   Defines the bytes of a Tamga credential: how a disclosure is produced (salt, array structure, JSON serialisation rule,
   base64url), how the _sd array is filled and why it is sorted, the decoy digest policy, the placement of _sd_alg, cnf and
@@ -442,11 +442,11 @@ The schema's `claims` block ([[SPEC-SCHEMA-0002]] §5.2) gives the `sd` policy:
 
 A Tamga issuer hides **all** `allowed` fields. Rationale: hiding costs nothing; not hiding cannot be undone.
 
-Result: 18 disclosures.
+Result: 18 disclosures (the string below is an example; the signature is illustrative).
 
 ```
 eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCIsIng1YyI6WyJNSUlCLi4uIl19
-.eyJpc3MiOiJodHRwczovL2lzc3Vlci5iaWxnaS5lZHUudHIiLCJ2Y3QiOiJodHRwczo...
+.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlLmVkdSIsInZjdCI6Imh0dHBz...
 .MEUCIQDx7... 
 ~WyJPdktjUVhzTzFZZ21rZnhNb3dlLVVnIiwgImZhbWlseV9uYW1lIiwgIll..."
 ~WyJoTjJ4UjhwTHc0S3ZUeTBhIiwgImdpdmVuX25hbWUiLCAiQXlcdTAxNWZlIl0
@@ -459,21 +459,21 @@ The empty `~` at the end — no KB-JWT.
 
 ## 7.2 Presentation — employer scenario
 
-Under [[SPEC-SCHEMA-0002]] §3.7 these fields are revealed: `is_graduate`, `qualification_title`, `eqf_level`,
-`isced_f_code`, `awarding_body_name`, `awarding_date`, `family_name`, `given_name`.
+Under [[SPEC-SCHEMA-0002]] §3.7 these four fields are revealed: `is_graduate`, `qualification_title`, `eqf_level`,
+`awarding_body_name`.
 
 The wallet:
 
-1. Selects 8 of the 18 disclosures and **removes** the other 10 from the string.
+1. Selects 4 of the 18 disclosures and **removes** the other 14 from the string.
 2. Computes `sd_hash` over the remaining string (§6.2).
 3. Signs the KB-JWT with the device key.
 
 ```
-<same JWT — unchanged>~D_family~D_given~D_qual~D_eqf~D_isced~D_body~D_date~D_grad~<KB-JWT>
+<same JWT — unchanged>~D_qual~D_eqf~D_body~D_grad~<KB-JWT>
 ```
 
-**What the employer cannot see:** `grade` (3.42), `thesis_title`, `birth_date`, `credit_points`, `mode_of_study`,
-`grading_scheme`, `nqf_level`, `graduated_before`, `awarding_body_id`, `awarding_body_country`.
+**What the employer cannot see:** `grade` (3.42), `thesis_title`, `birth_date`, `isced_f_code`, `awarding_date`, `credit_points`, `mode_of_study`,
+`grading_scheme`, `nqf_level`, `graduated_before`, `awarding_body_id`, `awarding_body_country`, `family_name`, `given_name`.
 
 It sees their **digests** in the `_sd` array but cannot derive a value from a digest (thanks to the salt, §3.2).
 

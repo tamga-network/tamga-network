@@ -4,7 +4,7 @@ title: "Sandbox: test ağı"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Gerçek ağdan ayrı test ağı sandbox.tamga.network ile uçtan uca deneme: adresler, güven çapasını sabitlemek, cüzdanı
   sandbox'a bağlamak, cüzdan geliştiricisi olarak kendi cüzdan sağlayıcını sandbox listesine kaydettirmek, örnek kişilerle belge almak, örnek doğrulayıcılarda göstermek, iptal ve askı durumlarını denemek,
@@ -256,7 +256,7 @@ Bir kurum, kendi belgesini kendi (uydurma) verisiyle birkaç dakikada deneyebili
 5. Bir kaydın yanında **Masada ver** → QR'ı cüzdanla okutun, PIN'i girin.
 6. Belgeyi sandbox sayfasındaki "Diploma doğrulama" ya da "Öğrenci indirimi" doğrulayıcısında gösterin.
 
-Sınırlar: aynı anda en çok 30 test kurumu (dolunca en eski boş test kurumu yer açmak için kaldırılır); 10 dakikada en çok 10 yeni kurum; kurum başına 200 kayıt; saatte 100 teklif.
+Sınırlar: aynı anda en çok 30 test kurumu (dolunca yer açmak için önce en eski boş test kurumu, yoksa iki saattir kullanılmayan en eski test kurumu kaldırılır); 10 dakikada en çok 30 yeni kurum; kurum başına 200 kayıt; saatte 100 teklif.
 Kurum, hesabı, kayıtları ve sertifikaları her gece silinir ve sandbox listesinden çıkar (`ADR-0041/TI5`). Etkinlik bileti
 kurumları, cüzdanın başlattığı ihraç ve test kurumu için API anahtarı sonraki aşamadadır.
 

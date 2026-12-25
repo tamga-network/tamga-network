@@ -4,7 +4,7 @@ title: "Ek B — Tamga Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Tamga ağına katılan her rolün (işletmeci ve liste işletmecisi, kayıt kurumu, belge veren, yetkili kaynak, cüzdan
   sağlayıcısı, doğrulayıcı, belge sahibi) uyması gereken bağlayıcı, numaralı kurallar. Her kural bir değişmezden ya da
@@ -220,6 +220,9 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 | RB-WP-17 | W3 seviyesinde cüzdan sağlayıcısı birimi etkinleştirirken ve W3 beyan eden her anahtar kanıtından önce platformun cihaz kanıtını (Apple App Attest, Android anahtar kanıtı, Play Integrity) **MUST** doğrulamak; W2'de cihaz kanıtı isteğe bağlıdır (**MAY**) ([[ADR-0047]] K5). |
 | RB-WP-18 | Güven listesindeki cüzdan "Tamga Network'te listeli" / "Listed on Tamga Network" göstergesini yalnız yazı olarak gösterir; logo, AB yıldızları ve renkleri, "güven işareti" ya da "trust mark" sözü **MUST NOT** kullanılmak. Göstergeye dokunulunca imzası doğrulanmış listedeki `wallet_providers[]` kaydı gösterilir. Cüzdan birimi iptal edilmişse, sağlayıcı ya da çözüm kaydı `ACTIVE` değilse, liste doğrulanamıyorsa ya da cüzdan yalnız sandbox listesine bağlıysa gösterge **MUST** gizlenmek ([[ADR-0049]]). |
 | RB-WP-19 | Kayıt sertifikası taşımayan istek **MUST** reddedilmek; cüzdan kişiye sormadan durur (cüzdandan cüzdana yakın alan hariç). Yakın alanda kayıt sertifikası `euWrprc` ile gelir ve aynı denetimlerden geçer ([[ADR-0026]] K5; [[ADR-0056]] K10, 2026-10-19; paketler 0.7.0). Kayıt sertifikası denetimi cüzdan çekirdeğinin onay kapısındadır: denetim sonucu olmadan onay verilmez; denetimi atlamak yalnız açık bir değerle ve yayımlanan sürümlerde asla ([[ADR-0100]]). Yakın alanda okuyucunun doğrulayıcı kaydı imzalı listeden bulunur; kayıt yoksa ya da ACTIVE değilse veri **MUST NOT** gönderilmek ([[ADR-0103]]). |
+
+Ağdaki bir cüzdan kendi en düşük kullanıcı yaşını belirleyebilir ve bunu kullanıcılarına açıkça yazar; bu yaş o cüzdanın kendi
+kuralıdır, ağın kuralı değildir ([[ADR-0107]]).
 
 ---
 

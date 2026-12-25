@@ -4,7 +4,7 @@ title: "Wallet rules"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Defines the wallet's key, storage, device change and consent design. The central finding resolves a TENSION: [[SPEC-CRED-0001]] §3
   says the holder key cannot leave the secure area, while the "back up with a 24-word seed" design in the project notes
@@ -159,7 +159,7 @@ hardware does that). How the user is verified depends on where the key lives:
 - **On a device with a secure hardware key** the credential key is bound to the phone lock: it is used only while the phone is
   unlocked and after the device's biometrics or device passcode. The presentation approval is this operating-system prompt (a
   single prompt); app settings cannot turn it off. On this path the app PIN and in-app biometrics only unlock the wallet.
-- **On the software-key path** (an environment that cannot use secure hardware, temporary deviation S-9) the presentation
+- **On the software-key path** (an environment that cannot use secure hardware; a temporary deviation, valid only in development builds and the sandbox) the presentation
   approval is the app PIN or in-app biometrics.
 
 | Rule | Value |
@@ -242,7 +242,7 @@ copy still belongs to that verifier; it is not given to another verifier as "unu
 Every proximity session therefore uses **a new copy**.
 
 Running out of copies must not leave the person standing at the door. **Target behaviour** (decided 2026-11-12; **wallet
-core: ready** (`@tamga-network/wallet-core` 0.8.4), **app screens: pending**, before the store release):
+core: ready** (`@tamga-network/wallet-core` 0.8.4), **app screens: written, not yet tested on a device**):
 
 | Situation | Wallet behaviour |
 |---|---|
@@ -264,8 +264,8 @@ the app's job:
   Reuse always falls on the same copy and is marked in the presentation log on the device ("reused").
 - Without the option nothing changes: when no unused copy is left, nothing is presented and no copy is reused.
 
-**Today's implementation (Tamga Wallet):** the warning screen and the refresh before presenting are not there yet; when no
-unused copy is left, nothing is presented — the person refreshes the credential (§4.3).
+**Today's implementation (Tamga Wallet):** the warning screen and the refresh before presenting are written in the app; not yet
+tested on a device.
 
 ## 4.2 A consistent disclosure set
 
@@ -278,8 +278,8 @@ fields are disclosed in the first presentation and 6 in the second, the verifier
 If the verifier asks for fewer fields, the wallet **does not present more** — the new request itself applies, not an
 intersection; but the user is shown "you previously gave this verifier these fields".
 
-**Implementation note (2026-11-12).** The notice about earlier sharing is **not on screen yet**; it comes with the wallet's
-first update, in a plain form: a line on the consent screen, "you have shared these with this verifier before", and emphasis on
+**Implementation note.** The notice about earlier sharing is written in Tamga Wallet and not yet tested on a device: a line on
+the consent screen, "you have shared these with this verifier before", and a mark on
 the fields requested for the first time. The wallet core provides the data for it (`sharedBefore`, 0.8.4): from the presentation
 log on the device, by the verifier's persistent identity, field names and dates only — no values. The text of the rule is
 unchanged.
@@ -702,5 +702,5 @@ registration certificate bound to the actual relying party (§5.7). Code: the ne
 Tamga Wallet.
 
 **2026-11-12:** [[ADR-0078]] — no backup, the migration file is the only thing that moves (text of WL2; §1.3, §1.4, §2.1, §7,
-§8). Implementation notes: the WL6 notice about earlier sharing comes with the first update (§4.2); target behaviour when
-copies run out in proximity (§4.1) — the wallet-core part of both is ready in 0.8.4, the app screens are pending.
+§8). Implementation notes: the WL6 notice about earlier sharing (§4.2) and the target behaviour when
+copies run out in proximity (§4.1): the wallet core is ready in 0.8.4; the app screens are written and not yet tested on a device.

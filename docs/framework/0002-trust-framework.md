@@ -4,7 +4,7 @@ title: "Ek A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-08
+last_updated: 2026-12-25
 summary: >
   Tamga ekosisteminin yönetişim çerçevesi. World Bank "Digital Wallets: Trust Frameworks" beş katmanlı modeliyle
   yapılandırılmıştır: strateji (vizyon, ilkeler, hukuki bağlam, risk, yönetişim organları), teknoloji (ana belgeye işaret),
@@ -99,7 +99,7 @@ geçtiğinde konsey kurulur. Ortak defter en az iki bağımsız işletmeciyle ba
 
 ## 1.7 Şeffaflık
 
-Üç ayda bir şeffaflık raporu yayınlanır: liste sürümleri ve değişiklikler, barındırılan belge verenlerin oranı, belge türü
+Şeffaflık raporu üç ayda bir yayınlanacak. İçeriği: liste sürümleri ve değişiklikler, barındırılan belge verenlerin oranı, belge türü
 kullanım sayaçları (en az 50'lik gruplar hâlinde), olaylar ve denetim bulguları. Listelerin değişiklik günlüğü
 `trust.tamga.network`'te herkese açıktır.
 
@@ -141,7 +141,7 @@ kanıtını (Apple App Attest, Android anahtar kanıtı, Play Integrity) doğrul
 
 | Anahtar | Şart |
 |---|---|
-| Liste imza anahtarı | En az iki kaydırmalı sertifika; KMS ya da HSM (gerçek ağda AB bölgesinde bulut anahtar hizmeti, [[ADR-0106]]); rotasyon en az 30 gün önce duyurulur, yeni anahtar eskisiyle imzalanır |
+| Liste imza anahtarı | En az iki kaydırmalı sertifika; KMS ya da HSM (gerçek ağ için karar AB bölgesinde bulut anahtar hizmetidir; taşıma henüz yapılmadı, [[ADR-0106]]); rotasyon en az 30 gün önce duyurulur, yeni anahtar eskisiyle imzalanır |
 | Kök sertifika | Çevrimdışı tören (iki kişi, tutanak); parmak izi kalıcı bir sayfada yayınlanır |
 | Belge verenin imza anahtarı | Kurumun denetiminde; I3'te HSM'de; **Tamga'da tutulmaz** |
 | İptal listesi anahtarı | Ayrı ve çevrimiçi |
@@ -248,7 +248,7 @@ doğrulamasının (belge, canlılık, yüz eşleştirmesi; NFC eklenebilir) ard�
 4. Kurumlar belgeyi yalnız **gösterme** yoluyla, kayıtlı kapsamlarında ve kendi kayıtlarıyla eşleştirmek için alır;
    eşleştirme anahtarlarını saklamaz.
 5. Uzaktan kimlik doğrulama sağlayıcısıyla yapılan sözleşme ETSI TS 119 461'e atıf yapar.
-6. Üç aylık şeffaflık raporu verilen ve iptal edilen belge sayılarını içerir; kişi bilgisi içermez.
+6. Yayınlanacak üç aylık şeffaflık raporu verilen ve iptal edilen belge sayılarını içerir; kişi bilgisi içermez.
 
 Teknik profil [[SPEC-ID-0003]] §9'dadır.
 

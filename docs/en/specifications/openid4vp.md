@@ -4,7 +4,7 @@ title: "OpenID4VP profile"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-09
+last_updated: 2026-12-25
 summary: >
   Defines how a credential is presented from the wallet to the verifier. The Tamga profile on top of OpenID4VP 1.0 Final:
   DCQL queries (Presentation Exchange is NOT used), a signed request object, response encryption, the Digital Credentials API
@@ -203,11 +203,7 @@ The field set from [[SPEC-SCHEMA-0002]] §3.7:
         { "path": ["is_graduate"], "values": [true] },
         { "path": ["qualification_title"] },
         { "path": ["eqf_level"] },
-        { "path": ["isced_f_code"] },
-        { "path": ["awarding_body_name"] },
-        { "path": ["awarding_date"] },
-        { "path": ["family_name"] },
-        { "path": ["given_name"] }
+        { "path": ["awarding_body_name"] }
       ]
     }
   ]
@@ -598,10 +594,10 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
      │  Do the DCQL claims fall in scope?   │                          │
      │  → yes, no warning                   │                          │
      │                                      │                          │
-     │  [consent screen: 8 fields shown]    │                          │
+     │  [consent screen: 4 fields shown]    │                          │
      │  [Ayşe approves]                     │                          │
      │                                      │                          │
-     │  select 8 disclosures, drop 10       │                          │
+     │  select 4 disclosures, drop 14       │                          │
      │  compute sd_hash                     │                          │
      │  sign KB-JWT (aud = client_id)       │                          │
      │  encrypt vp_token as JWE             │                          │
@@ -616,7 +612,8 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
      │  [write to local log — stays on device] │  ACCEPTED             │
 ```
 
-**What the employer does not see:** `grade` (3.42), `thesis_title`, `birth_date`, `credit_points`, `mode_of_study`,
+**What the employer does not see:** `grade` (3.42), `thesis_title`, `birth_date`, `isced_f_code`, `awarding_date`,
+`family_name`, `given_name`, `credit_points`, `mode_of_study`,
 `grading_scheme`, `nqf_level`, `graduated_before`, `awarding_body_id`, `awarding_body_country`.
 
 ---
@@ -703,13 +700,9 @@ verifier could map which credentials the user holds by sending queries.
 | **PV14** | An intermediary verifier ([[ADR-0017]] K7) may send a request on behalf of an RP only when the relationship is written in both records: the RP lists the intermediary in `uses_intermediaries` and the intermediary lists the RP in `served_relying_parties`; on a one-sided claim the wallet refuses the request. |
 | **PV15** | Every fetch of the `request_uri` is a separate request branch with a fresh `state` (≥ 128 bits, secret), a fresh `nonce` and a fresh ephemeral encryption key; a wallet error response closes only its own branch, and the presentation becomes REJECTED only if it has had a single fetch and has no branchless path (DC API, Annex C) ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
-**Implementation note (2026-11-19; audit round).** The wallet enforces PV9 (§4.4): a signed request over the limit is rejected,
-and a pseudonym query counts; the reference verifier does not check the limit when it builds a request. The only exception to PV15
-is the deprecated `initialRequestObject: true` option of `@tamga-network/verifier` `createPresentationRequest` (for 0.7.x
-compatibility only): the single cross-device request object it creates with the presentation gives everyone who fetches it the
-same `state`, `nonce` and encryption key, and a branchless response is opened with that object's key. The default (`false`) and
-the hosted verifier do not create this object; the option is removed one release later. **2026-12-09:** the option was removed
-from the package (the release after 0.13.0); PV15 has no exception left.
+**Implementation note.** The wallet enforces PV9 (§4.4): a signed request over the limit is rejected, and a pseudonym query
+counts; the reference verifier does not check the limit when it builds a request. PV15 has no exception: the old
+`initialRequestObject` option, which created a single shared request object, was removed in `@tamga-network/verifier` 0.14.0.
 
 ---
 

@@ -4,7 +4,7 @@ title: "Troubleshooting"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Common problems and how to fix them: reasons for "could not be verified", rejected steps, trust list loading errors, wallet
   errors when receiving and presenting credentials, device attestation, registration applications and the service error format.
@@ -127,7 +127,8 @@ personal data:
 ```
 
 - **A rejected credential is not an error:** the verification call succeeds (200) and carries the result in the body (AP5).
-- **`409`:** the same `Idempotency-Key` was sent with a different body.
+- **`409`:** a planned response. The verification API does not process the `Idempotency-Key` header today: the header is ignored,
+  no `409` is returned and a repeated call opens a new presentation.
 - **`429`:** rate limit; wait for `Retry-After`.
 
 ## Still not solved?

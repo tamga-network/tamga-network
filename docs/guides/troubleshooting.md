@@ -4,7 +4,7 @@ title: "Sorun giderme"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-12
+last_updated: 2026-12-25
 summary: >
   Sık karşılaşılan sorunlar ve çözümleri: doğrulamada "doğrulanamadı" sebepleri, reddedilen adımlar, güven listesi yükleme
   hataları, cüzdanda belge alma ve gösterme hataları, cihaz kanıtı, kayıt başvurusu ve servis hata biçimi.
@@ -123,7 +123,8 @@ Tamga servisleri hataları RFC 9457 biçiminde döner; `tamga_code` makinenin ok
 ```
 
 - **Reddedilen belge bir hata değildir:** doğrulama çağrısı başarılıdır (200) ve sonucu gövdede taşır (AP5).
-- **`409`:** aynı `Idempotency-Key` farklı gövdeyle gönderildi.
+- **`409`:** planlanan bir yanıttır. Doğrulama API'si bugün `Idempotency-Key` başlığını işlemez: başlık yok sayılır, `409` dönmez ve
+  yinelenen çağrı yeni bir sunum açar.
 - **`429`:** hız sınırı; `Retry-After` kadar bekleyin.
 
 ## Hâlâ çözülmediyse

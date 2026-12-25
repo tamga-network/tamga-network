@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-ROLE-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-10-16 · **Licence** CC BY 4.0
+**Document** FW-ROLE-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -135,7 +135,7 @@ wallet solution. The network recognises wallets rather than picking them: every 
 conformance tests works in the network. The wallet provider is run by the organisation that offers the wallet; the
 network runs no wallet provider and only lists them in the trusted list.
 
-**Who today.** Tamga Wallet: the network's first wallet; a separate, open-source product. Its provider service is
+**Who today.** Tamga Wallet: the network's first wallet; a separate product; it is being prepared for release under an open-source licence (EUPL-1.2), and its source code has not been published yet. Its provider service is
 run by the wallet's operator at `provider.tamgawallet.com` (live; listed as `TAMGA-WP-1`, `ACTIVE`); the network only lists it. Tamga Wallet follows the network's rules
 like any other wallet.
 

@@ -4,7 +4,7 @@ title: "OpenID4VCI profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Bir belgenin cüzdana nasıl girdiğini tanımlar. OpenID4VCI 1.0 Final
   üzerine Tamga profili: issuer metadata, credential offer (QR + tx_code),
@@ -681,7 +681,7 @@ Authentication (HAIP) — token isteğinde iki başlık:
 | `OAuth-Client-Attestation-PoP` | `typ: oauth-client-attestation-pop+jwt`; `iss` = WUA `sub`, `aud` = `credential_issuer`, `iat` (±300 s), `jti`; WUA `cnf` anahtarıyla imzalı | imza, aud, iat, jti |
 
 Hata: `invalid_client` (eksik/geçersiz). Sonuç (`solution_id`, `key_storage`) token kaydına ve denetim kaydına yazılır;
-**belgeye girmez**. Demo: `key_storage: software` kabul (sapma S-9/S-14); pilot: `secure_enclave`/`strongbox`.
+**belgeye girmez**. Sandbox ve yerel geliştirme `key_storage: software` kabul eder (geçici bir sapma); gerçek ağdaki alt sınırlar §11.1.1'dedir.
 
 ### 11.1.1 WIA + KA — AB TS3 ([[ADR-0025]], 2026-09-29)
 
@@ -704,7 +704,7 @@ KA'daki seviyeye göre uygular.
 Metadata `proof_types_supported.jwt.key_attestations_required` kabul edilen seviyeleri ilan eder (ARF ISSU_27d). **Gerçek ağda
 kimlik servisi yalnız KA'lı tek proof'u kabul eder ve anahtar deposu alt sınırı `tee`dir** (güvenlik turu 2026-10-24): KA'sız anahtar
 başına proof ve `software` seviyesi `invalid_proof` ile reddedilir; ilan edilen seviyeler buna göre daralır. Sandbox ve yerel
-geliştirme `software`ı kabul etmeyi sürdürür (sapma S-9). Kurum belge verenlerinde alt sınır kiracının `min_key_storage`
+geliştirme `software`ı kabul etmeyi sürdürür (geçici bir sapma). Kurum belge verenlerinde alt sınır kiracının `min_key_storage`
 politikasıdır (varsayılan `software`; kurum politikasıyla yükseltilir).
 
 **İptal bakım süresi tercihi (AB TS3 §2.4; ARF WUA_32, ISSU_12c; kod 0.5.0).** Kurum, alacağı KA'nın kalan iptal bakım süresi
@@ -875,7 +875,7 @@ budur.
    2 kopya kalınca bildirim; tükenince **bilinen** doğrulayıcıda sorun yok
    (yapışkan eşleme), **yeni** doğrulayıcıda kullanıcıya seçim sunulur — yenile
    veya korelasyon uyarısıyla mevcut kopyayı yeniden kullan.
-2. ~~Wallet Unit Attestation (WUA) belge verme anında zorunlu mu olmalı?~~ — **KAPANDI (§11.1, DB-16):**
+2. ~~Wallet Unit Attestation (WUA) belge verme anında zorunlu mu olmalı?~~ — **KAPANDI (§11.1):**
    zorunlu; cüzdan sağlayıcısı kaydı liste aşamasında güven listesinde (`lotl.wallet_providers[]`), Provider servisini cüzdanı sunan kuruluş işletir ([[ADR-0042]]); ağ işletmez.
 3. ~~Authorization code akışı ilk aşamada hiç uygulanacak mı?~~ — **KAPANDI (§11.2, [[ADR-0011]] D-ID-6):** uygulandı;
    PAR + PKCE + WUA istemci kimliği; kurumda kimlik attestation sunumu, Tamga kimlik servisinde tarayıcı + IDV.

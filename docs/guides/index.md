@@ -4,7 +4,7 @@ title: "Başlarken"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-05
+last_updated: 2026-12-25
 summary: >
   Geliştiriciler için giriş: Tamga'da dört yol (doğrulayıcı, belge veren, cüzdan geliştiricisi, ağ/düğüm operatörü),
   hangi paketi kuracağınız, hangi adresleri kullanacağınız, yerel geliştirme ortamının kurulumu ve bugün neyin hazır olduğu.
@@ -96,7 +96,7 @@ hazır olunca gelir. Deneme sürümünde arayüz değişebilir. Her sürüm bu d
 | `https://issuer.tamga.network/{kurum}` | barındırılan belge verme servisi (OpenID4VCI + `/api/v1`) | belge veren, cüzdan |
 | `https://status.tamga.network/{opak}` | iptal listeleri (Token Status List) | doğrulayıcı |
 | `https://verify.tamga.network` | Tamga Verify: barındırılan doğrulayıcı + sayfa kiti (`/tamga-verifier.js`) | web sitesi, doğrulayıcı |
-| `https://id.tamga.network` | geçici kimlik belgesi servisi | cüzdan |
+| `https://id.tamga.network` | kimlik servisi: bugün e-posta belgesi verir; kimlik belgesi gerçek ağda verilmez (sandbox'ta örnek kişiyle denenir) | cüzdan |
 
 ## Bugün ne hazır?
 
@@ -107,7 +107,7 @@ hazır olunca gelir. Deneme sürümünde arayüz değişebilir. Her sürüm bu d
 | Barındırılan belge verme | çalışıyor: kurum başına kapsamlı API anahtarı ([[ADR-0016]]) |
 | Güven çapası | imzalı güven listeleri ([[ADR-0009]]); belge veren ve doğrulayıcı kaydını Tamga operatörü yapar |
 | Cüzdanlar | ağ cüzdan işletmez, kurallara uyan cüzdan sağlayıcılarını listeler ([[ADR-0042]]); ilk cüzdan Tamga Wallet'ın sağlayıcısı (`TAMGA-WP-1`) gerçek ve sandbox listelerinde `ACTIVE` |
-| Gizlilik | site başına takma ad ([[ADR-0031]]); sıfır bilgi ispatıyla (ZK) yaş doğrulama — doğrulayıcı tarafı yayında; cüzdan tarafı `@tamga-network/zk` ile bağlandı, Android yerel kütüphanesi hazır, iOS bekliyor ([[ADR-0032]]) |
+| Gizlilik | site başına takma ad ([[ADR-0031]]) ve sıfır bilgi ispatıyla (ZK) yaş doğrulama kimlik belgesi gerektirir; bugün yalnız sandbox'ta denenir. ZK'de doğrulayıcı tarafı hazır; cüzdan tarafı `@tamga-network/zk` ile bağlandı, Android yerel kütüphanesi hazır, iOS bekliyor ([[ADR-0032]]) |
 | Sandbox | yayında: gerçek ağla aynı kurallarla tek test ağı, herkese açık; kimlik adımı yalnız örnek kişiyle ([[GUIDE-0013]], [[ADR-0098]]) |
 | Zincir (Besu/QBFT) | tasarlandı, kontratlar yazıldı; en az iki bağımsız validator operatörüyle açılır ([[GUIDE-0006]], hazırlık: [[GUIDE-0015]], test ağı: [[GUIDE-0018]]) |
 

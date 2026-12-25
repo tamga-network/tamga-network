@@ -4,7 +4,7 @@ title: "Etibar siyahıları"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-21
+last_updated: 2026-12-25
 summary: >
   Bugünkü (zəncirsiz) mərhələnin etibar lövbəri olan imzalı, versiyalı və hash zəncirli etibar siyahılarının (lotl.jws, tl-{cc}.jws) və saatlıq lövbər jurnalının (anchors.jsonl) normativ formatı, dərc tezliyi, açar intizamı, TDT-first slotları, qeydin həyat dövrü və zəncirlə ekvivalentlik qaydaları. Hər sahə bir SPEC-BC-0001 kontrakt qeydinə uyğunlaşdırılır; oxuma yalnız TrustSource interfeysi vasitəsilə aparılır.
 translation_of: SPEC-TRUST-0001
@@ -25,8 +25,8 @@ rəqəmsal cüzdanlar və siyahını idarə edən operatordur.
 
 **Sadə izah**
 
-Şəbəkənin etibarı üç faylda saxlanılır. `lotl` ([[t:LOTL]]) siyahıların siyahısıdır və digər siyahılara istinad edir; `tl-tr` kimi milli
-siyahılar qurumları, yoxlayan tərəfləri və [[t:wallet-provider|cüzdan provayderlərini]] sadalayır; lövbər jurnalı (`anchors.jsonl`)
+Şəbəkənin etibarı üç faylda saxlanılır. `lotl` ([[t:LOTL]]) siyahıların siyahısıdır: digər siyahılara istinad edir və
+[[t:wallet-provider|cüzdan provayderlərini]] sadalayır; `tl-tr` kimi milli siyahılar qurumları və yoxlayan tərəfləri sadalayır; lövbər jurnalı (`anchors.jsonl`)
 [[t:status-list|ləğv siyahılarının]] və sxemlərin dəyişikliklərini
 xronoloji ardıcıllıqla qeyd edir. Hər siyahı imzalıdır, hər versiya əvvəlkinə bağlıdır və versiya nömrəsi həmişə artır; köhnə versiya
 yenidən təqdim edilə bilməz. Siyahılarda fərdi məlumatlar yoxdur. Digər operatorların siyahıları da əhatə dairəsi məhdudlaşdırılmaqla tanına bilər
@@ -276,7 +276,8 @@ Təhvil: yalnız `operator` sahəsi dəyişir.
 1. `wallet_providers[]` zəncir qarşılığı (ADR namizədi).
 2. ETSI 119 612 XML/XAdES proyeksiya generatoru — **BAĞLANDI (2026-10-29, [[ADR-0066]]):** generator
    `apps/trust-publisher` daxilindədir və sandbox-da dərcdədir; real şəbəkədə fond, poçt ünvanları və imzaçı ilə açılır.
-3. ≥2 növbələşən sertifikat (S-6) və KMS-də imza açarı — pilotdan əvvəl.
+3. Ən azı iki növbələşən sertifikat (bu gün tək siyahı imzalayanı var) və imza açarının bulud açar xidmətinə köçürülməsi — ilk
+   qurum şəbəkəyə qoşulmazdan əvvəl.
 
 # Əlaqəli sənədlər
 

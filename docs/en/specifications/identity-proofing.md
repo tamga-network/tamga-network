@@ -4,7 +4,7 @@ title: "Identity proofing"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Defines the identity proofing paths an issuer applies before issuance: the holder level each path produces (T1–T3), its
   status against ETSI TS 119 461, which credential type requires which level, where the result is kept (the issuer's audit
@@ -38,9 +38,10 @@ to an identity verification provider.
 Every credential type requires a minimum assurance level ([[t:LoA]]): for a student certificate, e-mail and SMS are enough;
 a diploma needs stronger verification (for example an identity card + liveness check + face match, or the institution's
 registration desk). The institution reaches this level before issuing the credential; if it cannot, it does not issue.
-Remote verification is performed by a licensed provider; the institution keeps only a short summary of the result, identity
-images are not stored and the level is not written into the credential. Until a state identity credential exists, Tamga's
-identity service performs this verification and gives the result to the wallet as a separate identity credential.
+An institution that uses a provider for remote verification keeps only a short summary of the result; identity
+images are not stored and the level is not written into the credential. Tamga's identity service issues no identity credential
+on the real network today: until a real identity path such as the state's person identification data (PID) is opened, the
+identity step can be tried only in the sandbox, with a sample person.
 
 ---
 
@@ -95,8 +96,8 @@ Portal / SIS session (person)                    Issuer service
 Wallet OpenID4VCI (SPEC-PROTO-0001) — unchanged
 ```
 
-Identity proofing finishes **before the offer is produced**; the offer itself and the `tx_code` rules do not change (PR1, PR3,
-DB-5). The result may be reused for the same person for 12 months (PROPOSAL); the assurance decay rules apply
+Identity proofing finishes **before the offer is produced**; the offer itself and the `tx_code` rules do not change (PR1, PR3).
+The result may be reused for the same person for 12 months (the period is a proposal, pending a decision); the assurance decay rules apply
 ([[PM-ASSUR-0001]] §Decay).
 
 ---
@@ -233,7 +234,7 @@ an issuer (`category: IDENTITY`, `class: EAA`, I2; no `category` claim in the cr
 | `vct` | `urn:tamga:id:IdentityAttestation:1` (catalogue: `id/IdentityAttestation/1.0.0`) |
 | Claims | `given_name`, `family_name`, `birthdate`, `nationalities` (array; each element disclosed separately), `personal_administrative_number` (Turkish ID number), `document_type`, `document_number_hash` (keyed SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, closed set), `place_of_birth` (conditional: only if the verified document carries it), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (administrative expiry) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — all selectively disclosable; no portrait; no LoA claim (PR7) |
 | Validity / status | `exp` is the copy's technical validity (≤ 30 days); the administrative expiry `date_of_expiry` = the end of the identity record (issuance + ≤ 730 days), the same in every copy ([[ADR-0089]]; 2026-11-19); Token Status List (`https://id.tamga.network/status/{listId}`); when the same document is verified again, the previous one is revoked (K6) |
-| Flow | Wallet: PAR (WUA) → browser `/authorize` (**KVKK privacy notice + explicit consent**) → provider (reference adapter; demo: FAKE, deviation S-15) → `/idv/return` decision query (the webhook is only a trigger, IDP5) → `code` → token (PKCE + WUA) → 10 copies |
+| Flow | Wallet: PAR (WUA) → browser `/authorize` (**KVKK privacy notice + explicit consent**) → provider (today only the sandbox's fake provider, with a sample person) → `/idv/return` decision query (the webhook is only a trigger, IDP5) → `code` → token (PKCE + WUA) → 10 copies |
 | Use at an institution | The institution's issuing service requests a **presentation** of the identity credential when issuing (DCQL: Turkish ID number, date of birth, given name, family name), verifies T0 + A–E and matches it with its records (Turkish ID number + date of birth; a warning on normalised names) — [[SPEC-PROTO-0001]] §11.2 |
 | Level | Remote document + liveness + face = **T2** (a non-standard fallback path under ETSI TS 119 461; no TS 119 461 level is claimed — §1 note); NFC chip = `document_chip_verified: true` only when passive authentication, the clone check (AA or CA) and the match of the live face with the chip photo all succeed ([[ADR-0083]]/CV2; this path is the TS 119 461 conformance target, TS 119 461 §9.2.3.4; legally T3 = qualified e-signature/mobile signature, IDP7) |
 | Data controller | Tamga Network (K4): it keeps the record + hash; erasure request = §9.1 (the record is deleted, copies are revoked, deletion of the session at the provider is requested); the provider contract targets ≤ 30 days of image retention. **Time-based purge (2026-10-28):** an expired or revoked record is deleted automatically at the latest 30 days later together with its provider session, event-log rows after 365 days (`TAMGA_ID_RECORD_RETENTION_DAYS`, `TAMGA_ID_EVENT_LOG_DAYS`; the periods are a policy choice pending legal confirmation) |
@@ -300,12 +301,12 @@ through the always-visible `not_official_licence: true` claim.
   provider (data location, retention period, sub-processors) is bound by contract.
 - `expected_details` gives the provider the name/surname/date of birth (from the source data); this improves match quality
   but is a data disclosure; the alternative (matching the name returned by the provider at the institution) is defined in IP3
-  and left to the tenant's preference (PROPOSAL: do not share by default).
+  and left to the tenant's preference (proposal: do not share by default; pending a decision).
 - The demo uses the sandbox; no real personal data is processed (GT1).
 
 # Open questions
 
-1. Result reuse period (12 months) and attempt limits — the numbers are PROPOSALS.
+1. Result reuse period (12 months) and attempt limits — the numbers are proposals, pending a decision.
 2. In-wallet IDV (SDK) never? It becomes unnecessary with the PID in the state stage; not for now.
 3. Provider diversity: a second adapter (a domestic provider / e-Devlet) — a vendor lock-in tripwire.
 4. Minors ([[ADR-0043]]): a guardian-consent flow (GDPR Art. 8; under Turkish law limited legal capacity below 18 — legal

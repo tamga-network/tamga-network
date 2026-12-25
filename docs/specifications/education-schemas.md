@@ -4,7 +4,7 @@ title: "Eğitim şemaları"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Pilotun iki belge tipini normatif olarak tanımlar. TamgaStudentCredential:
   kısa ömürlü (90 gün), iptal listesi kullanmaz, öğrencilik durumunu kanıtlar.
@@ -547,16 +547,16 @@ Ayşe bir işverene başvuruyor. İşveren bir lisans diploması arıyor.
 | `is_graduate` | ✓ | Sorunun kendisi |
 | `qualification_title` | ✓ | Hangi alan |
 | `eqf_level` | ✓ | Seviye — makine okunur |
-| `isced_f_code` | ✓ | Alan kodu — uluslararası tanınır |
 | `awarding_body_name` | ✓ | Hangi kurum |
-| `awarding_date` | ✓ | Kıdem hesabı |
-| `family_name`, `given_name` | ✓ | Başvuru zaten isimli |
+| `family_name`, `given_name` | ✗ | Mezuniyet teyidi için gerekmez |
+| `isced_f_code` | ✗ | Mezuniyet teyidi için gerekmez |
+| `awarding_date` | ✗ | Mezuniyet teyidi için gerekmez |
 | `birth_date` | ✗ | Yaş ayrımcılığı yüzeyi |
 | `grade` | ✗ | İşverenin ihtiyacı yok |
 | `thesis_title` | ✗ | Görüş/ilgi alanı sızdırır |
 | `credit_points`, `mode_of_study` | ✗ | İlgisiz |
 
-Sunulan SD-JWT'de yalnızca ilk yedi alan disclosure olarak yer alır. Kalanlar
+Sunulan SD-JWT'de yalnızca ✓ işaretli alanlar disclosure olarak yer alır. Kalanlar
 `_sd` içinde hash olarak kalır ve işveren varlıklarını bile ayırt edemez —
 disclosure sayısı sabit olmadığı için hangi alanların gizlendiği de belli
 olmaz.

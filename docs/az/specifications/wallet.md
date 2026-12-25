@@ -4,7 +4,7 @@ title: "Rəqəmsal cüzdan qaydaları"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Rəqəmsal cüzdanın açar, yerli yaddaş, cihaz dəyişməsi və təsdiq dizaynını müəyyən edir. Mərkəzi nəticə bir ZİDDİYYƏTİN həllidir: [[SPEC-CRED-0001]] §3 sənəd sahibi açarının təhlükəsiz zonadan çıxa bilməyəcəyini bildirir, lakin layihə qeydlərindəki "24 sözlük seed ilə ehtiyat nüsxə" dizaynı açarın bərpa oluna biləcəyini nəzərdə tuturdu. İkisi eyni anda doğru ola bilməz — seed-dən törədilə bilən sənəd sahibi açarı isə rəqəmsal sənədi ÖTÜRÜLƏ BİLƏN edərək holder binding boşluğunu arxa qapıdan geri qaytarır. Qərar: açarlar seed-dən törədilmir; cüzdan sənədlərin ehtiyat nüsxəsini almır, cihaz dəyişdikdə sənədlərin YENİDƏN VERİLMƏSİ tələb olunur; cihazdan kənara daşınan yeganə şey şəxsin başlatdığı köçürmə faylıdır ([[ADR-0078]]). Bundan əlavə, toplu verilən nüsxələrin hər yoxlayan tərəf üçün sabit ("yapışqan") istifadəsi iki açıq məsələni birdən bağlayır.
 translation_of: SPEC-WALLET-0001
@@ -165,7 +165,7 @@ Doğrulamanın yolu açarın harada saxlandığından asılıdır:
 - **Təhlükəsiz aparat açarı olan cihazda** sənəd açarı telefonun kilidinə bağlıdır: yalnız kilid açıq olduqda və cihazın
   biometriyası və ya cihaz parolu ilə istifadə olunur. Təqdimetmə təsdiqi bu əməliyyat sistemi sorğusudur (tək sorğu); tətbiqin ayarları
   onu söndürə bilməz. Bu yolda tətbiq PIN-i və tətbiqdaxili biometriya yalnız cüzdanın kilidini açır.
-- **Proqram açarı yolunda** (təhlükəsiz aparatdan istifadə edə bilməyən mühit, müvəqqəti kənarlaşma S-9) təqdimetmə təsdiqi tətbiq PIN-i və ya
+- **Proqram açarı yolunda** (təhlükəsiz aparatdan istifadə edə bilməyən mühit; yalnız inkişaf yığımında və sandbox-da keçərli müvəqqəti kənarlaşma) təqdimetmə təsdiqi tətbiq PIN-i və ya
   tətbiqdaxili biometriyadır.
 
 | Qayda | Dəyər |
@@ -249,7 +249,7 @@ yoxlayan tərəfə "istifadə olunmamış" kimi verilmir.
 Buna görə hər yaxın məsafə sessiyası **yeni nüsxə** istifadə edir.
 
 Nüsxələrin bitməsi şəxsi qapıda saxlamamalıdır. **Hədəf davranış** (qərar 2026-11-12; **cüzdan nüvəsi: hazırdır**
-(`@tamga-network/wallet-core` 0.8.4), **tətbiq ekranları: gözləyir**, mağazada dərcdən əvvəl):
+(`@tamga-network/wallet-core` 0.8.4), **tətbiq ekranları: yazılıb, cihazda hələ sınaqdan keçirilməyib**):
 
 | Vəziyyət | Cüzdanın davranışı |
 |---|---|
@@ -269,8 +269,7 @@ Oflayn təkrar istifadə səssiz edilmir: xəbərdarlıq və şəxsin razılığ
   Təkrar istifadə həmişə eyni nüsxədə toplanır və cihazdakı təqdimat jurnalında işarələnir ("təkrar istifadə olundu").
 - Seçim verilməzsə davranış dəyişmir: istifadə olunmamış nüsxə qalmayıbsa, təqdimat edilmir, nüsxə təkrar istifadə olunmur.
 
-**Bugünkü tətbiq (Tamga Wallet):** xəbərdarlıq ekranı və təqdimatdan əvvəl yeniləmə hələ yoxdur; istifadə olunmamış nüsxə
-qalmayıbsa, təqdimat edilmir — şəxs sənədi yeniləyir (§4.3).
+**Bugünkü tətbiq (Tamga Wallet):** xəbərdarlıq ekranı və təqdimatdan əvvəl yeniləmə tətbiqdə yazılıb; cihazda hələ sınaqdan keçirilməyib.
 
 ## 4.2 Ardıcıl açıqlama dəsti
 
@@ -285,8 +284,8 @@ Yoxlayan tərəf daha az sahə istəsə, rəqəmsal cüzdan **artığını təqd
 yeni sorğunun özü əsas götürülür; lakin istifadəçiyə "bu yoxlayan tərəfə əvvəllər bu
 sahələri vermişdiniz" məlumatı göstərilir.
 
-**Tətbiq qeydi (2026-11-12).** Əvvəlki paylaşım haqqında bildiriş **ekranda hələ yoxdur**; cüzdanın ilk yeniləməsində sadə
-şəkildə gəlir: təsdiq ekranında "bu yoxlayan tərəflə əvvəllər bunları paylaşmısınız" sətri və bu dəfə yeni istənilən sahələrin
+**Tətbiq qeydi.** Əvvəlki paylaşım haqqında bildiriş Tamga Wallet-də yazılıb, cihazda hələ sınaqdan keçirilməyib:
+təsdiq ekranında "bu yoxlayan tərəflə əvvəllər bunları paylaşmısınız" sətri və bu dəfə yeni istənilən sahələrin
 vurğulanması. Cüzdan nüvəsi bunun məlumatını hazır verir (`sharedBefore`, 0.8.4): cihazdakı təqdimat jurnalından, yoxlayan
 tərəfin daimi kimliyinə görə, yalnız sahə adları və tarixlər — dəyər yoxdur. Qaydanın mətni dəyişmədi.
 
@@ -662,6 +661,6 @@ sənədlərini məhv etmək yolu verərdi.
 **Qüvvədədir** — versiya 1.0.0 (2026-10-02; son yenilənmə 2026-11-12).
 
 **2026-11-12:** [[ADR-0078]] — ehtiyat nüsxə yoxdur, daşınan yeganə şey köçürmə faylıdır (WL2-nin mətni; §1.3, §1.4, §2.1, §7,
-§8). Tətbiq qeydləri: WL6 əvvəlki paylaşım bildirişi ilk yeniləmədə (§4.2); yaxın məsafədə nüsxə bitəndə hədəf davranış (§4.1) —
-hər ikisinin cüzdan nüvəsi hissəsi 0.8.4-də hazırdır, tətbiq ekranları gözləyir.
+§8). Tətbiq qeydləri: WL6 əvvəlki paylaşım bildirişi (§4.2) və yaxın məsafədə nüsxə bitəndə hədəf davranış (§4.1):
+cüzdan nüvəsi 0.8.4-də hazırdır; tətbiq ekranları yazılıb, cihazda hələ sınaqdan keçirilməyib.
 

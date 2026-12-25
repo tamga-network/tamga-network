@@ -4,7 +4,7 @@ title: "Ulusal güven listesi işletmek"
 status: Active
 version: 1.0.0
 created: 2026-11-05
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Zincirsiz hâlin kurulum rehberi: bir ülkenin imzalı güven listesini işletecek bilgi işlem ekibi için anahtarlar ve kök sertifika
   (HSM notu), kayıt defteri, liste yayıncısıyla (trust-publisher) listeyi üretme, imzalama, doğrulama ve yayımlama (JSON-JWS,
@@ -93,10 +93,11 @@ doğrulayıcıların yeniden sabitlemesi gerekir. Ulusal kökü kendi kuralları
 üretin; özel anahtarı çevrimdışı tutun.
 :::
 
-**HSM notu.** Bugünkü liste yayıncısı imza anahtarlarını anahtar klasöründeki PKCS#8 dosyalarından okur; araçta HSM bağlantısı
-yoktur. Bu yüzden klasörü yalnız yayıncının çalıştığı hesap okuyabilmeli, erişim iki kişiyle sınırlı ve kayıtlı olmalıdır
-([[ADR-0009]]). Liste imzacısını HSM'de tutmak istiyorsanız imza adımının HSM'e taşınmasını ağ işletmecisiyle birlikte
-planlayın. Kurumların kendi imza anahtarları her durumda **kurumlarda** kalır; liste işletmecisi onları tutmaz (RB-OP-08,
+**HSM notu.** Liste yayıncısı imza anahtarını iki yoldan kullanır: anahtar klasöründeki PKCS#8 dosyasından (varsayılan)
+ya da bir bulut anahtar hizmetinden (`TAMGA_SIGNING_BACKEND=kms`; anahtar hizmetten çıkmaz, yayıncı yalnız imza ister). Bulut
+yolu kodda hazırdır, gerçek bir hesapla henüz denenmedi; yerel HSM bağlantısı (PKCS#11) yoktur. Dosya yolunda klasörü yalnız
+yayıncının çalıştığı hesap okuyabilmeli, erişim iki kişiyle sınırlı ve kayıtlı olmalıdır ([[ADR-0009]]). Liste imzacısını kendi
+HSM'inizde tutmak istiyorsanız imza adımının taşınmasını ağ işletmecisiyle birlikte planlayın. Kurumların kendi imza anahtarları her durumda **kurumlarda** kalır; liste işletmecisi onları tutmaz (RB-OP-08,
 [[ADR-0057]]).
 
 **Kök parmak izleri.** Yayıncı her yayında `keys/root-fingerprints.json` dosyasını yazar. Aynı değerler kalıcı bir sayfada

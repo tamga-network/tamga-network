@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-09
+last_updated: 2026-12-25
 summary: >
   Bir belgenin cüzdandan doğrulayıcıya nasıl gösterildiğini tanımlar. OpenID4VP
   1.0 Final üzerine Tamga profili: DCQL sorguları (Presentation Exchange
@@ -210,11 +210,7 @@ WAF, log) içeriği görebilir.
         { "path": ["is_graduate"], "values": [true] },
         { "path": ["qualification_title"] },
         { "path": ["eqf_level"] },
-        { "path": ["isced_f_code"] },
-        { "path": ["awarding_body_name"] },
-        { "path": ["awarding_date"] },
-        { "path": ["family_name"] },
-        { "path": ["given_name"] }
+        { "path": ["awarding_body_name"] }
       ]
     }
   ]
@@ -610,10 +606,10 @@ Ayşe (cüzdan)                        İşveren (verifier)          İndeksleyi
      │  DCQL claim'leri scope'a düşüyor mu? │                          │
      │  → evet, uyarı yok                   │                          │
      │                                      │                          │
-     │  [onay ekranı: 8 alan gösterilir]    │                          │
+     │  [onay ekranı: 4 alan gösterilir]    │                          │
      │  [Ayşe onaylar]                      │                          │
      │                                      │                          │
-     │  8 disclosure seç, 10'unu çıkar      │                          │
+     │  4 disclosure seç, 14'ünü çıkar      │                          │
      │  sd_hash hesapla                     │                          │
      │  KB-JWT imzala (aud = client_id)     │                          │
      │  vp_token'ı JWE ile şifrele          │                          │
@@ -629,6 +625,7 @@ Ayşe (cüzdan)                        İşveren (verifier)          İndeksleyi
 ```
 
 **İşverenin görmedikleri:** `grade` (3.42), `thesis_title`, `birth_date`,
+`isced_f_code`, `awarding_date`, `family_name`, `given_name`,
 `credit_points`, `mode_of_study`, `grading_scheme`, `nqf_level`,
 `graduated_before`, `awarding_body_id`, `awarding_body_country`.
 
@@ -710,13 +707,9 @@ kullanıcının hangi belgelere sahip olduğunu sorgu yaparak haritalayabilir.
 | **PV14** | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. |
 | **PV15** | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa ve dalsız yolu (DC API, Ek C) yoksa REJECTED olur ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
-**Uygulama notu (2026-11-19; denetim turu).** PV9'u cüzdan uygular (§4.4): sınırı aşan imzalı istek reddedilir ve takma ad
-sorgusu da sayıya girer; referans doğrulayıcı istek kurarken sınırı denetlemez. PV15'in tek istisnası, `@tamga-network/verifier`
-`createPresentationRequest`'in kullanımdan kaldırılmış `initialRequestObject: true` seçeneğidir (yalnız 0.7.x uyumu için): bu
-seçenekle sunumla birlikte üretilen tek cihazlar arası istek nesnesi, onu çeken herkese aynı `state`, `nonce` ve şifreleme
-anahtarını verir ve dalsız yanıt bu nesnenin anahtarıyla açılır. Varsayılan (`false`) ve barındırılan doğrulayıcı bu nesneyi
-üretmez; seçenek bir sürüm sonra kaldırılır. **2026-12-09:** seçenek paketten kaldırıldı (0.13.0'dan sonraki sürüm); PV15'in
-istisnası kalmadı.
+**Uygulama notu.** PV9'u cüzdan uygular (§4.4): sınırı aşan imzalı istek reddedilir ve takma ad sorgusu da sayıya girer;
+referans doğrulayıcı istek kurarken sınırı denetlemez. PV15'in istisnası yoktur: paylaşılan tek istek nesnesi üreten eski
+`initialRequestObject` seçeneği `@tamga-network/verifier` 0.14.0'da kaldırıldı.
 
 ---
 

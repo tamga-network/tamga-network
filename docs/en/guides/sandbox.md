@@ -4,7 +4,7 @@ title: "Sandbox: the test network"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   End-to-end testing on sandbox.tamga.network, the test network kept apart from the real network: addresses, pinning the
   trust anchor, connecting a wallet to the sandbox, registering your own wallet provider in the sandbox list as a wallet
@@ -265,7 +265,7 @@ An institution can try its own credential with its own (made-up) data in a few m
 5. Next to a record: **Issue at the desk** → scan the QR with the wallet and enter the PIN.
 6. Present the credential at the "Diploma check" or "Student discount" verifier on the sandbox page.
 
-Limits: at most 30 test institutions at a time (when full, the oldest empty test institution is removed to make room); at most 10 new institutions per 10 minutes; 200 records per institution; 100
+Limits: at most 30 test institutions at a time (when full, the oldest empty test institution is removed to make room, or else the oldest one that has not been used for two hours); at most 30 new institutions per 10 minutes; 200 records per institution; 100
 offers per hour. The institution, its account, records and certificates are deleted every night and leave the sandbox list
 (`ADR-0041/TI5`). Event ticket institutions, wallet-initiated issuance and API keys for test institutions come in a later
 phase.

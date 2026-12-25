@@ -4,7 +4,7 @@ title: "Başlanğıc"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-05
+last_updated: 2026-12-25
 summary: >
   Tərtibatçılar üçün giriş: Tamga-da dörd yol (yoxlayan tərəf, sənədi verən qurum, rəqəmsal cüzdan tərtibatçısı, şəbəkə/qovşaq operatoru), hansı paketi quraşdıracağınız, hansı ünvanlardan istifadə edəcəyiniz, lokal tərtibat mühitinin qurulması və bu gün nəyin hazır olduğu.
 translation_of: GUIDE-0000
@@ -97,7 +97,7 @@ hazır olduqda gələcək. Sınaq versiyasında interfeys dəyişə bilər. Hər
 | `https://issuer.tamga.network/{kurum}` | host edilən sənəd vermə xidməti (OpenID4VCI + `/api/v1`) | sənədi verən qurum, rəqəmsal cüzdan |
 | `https://status.tamga.network/{opak}` | ləğv siyahıları (Token Status List) | yoxlayan tərəf |
 | `https://verify.tamga.network` | Tamga Verify: host edilən yoxlayan tərəf + səhifə dəsti (`/tamga-verifier.js`) | veb-sayt, yoxlayan tərəf |
-| `https://id.tamga.network` | müvəqqəti şəxsiyyət sənədi xidməti | rəqəmsal cüzdan |
+| `https://id.tamga.network` | şəxsiyyət xidməti: bu gün e-poçt sənədi verir; şəxsiyyət sənədi real şəbəkədə verilmir (sandbox-da nümunə şəxslə sınaqdan keçirilir) | rəqəmsal cüzdan |
 
 ## Bu gün nə hazırdır?
 
@@ -108,7 +108,7 @@ hazır olduqda gələcək. Sınaq versiyasında interfeys dəyişə bilər. Hər
 | Host edilən sənəd vermə | işləyir: hər qurum üçün əhatə dairəsi məhdud API açarı ([[ADR-0016]]) |
 | Etibar lövbəri | imzalı etibar siyahıları ([[ADR-0009]]); sənədi verən qurumların və yoxlayan tərəflərin qeydiyyatını Tamga operatoru aparır |
 | Rəqəmsal cüzdanlar | şəbəkə rəqəmsal cüzdan işlətmir, qaydalara uyğun cüzdan provayderlərini siyahıya alır ([[ADR-0042]]); ilk rəqəmsal cüzdan — Tamga Wallet-ın provayderi (`TAMGA-WP-1`) real və sandbox siyahılarında `ACTIVE` |
-| Məxfilik | hər sayt üçün psevdonim ([[ADR-0031]]); sıfır biliyə əsaslanan sübutla (ZK) yaşın yoxlanılması — yoxlayan tərəf hissəsi istifadədədir; rəqəmsal cüzdan hissəsi `@tamga-network/zk` ilə qoşulub, Android lokal kitabxanası hazırdır, iOS gözləmədədir ([[ADR-0032]]) |
+| Məxfilik | hər sayt üçün psevdonim ([[ADR-0031]]) və sıfır biliyə əsaslanan sübutla (ZK) yaşın yoxlanılması şəxsiyyət sənədi tələb edir; bu gün yalnız sandbox-da sınaqdan keçirilir. ZK-də yoxlayan tərəf hissəsi hazırdır; rəqəmsal cüzdan hissəsi `@tamga-network/zk` ilə qoşulub, Android lokal kitabxanası hazırdır, iOS gözləmədədir ([[ADR-0032]]) |
 | Sandbox | istifadədədir: real şəbəkə ilə eyni qaydalara malik vahid test şəbəkəsi, hamı üçün açıqdır; şəxsiyyət addımı yalnız nümunə şəxslə ([[GUIDE-0013]], [[ADR-0098]]) |
 | Zəncir (Besu/QBFT) | layihələndirilib, kontraktlar yazılıb; ən azı iki müstəqil validator operatoru ilə işə salınır ([[GUIDE-0006]], hazırlıq: [[GUIDE-0015]], test şəbəkəsi: [[GUIDE-0018]]) |
 

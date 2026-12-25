@@ -4,7 +4,7 @@ title: "SD-JWT VC profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-04
+last_updated: 2026-12-25
 summary: >
   Tamga rəqəmsal sənədinin baytlarını müəyyən edir. Disclosure necə yaradılır (salt, massiv strukturu, JSON seriyalaşdırma qaydası, base64url), _sd massivi necə doldurulur və niyə sıralanır, decoy digest siyasəti, _sd_alg, cnf və x5c yerləşməsi, ~ ayırıcılı birləşik format, KB-JWT-nin sd_hash hesablanması və on addımlı yoxlama alqoritmi. SPEC-SCHEMA-0002-dəki diplom nümunəsi əvvəldən sona qədər real baytlarla işlənir. Tamga profili normativ məhdudiyyətlər qoyur: ES256 məcburidir, _sd_alg sha-256-dır, KB-JWT istisnasız məcburidir, decoy qadağandır.
 translation_of: SPEC-CRED-0002
@@ -459,11 +459,11 @@ Sxemin `claims` bloku ([[SPEC-SCHEMA-0002]] §5.2) `sd` siyasətini müəyyən e
 Tamga-da sənədi verən qurum `allowed` sahələrin **hamısını** gizlədir. Əsaslandırma: gizlətməyin
 xərci yoxdur, gizlətməməyin isə geri dönüşü yoxdur.
 
-Nəticə: 18 disclosure.
+Nəticə: 18 disclosure (aşağıdakı sətir nümunədir; imza nümayiş məqsədlidir).
 
 ```
 eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCIsIng1YyI6WyJNSUlCLi4uIl19
-.eyJpc3MiOiJodHRwczovL2lzc3Vlci5iaWxnaS5lZHUudHIiLCJ2Y3QiOiJodHRwczo...
+.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlLmVkdSIsInZjdCI6Imh0dHBz...
 .MEUCIQDx7... 
 ~WyJPdktjUVhzTzFZZ21rZnhNb3dlLVVnIiwgImZhbWlseV9uYW1lIiwgIll..."
 ~WyJoTjJ4UjhwTHc0S3ZUeTBhIiwgImdpdmVuX25hbWUiLCAiQXlcdTAxNWZlIl0
@@ -476,23 +476,22 @@ Sondakı boş `~` — KB-JWT yoxdur.
 
 ## 7.2 Presentation — işəgötürən ssenarisi
 
-[[SPEC-SCHEMA-0002]] §3.7-yə əsasən 7 sahə açılır: `is_graduate`,
-`qualification_title`, `eqf_level`, `isced_f_code`, `awarding_body_name`,
-`awarding_date`, `family_name`, `given_name`.
+[[SPEC-SCHEMA-0002]] §3.7-yə əsasən 4 sahə açılır: `is_graduate`,
+`qualification_title`, `eqf_level`, `awarding_body_name`.
 
 Rəqəmsal cüzdan:
 
-1. 18 disclosure-dan 8-ini seçir, 10-unu **sətirdən çıxarır.**
+1. 18 disclosure-dan 4-ünü seçir, 14-ünü **sətirdən çıxarır.**
 2. `sd_hash` dəyərini qalan sətir əsasında hesablayır (§6.2).
 3. KB-JWT-ni cihaz açarı ilə imzalayır.
 
 ```
-<same JWT — unchanged>~D_family~D_given~D_qual~D_eqf~D_isced~D_body~D_date~D_grad~<KB-JWT>
+<same JWT — unchanged>~D_qual~D_eqf~D_body~D_grad~<KB-JWT>
 ```
 
-**İşəgötürənin görmədiyi:** `grade` (3.42), `thesis_title`, `birth_date`,
+**İşəgötürənin görmədiyi:** `grade` (3.42), `thesis_title`, `birth_date`, `isced_f_code`, `awarding_date`,
 `credit_points`, `mode_of_study`, `grading_scheme`, `nqf_level`,
-`graduated_before`, `awarding_body_id`, `awarding_body_country`.
+`graduated_before`, `awarding_body_id`, `awarding_body_country`, `family_name`, `given_name`.
 
 Bunların **digest-lərini** `_sd` massivində görür, lakin digest-dən dəyəri
 çıxara bilmir (salt sayəsində, §3.2).

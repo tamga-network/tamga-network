@@ -4,7 +4,7 @@ title: "Mimari ve Referans Çerçevesi"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Tamga Network'ün mimari ve referans çerçevesinin ana belgesi. Avrupa Birliği'nin EUDI ARF'si ile aynı yapıyı izler:
   kullanım durumları, roller, mimari, veri modeli, güven modeli, güvenlik ve yönetişim. Bağlayıcı kurallar eklerdedir
@@ -45,7 +45,8 @@ Tamga [[t:ARF]], AB ARF'si gibi bir ana belge ve eklerden oluşur:
 | Ek C — Rulebook'lar | Tamga Rulebook'tan dallanan belge türü kuralları: Education Rulebook (öğrenci belgesi, diploma), Identity Rulebook (kimlik belgesi, sürücü belgesi bilgisi), Event Ticket Rulebook (etkinlik bileti), Contact Rulebook (e-posta, telefon); AB Attestation Rulebook şablonunun yapısıyla |
 | Ek D — Tanımlar | Terimler ve kısaltmalar |
 | Ek E — Kaynaklar | Standartlar, karar kayıtları, spesifikasyonlar ve kural kaynakları |
-| Politikalar | İptal Politikası; Cüzdan Kanıtı Politikası (WIA ve KA) |
+| Politikalar | İptal Politikası; Cüzdan Kanıtı Politikası (WIA ve KA); Kayıt Sertifikası Politikası |
+| Risk kaydı | AB cüzdan risk kaydındaki her risk ve tehdit için Tamga'nın önlemi ve durumu (öz değerlendirme) |
 | Okuma yolu · Roller · Katılım süreci | Yardımcı sayfalar: rol başına okuma sırası, rollerin ayrıntısı, katılımın adımları |
 
 Türkçe metin kaynaktır; İngilizce metin aynı sürümün resmî çevirisidir. İki dil her zaman aynı sürümdedir.
@@ -105,7 +106,10 @@ Kişi bir belgeyi iki yoldan alır:
   okutur; teklif tek kullanımlıktır ve gerekirse ayrı bir kanaldan gönderilen işlem koduyla korunur.
 - **Cüzdanın başlattığı belge verme.** Kişi cüzdanda kurumu seçer ve belgesini ister. Kurum, kişinin kimliğini cüzdandaki
   doğrulanmış kimlik belgesinin sunumuyla eşler ve bilgileri imza anında kendi sisteminden ([[t:authentic-source]]) okur. Kişiye ait
-  bilgiler Tamga'da saklanmaz.
+  bilgiler Tamga'da saklanmaz. Bu yol kimlik belgesine dayanır ve bugün yalnız sandbox'ta çalışır.
+
+Gerçek ağda bugün kimlik belgesi verilmez. E-posta belgesini kişi cüzdandan kendisi ister ve adresine gelen kodla alır.
+Kurum belgeleri, ağa kurum katıldığında, bu süre içinde kurumun başlattığı, işlem koduyla (PIN) korunan teklifle verilir.
 
 Her iki yolda cüzdan, cüzdan sağlayıcısının imzaladığı bir cüzdan örneği kanıtı ([[t:WIA]]) sunar; kurum yalnız güven listesinde tanınan
 sağlayıcıların cüzdanlarına belge verir. Belgeler kopyalar hâlinde verilir; cüzdan her doğrulayıcıya ayrı bir kopya gösterir.
@@ -120,7 +124,7 @@ yalnız onaylanan alanları içerir.
 
 Doğrulayıcı kendi doğrulama yazılımını çalıştırabilir ya da Tamga Verify'ı (barındırılan doğrulayıcı) kullanabilir. Gösterme
 cüzdan bağlantısıyla (aynı cihazda) ya da farklı cihazda karekodla yapılır. Tarayıcı üzerinden gösterme (Digital Credentials
-API) için doğrulayıcı hazırdır; ağdaki ilk cüzdanda Android kodu yazıldı, henüz uygulamaya derlenmedi ve cihazda denenmedi; iOS henüz yok.
+API) için doğrulayıcı hazırdır; ağdaki ilk cüzdanda Android kodu yazıldı, cihazda henüz denenmedi; iOS henüz yok.
 
 ## 2.3 Yüz yüze gösterme
 
@@ -138,6 +142,8 @@ alanı paylaşılmaz. AB takma ad kurallarıyla (ARF Konu 11, PA_01–PA_31) mad
 içinde imzalı takma ad belirteciyle karşılar. Açık kalanlar: kapsam ve oran sınırının ispatlı olmaması ve kimlik servisinin
 takma adı teorik olarak türetebilmesi (kalıcı çözüm sıfır bilgi ispatıyla türetme).
 
+Takma ad kimlik belgesinden türetildiği için site girişi bugün yalnız sandbox'ta çalışır; gerçek ağda kimlik belgesi verilmez.
+
 ## 2.5 Bilet ve kapı
 
 Bir etkinlik bileti cüzdana kişisel veri olmadan gelir. Kapıda bilet tek kullanımlıktır: ilk geçiş bileti tüketir, aynı
@@ -147,9 +153,10 @@ biletin ikinci kez kullanılması reddedilir.
 
 Kişi "18 yaşından büyüğüm" bilgisini doğum tarihini ya da kimlik numarasını göstermeden kanıtlayabilir. Cüzdan, kurumun
 imzaladığı belgeyi değiştirmeden bu belge hakkında bir sıfır bilgi ispatı üretir. Doğrulayıcı yalnız güven listesinde
-yayınlanan ispat devrelerini kabul eder. Doğrulayıcı tarafı yayındadır. Cüzdan tarafı ağın açık ispatçı paketine bağlandı;
+yayınlanan ispat devrelerini kabul eder. Doğrulayıcı tarafı hazırdır. Cüzdan tarafı ağın açık ispatçı paketine bağlandı;
 Android yerel kütüphanesi hazır, iOS kütüphanesi bekliyor; cihaz testi henüz yapılmadı. İspat desteklenmediğinde
-gösterme olağan yolla yapılır.
+gösterme olağan yolla yapılır. İspat kimlik belgesi üzerinden üretildiği için bugün yalnız sandbox'ta denenir; gerçek ağda
+kimlik belgesi verilmez.
 
 ## 2.7 Kişinin denetimi
 
@@ -164,16 +171,17 @@ gösterme olağan yolla yapılır.
 
 | İşlev | Durum |
 |---|---|
-| Kurum ve cüzdan başlatmalı belge verme, uzaktan gösterme, Tamga Verify | Yayında |
-| Web sitelerine giriş, site başına takma ad | Yayında |
+| Kurumun başlattığı belge verme (işlem kodlu teklif), uzaktan gösterme, Tamga Verify | Yayında |
+| Cüzdanın başlattığı belge verme | E-posta belgesi yayında; kimlik belgesiyle eşleme yalnız sandbox'ta |
+| Web sitelerine giriş, site başına takma ad | Yalnız sandbox'ta; takma ad kimlik belgesinden türetilir |
 | Bilet ve tek kullanımlık kapı geçişi | Yayında (sandbox; gerçek ağda kapı politikası tanımlı değil) |
 | Veri silme, geçmiş, dışa aktarım | Yayında |
-| Sıfır bilgi ispatı — doğrulayıcı tarafı | Yayında |
+| Sıfır bilgi ispatı — doğrulayıcı tarafı | Doğrulayıcı hazır; ispat kimlik belgesi gerektirdiği için bugün yalnız sandbox'ta |
 | Sıfır bilgi ispatı — cüzdan tarafı | Cüzdana bağlandı; Android yerel kütüphanesi hazır, iOS bekliyor; cihaz testi henüz yapılmadı |
 | Bluetooth yakın alan gösterme | Kodlandı; cihaz testi bekliyor |
-| Tarayıcı üzerinden gösterme (Digital Credentials API) | Doğrulayıcı hazır; ilk listeli cüzdanda Android kodu yazıldı, henüz derlenmedi ve cihazda denenmedi; iOS yok |
+| Tarayıcı üzerinden gösterme (Digital Credentials API) | Doğrulayıcı hazır; ilk listeli cüzdanda Android kodu yazıldı, cihazda henüz denenmedi; iOS yok |
 | Donanım anahtarları ve cihaz kanıtı | Kodlandı; cihaz testi bekliyor |
-| Sandbox (herkese açık; kimlik doğrulaması günlük/aylık tavanlı) | Yayında |
+| Sandbox (herkese açık; kimlik adımı yalnız örnek kişiyle) | Yayında |
 | Belge verenin paylaşım kuralı (gömülü açıklama politikası) | Yayında (paketler npm'de 0.5.0'dan beri) |
 | Kurumun cüzdan kanıtı tercihleri (anahtar deposu şartı, iptal bakım süresi) | Yayında (paketler npm'de 0.5.0'dan beri) |
 | AB'nin eski güven listesi biçimi (ETSI TS 119 612, XML) ve cüzdanda dış listeler | Okuma yayında (paketler npm'de 0.5.0'dan beri); Tamga listelerinin XML görünümü sandbox'ta, gerçek ağda vakıfla ([[ADR-0066]]) |
@@ -182,9 +190,6 @@ gösterme olağan yolla yapılır.
 | Paket API'lerinde güvenli varsayılanlar; kayıt sertifikası olmayan istekte ret ([[ADR-0056]]) | Yayında (paketler npm'de 0.7.0'dan beri) |
 | Bir erişim belirteciyle birden çok belge isteği, cüzdan örneği anahtarına bağlı yenileme belirteci, ayrı yapılandırmayla takma ad tohumu ([[ADR-0059]], [[ADR-0060]], [[ADR-0061]]) | Yayında (paketler npm'de 0.7.2'den beri) |
 | Cüzdan sağlayıcısı kaydı | Tamga Wallet'ın sağlayıcısı (`TAMGA-WP-1`) gerçek ve sandbox güven listelerinde `ACTIVE` |
-
-> **Not (2026-11-25, [[ADR-0098]]):** sandbox'ta kimlik adımı yalnız örnek kişiyle yapılır; yukarıdaki "herkese açık,
-> günlük/aylık tavanlı" gerçek kimlik doğrulaması kaldırıldı.
 
 ---
 
@@ -200,18 +205,14 @@ Tamga'nın bugün üstlendiği devlet rolleri geçicidir ve devlet adına yürü
 | Ulusal kök sertifika makamı | Kurum sertifikalarının köküdür | Tamga, geçici; kök kimliği devirde değişmez | Devletin kökü ya da yetkili sertifika sağlayıcısı |
 | Erişim ve kayıt sertifikası sağlayıcısı | Doğrulayıcılara erişim ve kayıt sertifikası verir | Tamga, geçici | Devlet |
 | Kişi kimlik verisi sağlayıcısı (PID Provider) | Kişinin kimlik verisini en yüksek güvence seviyesinde verir | Boş; Tamga bu rolü üstlenmez | Devlet |
-| Geçici kimlik belgesi sağlayıcısı | PID sağlayıcısı yokken uzaktan kimlik doğrulamasıyla kimlik belgesi verir | Tamga kimlik servisi | PID sağlayıcısı devralır |
-| Belge veren (Attestation Provider) | Elektronik öznitelik belgesi verir | Üniversiteler, bilet satıcıları | Kurumlar ve kamu kurumları |
+| Geçici kimlik belgesi sağlayıcısı | PID sağlayıcısı yokken kimlik belgesi verir | Fiilen boş: gerçek ağda kimlik belgesi verilmez; gerçek bir kimlik yolu (devletin PID'i, nitelikli e-imza sertifikasıyla kimlik ya da kimlik kartı çipi) ayrı bir kararla açılır. Sandbox'ta Tamga kimlik servisi, örnek kişiyle | PID sağlayıcısı devralır |
+| Belge veren (Attestation Provider) | Elektronik öznitelik belgesi verir | Gerçek ağda henüz katılmış kurum yok (Tamga kimlik servisi e-posta belgesi verir); sandbox'ta örnek üniversite ve bilet satıcısı | Kurumlar ve kamu kurumları |
 | Yetkili kaynak | Bilginin asıl sahibi olan sistem | Kurumun kendi sistemi | Aynı, ayrıca kamu kaynakları |
 | Cüzdan sağlayıcısı | Cüzdanı sunar; cüzdan örneği kanıtı ve anahtar kanıtı imzalar | Cüzdanı sunan kuruluş (ilki Tamga Wallet; ayrı ürün). Ağ cüzdan sağlayıcısı işletmez, listeler | Kurallara uyan her sağlayıcı |
 | Doğrulayıcı (Relying Party) | Belge ister ve doğrular; kayıtlı ve kapsamı sınırlıdır | İşveren, web sitesi, kurum | Aynı |
 | Aracı doğrulayıcı (Intermediary) | Bir doğrulayıcı adına belge ister ve doğrular | Tamga Verify | Aynı |
 | Belge sahibi (Holder) | Belgeyi cüzdanında taşır ve kime göstereceğine karar verir | Öğrenci, mezun, kullanıcı | Vatandaş |
 | Defter işletmecisi | Ortak defterin bir düğümünü işletir | Yok | En az iki bağımsız kurum |
-
-> **Not (2026-11-25, [[ADR-0098]]):** gerçek ağda Tamga kimlik servisi bugün kimlik belgesi vermez; geçici kimlik belgesi
-> sağlayıcısı rolü, gerçek bir kimlik yolu (devletin PID'i, nitelikli e-imza sertifikasıyla kimlik ya da kimlik kartı çipi) ayrı
-> bir kararla açılana kadar fiilen boştur. Sandbox'ta kimlik adımı örnek kişiyle yapılır.
 
 Rol ayrımı kuralı: Tamga barındırdığı hiçbir hizmette kurumların imzalama anahtarını tutmaz. Belge verme hizmeti Tamga'da
 çalışsa da belgenin imza anahtarı kuruma aittir. Her rolün ne yaptığı, yükümlülükleri ve neye ihtiyaç duyduğu **Roller**
@@ -225,11 +226,11 @@ sayfasındadır ([[FW-ROLE-0001]]).
 
 | Bileşen | Görev | Sahibi |
 |---|---|---|
-| Cüzdan | Kişinin belgelerini tutar, gösterir, geçmişi ve takma adları yönetir | Cüzdanı sunan kuruluş; ağın ilk cüzdanı Tamga Wallet (ayrı ürün, açık kaynak) |
+| Cüzdan | Kişinin belgelerini tutar, gösterir, geçmişi ve takma adları yönetir | Cüzdanı sunan kuruluş; ağın ilk cüzdanı Tamga Wallet (ayrı bir ürün; açık kaynak lisansıyla (EUPL-1.2) yayımlanmaya hazırlanıyor, kaynak kodu henüz yayımlanmadı) |
 | Cüzdan sağlayıcısı | Cüzdan birimini kaydeder; cüzdan örneği kanıtı ve anahtar kanıtı imzalar | Cüzdanı sunan kuruluş; ağ işletmez, güven listesinde listeler (Tamga Wallet'ınki cüzdanın işletmecisinde, `provider.tamgawallet.com`) |
 | Belge verme hizmeti | Kurumlar adına OpenID4VCI ile belge verir, iptal listeleri yayınlar | Barındırılan hizmet (kurum kendi hizmetini de çalıştırabilir) |
 | Kurum Konsolu | Kurum personelinin belgeleri, kayıtları, API anahtarlarını ve kullanıcıları yönettiği ekran | Barındırılan hizmet |
-| Kimlik servisi | Geçici kimlik belgesi verir; takma ad tohumunu türetir | Tamga, geçici |
+| Kimlik servisi | Gerçek ağda e-posta belgesi verir; kimlik belgesi ve takma ad tohumu bugün yalnız sandbox'ta, örnek kişiyle | Tamga, geçici |
 | Tamga Verify | Doğrulayıcılar adına belge ister ve doğrular | Barındırılan hizmet (doğrulayıcı kendi yazılımını da çalıştırabilir) |
 | Güven listesi yayıncısı | Listelerin listesini, ulusal listeyi ve çapa günlüğünü imzalar ve yayınlar | Tamga, geçici |
 | Belge türü kataloğu | Belge türlerinin tanımlarını ve şemalarını değişmez dosyalar olarak yayınlar | Tamga |

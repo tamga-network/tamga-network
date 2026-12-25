@@ -4,7 +4,7 @@ title: "Education Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Təhsil sahəsindəki iki ümumi rəqəmsal sənəd növünün (tələbə sənədi, diplom) rulebook-u, Aİ Attestation Rulebook şablonunun bölmə strukturu ilə: atributlar və metaməlumatlar, hüquqi kateqoriya, SD-JWT VC kodlaşdırması və seçici paylaşım, istifadə və sənəd vermə şərtləri, autentifikasiya səviyyəsi, yoxlama siyasətləri, etibar lövbərləri, etibarlılıq və ləğv, semantik əsas (ELM v3 / ISCED-F / EQF) və Aİ ilə uyğunluq. Tamga Rulebook-dan ([[FW-RB-0001]]) törəyir; texniki sxem SPEC-SCHEMA-0002 sənədindədir.
 translation_of: FW-RB-0002
@@ -171,8 +171,7 @@ Rəqəmsal sənədlər [[t:SD-JWT-VC]] kimi, HAIP 1.0-ın SD-JWT VC profilinə u
 `en-US` üzrə göstərmə məlumatı daşıyır, RB-SCH-03).
 
 **Defolt məxfilik.** `grade`, `thesis_title`, `birth_date`, `family_name`, `given_name` şəxs açıq razılıq vermədən açılmır. İşəgötürənin
-"məzun olmanın təsdiqi" ssenarisində `is_graduate`, `qualification_title`, `eqf_level`, `isced_f_code`, `awarding_body_name`,
-`awarding_date` açılır; `birth_date`, `grade` və `thesis_title` açılmır.
+"məzun olmanın təsdiqi" ssenarisində `is_graduate`, `qualification_title`, `eqf_level` və `awarding_body_name` açılır; `birth_date`, `grade` və `thesis_title` açılmır.
 
 **Nümunə (diplom; JWT claim toplusu, açıqlamalar açılmış şəkildə):**
 
@@ -274,9 +273,7 @@ Yalnız e-poçt və SMS ilə **diplom verilmir**.
         { "path": ["is_graduate"] },
         { "path": ["qualification_title"] },
         { "path": ["eqf_level"] },
-        { "path": ["isced_f_code"] },
-        { "path": ["awarding_body_name"] },
-        { "path": ["awarding_date"] }
+        { "path": ["awarding_body_name"] }
       ]
     }
   ]

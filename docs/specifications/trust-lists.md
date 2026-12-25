@@ -4,7 +4,7 @@ title: "Güven listeleri"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Bugünkü (zincirsiz) aşamanın güven çapası olan imzalı, sürümlü ve hash zincirli güven listelerinin
   (lotl.jws, tl-{cc}.jws) ve saatlik çapa günlüğünün (anchors.jsonl) normatif formatı,
@@ -27,8 +27,8 @@ cüzdanlar ve listeyi işleten operatördür.
 
 **Sade anlatım**
 
-Ağın güveni üç dosyada durur. `lotl` ([[t:LOTL]]) listelerin listesidir ve diğer listeleri gösterir; `tl-tr` gibi ulusal
-listeler kurumları, doğrulayıcıları ve [[t:wallet-provider|cüzdan sağlayıcıları]] sayar; çapa günlüğü (`anchors.jsonl`)
+Ağın güveni üç dosyada durur. `lotl` ([[t:LOTL]]) listelerin listesidir: diğer listeleri gösterir ve
+[[t:wallet-provider|cüzdan sağlayıcıları]] sayar; `tl-tr` gibi ulusal listeler kurumları ve doğrulayıcıları sayar; çapa günlüğü (`anchors.jsonl`)
 [[t:status-list|iptal listelerinin]] ve şemaların değişikliklerini
 zaman sırasıyla kaydeder. Her liste imzalıdır, her sürüm bir öncekine bağlıdır ve sürüm numarası hep artar; eski bir sürüm
 yeniden sunulamaz. Listelerde kişisel veri yoktur. Başka işletmecilerin listeleri de kapsamı sınırlanarak tanınabilir
@@ -279,7 +279,8 @@ Devir: yalnızca `operator` alanı değişir.
 1. `wallet_providers[]` zincir karşılığı (ADR adayı).
 2. ETSI 119 612 XML/XAdES projeksiyon üreteci — **KAPANDI (2026-10-29, [[ADR-0066]]):** üretici `apps/trust-publisher`
    içinde, sandbox'ta yayında; gerçek ağda vakıf, posta adresleri ve imzacıyla açılır.
-3. ≥2 kaydırmalı sertifika (S-6) ve KMS'te imza anahtarı — pilot öncesi.
+3. En az iki kaydırmalı sertifika (bugün tek liste imzacısı var) ve imza anahtarının bulut anahtar hizmetine taşınması — ilk
+   kurum ağa girmeden önce.
 
 # İlgili Dokümanlar
 

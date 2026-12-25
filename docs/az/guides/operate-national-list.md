@@ -4,7 +4,7 @@ title: "Milli etibar siyahısının idarə edilməsi"
 status: Active
 version: 1.0.0
 created: 2026-11-05
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Zəncirsiz rejimin quraşdırma bələdçisi: ölkənin imzalanmış etibar siyahısını idarə edəcək İT komandası üçün açarlar və kök
   sertifikat (HSM qeydi), qeyd reyestri, siyahı nəşriyyatçısı (trust-publisher) ilə siyahının yaradılması, imzalanması,
@@ -98,10 +98,11 @@ yoxlayan tərəflər yenidən sabitləməlidir. Milli kökü öz qaydalarınızl
 açarı oflayn saxlayın.
 :::
 
-**HSM qeydi.** Bugünkü siyahı nəşriyyatçısı imza açarlarını açar qovluğundakı PKCS#8 fayllarından oxuyur; alətdə HSM inteqrasiyası
-yoxdur. Buna görə qovluğu yalnız nəşriyyatçının işlədiyi hesab oxuya bilməli, giriş iki nəfərlə məhdudlaşdırılmalı və qeydə
-alınmalıdır ([[ADR-0009]]). Siyahı imzalayanını HSM-də saxlamaq istəyirsinizsə, imza addımının HSM-ə köçürülməsini şəbəkə
-operatoru ilə birlikdə planlaşdırın. Qurumların öz imza açarları hər halda **qurumlarda** qalır; siyahı operatoru onları saxlamır
+**HSM qeydi.** Siyahı nəşriyyatçısı imza açarından iki yolla istifadə edir: açar qovluğundakı PKCS#8 faylından (defolt) və ya
+bulud açar xidmətindən (`TAMGA_SIGNING_BACKEND=kms`; açar xidmətdən çıxmır, nəşriyyatçı yalnız imza istəyir). Bulud yolu kodda
+hazırdır, real hesabla hələ sınaqdan keçirilməyib; yerli HSM inteqrasiyası (PKCS#11) yoxdur. Fayl yolunda qovluğu yalnız
+nəşriyyatçının işlədiyi hesab oxuya bilməli, giriş iki nəfərlə məhdudlaşdırılmalı və qeydə alınmalıdır ([[ADR-0009]]). Siyahı
+imzalayanını öz HSM-inizdə saxlamaq istəyirsinizsə, imza addımının köçürülməsini şəbəkə operatoru ilə birlikdə planlaşdırın. Qurumların öz imza açarları hər halda **qurumlarda** qalır; siyahı operatoru onları saxlamır
 (RB-OP-08, [[ADR-0057]]).
 
 **Kök barmaq izləri.** Nəşriyyatçı hər nəşrdə `keys/root-fingerprints.json` faylını yazır. Eyni dəyərlər daimi səhifədə (Tamga-da

@@ -4,7 +4,7 @@ title: "Sandbox: test şəbəkəsi"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Real şəbəkədən ayrı olan test şəbəkəsi sandbox.tamga.network ilə başdan-sona sınaq: ünvanlar, etibar lövbərinin sabitlənməsi, rəqəmsal cüzdanın sandbox-a qoşulması, cüzdan tərtibatçısı kimi öz cüzdan provayderinizin sandbox siyahısında qeydiyyata alınması, nümunə şəxslərlə rəqəmsal sənəd alınması, nümunə yoxlayan tərəflərdə təqdim edilməsi, ləğv və dayandırma vəziyyətlərinin sınanması, qurumunuzun test qurumu kimi sınanması, şəxsiyyət addımının nümunə şəxslə aparılması, qaydalar və sıfırlama.
 translation_of: GUIDE-0013
@@ -246,7 +246,7 @@ Qurum öz rəqəmsal sənədini öz (uydurma) məlumatları ilə bir neçə dəq
 5. Qeydin yanında **Masada ver** → QR kodu rəqəmsal cüzdanla skan edin, PIN-i daxil edin.
 6. Rəqəmsal sənədi sandbox səhifəsindəki "Diplomun doğrulanması" və ya "Tələbə endirimi" yoxlayan tərəfində təqdim edin.
 
-Məhdudiyyətlər: eyni anda ən çoxu 30 test qurumu (dolduqda yer açmaq üçün ən köhnə boş test qurumu silinir); 10 dəqiqədə ən çoxu 10 yeni qurum; hər quruma 200 qeyd; saatda 100 təklif.
+Məhdudiyyətlər: eyni anda ən çoxu 30 test qurumu (dolduqda yer açmaq üçün əvvəlcə ən köhnə boş test qurumu, yoxdursa iki saatdır istifadə olunmayan ən köhnə test qurumu silinir); 10 dəqiqədə ən çoxu 30 yeni qurum; hər quruma 200 qeyd; saatda 100 təklif.
 Qurum, onun hesabı, qeydləri və sertifikatları hər gecə silinir və sandbox siyahısından çıxarılır (`ADR-0041/TI5`). Tədbir bileti
 qurumları, rəqəmsal cüzdanın başlatdığı buraxılış və test qurumu üçün API açarı növbəti mərhələdədir.
 

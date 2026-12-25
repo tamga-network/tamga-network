@@ -168,19 +168,48 @@ export function sourceRel(env: unknown): string {
 }
 
 /** [[DOC-ID]] → bağlantı; [[DOC-ID]]/KOD → bağlantı + kod. `resolve` sayfanın göreli yolunu da alır (dil öneki için). */
-export function docLinks(md: MarkdownIt, resolve: (id: string, relativePath: string) => Resolved): void {
-  const ID_RE = /\[\[([A-Z][A-Z0-9_-]+)\]\](\/[A-Za-z0-9.-]+)?/g;
+export function docLinks(
+  md: MarkdownIt,
+  resolve: (id: string, relativePath: string) => Resolved,
+  quiet: (relativePath: string) => boolean = () => false,
+): void {
+  const ID_RE = /\[\[([A-Z][A-Z0-9_-]+)(?:\|([^\]|]+))?\]\](\/[A-Za-z0-9.-]+)?/g; // [[ID]] · [[ID]]/KOD · [[ID|etiket]]
+  // Sade görünüm (rehber ve kavram sayfaları): karar atıfları metni bölmesin diye küçük üst simge olur; yalnız karar atfı
+  // taşıyan parantez kalkar ("… verilmez ([[ADR-0098]])." → "… verilmez⁰⁰⁹⁸."). Kaynak metin değişmez.
+  const ADR_ONLY_PARENS = /\s*\(((?:\[\[ADR-\d{4}\]\](?:\/[A-Za-z0-9.-]+)?)(?:\s*(?:,|ve|and|və)\s*\[\[ADR-\d{4}\]\](?:\/[A-Za-z0-9.-]+)?)*)\)/g;
   md.core.ruler.after("inline", "tamga-doc-links", (state) => {
     const rel = sourceRel(state.env);
     for (const tok of state.tokens) {
       if (tok.type !== "inline" || !tok.children) continue;
+      const q = quiet(rel);
+      if (q) {
+        // Kod biçiminde yazılmış karar atfı (`ADR-0038/SB1`) da üst simge olur; yalnız onu saran parantez kalkar.
+        const kids = tok.children;
+        for (let i = 0; i < kids.length; i++) {
+          const m = kids[i].type === "code_inline" ? /^(ADR-\d{4})(\/[A-Za-z0-9.-]+)?$/.exec(kids[i].content) : null;
+          const r = m ? resolve(m[1], rel) : undefined;
+          if (!m || !r) continue;
+          kids[i].type = "html_inline";
+          kids[i].content = `<sup class="doc-note"><a href="${md.normalizeLink(r.href)}" title="${md.utils.escapeHtml(`${m[0]} — ${r.title}`)}">${m[1].slice(4)}</a></sup>`;
+          const prev = kids[i - 1];
+          const next = kids[i + 1];
+          if (prev?.type === "text" && next?.type === "text" && /\s\($/.test(prev.content) && next.content.startsWith(")")) {
+            prev.content = prev.content.replace(/\s\($/, "");
+            next.content = next.content.slice(1);
+          }
+        }
+      }
       for (const child of tok.children) {
         if (child.type !== "text" || !ID_RE.test(child.content)) continue;
         ID_RE.lastIndex = 0;
         child.type = "html_inline";
-        child.content = md.utils.escapeHtml(child.content).replace(ID_RE, (_m, id: string, code: string | undefined) => {
+        const text = q ? child.content.replace(ADR_ONLY_PARENS, "$1") : child.content;
+        child.content = md.utils.escapeHtml(text).replace(ID_RE, (_m, id: string, text: string | undefined, code: string | undefined) => {
           const r = resolve(id, rel);
+          if (text) return r ? `<a href="${md.normalizeLink(r.href)}" title="${md.utils.escapeHtml(r.title)}">${text}</a>` : text;
           const label = code ? `${id}${code}` : id;
+          if (q && r && id.startsWith("ADR-"))
+            return `<sup class="doc-note"><a href="${md.normalizeLink(r.href)}" title="${md.utils.escapeHtml(`${label} — ${r.title}`)}">${id.slice(4)}</a></sup>`;
           return r
             ? `<a class="doc-id" href="${md.normalizeLink(r.href)}" title="${md.utils.escapeHtml(r.title)}">${label}</a>`
             : `<code>${label}</code>`;

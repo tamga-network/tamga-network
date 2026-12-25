@@ -4,7 +4,7 @@ title: "Kimlik doğrulama"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Belge verenin, belge vermeden önce uyguladığı kimlik doğrulama (identity proofing) yollarını
   tanımlar: her yolun ürettiği belge sahibi seviyesi (T1–T3), ETSI TS 119 461 karşısındaki durumu,
@@ -37,9 +37,9 @@ anlatır. Okuru [[t:issuer|belge veren]] kurumlar ve kimlik doğrulama sağlayı
 Her belge türü bir asgari güvence düzeyi ([[t:LoA]]) ister: öğrenci belgesi için e-posta ve SMS yeterlidir, diploma için daha güçlü bir
 doğrulama gerekir (örneğin kimlik kartı + canlılık testi + yüz eşleştirmesi ya da kurumun kayıt masası). Kurum bu düzeyi
 belgeyi vermeden önce sağlar; sağlayamıyorsa belge vermez.
-Uzaktan doğrulamayı lisanslı bir sağlayıcı yapar; kurum yalnızca sonucun kısa özetini saklar, kimlik görüntüleri saklanmaz ve
-düzey belgenin içine yazılmaz. Devlet kimlik belgesi gelene kadar Tamga'nın kimlik servisi bu doğrulamayı yapıp sonucu ayrı bir
-kimlik belgesi olarak cüzdana verir.
+Uzaktan doğrulama için bir sağlayıcı kullanan kurum yalnızca sonucun kısa özetini saklar; kimlik görüntüleri saklanmaz ve
+düzey belgenin içine yazılmaz. Tamga'nın kimlik servisi bugün gerçek ağda kimlik belgesi vermez: devletin kimlik verisi (PID)
+gibi gerçek bir kimlik yolu açılana kadar kimlik adımı yalnız sandbox'ta, örnek kişiyle denenir.
 
 ---
 
@@ -93,7 +93,7 @@ Cüzdan OpenID4VCI (SPEC-PROTO-0001) — değişmez
 ```
 
 Kimlik doğrulama **teklif üretiminden önce** biter; teklifin kendisi ve `tx_code` kuralları değişmez
-(PR1, PR3, DB-5). Sonuç 12 ay (ÖNERİ) boyunca aynı kişi için yeniden kullanılabilir; assurance decay
+(PR1, PR3). Sonuç 12 ay boyunca aynı kişi için yeniden kullanılabilir (süre öneridir, karar bekler); assurance decay
 kuralları geçerlidir ([[PM-ASSUR-0001]] §Decay).
 
 ---
@@ -229,7 +229,7 @@ I2; belgede `category` claim'i yok — [[ADR-0022]]) verdiği nitelikli olmayan 
 | `vct` | `urn:tamga:id:IdentityAttestation:1` (katalog: `id/IdentityAttestation/1.0.0`) |
 | Claim'ler | `given_name`, `family_name`, `birthdate`, `nationalities` (dizi; her öğe ayrı açıklanır), `personal_administrative_number` (TCKN), `document_type`, `document_number_hash` (anahtarlı SHA-256 / HMAC; 1.0.1), `issuing_country`, `document_chip_verified`, `verification_method` (`remote-document-liveness-face` \| `remote-nfc-liveness-face` \| `in-person`), `age_over_18`, `age_over_15`, `age_over_21` ([[ADR-0064]], [[ADR-0092]]: ISO/IEC 18013-5 `age_over_NN`, kapalı küme), `place_of_birth` (koşullu: yalnız doğrulanan belge taşıyorsa), `issuing_authority` (`Tamga Network (provisional)`), `date_of_expiry` (idari bitiş) ([[ADR-0091]], [[ADR-0089]]; 2026-11-19) — tümü selective disclosure ile; portre yok; LoA claim'i yok (PR7) |
 | Süre / status | `exp` kopyanın teknik geçerliliğidir (≤ 30 gün); idari bitiş `date_of_expiry` = kimlik kaydının bitişi (belge verme + ≤ 730 gün), her kopyada aynı ([[ADR-0089]]; 2026-11-19); Token Status List (`https://id.tamga.network/status/{listId}`); aynı belge yeniden doğrulanınca eskisi iptal (K6) |
-| Akış | Cüzdan: PAR (WUA) → tarayıcı `/authorize` (**KVKK aydınlatma + açık rıza**) → sağlayıcı (referans adaptör; demo: FAKE, sapma S-15) → `/idv/return` karar sorgulama (webhook yalnızca tetik, IDP5) → `code` → token (PKCE + WUA) → 10 kopya |
+| Akış | Cüzdan: PAR (WUA) → tarayıcı `/authorize` (**KVKK aydınlatma + açık rıza**) → sağlayıcı (bugün yalnız sandbox'ın sahte sağlayıcısı, örnek kişiyle) → `/idv/return` karar sorgulama (webhook yalnızca tetik, IDP5) → `code` → token (PKCE + WUA) → 10 kopya |
 | Kurumda kullanım | Kurumun belge veren servisi belge verilirken kimlik belgesinin **gösterilmesini** ister (DCQL: TCKN, doğum tarihi, ad, soyad), T0 + A–E doğrular, kayıtla eşler (TCKN + doğum tarihi; ad normalize uyarı) — [[SPEC-PROTO-0001]] §11.2 |
 | Seviye | Uzaktan belge + canlılık + yüz = **T2** (ETSI TS 119 461'e göre standart dışı yedek yol; TS 119 461 düzeyi iddia edilmez — §1 notu); NFC çip = `document_chip_verified: true` yalnız pasif doğrulama, kopya denetimi (AA ya da CA) ve çipteki fotoğrafla canlı yüz eşleşmesi birlikte başarılıysa ([[ADR-0083]]/CV2; TS 119 461 uyum hedefi bu yoldur, TS 119 461 §9.2.3.4; hukuken T3 = NES/Mobil İmza, IDP7) |
 | Veri sorumlusu | Tamga Network (K4): saklama kayıt + hash; silme talebi = §9.1 (kayıt silinir, kopyalar iptal, sağlayıcıda oturumun silinmesi istenir); sağlayıcı sözleşmesinde ≤ 30 gün görüntü saklama hedefi. **Zaman temelli imha (2026-10-28):** süresi dolan ya da iptal edilen kayıt en geç 30 gün sonra sağlayıcı oturumuyla, olay günlüğü satırları 365 gün sonra kendiliğinden silinir (`TAMGA_ID_RECORD_RETENTION_DAYS`, `TAMGA_ID_EVENT_LOG_DAYS`; süreler politika seçimi, hukuki teyit bekliyor) |
@@ -294,12 +294,12 @@ karttaki sınıfları ve tarihleri verir. Resmî sürücü belgesi / mDL değild
   sağlayıcı seçimi (veri lokasyonu, saklama süresi, alt işleyenler) sözleşmeyle bağlanır.
 - `expected_details` sağlayıcıya ad/soyad/doğum tarihi verir (kaynak veriden); bu, eşleşme
   kalitesini artırır ama veri paylaşımıdır; alternatif (sağlayıcıdan gelen ad ile kurumda
-  eşleştirme) IP3'te tanımlıdır ve kiracı tercihine bırakılır (ÖNERİ: varsayılan paylaşma).
+  eşleştirme) IP3'te tanımlıdır ve kiracı tercihine bırakılır (öneri: varsayılan olarak paylaşmamak; karar bekler).
 - Demo'da sandbox; gerçek kişi verisi işlenmez (GT1).
 
 # Açık Konular
 
-1. Sonuç yeniden kullanım süresi (12 ay) ve deneme sınırları — sayılar ÖNERİ.
+1. Sonuç yeniden kullanım süresi (12 ay) ve deneme sınırları — sayılar öneridir, karar bekler.
 2. Cüzdan içi IDV (SDK) hiçbir zaman mı? Devlet aşamasında PID ile gereksizleşir; şimdilik hayır.
 3. Sağlayıcı çeşitliliği: ikinci adaptör (yerli sağlayıcı / e-Devlet) — tedarikçi kilidi tripwire'ı.
 4. Küçükler ([[ADR-0043]]): veli onayı akışı (GDPR m. 8; Türk hukukunda 18 yaş altı sınırlı ehliyet — hukuki inceleme) ve

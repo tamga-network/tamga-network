@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-09
+last_updated: 2026-12-25
 summary: >
   Rəqəmsal sənədin rəqəmsal cüzdandan yoxlayan tərəfə necə təqdim edildiyini müəyyən edir. OpenID4VP 1.0 Final üzərində Tamga profili: DCQL sorğuları (Presentation Exchange İSTİFADƏ EDİLMİR), imzalı sorğu obyekti, cavabın şifrələnməsi, brauzerdə Digital Credentials API. Əsas tapıntı: HAIP-in məcburi etdiyi `x509_hash` client identifier prefiksi base64url(SHA-256(DER)) dəyəridir — bu, zəncirdəki `RelyingParty.accessCertFingerprint` ilə TAM EYNİ BAYTLARDIR. Buna görə rəqəmsal cüzdan sorğudakı client identifier-dən birbaşa zəncir qeydini tapa və həddindən artıq tələb nəzarətini ([[SPEC-BC-0001]] §6) protokol səviyyəsində tətbiq edə bilər. Bundan əlavə, istənilməyən sahələrin aşkarlanması, təqdimatdan sonra istifadəçi jurnalı və cavabın şifrələnməsi qaydaları.
 translation_of: SPEC-PROTO-0002
@@ -203,11 +203,7 @@ WAF, jurnal) məzmunu görə bilər.
         { "path": ["is_graduate"], "values": [true] },
         { "path": ["qualification_title"] },
         { "path": ["eqf_level"] },
-        { "path": ["isced_f_code"] },
-        { "path": ["awarding_body_name"] },
-        { "path": ["awarding_date"] },
-        { "path": ["family_name"] },
-        { "path": ["given_name"] }
+        { "path": ["awarding_body_name"] }
       ]
     }
   ]
@@ -583,10 +579,10 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
      │  Do the DCQL claims fall in scope?   │                          │
      │  → yes, no warning                   │                          │
      │                                      │                          │
-     │  [consent screen: 8 fields shown]    │                          │
+     │  [consent screen: 4 fields shown]    │                          │
      │  [Ayşe approves]                     │                          │
      │                                      │                          │
-     │  select 8 disclosures, drop 10       │                          │
+     │  select 4 disclosures, drop 14       │                          │
      │  compute sd_hash                     │                          │
      │  sign KB-JWT (aud = client_id)       │                          │
      │  encrypt vp_token as JWE             │                          │
@@ -602,6 +598,7 @@ Ayşe (wallet)                        Employer (verifier)         Indexer
 ```
 
 **İşəgötürənin görmədikləri:** `grade` (3.42), `thesis_title`, `birth_date`,
+`isced_f_code`, `awarding_date`, `family_name`, `given_name`,
 `credit_points`, `mode_of_study`, `grading_scheme`, `nqf_level`,
 `graduated_before`, `awarding_body_id`, `awarding_body_country`.
 
@@ -683,13 +680,9 @@ sorğular göndərməklə istifadəçinin hansı rəqəmsal sənədlərə malik 
 | **PV14** | Vasitəçi yoxlayan tərəf ([[ADR-0017]] K7) bir RP adından yalnız əlaqə hər iki qeyddə yazılıbsa sorğu göndərə bilər: əsas RP vasitəçini `uses_intermediaries`-də, vasitəçi əsas RP-ni `served_relying_parties`-də sadalayır; birtərəfli bəyanda rəqəmsal cüzdan sorğunu rədd edir. |
 | **PV15** | `request_uri`-nin hər çəkilişi təzə `state` (≥ 128 bit, gizli), təzə `nonce` və təzə efemer şifrələmə açarı ilə ayrıca çəkiliş qoludur; cüzdanın xəta cavabı yalnız öz qolunu bağlayır və təqdimat yalnız bir çəkilişi varsa REJECTED olur ([[ADR-0067]] RQ1–RQ6). |
 
-**Tətbiq qeydi (2026-11-19; audit turu).** PV9-u cüzdan tətbiq edir (§4.4): həddi aşan imzalı sorğu rədd edilir və təxəllüs
-sorğusu da sayıya daxildir; istinad yoxlayıcısı sorğu qurarkən həddi yoxlamır. PV15-in yeganə istisnası
-`@tamga-network/verifier` `createPresentationRequest`-in istifadədən çıxarılmış `initialRequestObject: true` seçimidir (yalnız
-0.7.x uyğunluğu üçün): bu seçimlə təqdimatla birlikdə yaradılan tək cihazlararası sorğu obyekti onu çəkən hər kəsə eyni `state`,
-`nonce` və şifrələmə açarını verir və qolsuz cavab bu obyektin açarı ilə açılır. Defolt (`false`) və yerləşdirilmiş yoxlayıcı bu
-obyekti yaratmır; seçim bir versiya sonra çıxarılır. **2026-12-09:** seçim paketdən çıxarıldı (0.13.0-dan sonrakı versiya);
-PV15-in istisnası qalmadı.
+**Tətbiq qeydi.** PV9-u cüzdan tətbiq edir (§4.4): həddi aşan imzalı sorğu rədd edilir və təxəllüs
+sorğusu da sayıya daxildir; istinad yoxlayıcısı sorğu qurarkən həddi yoxlamır. PV15-in istisnası yoxdur: tək ortaq sorğu obyekti
+yaradan köhnə `initialRequestObject` seçimi `@tamga-network/verifier` 0.14.0-da çıxarıldı.
 
 ---
 

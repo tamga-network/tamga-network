@@ -4,7 +4,7 @@ title: "SD-JWT VC profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-04
+last_updated: 2026-12-25
 summary: >
   Bir Tamga belgesinin baytlarını tanımlar. Disclosure nasıl üretilir
   (salt, dizi yapısı, JSON serileştirme kuralı, base64url), _sd dizisi nasıl
@@ -463,11 +463,11 @@ Tamga bırakmaz — [[SPEC-CRED-0001]] §3'teki [[t:holder-binding]] gerekçesi.
 Tamga'daki belge veren `allowed` alanların **tamamını** gizler. Gerekçe: gizlemenin
 maliyeti yok, gizlememenin geri dönüşü yok.
 
-Sonuç: 18 disclosure.
+Sonuç: 18 disclosure (aşağıdaki dize örnektir; imza gösterim amaçlıdır).
 
 ```
 eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCIsIng1YyI6WyJNSUlCLi4uIl19
-.eyJpc3MiOiJodHRwczovL2lzc3Vlci5iaWxnaS5lZHUudHIiLCJ2Y3QiOiJodHRwczo...
+.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlLmVkdSIsInZjdCI6Imh0dHBz...
 .MEUCIQDx7... 
 ~WyJPdktjUVhzTzFZZ21rZnhNb3dlLVVnIiwgImZhbWlseV9uYW1lIiwgIll..."
 ~WyJoTjJ4UjhwTHc0S3ZUeTBhIiwgImdpdmVuX25hbWUiLCAiQXlcdTAxNWZlIl0
@@ -480,23 +480,22 @@ Sondaki boş `~` — KB-JWT yok.
 
 ## 7.2 Presentation — işveren senaryosu
 
-[[SPEC-SCHEMA-0002]] §3.7 uyarınca 7 alan açılıyor: `is_graduate`,
-`qualification_title`, `eqf_level`, `isced_f_code`, `awarding_body_name`,
-`awarding_date`, `family_name`, `given_name`.
+[[SPEC-SCHEMA-0002]] §3.7 uyarınca 4 alan açılıyor: `is_graduate`,
+`qualification_title`, `eqf_level`, `awarding_body_name`.
 
 Cüzdan:
 
-1. 18 disclosure'dan 8'ini seçer, 10'unu **dizeden çıkarır.**
+1. 18 disclosure'dan 4'ünü seçer, 14'ünü **dizeden çıkarır.**
 2. `sd_hash`'i kalan dize üzerinden hesaplar (§6.2).
 3. KB-JWT'yi cihaz anahtarıyla imzalar.
 
 ```
-<aynı JWT — değişmedi>~D_family~D_given~D_qual~D_eqf~D_isced~D_body~D_date~D_grad~<KB-JWT>
+<aynı JWT — değişmedi>~D_qual~D_eqf~D_body~D_grad~<KB-JWT>
 ```
 
-**İşverenin göremediği:** `grade` (3.42), `thesis_title`, `birth_date`,
+**İşverenin göremediği:** `grade` (3.42), `thesis_title`, `birth_date`, `isced_f_code`, `awarding_date`,
 `credit_points`, `mode_of_study`, `grading_scheme`, `nqf_level`,
-`graduated_before`, `awarding_body_id`, `awarding_body_country`.
+`graduated_before`, `awarding_body_id`, `awarding_body_country`, `family_name`, `given_name`.
 
 Bunların **digest'lerini** `_sd` dizisinde görür, ama digest'ten değer
 çıkaramaz (salt sayesinde, §3.2).

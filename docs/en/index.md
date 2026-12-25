@@ -4,7 +4,7 @@ title: Tamga Developer Docs
 hero:
   name: Tamga Docs
   text: Add verifiable credentials to your product
-  tagline: Verify a diploma, a student certificate, an identity credential or a ticket in seconds — or issue them to people's wallets. Built on the EU digital identity standards (OpenID4VC, SD-JWT VC, ISO mdoc), with open-source packages.
+  tagline: Verify a diploma, a student certificate or a ticket in seconds — or issue them to people's wallets. Built on the EU digital identity standards (OpenID4VC, SD-JWT VC, ISO mdoc), with open-source packages.
   actions:
     - theme: brand
       text: Get started
@@ -102,7 +102,7 @@ code at all: [Add "Sign in with Tamga" to a website](/guides/sign-in-with-tamga)
 | `verify.tamga.network` | Tamga Verify — hosted verifier and page kit |
 | `status.tamga.network` | Status lists (revocation) |
 | `console.tamga.network` | Institution Console — the management screen for issuers |
-| `id.tamga.network` | Identity service — provisional identity credential (until a state PID exists) |
+| `id.tamga.network` | Identity service — issues the email credential today; no identity credential is issued on the real network, it can be tried only in the sandbox with a sample person |
 | `docs.tamga.network` | These docs |
 | `arf.tamga.network` | Tamga ARF — framework and rules |
 

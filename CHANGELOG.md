@@ -6,6 +6,12 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- Docs and Tamga ARF text review (2026-12-25): the status tables, guides and specifications now say that the identity credential,
+  site sign-in with pseudonyms and the zero-knowledge age proof run in the sandbox only, and that the real network issues the e-mail
+  credential; the employer "graduation check" examples disclose degree, level and awarding body only; outdated notes and internal
+  codes removed. Docs site: on guide and concept pages decision references render as small superscripts (hover shows the decision
+  title); `[[DOC-ID|label]]` links are supported. The Tamga ARF pages keep their numbered references.
+
 - Sandbox registry: the fictional shop verifier (`kampuskart.example`) gains three registered uses — shop membership (given name,
   family name; `site-signup-1`), the over-18 check (`age-over-18-1`) and the same check with a zero-knowledge proof
   (`age-over-18-zk-1`) — so the sandbox demo shop can run sign-up, sign-in, an age check and the student discount under one

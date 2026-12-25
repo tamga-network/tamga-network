@@ -4,7 +4,7 @@ title: "OpenID4VCI profile"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Defines how a credential enters the wallet. The Tamga profile on top of OpenID4VCI 1.0 Final: issuer metadata, credential
   offer (QR + tx_code), choice between the pre-authorized and authorization code flows, c_nonce from the Nonce Endpoint,
@@ -669,8 +669,8 @@ Client Authentication (HAIP) — two headers in the token request:
 | `OAuth-Client-Attestation-PoP` | `typ: oauth-client-attestation-pop+jwt`; `iss` = WUA `sub`, `aud` = `credential_issuer`, `iat` (±300 s), `jti`; signed with the WUA `cnf` key | signature, aud, iat, jti |
 
 Error: `invalid_client` (missing/invalid). The result (`solution_id`, `key_storage`) is written to the token record and the
-audit log; it **does not go into the credential**. Demo: `key_storage: software` accepted (deviations S-9/S-14); pilot:
-`secure_enclave`/`strongbox`.
+audit log; it **does not go into the credential**. The sandbox and local development accept
+`key_storage: software` (a temporary deviation); the lower bounds on the real network are in §11.1.1.
 
 ### 11.1.1 WIA + KA — EU TS3 ([[ADR-0025]], 2026-09-29)
 
@@ -693,7 +693,7 @@ the tenant's `min_key_storage` lower bound according to the level in the KA.
 The metadata `proof_types_supported.jwt.key_attestations_required` declares the accepted levels (ARF ISSU_27d). **On the
 production network the identity service accepts only the single proof with a KA and requires key storage `tee` or better**
 (security round 2026-10-24): per-key proofs without a KA and the `software` level are rejected with `invalid_proof`; the declared
-levels narrow accordingly. The sandbox and local development keep accepting `software` (deviation S-9). At institution issuers the
+levels narrow accordingly. The sandbox and local development keep accepting `software` (a temporary deviation). At institution issuers the
 lower bound is the tenant's `min_key_storage` policy (default `software`; raised by the institution's policy).
 
 **Revocation maintenance period preference (EU TS3 §2.4; ARF WUA_32, ISSU_12c; code 0.5.0).** An issuer may announce
@@ -862,7 +862,7 @@ own key to one of the copies.
 1. ~~When batch copies run out~~ — **CLOSED** ([[SPEC-WALLET-0001]] §4.3): a notice when 2 copies are left; once they run
    out there is no problem at a **known** verifier (sticky mapping); at a **new** verifier the user is given a choice —
    refresh, or reuse an existing copy with a correlation warning.
-2. ~~Should the Wallet Unit Attestation (WUA) be mandatory at issuance?~~ — **CLOSED (§11.1, DB-16):** mandatory; the
+2. ~~Should the Wallet Unit Attestation (WUA) be mandatory at issuance?~~ — **CLOSED (§11.1):** mandatory; the
    wallet provider is registered in the trust list (list stage) (`lotl.wallet_providers[]`), the provider service is
    run by the organisation that offers the wallet, not by the network ([[ADR-0042]]).
 3. ~~Will the authorization code flow be implemented at all in the initial stage?~~ — **CLOSED (§11.2, [[ADR-0011]] D-ID-6):**

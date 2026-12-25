@@ -4,7 +4,7 @@ title: Tamga Geliştirici Belgeleri
 hero:
   name: Tamga Docs
   text: Doğrulanabilir belgeleri ürününüze ekleyin
-  tagline: Diploma, öğrenci belgesi, kimlik ve bileti saniyeler içinde doğrulayın ya da kişilerin cüzdanına verin. AB'nin dijital kimlik standartlarıyla (OpenID4VC, SD-JWT VC, ISO mdoc), açık kaynak paketlerle.
+  tagline: Diploma, öğrenci belgesi ve bileti saniyeler içinde doğrulayın ya da kişilerin cüzdanına verin. AB'nin dijital kimlik standartlarıyla (OpenID4VC, SD-JWT VC, ISO mdoc), açık kaynak paketlerle.
   actions:
     - theme: brand
       text: Başlarken
@@ -103,7 +103,7 @@ sunucu kodu gerekmez: [Web sitesine "Tamga ile giriş yap"](/guides/sign-in-with
 | `verify.tamga.network` | Tamga Verify — barındırılan doğrulayıcı ve sayfa kiti |
 | `status.tamga.network` | İptal listeleri |
 | `console.tamga.network` | Kurum Konsolu — belge veren kurumların yönetim ekranı |
-| `id.tamga.network` | Kimlik servisi — geçici kimlik belgesi (devlet PID’i gelene kadar) |
+| `id.tamga.network` | Kimlik servisi — bugün e-posta belgesi verir; kimlik belgesi gerçek ağda verilmez, yalnız sandbox’ta örnek kişiyle denenir |
 | `docs.tamga.network` | Bu belgeler |
 | `arf.tamga.network` | Tamga ARF — çerçeve ve kurallar |
 

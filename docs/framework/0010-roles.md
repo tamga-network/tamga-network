@@ -4,7 +4,7 @@ title: "Roller"
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Tamga Network'teki rollerin ayrıntısı: işletmeci ve liste işletmecisi, kayıt kurumu, belge veren, yetkili kaynak,
   doğrulayıcı, cüzdan sağlayıcısı, kişi, devlet ve denetçi. Her rol için ne yaptığı, bugün kimin üstlendiği, bağlı olduğu
@@ -123,7 +123,7 @@ kanıtı (WIA) ve anahtar kanıtı (KA) imzalar; cüzdan çözümünde açık bu
 kurallara uyan ve uyum testlerini geçen her cüzdan ağda çalışır. Cüzdan sağlayıcısını cüzdanı sunan kuruluş işletir; ağ
 hiçbir cüzdan sağlayıcısını işletmez, yalnızca güven listesinde listeler.
 
-**Bugün kim.** Tamga Wallet: ağın ilk cüzdanı; ayrı bir ürün ve açık kaynaktır. Sağlayıcı servisini cüzdanın
+**Bugün kim.** Tamga Wallet: ağın ilk cüzdanı; ayrı bir ürün; açık kaynak lisansıyla (EUPL-1.2) yayımlanmaya hazırlanıyor, kaynak kodu henüz yayımlanmadı. Sağlayıcı servisini cüzdanın
 işletmecisi `provider.tamgawallet.com`'da işletir (canlı; güven listesinde `TAMGA-WP-1`, `ACTIVE`); ağ yalnız listeler. Tamga Wallet ağın kurallarına her cüzdan gibi uyar.
 
 **Sandbox.** Cüzdan geliştiricisi cüzdanını ağın tek test ağı olan sandbox'ta dener: kendi cüzdan sağlayıcısını sandbox

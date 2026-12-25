@@ -4,7 +4,7 @@ title: "Əlavə B — Tamga Rulebook"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Tamga şəbəkəsinə qoşulan hər bir rolun (operator və siyahı operatoru, qeydiyyat qurumu, sənədi verən qurum, səlahiyyətli mənbə, cüzdan provayderi, yoxlayan tərəf, sənəd sahibi) əməl etməli olduğu məcburi, nömrələnmiş qaydalar. Hər qayda bir dəyişməzdən və ya qərardan törədilib; bu sənəd yeni qayda yaratmır, qaydaları rollar üzrə toplayır və "MUST" dili ilə ifadə edir. EUDI ARF Annex 2 (High-Level Requirements) sənədinin qarşılığıdır.
 translation_of: FW-RB-0001
@@ -219,6 +219,9 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-WP-17 | W3 səviyyəsində cüzdan provayderi vahidi aktivləşdirərkən və W3 bəyan edən hər açar attestasiyasından əvvəl platformanın cihaz sübutunu (Apple App Attest, Android açar attestasiyası, Play Integrity) **MUST** yoxlamaq; W2-də cihaz sübutu könüllüdür (**MAY**) ([[ADR-0047]] K5). |
 | RB-WP-18 | Etibar siyahısındakı cüzdan "Tamga Network-da siyahıya alınıb" / "Listed on Tamga Network" göstəricisini yalnız mətn kimi göstərir; loqo, Aİ ulduzları və rəngləri, "etibar nişanı" və ya "trust mark" ifadəsi **MUST NOT** istifadə edilmək. Göstəriciyə toxunduqda imzası yoxlanılmış siyahıdakı `wallet_providers[]` qeydi göstərilir. Cüzdan vahidi ləğv edilibsə, provayder və ya həll qeydi `ACTIVE` deyilsə, siyahı yoxlanıla bilmirsə və ya cüzdan yalnız sandbox siyahısına bağlıdırsa, göstərici **MUST** gizlədilmək ([[ADR-0049]]). |
 | RB-WP-19 | Qeydiyyat sertifikatı daşımayan sorğu **MUST** rədd edilmək; cüzdan şəxsdən soruşmadan dayanır (cüzdandan cüzdana yaxın məsafə istisna olmaqla). Yaxın məsafədə qeydiyyat sertifikatı `euWrprc` ilə gəlir və eyni yoxlamalardan keçir ([[ADR-0026]] K5; [[ADR-0056]] K10, 2026-10-19; paketlər 0.7.0). |
+
+Şəbəkədəki cüzdan öz minimum istifadəçi yaşını müəyyən edə bilər və bunu istifadəçilərinə açıq şəkildə yazır; bu yaş həmin cüzdanın öz
+qaydasıdır, şəbəkənin qaydası deyil ([[ADR-0107]]).
 
 ---
 

@@ -4,7 +4,7 @@ title: "Operate a national trust list"
 status: Active
 version: 1.0.0
 created: 2026-11-05
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   The setup guide for the chainless mode: for the IT team that will run a country's signed trust list — keys and the root
   certificate (HSM note), the registry, producing, signing, verifying and publishing the list with the list publisher
@@ -95,10 +95,12 @@ every wallet and relying party has to pin again. Generate the national root unde
 inside an HSM; keep the private key offline.
 :::
 
-**HSM note.** Today's list publisher reads the signing keys from PKCS#8 files in the key folder; the tool has no HSM integration.
-So only the account the publisher runs as may read the folder, and access must be limited to two people and logged
-([[ADR-0009]]). If you want to keep the list signer in an HSM, plan moving the signing step into the HSM together with the network
-operator. Institutions' own signing keys always stay **with the institutions**; the list operator does not hold them (RB-OP-08,
+**HSM note.** The list publisher uses the signing key in one of two ways: from a PKCS#8 file in the key folder (the default) or
+from a cloud key service (`TAMGA_SIGNING_BACKEND=kms`; the key never leaves the service, the publisher only asks for a
+signature). The cloud path is ready in the code and has not been tried with a real account yet; there is no local HSM
+(PKCS#11) integration. On the file path only the account the publisher runs as may read the folder, and access must be limited
+to two people and logged ([[ADR-0009]]). If you want to keep the list signer in your own HSM, plan moving the signing step
+together with the network operator. Institutions' own signing keys always stay **with the institutions**; the list operator does not hold them (RB-OP-08,
 [[ADR-0057]]).
 
 **Root fingerprints.** The publisher writes `keys/root-fingerprints.json` on every publication. The same values are published,

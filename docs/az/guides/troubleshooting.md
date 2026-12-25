@@ -4,7 +4,7 @@ title: "Problemlərin həlli"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Tez-tez rast gəlinən problemlər və onların həlli: yoxlamada "yoxlanıla bilmədi" səbəbləri, rədd edilən addımlar, etibar siyahısının yüklənməsi xətaları, rəqəmsal cüzdanda rəqəmsal sənədin alınması və təqdim edilməsi xətaları, cihaz sübutu, qeydiyyat müraciəti və servis xətalarının formatı.
 translation_of: GUIDE-0012
@@ -124,7 +124,8 @@ Tamga servisləri xətaları RFC 9457 formatında qaytarır; `tamga_code` maşı
 ```
 
 - **Rədd edilən rəqəmsal sənəd xəta deyil:** yoxlama çağırışı uğurludur (200) və nəticəni gövdədə daşıyır (AP5).
-- **`409`:** eyni `Idempotency-Key` fərqli gövdə ilə göndərilib.
+- **`409`:** planlaşdırılan cavabdır. Yoxlama API-si bu gün `Idempotency-Key` başlığını emal etmir: başlıq nəzərə alınmır, `409`
+  qaytarılmır və təkrar çağırış yeni təqdimat açır.
 - **`429`:** sorğu tezliyi limiti; `Retry-After` qədər gözləyin.
 
 ## Problem hələ də həll olunmayıbsa

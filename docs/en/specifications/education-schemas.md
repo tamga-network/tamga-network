@@ -4,7 +4,7 @@ title: "Education schemas"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Normatively defines the pilot's two credential types. TamgaStudentCredential: short-lived (90 days), no status list,
   proves student status. TamgaDiplomaCredential: long-lived, uses a status list, proves graduation. For both it gives the
@@ -524,16 +524,16 @@ Ayşe applies to an employer. The employer is looking for a bachelor's degree.
 | `is_graduate` | ✓ | The question itself |
 | `qualification_title` | ✓ | Which field |
 | `eqf_level` | ✓ | Level — machine-readable |
-| `isced_f_code` | ✓ | Field code — internationally recognised |
 | `awarding_body_name` | ✓ | Which institution |
-| `awarding_date` | ✓ | Seniority calculation |
-| `family_name`, `given_name` | ✓ | The application is named anyway |
+| `family_name`, `given_name` | ✗ | Not needed to confirm graduation |
+| `isced_f_code` | ✗ | Not needed to confirm graduation |
+| `awarding_date` | ✗ | Not needed to confirm graduation |
 | `birth_date` | ✗ | Age discrimination surface |
 | `grade` | ✗ | The employer does not need it |
 | `thesis_title` | ✗ | Leaks views/interests |
 | `credit_points`, `mode_of_study` | ✗ | Irrelevant |
 
-In the presented SD-JWT only the first seven fields appear as disclosures. The rest remain as hashes inside `_sd`, and the
+In the presented SD-JWT only the fields marked ✓ appear as disclosures. The rest remain as hashes inside `_sd`, and the
 employer cannot even tell whether they exist — because the number of disclosures is not fixed, it is not clear which fields
 were hidden either.
 

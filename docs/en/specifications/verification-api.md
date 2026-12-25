@@ -4,7 +4,7 @@ title: "Verification pipeline and API"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Defines the canonical verification algorithm and the HTTP surface of the issuer/verifier services. Its central contribution
   is the STEP CODE REGISTRY: A1…E4, the single normative list of the verification steps spread across four specifications.
@@ -242,7 +242,7 @@ The difference between "this diploma is fake" and "I cannot check right now" is 
   "indeterminate_reason": null,
 
   "spec_version": "SPEC-API-0001@1.0.0",
-  "sdk_version": "@tamga-network/verifier@0.9.0",
+  "sdk_version": "@tamga-network/verifier@0.14.0",
   "checks_performed": ["T0",
                        "A1","A2","A3","A3b","A3d","A4","A5","A6","A7","A8",
                        "B1","B2","B3","B4","B6",
@@ -264,9 +264,7 @@ The difference between "this diploma is fake" and "I cannot check right now" is 
     "vct": "urn:tamga:edu:DiplomaCredential:1",
     "status": "ACTIVE"
   },
-  "disclosed_claims": ["is_graduate","qualification_title","eqf_level",
-                       "isced_f_code","awarding_body_name","awarding_date",
-                       "family_name","given_name"],
+  "disclosed_claims": ["is_graduate","qualification_title","eqf_level","awarding_body_name"],
   "status": {
     "value": "VALID",
     "list_version": 8412,
@@ -435,7 +433,7 @@ GET /presentations/prs_01J8XK/claims
     "is_graduate": true,
     "qualification_title": { "tr-TR": "Bilgisayar Mühendisliği Lisans Diploması" },
     "eqf_level": 6,
-    "isced_f_code": "0613"
+    "awarding_body_name": { "tr-TR": "Örnek Üniversitesi" }
   }
 }
 ```
@@ -455,8 +453,7 @@ record, and access to this endpoint is authorised and logged separately.
         "urn:tamga:edu:DiplomaCredential:1",
         "urn:tamga:edu:DiplomaCredential:2"
       ],
-      "required_claims": ["is_graduate","qualification_title","eqf_level",
-                          "isced_f_code","awarding_body_name","awarding_date"],
+      "required_claims": ["is_graduate","qualification_title","eqf_level","awarding_body_name"],
       "constraints": { "is_graduate": true, "eqf_level": { "min": 6 } }
     }
   ],

@@ -4,7 +4,7 @@ title: "Trust lists"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   The normative format of the signed, versioned and hash-chained trust lists (lotl.jws, tl-{cc}.jws) that are the trust anchor
   of today's (chainless) stage, and of the hourly anchor log (anchors.jsonl): publication cadence, key discipline, TDT-first
@@ -28,8 +28,8 @@ verifiers and wallets that read the lists and for the operator that runs them.
 
 **Plain explanation**
 
-The network's trust lives in three files. `lotl` ([[t:LOTL]]) is the list of lists and points to the other lists; national
-lists such as `tl-tr` enumerate institutions, verifiers and [[t:wallet-provider|wallet providers]]; the anchor log
+The network's trust lives in three files. `lotl` ([[t:LOTL]]) is the list of lists: it points to the other lists and
+enumerates [[t:wallet-provider|wallet providers]]; national lists such as `tl-tr` enumerate institutions and verifiers; the anchor log
 (`anchors.jsonl`) records changes to [[t:status-list|status lists]] and schemas in time order. Every list is signed, every
 version is linked to the previous one and the version number only grows; an old version cannot be served again. The lists
 contain no personal data. Lists run by other operators can also be recognised, within a limited scope ([[t:federation]]).
@@ -288,7 +288,8 @@ Migration: the `archive/` versions are replayed in order as contract calls; the 
 1. Chain counterpart of `wallet_providers[]` (ADR candidate).
 2. ETSI 119 612 XML/XAdES projection generator — **CLOSED (2026-10-29, [[ADR-0066]]):** the generator is in
    `apps/trust-publisher` and published in the sandbox; on the real network it opens with the foundation, postal addresses and signer.
-3. ≥2 rolling certificates (S-6) and the signing key in a KMS — before the pilot.
+3. At least two rolling certificates (there is a single list signer today) and moving the signing key into a cloud key
+   service — before the first institution joins the network.
 
 # Related documents
 

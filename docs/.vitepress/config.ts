@@ -532,7 +532,7 @@ export default defineConfig({
         if (e.path.startsWith("http")) return { href: e.path, title: e.title };
         // Yayında olmayan belge public depoda da yoktur (.publicignore): bağlantı verilmez, kod olarak görünür.
         return isPublished(e.src) ? { href: e.path, title: e.title } : undefined;
-      });
+      }, (rel) => /^(?:(?:tr|en|az)\/)?(?:guides|concepts)\//.test(rel) || /^(?:(?:tr|en|az)\/)?index\.md$/.test(rel));
       termTips(md, docsLangOf);
       localeLinks(
         md,

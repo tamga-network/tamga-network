@@ -4,7 +4,7 @@ title: "Rollar"
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-10-16
+last_updated: 2026-12-25
 summary: >
   Tamga Network-dakı rolların təfərrüatı: operator və siyahı operatoru, qeydiyyat orqanı, sənədi verən qurum, səlahiyyətli mənbə, yoxlayan tərəf, cüzdan provayderi, şəxs, dövlət və auditor. Hər rol üçün onun nə etdiyi, bu gün onu kimin icra etdiyi, hansı qaydalara (Tamga Rulebook) tabe olduğu və qoşulmaq üçün nəyə ehtiyac duyduğu.
 translation_of: FW-ROLE-0001
@@ -123,7 +123,7 @@ sübutunu (WIA) və açar attestasiyasını (KA) imzalayır; cüzdan həllində 
 qaydalara əməl edən və uyğunluq testlərindən keçən hər cüzdan şəbəkədə işləyir. Cüzdan provayderini cüzdanı təqdim edən təşkilat idarə edir; şəbəkə
 heç bir cüzdan provayderini idarə etmir, yalnız etibar siyahısına daxil edir.
 
-**Bu gün kim.** Tamga Wallet: şəbəkənin ilk cüzdanı; ayrıca məhsuldur və açıq mənbəlidir. Provayder xidmətini cüzdanın
+**Bu gün kim.** Tamga Wallet: şəbəkənin ilk cüzdanı; ayrıca məhsuldur; açıq mənbə lisenziyası (EUPL-1.2) ilə dərc olunmağa hazırlanır, mənbə kodu hələ dərc olunmayıb. Provayder xidmətini cüzdanın
 operatoru `provider.tamgawallet.com`-da idarə edir (işləkdir; etibar siyahısında `TAMGA-WP-1`, `ACTIVE`); şəbəkə yalnız siyahıya daxil edir. Tamga Wallet şəbəkənin qaydalarına hər bir cüzdan kimi əməl edir.
 
 **Sandbox.** Cüzdan tərtibatçısı cüzdanını şəbəkənin yeganə test şəbəkəsi olan sandbox-da sınaqdan keçirir: öz cüzdan provayderini sandbox

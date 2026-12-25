@@ -541,3 +541,9 @@
   margin: 0 auto;
   padding: 16px 24px 0;
 }
+
+/* Sade görünüm: rehber ve kavram sayfalarında karar atıfları küçük üst simge (fareyle üstüne gelince kararın adı). */
+.vp-doc sup.doc-note { font-size: 0.68em; margin-left: 1px; line-height: 0; }
+.vp-doc sup.doc-note + sup.doc-note::before { content: ", "; color: var(--vp-c-text-3); }
+.vp-doc sup.doc-note a { color: var(--vp-c-text-3); text-decoration: none; font-weight: 500; }
+.vp-doc sup.doc-note a:hover { color: var(--vp-c-brand-1); text-decoration: underline; }
