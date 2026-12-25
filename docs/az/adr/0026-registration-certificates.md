@@ -4,7 +4,7 @@ title: "Qeydiyyat sertifikatları"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-19
+last_updated: 2026-12-04
 summary: >
   Tamga müvəqqəti qeydiyyat orqanı kimi yoxlayan tərəfin hər istifadə halı və hər sənədi verən qurum üçün ETSI TS 119 475 qeydiyyat sertifikatı (WRPRC, `rc-wrp+jwt`) yaradır; məzmun yalnız imzalı etibar siyahısındakı qeyddən götürülür və ayrıca qeydiyyat orqanı açarı ilə imzalanır. Yoxlayan tərəf sertifikatı OpenID4VP sorğusunda `verifier_info` (`registration_cert`) ilə göndərir; rəqəmsal cüzdan imzanı, müddəti, giriş sertifikatındakı qurumun identifikasiya nömrəsi ilə uyğunluğu və tələb olunan sahələri yoxlayır. Giriş sertifikatları qurumun identifikasiya nömrəsini (`organizationIdentifier`) daşıyır.
 domain: Trust
@@ -146,6 +146,19 @@ K5-in 2026-10-13 dəyişikliyindəki keçid dövrü aradan qaldırıldı: qeydiy
 rəqəmsal cüzdan şəxsdən soruşmadan dayanır. 2028-08-11 tarixi və xəbərdarlıq + "Paylaşmayın" yolu yoxdur. Cüzdandan cüzdana yaxın məsafə dəyişmir. İlkin şərt:
 fəal yoxlayan tərəflərin qeydlərinə identifikasiya nömrəsi daxil edilir və naşir hər istifadə halı üçün qeydiyyat sertifikatı yaradır (K4).
 
+# Dəyişiklik — 2026-12-04 (rəqəmsal sənəd tələb etməyən sorğu)
+
+Yalnız sayt üzrə psevdonim tələb edən, heç bir rəqəmsal sənəd tələb etməyən sorğu ([[ADR-0031]]; məs. "Tamga ilə daxil ol") heç bir istifadə halına
+uyğunlaşdırılmır; K4-ün ilkin mətninə görə sertifikatsız göndərilirdi və 2026-10-19 dəyişikliyindən bəri rəqəmsal cüzdanda rədd edilirdi. K4-ə əlavə olunur:
+
+- Rəqəmsal sənəd tələb etməyən sorğuda yoxlayan tərəf, qeydinin (vasitəçili sorğuda əsas yoxlayan tərəfin qeydinin) **ACTIVE** olması şərti ilə,
+  **hazırda etibarlı olan istifadə hallarından birinin** qeydiyyat sertifikatını göndərir (qeyd sırası ilə, sertifikatı olan ilk istifadə halı). Sorğuda
+  tələb olunan sahə yoxdur; hər istifadə halı onu əhatə edir. Sertifikat yoxlayan tərəfin qeydiyyatda olduğunu sübut edir; rəqəmsal cüzdan K5-in 1–3-cü addımlarını olduğu kimi tətbiq edir.
+- Rəqəmsal sənəd tələb edib heç bir istifadə halına uyğunlaşdırılmayan sorğu bu qaydaya düşmür; indiki kimi sertifikatsız göndərilir (rəqəmsal cüzdan rədd edir).
+- Rəqəmsal cüzdan bu yolda sertifikatın məqsəd mətnini təsdiq ekranında göstərmir (sertifikat başqa istifadə halına aiddir).
+- Heç bir istifadə halı olmayan (yalnız psevdonimlə giriş üçün qeydiyyatda olan) yoxlayan tərəfin sertifikatı yoxdur; belə qeyd növü ayrıca qərar
+  tələb edir.
+
 # Status
 
 **Accepted — 2026-09-29.** Layihə rəhbərliyinin təsdiqi ilə (H1 planı, P2). DECISIONS: D-REG-2.
@@ -156,3 +169,6 @@ fəal yoxlayan tərəflərin qeydlərinə identifikasiya nömrəsi daxil edilir 
 
 > **Dəyişiklik (2026-10-19):** K5-in 2028-08-11-ə qədər olan xəbərdarlıq keçidi aradan qaldırıldı; sertifikatsız sorğu bu gündən rədd edilir
 > ([[ADR-0056]] K10, D-API-3). Layihə rəhbərliyinin təsdiqi ilə (təhlükəsizlik mərhələsi 2026-10-19).
+
+> **Dəyişiklik (2026-12-04):** rəqəmsal sənəd tələb etməyən (yalnız psevdonim) sorğu yoxlayan tərəfin etibarlı istifadə hallarından birinin qeydiyyat
+> sertifikatını daşıyır (K4-ə əlavə; yuxarıdakı "Dəyişiklik — 2026-12-04"). Layihə rəhbərliyinin təsdiqi ilə (təhlükəsizlik düzəlişləri mərhələsi 2026-12-04).

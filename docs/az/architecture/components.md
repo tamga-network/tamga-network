@@ -4,9 +4,9 @@ title: "Komponent arxitekturası"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-10-16
+last_updated: 2026-12-09
 summary: >
-  Zəncirin üzərində işləyən tətbiq komponentlərini təsvir edir. Əsas nəticə: yoxlama üçün oxuma dəsti 3-dən 5-ə qalxdığı üçün indeksləyici artıq opsional optimallaşdırma deyil, MƏCBURİ komponentdir; QBFT-nin ani yekunluğu sayəsində reorg məntiqinə ehtiyac yoxdur və bu, onu köklü şəkildə sadələşdirir. Bundan əlavə, sənədi verən qurumun servisi (OBS adapteri, HSM ilə imzalama, status dərc işi), yoxlayan tərəfin servisi (vahid yoxlama xətti, məcburi əvvəlcədən yükləmə), sxem və statusun paylanması, rəqəmsal cüzdan, komponentlər arası etibar sərhədləri, hansı açarın harada saxlandığının inventarı və DEQRADASİYA MATRİSİ — hansı komponent sıradan çıxdıqda nəyin işləməyə davam etdiyi.
+  Zəncirin üzərində işləyən tətbiq komponentlərini təsvir edir. Əsas nəticə: yoxlama üçün oxuma dəsti 3-dən 5-ə qalxdığı üçün indeksləyici artıq opsional optimallaşdırma deyil, MƏCBURİ komponentdir; QBFT-nin ani yekunluğu sayəsində reorg məntiqinə ehtiyac yoxdur və bu, onu köklü şəkildə sadələşdirir. Bundan əlavə, sənədi verən qurumun servisi (OBS adapteri, HSM ilə imzalama, status dərc işi), yoxlayan tərəfin servisi (vahid yoxlama xətti, məcburi əvvəlcədən yükləmə), sxem və statusun paylanması, rəqəmsal cüzdan, komponentlər arası etibar sərhədləri, hansı açarın harada saxlandığının inventarı və DEQRADASİYA MATRİSİ — hansı komponent sıradan çıxdıqda nəyin işləməyə davam etdiyi. ADR-0084 (2026-11-15) ilə yoxlama qərarı hər mərhələdə yalnız imzalı siyahıdan verilir; indeksləyici zəncir mərhələsində yalnız çarpaz yoxlama üçündür.
 translation_of: ARCH-0003
 source_version: "1.0.0"
 ---
@@ -16,6 +16,11 @@ source_version: "1.0.0"
 > **Bu gün:** Tamga Network zəncirsiz işləyir; etibar məlumatları imzalı [[t:trust-list|etibar siyahılarından]] və lövbər jurnalından gəlir
 > ([[ADR-0009]], [[SPEC-TRUST-0001]]). Bu sənəd zəncir mərhələsinin komponentlərini də təsvir edir; siyahı mərhələsində indeksləyicinin
 > yerini `TrustSource` tutur ([[ADR-0015]]), yoxlama xətti ([[SPEC-API-0001]]) isə eynidir.
+>
+> **[[ADR-0084]] ilə (2026-11-15):** imzalı siyahılar zəncir mərhələsində də yeganə və əsas mənbədir; yoxlama qərarı yalnız siyahıdan
+> verilir, zəncirin və indeksləyicinin oxunması yalnız çarpaz yoxlamadır (fərq həyəcan siqnalı yaradır, qərarı dəyişmir). Aşağıdakı "indeksləyici
+> MƏCBURİ" tezisi və yoxlayan tərəfin indeksləyicidən oxuması (§2, CMP1/CMP4) zəncirin proyeksiya deyil, mənbə sayıldığı dövrə aiddir;
+> həmin müddəalar ADR-0084 ilə dəyişdi.
 
 [[ARCH-0001]] zəncirin **topologiyasını**, [[ARCH-0002]] isə **quraşdırılmasını** təsvir edir.
 Bu sənəd zəncirin **üzərində** işləyən tətbiq komponentlərini təsvir edir: nə

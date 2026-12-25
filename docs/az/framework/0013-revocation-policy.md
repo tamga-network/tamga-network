@@ -4,7 +4,7 @@ title: "Ləğv Siyasəti"
 status: Active
 version: 1.0.0
 created: 2026-10-11
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 summary: >
   Tamga şəbəkəsində sənədi verənlərin (şəxsiyyət xidməti və qurumlar) verdiyi rəqəmsal sənədlərin hansı şərtlərlə ləğv edildiyini, ləğvi kimin tələb edə biləcəyini, müvəqqəti dayandırmanı, ləğv siyahısının necə dərc edildiyini və ləğvin nə qədər müddətdə qüvvəyə mindiyini bir yerdə toplayan siyasət (Avropa İttifaqı (Aİ) ARF VCR_05). Sənəd növlərinin rulebook-larındakı ləğv qaydalarını və onların əsaslandığı qərarları toplayır; yeni qayda müəyyən etmir. Cüzdan sübutlarının (WIA, KA) ləğvi Cüzdan Sübutu Siyasətində verilib.
 translation_of: FW-POL-0001
@@ -47,7 +47,7 @@ müəyyən edir (ARF ARB_24).
 | Şəxs "sənədiniz cüzdana əlavə edildi" bildirişinə etiraz edir | Sənədi verən qurum sənədi ləğv edir və lazım olduqda yenidən verir | RB-AP-15, RB-H-05 |
 | Sənəd səhv verilib | Ləğv edilir, düzgünü yenidən verilir | Növlərin rulebook-ları |
 | Eyni şəxsə eyni növün yeni nüsxə dəsti verilir | Köhnə dəst ləğv edilir (hər şəxs üçün bir aktiv dəst) | RB-AP-ID-05, [[FW-RB-0002]] §4.3 |
-| Sənədi verən qurumun imza açarı sızıb | Sənədi verən qurumun fəaliyyəti dayandırılır, sertifikatı ləğv edilir, təsirə məruz qalan sənədlər ləğv siyahısında ləğv edilir | Əlavə A §4.6 |
+| Sənədi verən qurumun imza açarı sızıb | Sənədi verən qurumun fəaliyyəti dayandırılır, sertifikatı ləğv edilir, təsirə məruz qalan sənədlər ləğv siyahısında ləğv edilir; qeydi ələ keçirilmə tarixi ilə (`invalidates_from`) sərt ləğv edilir və həmin qeydin heç bir sənədi verilmə anına baxılmadan yoxlamada qəbul edilmir; qanuni sənədlər qurumun yeni açarı ilə (yeni qurum qeydi) yenidən verilir | Əlavə A §4.6, [[ADR-0099]] VT1 |
 | Qurum sənədinin daxili açıqlama siyasəti əlavə edilir, dəyişdirilir və ya aradan qaldırılır | Həmin konfiqurasiya ilə verilmiş etibarlı sənədlər ləğv edilir | RB-AP-26, [[ADR-0046]] EP4 |
 
 ## 3.2 Növə xas şərtlər
@@ -91,11 +91,14 @@ Bu siyasət bütün sənədi verənlər üçün ümumidir. Qurum öz sənədlər
 ## 3.5 Ləğv səbəbi olmayan hallar
 
 - **Sənədi verən qurumun siyahıdan çıxarılması** köhnə sənədləri etibarsız etmir; yalnız yeni sənədlərin verilməsi dayanır. Yoxlama
-  sənədin verildiyi ana (`iat`) görə aparılır (RB-REG-07, RB-ENF-02, RB-RP-03).
+  sənədin verildiyi ana (`iat`) görə aparılır (RB-REG-07, RB-ENF-02, RB-RP-03). Verilmə anını sənədi imzalayan yazır; köhnə açarı əlində
+  saxlayanın geriyə tarixli sənəd verə bilməsi məlum riskdir ([[ADR-0099]] VT2). Buna görə qurum çıxışda və qeydiyyatı bitərkən köhnə
+  açarın məhv edildiyini bəyan edir. İstisna ələ keçirilmədir (§3.1): həmin qeydin heç bir sənədi qəbul edilmir.
 - **Sənədi verən qurumun fəaliyyətinin dayandırılması** sənədləri ləğv etmir: ləğv siyahısındakı status dəyişmir. Lakin
   dayandırma davam etdikcə qurumun sənədləri yoxlamada qəbul edilmir; qaldırılanda dayandırmadan əvvəl verilmiş sənədlər
   yenidən qəbul edilir ([[ADR-0088]]).
-- **Sənədi verən qurumun sertifikatını yeniləməsi** köhnə sənədlərə təsir etmir; onlar köhnə `issuer_id` qeydi ilə yoxlanılır.
+- **Sənədi verən qurumun sertifikatını yeniləməsi** köhnə sənədlərə təsir etmir; onlar köhnə `issuer_id` qeydi ilə yoxlanılır. Qurum köhnə
+  açarın məhv edildiyini bəyan edir ([[ADR-0099]] K3).
 - **Sənəd növünün `DEPRECATED` olması** sənədləri ləğv etmir; növ yoxlanıla bilən qalır (RB-SCH-06).
 
 # 4. Ləğvi kim və necə tələb edir

@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-13
-last_updated: 2026-11-24
+last_updated: 2026-11-25
 summary: >
   Bu gün şəxsiyyət xidməti şəxsi tamamilə kənar uzaqdan şəxsiyyət yoxlaması provayderinə yoxlatdırır (sənəd fotoşəkli, canlılıq,
   üz uyğunluğu). Qərar: şəxsiyyət vəsiqəsinin və ya pasportun çipi şəxsin telefonunda, axını başladan cüzdanda NFC ilə oxunur;
@@ -25,6 +25,9 @@ related: ["[[ADR-0011]]", "[[ADR-0022]]", "[[ADR-0040]]", "[[ADR-0042]]", "[[ADR
 translation_of: ADR-0083
 source_version: 1.0.0
 ---
+
+> **Qeyd (2026-11-25, [[ADR-0098]]):** üz və canlılıq yoxlamasını aparan provayder çıxarıldı. Çip yolu bağlı qalır; açılış üçün
+> hüquqi rəyə əlavə olaraq üz uyğunlaşdırması və canlılıq üsulu ayrıca ADR ilə seçilir (IDR4). K1(b) fotoşəkil yolu yoxdur.
 
 # Qısaca
 

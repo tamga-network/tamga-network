@@ -4,7 +4,7 @@ title: "Qoşulma prosesi"
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 summary: >
   Tamga Network-a qoşulmanın addımları: sənədi verən qurum, yoxlayan tərəf, cüzdan provayderi və dövlət üçün müraciət, tələb olunan sənədlər, baxış, uyğunluq testləri, siyahıya daxil olma; daha sonra qeydiyyat dəyişikliyi, fəaliyyətin dayandırılması və çıxış. Qaydalar Əlavə A §3.2–§3.3 və Əlavə B-də, texniki addımlar isə tərtibatçı sənədlərindədir.
 translation_of: FW-ONB-0001
@@ -59,7 +59,7 @@ yazmır, qeydiyyat qərarı qeydiyyat qurumundadır ([[GUIDE-0014]]).
 | Addım | Təfərrüat |
 |---|---|
 | 1. İstifadə hallarını müəyyən edin | Hər istifadə halı üçün məqsəd, tələb olunacaq sahələr və məxfilik siyasəti. Yalnız hüquqi şəxslər qeydiyyatdan keçir. |
-| 2. Müraciət | Aİ ümumi qeydiyyat məlumat dəsti: rəsmi və kommersiya adı, rəsmi identifikasiya nömrəsi, ünvan, əlaqə məlumatları, xidmətin təsviri, dövlət qurumu olub-olmaması, səlahiyyət növü, vasitəçi əlaqəsi, aid olduğu məlumatların qorunması orqanı. |
+| 2. Müraciət | Aİ ümumi qeydiyyat məlumat dəsti: rəsmi və kommersiya adı, rəsmi identifikasiya nömrəsi, ünvan, əlaqə məlumatları, xidmətin təsviri, dövlət qurumu olub-olmaması, səlahiyyət növü, vasitəçi əlaqəsi, aid olduğu məlumatların qorunması orqanı. Yaxın məsafədə öz oxuyucu sertifikatından istifadə edəcək yoxlayan tərəfin qeydində qurum identifikatoru məcburidir və oxuyucu sertifikatındakı formatla eyni yazılır ([[ADR-0103]]). |
 | 3. Əhatə dairəsinə baxış | Tələb olunacaq sahələr məlumatların minimallaşdırılması prinsipi əsasında nəzərdən keçirilir; əhatə dairəsi hər istifadə halı üzrə ayrılır (RB-REG-08). |
 | 4. Sertifikatlar | Qeydiyyat təsdiqlənəndə giriş sertifikatı verilir (§9 Ardıcıllıq); qeydiyyat qurumu hər istifadə halı üçün ən çoxu 12 ay etibarlı olan qeydiyyat sertifikatı yaradır. |
 | 5. Uyğunluq testi | İmzalanmış sorğu, yoxlama zənciri, köhnəlmiş siyahı olduqda "yoxlanıla bilmədi" nəticəsi və əhatə dairəsindən kənar sahələrin tələb olunmaması test edilir. |
@@ -101,7 +101,7 @@ Təhvil heç bir rəqəmsal sənədi, qeydiyyatı və ya identifikatoru etibars�
 | Vəziyyət | Nə baş verir | Qayda |
 |---|---|---|
 | Qeydiyyat dəyişikliyi | Qeydiyyat qurumu ən gec 5 iş günü ərzində icra edir. | RB-REG-09 |
-| Sertifikatın və ya açarın yenilənməsi | Ən azı 30 gün əvvəl bildirilir; yeni identifikator köhnəsinə varis kimi bağlanır, köhnə rəqəmsal sənədlər köhnə qeydiyyatla yoxlanılır. | Əlavə A §3.3, RB-REG-06 |
+| Sertifikatın və ya açarın yenilənməsi | Ən azı 30 gün əvvəl bildirilir; yeni identifikator köhnəsinə varis kimi bağlanır, köhnə rəqəmsal sənədlər köhnə qeydiyyatla yoxlanılır; qurum köhnə açarın məhv edildiyini bəyan edir ([[ADR-0099]]). | Əlavə A §3.3, RB-REG-06 |
 | API açarı | Host edilən xidmətin açarı 90 gündən bir yenilənir; sızma şübhəsi olduqda qurum ləğv tələb edir. | RB-AP-25 |
 | Yeni rəqəmsal sənəd növü | Rəqəmsal sənəd növü səlahiyyəti ayrıca tələb olunur; yeni növ əvvəlcə kataloqda dərc olunmalıdır. | RB-REG-04, RB-SCH-05 |
 
@@ -122,7 +122,9 @@ Kritik insidentlərdə (məsələn, imza açarının sızması) qurumun fəaliyy
 | Xitam | Müqavilə başa çatır; mövcud rəqəmsal sənədlər etibarsız edilmir; fərdi məlumatların saxlanma müddətləri KVKK-ya uyğun müəyyən olunur. |
 
 Heç bir çıxış keçmişi silmir və mövcud rəqəmsal sənədləri etibarsız etmir (RB-REG-07). Yoxlayan tərəf və cüzdan provayderi də eyni
-yollarla çıxır.
+yollarla çıxır. Sənədi verən qurum çıxışda və qeydiyyatı bitərkən köhnə imza açarının məhv edildiyini bəyan edir; bəyanat qeydiyyat
+əsaslandırmasına daxil edilir. İmza açarı oğurlanıbsa, çıxış deyil, ələ keçirilmə yolu tətbiq olunur: qeydin heç bir rəqəmsal sənədi qəbul
+edilmir, qanuni rəqəmsal sənədlər yeni açarla yenidən verilir ([[ADR-0099]]).
 
 # 9. Yoxlayan tərəfin qeydiyyat siyasəti
 
@@ -133,7 +135,7 @@ təsdiqlənib (2026-11-24).
 | Mövzu | Qayda | Aİ əsası |
 |---|---|---|
 | Səlahiyyətli mənbələr | Hüquqi şəxs statusu və rəsmi ad Türkiyə üçün ticarət reyestri (MERSİS) və ya vergi qeydi (VKN) üzrə; başqa ölkədə həmin ölkənin ticarət reyestri. İdentifikator növləri Əlavə A-nın icazəli siyahısındandır ([[ADR-0024]] K5 əlavəsi). | Md. 4(3)(c), 6(4) |
-| Tələb olunan sənədlər | Hüquqi şəxs statusunun sübutu, müraciət edənin təmsil səlahiyyətinin sübutu, domen adına sahiblik (DNS təsdiqi). Şəxs adı qeydə yazılmır. | Md. 4(3)(b), 6(3)(b) |
+| Tələb olunan sənədlər | Hüquqi şəxs statusunun sübutu (reyestr qeydi və ya fəaliyyət sənədi), müraciət edənin təmsil səlahiyyətinin sübutu (imza sirkulyarı və ya səlahiyyət sənədi), domen adına sahiblik (DNS təsdiqi). Şəxs adı qeydə yazılmır. | Md. 4(3)(b), 6(3)(b) |
 | Ardıcıllıq | Giriş sertifikatı yalnız qeydiyyatı təsdiqlənmiş yoxlayan tərəfə verilir: baxış (§3 addım 2–3) sertifikatdan əvvəl bitir; sertifikat və siyahı qeydi eyni nəşrdə qüvvəyə minir. | Md. 7(2) |
 | İlk müraciətə cavab | 10 iş günü ərzində qərar və ya çatışmayanların siyahısı. Dəyişiklik müraciəti 5 iş günü (RB-REG-09). | Md. 6(2) |
 | Dayandırma və ləğv əsasları | Yanlış və ya köhnəlmiş qeydiyyat məlumatı; siyasətin pozulması; **qeydiyyatda olmayan məlumatı tələb etmək**; digər hüquq pozuntuları. Qərar sanksiya pilləkəninə uyğun mütənasib verilir (Əlavə A §4.5) və əsaslandırılır. | Md. 9(2), 9(4) |

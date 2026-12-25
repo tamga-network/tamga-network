@@ -4,7 +4,7 @@ title: "Ləğv və status siyahısı"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-04
+last_updated: 2026-11-12
 summary: >
   [[ADR-0008]] qərarının normativ tətbiqi. Status List Token-in Tamga profilini (qurum siyahılarında bits=2, şəxsiyyət xidmətində bits=1; ES256, X.509 zənciri, minimum 100.000 indeks; mdoc üçün CWT təqdimatı), sabit intervallı və küylü dərc dövrünü, lövbəri (bu gün siyahı dərcçisinin lövbər jurnalı; reyestr mərhələsində planlaşdırılan StatusListRegistry müqaviləsi), on addımlı yoxlama alqoritmini, keş və aktuallıq siyasətini müəyyən edir. İki kritik məxfilik qaydası: indekslər TƏSADÜFİ ayrılır (ardıcıl ayırma məzun olma ardıcıllığını sızdırır) və siyahı URI-si QEYRİ-ŞƏFFAF olmalıdır (il/fakültə/kohortanı kodlayan URI açıqlanmamış claim-ləri sızdırır). Hər yoxlamada ayrıca sorğu əvəzinə toplu ilkin yükləmə məcburidir.
 translation_of: SPEC-CRED-0003

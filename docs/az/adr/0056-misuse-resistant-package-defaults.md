@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-19
-last_updated: 2026-11-12
+last_updated: 2026-12-04
 summary: >
   `@tamga-network/*` paketlərinin 0.7.0 versiyasında təhlükəsizlik yoxlamasından yan keçən defolt dəyərlər aradan qaldırılır: etibar lövbəri, qayıdış ünvanı icazə siyahısı, ləğv sorğusu və yoxlayan tərəfin qeydiyyatı məcburi giriş parametridir (bilərəkdən ötürmək üçün açıq `"none"` dəyəri); DPoP token və resurs son nöqtəsi üçün iki ayrı funksiya; ləğv siyahısını imzalayan sabitlənir; cihaz açarı olmayan mdoc etibarsızdır; rəqəmsal cüzdan yalnız `checkRp` təsdiqi ilə təqdimat edir; keçid kartı yalnız yoxlama axınının qəbul nəticəsindən verilir; qeydiyyat sertifikatı olmayan sorğu bu gündən rədd edilir (ADR-0026 K5-in 2028-ə qədərki xəbərdarlıq keçidinin əvəzinə); E4 yalnız audit qeydi yazıldıqda "yerinə yetirildi" sayılır; saniyə və millisaniyə tiplə ayrılır. Həmçinin: tipi ləğv siyahısından istifadə edən, lakin ləğv qeydi daşımayan rəqəmsal sənəd rədd edilir, etibar siyahısının geriyə sarma qorunması defolt olaraq aktivdir, saat sürüşməsi seçimləri 600 san ilə məhdudlaşır. Qəbul: 2026-10-19.
 domain: Trust
@@ -13,6 +13,10 @@ related: ["[[ADR-0012]]", "[[ADR-0017]]", "[[ADR-0025]]", "[[ADR-0026]]", "[[ADR
 translation_of: ADR-0056
 source_version: "1.0.0"
 ---
+
+> **Qeyd (2026-12-04, [[ADR-0100]]):** K8 daraldı: məsafədən və Əlavə C yollarında cüzdan nüvəsi (`checkRp` / `respond`) sorğuya aid
+> etibarlı qeydiyyat sertifikatı yoxlamasının nəticəsi olmadan təqdimat təsdiqi vermir; siyahıda olmayan yoxlayan tərəfə xəbərdarlıqla paylaşım yalnız
+> etibarlı qeydiyyat sertifikatı olduqda (UR1–UR3). Yoxlamadan yan keçmək yalnız açıq dəyərlə mümkündür (MR1 nümunəsi).
 
 # Qısaca
 
@@ -63,6 +67,22 @@ qəbul edir (məcburi): imzalayan sertifikatın SHA-256 barmaq izləri və ya ba
 yoxlamasından əvvəl `D3: status token signer is not an expected signer`. Yoxlayan tərəf qurumun etibar siyahısındakı ləğv açarını,
 cüzdan provayderi yoxlayıcısı (`WalletStatusChecker`) isə siyahıdakı provayder açarını verir.
 
+## K6a — Ləğv siyahısını imzalayan rəqəmsal sənədin etibar kontekstinə bağlanır (əlavə, 2026-11-19)
+Layihə rəhbərliyinin təsdiqi ilə (Aİ ilə uyğunluq turu 2026-11-19). K6-nın "siyahıdakı provayder açarı" qaydası daraldılır: WIA və ya KA-nın ləğv
+siyahısını həmin WIA-nı və ya KA-nı imzalayan açarla **eyni cüzdan provayderi qeydindəki** açar imzalamalıdır; siyahıdakı başqa
+provayderin açarı kifayət etmir. Əlaqə açara deyil, qeydə qurulur: provayder öz qeydindəki açarlar arasında keçid edərkən
+siyahı etibarlı qalır.
+
+- `StatusValueOf` üçüncü giriş parametri kimi yoxlanılan sübutu imzalayanın sertifikat barmaq izini (SHA-256, onaltılıq) qəbul edir;
+  `verifyWalletAttestation` və `verifyKeyAttestation` bunu verir. Öz sorğu funksiyasını yazan çağıran tərəf bu parametrdən istifadə etməyə bilər.
+- `WalletStatusChecker` ikinci giriş parametri kimi etibar mənbəyinin `isWalletProviderKey` və `walletProviderOfKey` funksiyalarını qəbul edir. Siyahını
+  imzalayan siyahıda provayder açarı olmalı və sübutu imzalayanla eyni provayder qeydinə çıxmalıdır. Qeyd tapılmırsa (xarici siyahı,
+  köhnəlmiş siyahı), siyahını imzalayan sübutu imzalayanla eyni açar olmalıdır. Uyğun gəlmirsə, nəticə `UNKNOWN` olur (K6 ilə eyni: qəbul yoxdur).
+  İmzalayan parametri verilmədikdə də nəticə `UNKNOWN` olur.
+- Sənəd növlərinin konteksti: qurumun rəqəmsal sənədi → etibar siyahısındakı qurum qeydinin ləğv açarı (K6, dəyişmədi); qeydiyyat sertifikatı →
+  qeydiyyatı aparan tərəfin siyahısı; WIA və KA → eyni provayder qeydi (bu əlavə).
+- Uyğunluğu pozan dəyişiklik: paketlərin növbəti versiyası. Siyahı növləri kontekst növü daşıdıqda (LoTE) uyğunlaşdırma adlarla aparılır.
+
 ## K7 — `verifyIssuerSigned`: cihaz açarı məcburidir
 MSO `deviceKeyInfo.deviceKey` daşımayan rəqəmsal sənəd `valid: false` ("deviceKey missing"): şəxsə bağlana bilməyən rəqəmsal sənəd etibarlı sayılmır.
 
@@ -70,7 +90,8 @@ MSO `deviceKeyInfo.deviceKey` daşımayan rəqəmsal sənəd `valid: false` ("de
 `checkRp` maneə yaradan vəziyyət yoxdursa (saxtalaşdırma yoxdur; qeydiyyatlıdırsa ACTIVE; vasitəçi sorğuda iki qeydiyyat və [[ADR-0017]] K7 əlaqəsi) nəticəyə
 `approval: ApprovedRequest` qoyur. `respond` bu təsdiqi məcburi qəbul edir; təsdiq sorğunun `client_id`, `nonce`, cavab ünvanı/mənşə,
 imzalayan sertifikat və `onBehalfOf` sahələrinə bağlıdır və əl ilə qurula bilməz (proses daxili reyestr). Qeydiyyatsız yoxlayan tərəfə xəbərdarlıqla
-paylaşım ([[SPEC-PROTO-0002]] PV2) təsdiqlidir; qeydiyyat sertifikatı qaydası K10-dadır.
+paylaşım ([[SPEC-PROTO-0002]] PV2) təsdiqlidir; qeydiyyat sertifikatı qaydası K10-dadır. **Dəyişdi (2026-12-04, [[ADR-0100]]):** xəbərdarlıqla
+paylaşım yalnız etibarlı qeydiyyat sertifikatı olduqda; təsdiq qapısı qeydiyyat sertifikatı yoxlamasının nəticəsini tələb edir.
 
 ## K9 — Keçid kartı yalnız qəbul nəticəsindən
 `PassRegistry.issue({ verified, … })` bu prosesdə `verifyPresentation` tərəfindən qaytarılan, nəticəsi `ACCEPTED` olan çıxışı qəbul edir; kart

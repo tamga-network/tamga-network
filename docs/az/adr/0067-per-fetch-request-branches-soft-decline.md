@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-10-29
-last_updated: 2026-11-04
+last_updated: 2026-12-04
 summary: >
   OpenID4VP 1.0-da rəqəmsal cüzdanın xəta cavabı (imtina) imzalanmır və şifrəsiz göndərilə bilər; onu təqdimata bağlayan yeganə şey `state`-dir. Tamga-da `state` sorğu obyektində idi və sorğu obyektini QR-dakı ünvandan hər kəs çəkə bilirdi: QR-ı görən biri saxta imtina göndərib real şəxsin təqdimatını "imtina edildi"yə sala bilirdi. Qərar: `request_uri`-nin hər çəkilişi (GET və ya POST) ayrıca çəkiliş qolu açır — təzə 128 bitlik `state`, təzə `nonce` və təzə efemer şifrələmə açarı ilə yeni imzalanmış sorğu obyekti (HAIP §5 "hər avtorizasiya sorğusunda efemer açar" qaydasının daha sərt yerinə yetirilməsi); POST çəkilişdə `wallet_nonce` geri yazılır. İmtina (şifrəli və ya şifrəsiz) yalnız öz qolunu bağlayır; təqdimat bütövlükdə yalnız bir çəkilişi varsa və o qol bağlanıbsa REJECTED olur, əks halda müddəti bitənədək açıq qalır və ilk etibarlı təqdimat qalib gəlir. Açıla bilməyən cavab cəhd sayılmır; qol sayında sabit limit yoxdur — yaddaş yumşaq limitdən sonra köhnə cavabsız qolu ataraq və ortaq qol büdcəsi ilə məhduddur (Dəyişiklik qeydi 2026-10-29). İmzalı imtina rədd edildi (standartdan kənar, ARF RPA_11 məxfilik prinsipinə zidd). Qəbul: 2026-10-29 (layihə rəhbərliyinin təsdiqi).
 domain: Protocol
@@ -13,6 +13,11 @@ related: ["[[ADR-0017]]", "[[ADR-0034]]", "[[ADR-0012]]", "[[SPEC-PROTO-0002]]",
 translation_of: ADR-0067
 source_version: "1.0.0"
 ---
+
+> **Qeyd (2026-12-04, [[ADR-0101]]):** RQ2 və RQ4-dəki "bir çəkilişlidirsə təqdimat REJECTED" nəticəsi yalnız təqdimatın qolsuz yolu
+> (brauzerin Digital Credentials API-si və ya ISO 18013-7 Əlavə C) olmadıqda qüvvədədir; qolsuz yol varkən bir QR qolunun imtinası və ya
+> cəhd limiti yalnız o qolu bağlayır, qolsuz yolun öz imtinası təqdimatı REJECTED edir (BD1, BD2). "Qalan risk" bölməsindəki saxta
+> imtina bu halda yarış tələb etmirdi; beləliklə bağlandı.
 
 # Qısaca
 
@@ -130,9 +135,9 @@ RQ1–RQ6) dəyişmədi.
 | Kod | Qayda |
 |---|---|
 | RQ1 | `request_uri`-nin hər çəkilişi (GET və ya POST) yeni çəkiliş qolu açır: təzə `state` (≥ 128 bit; QR-da, `request_uri` və `response_uri` yolunda yoxdur), təzə `nonce` və təzə efemer şifrələmə açarı ilə yeni imzalanmış sorğu obyekti; təqdimat açılanda yaradılan ilk obyekt verilmir. POST çəkilişdə `wallet_nonce` geri yazılır; GET dəstəklənir. |
-| RQ2 | Cüzdanın xəta cavabı (şifrəsiz və ya şifrəli) yalnız `state`-inin aid olduğu qolu bağlayır; təqdimat yalnız bir çəkilişi varsa və o qol bağlanıbsa REJECTED olur, əks halda müddəti bitənədək açıq qalır və ilk etibarlı təqdimat qalib gəlir. Bağlanmış qola gələn təqdimat qəbul edilmir. |
+| RQ2 | Cüzdanın xəta cavabı (şifrəsiz və ya şifrəli) yalnız `state`-inin aid olduğu qolu bağlayır; təqdimat yalnız bir çəkilişi varsa və o qol bağlanıbsa REJECTED olur, əks halda müddəti bitənədək açıq qalır və ilk etibarlı təqdimat qalib gəlir. Bağlanmış qola gələn təqdimat qəbul edilmir. Təqdimatın qolsuz yolu (DC API, Əlavə C) varsa, QR qolunun imtinası təqdimatı REJECTED etmir (2026-12-04, [[ADR-0101]] BD1). |
 | RQ3 | İmtinaya cavab 200-dür (OpenID4VP 1.0 §8.2); imtinanın `redirect_uri`-si status jetonu, yoxlama görünüşü açarı, avtorizasiya kodu və ya məlumata çıxış verən başqa dəyər daşımır. |
-| RQ4 | Heç bir qolun açarı ilə açıla bilməyən cavab təqdimata toxunmur və cəhd sayılmır; açılmış, amma sahiblik sübutuna çatmayan cavab yalnız öz qolunun cəhdidir (qol 5-də bağlanır). |
+| RQ4 | Heç bir qolun açarı ilə açıla bilməyən cavab təqdimata toxunmur və cəhd sayılmır; açılmış, amma sahiblik sübutuna çatmayan cavab yalnız öz qolunun cəhdidir (qol 5-də bağlanır). Qolsuz yolu olan təqdimatda cəhd limiti yalnız qolu bağlayır (2026-12-04, [[ADR-0101]] BD1). |
 | RQ5 | Qanuni çəkilişə sabit qol limiti ilə 429 verilmir; yaddaş məhduddur: qol imzalı obyekti saxlamır, yumşaq limitdə (10) əvvəlcə bağlanmış, sonra heç cavab almamış və yaşlı (≥ 120 san) ən köhnə qol atılır, sərt tavanda (32) yaş şərti düşür, ortaq qol büdcəsi bütün təqdimatları əhatə edir; cavabı emal olunan qol atılmır. Çəkiliş sürət limiti müştəri ünvanı başınadır, təqdimat başına deyil. Bağlanmış və ya müddəti keçmiş təqdimatda qol açılmır. (Dəyişiklik qeydi 2026-10-29) |
 | RQ6 | Digital Credentials API yolunun sorğu obyekti qol deyil: onun `state`-i ilə imtina qəbul edilmir, bu yolda cəhd limiti təqdimat başınadır. |
 

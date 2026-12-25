@@ -5,7 +5,7 @@ status: Active
 review_status: Completed
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-11-16
+last_updated: 2026-11-24
 summary: >
   Şəxsiyyət xidmətinin şəxsiyyət sənədi üçün üç dəyişiklik. (1) Sənədin mdoc nüsxəsi artıq metadata-da elan edilən ayrıca
   `mso_mdoc` konfiqurasiyası ilə, standart sənəd sorğusundan verilir; bir icazə və bir giriş tokeni hər iki formatı əhatə edir,
@@ -118,6 +118,17 @@ həmin təminatçının vahidlərindəki sənədlər üçün lazımi addımı at
 - Parametr bağlıdırsa və ya bütün nüsxələrin müddəti bitibsə, cüzdan şəxsə "şəxsiyyət sənədini yenilə" seçimini göstərir; yeniləmə eyni
   yolla şəxsin toxunuşu ilə aparılır.
 - Qeyd ləğv edilibsə və ya inzibati müddəti bitibsə, yeniləmə yoxdur; şəxs yenidən şəxsiyyət yoxlaması edir.
+
+> **Əlavə (2026-11-24) — nüsxədən istifadə üsulu (ARF ISSU_37):** Cüzdan sənədi verənin `credential_reuse_policy`-sində
+> (`id: "arf_annex_ii"`) `details` massivində ilk gələn və dəstəklədiyi üsulu tətbiq edir (ETSI TS 119 472-3 §4.2.4.2 -05/-06).
+> Dəstəklənənlər: **A** `once_only` — hər nüsxə bir dəfə göstərilir (eyni yoxlayan tərəfə də yeni nüsxə); istifadə edilməmiş nüsxə həddə
+> enəndə yeni paket istənilir; istənilə bilmirsə (oflayn) şəxs xəbərdar edilir; nüsxələr tükənəndə istifadə edilmiş nüsxə yenidən göstərilir
+> (B üsuluna düşmə, ISSU_47) və onlayn olanda A-ya qayıdılır. **B** `limited_time` — bir nüsxə istənilir, hər yoxlayan tərəfə o
+> göstərilir, yeniləmə yalnız müddətə bağlıdır (ISSU_48–50; nüsxə həddi tətbiq edilmir). **D** `per-relying-party` — hər yoxlayan tərəfə
+> öz nüsxəsi, eyni yoxlayan tərəfə həmişə eynisi (bugünkü davranış). C `rotating-batch` dəstəklənmir. Siyasət yoxdursa və ya dəstəklənən
+> üsul yoxdursa, D qalır. Tamga sənədi verənləri D-ni birinci sırada elan etməyə davam edir (`["per-relying-party", "once_only"]`); buna
+> görə Tamga sənədlərində davranış dəyişmir. Kod: `wallet-core` `reuseMethodOf`, `selectCopy` / `planCopy` / `copiesLow`.
+> Layihə rəhbərliyinin təsdiqi ilə.
 
 ## K5 — Cüzdan təminatçısı siyahıda dayandırılıb və ya ləğv edilib
 

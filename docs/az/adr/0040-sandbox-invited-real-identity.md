@@ -4,13 +4,16 @@ title: "Sandbox-da real şəxsiyyətin yoxlanılması"
 status: Superseded
 version: 1.0.0
 created: 2026-10-04
-last_updated: 2026-11-04
+last_updated: 2026-11-25
 summary: >
-  Sandbox-da şəxsiyyət axını iki seçim təqdim edir: "Real şəxsiyyətinizi yoxlayan tərəf ilə təsdiqləyin" və "Sürətli sınaq (saxta şəxs)". Real yol hamı üçün açıqdır (dəvət kodu istəyə bağlı rejim kimi qalır) və real şəbəkənin provayder hesabını və şəxsiyyət axınını paylaşır; ayrıca provayder tətbiqi yoxdur. Pulsuz aylıq kvota real şəbəkə ilə ortaq olduğu üçün sandbox-un gündəlik və aylıq limiti var; limit dolduqda yalnız sürətli sınaq açıq olur. Şəxs skan etməzdən əvvəl açıq xəbərdarlığı təsdiqləyir; rəqəmsal sənədə yalnız ad, soyad və doğum tarixi keçir, provayderdəki sessiya dərhal silinir və hər şey gecə sıfırlanmasında silinir. Qəbul edilmiş risklər (ortaq kvota, sandbox-un provayder açarını oxuya bilməsi, webhook-un real şəbəkəyə getməsi) və onların azaldılması yazılı şəkildə qeyd olunub. ADR-0038-in K4 bəndini və SB3 qaydasını dəyişir.
+  Sandbox-da şəxsiyyət axını iki seçim təqdim edir: "Real şəxsiyyətinlə təsdiqlə" və "Sürətli sınaq (saxta şəxs)". Real yol hamı üçün açıqdır (dəvət kodu istəyə bağlı rejim kimi qalır) və real şəbəkənin provayder hesabını və şəxsiyyət axınını paylaşır; ayrıca provayder tətbiqi yoxdur. Pulsuz aylıq kvota real şəbəkə ilə ortaq olduğu üçün sandbox-un gündəlik və aylıq limiti var; limit dolduqda yalnız sürətli sınaq açıq olur. Şəxs skan etməzdən əvvəl açıq xəbərdarlığı təsdiqləyir; rəqəmsal sənədə yalnız ad, soyad və doğum tarixi keçir, provayderdəki sessiya dərhal silinir və hər şey gecə sıfırlanmasında silinir. Qəbul edilmiş risklər (ortaq kvota, sandbox-un provayder açarını oxuya bilməsi, webhook-un real şəbəkəyə getməsi) və onların azaldılması yazılı şəkildə qeyd olunub. ADR-0038-in K4 bəndini və SB3 qaydasını dəyişir.
 domain: Identity
 translation_of: ADR-0040
 source_version: "1.0.0"
 ---
+
+> **Çıxarıldı (2026-11-25, [[ADR-0098]]):** sandbox-da real şəxsiyyətin yoxlanılması yolu və dəvət rejimi çıxarıldı; sandbox-da şəxsiyyət
+> axını yalnız saxta şəxslə işləyir (ADR-0038 SB3-ün ilkin mətni bərpa olundu). Bu sənəd tarixi xarakter daşıyır.
 
 > **Qeyd (2026-10-28):** xülasədəki "real yol hamıya açıqdır" ilkin mətndir. KVKK/GDPR ilkin baxışından sonra standart
 > rejim `invite`-dır: hüquqi baxış bitənədək real yol yalnız etibarlı dəvət kodu ilə açılır, sürətli sınaq hamıya açıqdır; açıq
@@ -40,7 +43,7 @@ risklər aşağıda açıq şəkildə qəbul edilib və məhdudlaşdırılıb.
 # Qərar
 
 **K1 — İki seçim, hamı üçün açıq.** Sandbox-da şəxsiyyət rəqəmsal sənədi axınında məlumatlandırma razılığından sonra iki seçim göstərilir:
-"Real şəxsiyyətinizi yoxlayan tərəf ilə təsdiqləyin" və "Sürətli sınaq (saxta şəxs)". Sürətli sınaq əvvəlki kimi saxta provayderə yönəlir və
+"Real şəxsiyyətinlə təsdiqlə" və "Sürətli sınaq (saxta şəxs)". Sürətli sınaq əvvəlki kimi saxta provayderə yönəlir və
 seçim edilməyən hər axın sürətli sınaq sayılır. Real yol üçün dəvət tələb olunmur. Real yol tənzimlənməyibsə (provayder açarı yoxdursa)
 və ya limit dolubsa (K3), yalnız sürətli sınaq göstərilir və sadə bir mesaj yazılır ("Bu günlük kvota doldu, sürətli sınaqdan
 istifadə edin").
