@@ -106,7 +106,8 @@ yol xəritəsindədir və ayrıca qərarlarla açılır.
   skan edir; təklif birdəfəlikdir və lazım gələrsə ayrıca kanalla göndərilən əməliyyat kodu ilə qorunur.
 - **Cüzdanın başlatdığı vermə.** Şəxs cüzdanda qurumu seçir və rəqəmsal sənədini tələb edir. Qurum şəxsin kimliyini cüzdandakı
   yoxlanılmış şəxsiyyət sənədinin təqdimatı ilə uyğunlaşdırır və məlumatları imzalama anında öz sistemindən ([[t:authentic-source]]) oxuyur. Şəxsə aid
-  məlumatlar Tamga-da saxlanılmır. Bu yol şəxsiyyət sənədinə əsaslanır və bu gün yalnız sandbox-da işləyir.
+  məlumatlar Tamga-da saxlanılmır. Qurum sənədində şəxsin şəxsiyyət sənədi ilə
+  uyğunlaşdırılması bu gün yalnız sandbox-da işləyir.
 
 Real şəbəkədə bu gün şəxsiyyət sənədi verilmir. E-poçt sənədini şəxs cüzdandan özü tələb edir və ünvanına gələn kodla alır.
 Qurum sənədləri, şəbəkəyə qurum qoşulduqda, bu müddətdə qurumun başlatdığı, əməliyyat kodu (PIN) ilə qorunan təkliflə verilir.
@@ -206,9 +207,9 @@ Tamga-nın bu gün üzərinə götürdüyü dövlət rolları müvəqqətidir v�
 | Sənədi verən qurum (Attestation Provider) | Elektron atribut sənədi verir | Real şəbəkəyə hələ qoşulmuş qurum yoxdur (Tamga şəxsiyyət xidməti e-poçt sənədi verir); sandbox-da nümunə universitet və bilet satıcısı | Qurumlar və dövlət qurumları |
 | Səlahiyyətli mənbə | Məlumatın əsl sahibi olan sistem | Qurumun öz sistemi | Eyni, həmçinin dövlət mənbələri |
 | Cüzdan provayderi | Rəqəmsal cüzdanı təqdim edir; cüzdan nüsxəsi sübutunu və açar attestasiyasını imzalayır | Cüzdanı təqdim edən qurum (birincisi Tamga Wallet; ayrıca məhsul). Şəbəkə cüzdan provayderi idarə etmir, onları siyahıya salır | Qaydalara əməl edən istənilən provayder |
-| Yoxlayan tərəf (Relying Party) | Rəqəmsal sənəd tələb edir və yoxlayır; qeydiyyatdadır və əhatə dairəsi məhduddur | İşəgötürən, veb sayt, qurum | Eyni |
+| Yoxlayan tərəf (Relying Party) | Rəqəmsal sənəd tələb edir və yoxlayır; qeydiyyatdadır və əhatə dairəsi məhduddur | Real şəbəkəyə hələ qoşulmuş yoxlayan qurum yoxdur (yalnız Tamga Verify qeydiyyatdadır); sandbox-da nümunə işəgötürən, veb sayt və qurum | Eyni |
 | Vasitəçi yoxlayan tərəf (Intermediary) | Yoxlayan tərəf adından sənəd tələb edir və yoxlayır | Tamga Verify | Eyni |
-| Sənəd sahibi (Holder) | Sənədi rəqəmsal cüzdanında saxlayır və kimə göstərəcəyinə qərar verir | Tələbə, məzun, istifadəçi | Vətəndaş |
+| Sənəd sahibi (Holder) | Sənədi rəqəmsal cüzdanında saxlayır və kimə göstərəcəyinə qərar verir | Real şəbəkədə e-poçt sənədi alan istifadəçi; sandbox-da nümunə tələbə və məzun | Vətəndaş |
 | Reyestr operatoru | Ortaq reyestrin bir qovşağını idarə edir | Yoxdur | Ən azı iki müstəqil qurum |
 
 Rolların ayrılması qaydası: Tamga yerləşdirdiyi heç bir xidmətdə qurumların imzalama açarını saxlamır. Sənəd vermə xidməti Tamga-da
@@ -326,8 +327,9 @@ Hər rəqəmsal sənəd növünün daimi identifikatoru var (`urn:tamga:<alan>:<
 [[t:selective-disclosure]] siyasəti növ təsvirində (Type Metadata), məlumat qaydaları isə JSON Schema-dadır. Dərc olunmuş təsvir faylları
 dəyişmir; rəqəmsal sənəd təsvirin həşini daşıyır və yoxlayan tərəf onu kataloqla müqayisə edir.
 
-Hazırkı növlər: tələbə sənədi, diplom, Tamga şəxsiyyət sənədi, e-poçt və telefon sənədi, tədbir bileti, psevdonim
-toxumu (yalnız rəqəmsal cüzdanda qalır, heç bir yoxlayan tərəfə göstərilmir).
+Kataloqdakı növlər: tələbə sənədi, diplom, Tamga şəxsiyyət sənədi və onun ZK nüsxəsi, sürücülük vəsiqəsi məlumatı, e-poçt və
+telefon sənədi, tədbir bileti, psevdonim toxumu (yalnız rəqəmsal cüzdanda qalır, heç bir yoxlayan tərəfə göstərilmir). Real şəbəkədə
+bu gün yeni sənəd kimi yalnız e-poçt sənədi verilir; digər növlər sandbox-da nümunə qurumlarla sınaqdan keçirilir.
 
 ## 5.3 İdentifikatorlar
 
@@ -437,7 +439,8 @@ bu sübutları etibar siyahısındakı provayderə qarşı yoxlayır. Açarlar c
 3. Sıfır bilik sübutu eyni rəqəmsal sənədin müxtəlif təqdimatlarının bir-biri ilə əlaqələndirilməsinin qarşısını alır.
 4. Ləğv siyahıları sabit intervalla dərc olunur; ləğv anı üzə çıxmır.
 5. Hər təqdimat PIN və ya biometriya tələb edir; həddindən artıq tələb və sənədi verən qurumun paylaşım qaydasına uyğun gəlməyən sorğu şəxsə göstərilir.
-6. Şəxsiyyətin yoxlanılması zamanı sənəd və üz təsvirləri Tamga-da saxlanılmır.
+6. Real şəbəkədə bu gün şəxsiyyət yoxlanılmır, sənəd və ya üz təsviri alınmır (sandbox-da nümunə şəxs); şəxsiyyət yolu
+   açılarsa, bu təsvirlər Tamga-da saxlanılmır.
 7. İstifadə statistikası yalnız ümumiləşdirilmiş şəkildə və ən azı 50 nəfərlik qruplar üzrə dərc olunur.
 
 ## 7.3 Uyğunluq və sertifikasiya

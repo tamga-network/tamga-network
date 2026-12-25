@@ -121,7 +121,7 @@ A complete, tested version: [`examples/02-verify-own-server`](https://github.com
   defaults to `false` and the result is a `PresentationSession` (no `requestJwt`, `encPrivateKey`, `encPublicJwk`,
   `encJwkThumbprint`); a response whose `kid` names no branch is rejected. Code that served `req.requestJwt` must move to
   `BranchSet` — see "Migrating from one shared request object" below. The `initialRequestObject: true` compatibility option
-  and the `PresentationRequest` type were removed in the release after 0.13.0. See the CHANGELOG section "Breaking / behaviour changes in 0.8.0".
+  and the `PresentationRequest` type were removed in 0.14.0. See the CHANGELOG section "Breaking / behaviour changes in 0.8.0".
 - `BranchSet.fetch` evicts a victim branch only after the new branch is signed, and `BranchRegistry` counts branches being
   minted in its budget (no API change).
 - Tamga Verify rate-limits `/vp/response` per request branch, not per presentation: a flood on one branch cannot starve the
@@ -141,7 +141,7 @@ A complete, tested version: [`examples/02-verify-own-server`](https://github.com
   presentation.
 - `createPresentationRequest` returns a `PresentationSession` without the shared cross-device request object (`requestJwt`,
   `encPrivateKey`, `encPublicJwk`, `encJwkThumbprint`): one signature and one key generation less per presentation. **Since 0.8.0
-  this is the default**; the old shared object (`initialRequestObject: true`, `PresentationRequest`) is removed in the release after 0.13.0.
+  this is the default**; the old shared object (`initialRequestObject: true`, `PresentationRequest`) was removed in 0.14.0.
 - `openPresentationResponse` / `decryptPresentationResponse` accept any branch with `branchId`, `encPrivateKey`,
   `encJwkThumbprint` (`BranchKeys`), so `BranchSet` branches work directly; without the shared request object (the default), a
   response whose `kid` names no branch is rejected.

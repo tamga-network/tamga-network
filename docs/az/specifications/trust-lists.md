@@ -251,7 +251,7 @@ Təhvil: yalnız `operator` sahəsi dəyişir.
 |---|---|
 | **TL1** | Hər siyahıda `operator.status` var və siyahı mərhələsi boyunca `"provisional"` olaraq qalır; `on_behalf_of` boş buraxılmır. |
 | **TL2** | Siyahı və lövbər jurnalı versiyaları monoton artır; hər versiya özündən əvvəlkinin hash-ini daşıyır; heç bir sətir/qeyd silinmir (status dəyişikliyi `status_history`-ə əlavə edilir). Yeganə istisna ilk iştirakçı qurum siyahıya daxil olmazdan əvvəl çıxarılan sınaq qeydləridir ([[ADR-0081]]). |
-| **TL3** | Siyahı və lövbər imzası ≥2 növbələşən sertifikatla həyata keçirilir; rotasiya ən azı 30 gün əvvəl elan edilir; yeni açar köhnəsi ilə imzalanır. (Demo kənarlaşması S-6 bəyan edilib.) |
+| **TL3** | Siyahı və lövbər imzası ≥2 növbələşən sertifikatla həyata keçirilir; rotasiya ən azı 30 gün əvvəl elan edilir; yeni açar köhnəsi ilə imzalanır. (Bu gün siyahını imzalayanın tək sertifikatı var; rotasiya elanı və yeni açarın köhnəsi ilə imzalanması hələ tətbiq edilmir. Bu kənarlaşma bəyan edilib.) |
 | **TL4** | `TrustSource` istisna olmaqla, heç bir komponent siyahı fayllarını şərh etmir. |
 | **TL5** | `next_update` keçmiş və ya əlçatmaz siyahı ilə yoxlama **INDETERMINATE** nəticəsi verir; heç vaxt ACCEPTED, heç vaxt REJECTED. |
 | **TL6** | Naməlum `list_format_version` görən yükləyici dayanır və həyəcan siqnalı verir; qəbul etmir. |
@@ -267,7 +267,7 @@ Təhvil: yalnız `operator` sahəsi dəyişir.
 # Təhlükəsizlik və məxfilik qeydləri
 
 - Məlum zəiflik ([[ADR-0009]] K3): lövbər tək operator imzasına əsaslanır; operator və qurum birgə hərəkət etdikdə
-  ikili danışıq mümkündür — açıq jurnal, `CHANGELOG`, rüblük şəffaflıq hesabatı (G8) və müstəqil audit
+  ikili danışıq mümkündür — açıq jurnal, `CHANGELOG`, dərc olunacaq rüblük şəffaflıq hesabatı (G8) və müstəqil audit
   bunun qarşısını alır. Pilot məhdudiyyətləri bildirişi, bənd 5–6.
 - `list_uri` qeyri-şəffafdır; `status_anchors` qurumu/kohortu kodlaşdırmır (S8). IP jurnala yazılmır (G2).
 

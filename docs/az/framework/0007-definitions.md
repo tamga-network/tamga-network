@@ -4,7 +4,7 @@ title: "Əlavə D — Təriflər"
 status: Active
 version: 1.0.0
 created: 2026-10-01
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Tamga ARF-də istifadə olunan terminlərin və qısaltmaların tərifləri. Avropa İttifaqı (Aİ) ARF-inin təriflər əlavəsinin qarşılığıdır; Aİ-dəki ad ilə Tamga-dakı qarşılığı birlikdə verilir.
 translation_of: FW-DEF-0001
@@ -59,7 +59,7 @@ source_version: "1.0.0"
 | Psevdonim toxumu | Şəxsiyyət xidmətinin şəxsin kimliyindən onu saxlamadan törətdiyi və yalnız rəqəmsal cüzdanda qalan gizli dəyər; psevdonimlər bundan törədilir. Göstərilə bilməyən ayrıca sənəd növü ilə verilir. |
 | Tamga Network | Bu çərçivənin müəyyən etdiyi etibar şəbəkəsi: qaydalar, etibar siyahıları, rəqəmsal sənəd növləri kataloqu və açıq mənbəli paketlər. Şəbəkə məhsul satmır. |
 | Tamga Verify | Şəbəkənin host edilən yoxlayan tərəfi (vasitəçi yoxlayan tərəf). |
-| Tamga Wallet | Şəbəkənin ilk rəqəmsal cüzdanı; ayrıca məhsuldur və açıq mənbə lisenziyası (EUPL-1.2) ilə hazırlanır. Şəbəkənin qaydalarına hər rəqəmsal cüzdan kimi əməl edir. |
+| Tamga Wallet | Şəbəkənin ilk rəqəmsal cüzdanı; ayrıca məhsuldur; açıq mənbə lisenziyası (EUPL-1.2) ilə dərc olunmağa hazırlanır, mənbə kodu hələ dərc olunmayıb. Şəbəkənin qaydalarına hər rəqəmsal cüzdan kimi əməl edir. |
 | Səlahiyyətli mənbə | Rəqəmsal sənəddəki məlumatın əsl sahibi olan sistem; məsələn, universitetin tələbə informasiya sistemi. |
 | İdarəetmə qurumu | Dövlətlər qoşulduqda yaradılan şura və ya fond; siyahıları və şəbəkə qaydalarını idarə edir. |
 

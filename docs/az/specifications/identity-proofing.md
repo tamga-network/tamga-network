@@ -19,14 +19,15 @@ source_version: "1.0.0"
 > real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və ya şəxsiyyət vəsiqəsinin çipi) ayrıca
 > qərarla açılana qədər. Sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır. §3-ün ümumi qaydaları provayderdən istifadə edən hər
 > sənəd verən üçün qüvvədə qalır; §4–§5 tarixidir.
+
 Bu sənəd qurumun rəqəmsal sənədi verməzdən əvvəl şəxsin həqiqətən həmin şəxs olduğunu necə yoxladığını ([[t:identity-proofing|şəxsiyyətin yoxlanılması]])
-izah edir. Oxucuları [[t:issuer|sənədi verən]] qurumlar və şəxsiyyət yoxlama provayderi ilə inteqrasiya quran tərtibatçılardır.
+izah edir. Oxucuları [[t:issuer|sənədi verən]] qurumlar və gələcəkdə şəxsiyyət yoxlama provayderi ilə inteqrasiya quracaq tərtibatçılardır.
 
 **Nə vaxt oxunmalıdır**
 
 - Əvvəlcə [Rəqəmsal sənədin verilməsi](/concepts/issuance) konsepsiya səhifəsini və [[GUIDE-0003]] bələdçisini oxuyun.
 - Rəqəmsal sənədin rəqəmsal cüzdana necə bağlandığı burada izah edilmir: [[SPEC-CRED-0002]].
-- Tamga-nın şəxsiyyət sənədi xidməti üçün birbaşa §9-a keçin.
+- Tamga-nın şəxsiyyət sənədi xidməti üçün birbaşa §9-a keçin (real şəbəkədə bu gün şəxsiyyət sənədi verilmir).
 
 **Sadə izah**
 

@@ -254,11 +254,13 @@ certificate T1, diploma T2). The issuer ensures this level before issuing; the l
 
 > **Note (2026-11-25, [[ADR-0098]]):** the commercial remote identity verification provider was removed. On the real network
 > no Tamga identity credential is issued today, until a real identity path (the state PID, identity from a qualified
-> e-signature certificate, or the ID card chip) is opened by a separate decision. The rules below apply once that path opens; in
-> the sandbox the identity step uses a sample person.
+> e-signature certificate, or the ID card chip) is opened by a separate decision. The rules below already apply today to
+> credentials issued earlier that have not expired and to the sandbox; in the sandbox the identity step uses a sample person.
 
-Until a PID Provider appointed by the state exists, **Tamga Network** takes this role _provisionally_: after remote identity
-verification (document, liveness, face match; NFC may be added) it issues the Tamga identity credential to the wallet. Rules:
+No provider-based remote identity verification is used today. Until a PID Provider appointed by the state exists, this role
+is held _provisionally_ by **Tamga Network**; no new identity credential is issued on the real network today, and new
+issuance starts only once an identity path is opened. The rules below already apply today to credentials issued earlier that
+have not expired and to the sandbox:
 
 1. This credential is not PID; it is an EAA. When a state provider is appointed, it is handed over through succession (§5.7).
 2. Tamga is the **data controller under KVKK** for this data: the information notice is given and explicit consent obtained
@@ -267,7 +269,7 @@ verification (document, liveness, face match; NFC may be added) it issues the Ta
 3. The identity number is carried only in this credential type, with [[t:selective-disclosure]].
 4. Institutions receive the credential only through **presentation**, within their registered scope, and only to match it with
    their own records; they do not store the matching keys.
-5. The agreement with the remote identity verification provider refers to ETSI TS 119 461.
+5. If a remote identity verification provider is used, the agreement to be made with it refers to ETSI TS 119 461.
 6. The quarterly transparency report, once published, includes the numbers of credentials issued and revoked; it contains no personal data.
 
 The technical profile is in [[SPEC-ID-0003]] §9.

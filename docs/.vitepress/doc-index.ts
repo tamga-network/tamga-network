@@ -193,9 +193,12 @@ export function docLinks(
           kids[i].content = `<sup class="doc-note"><a href="${md.normalizeLink(r.href)}" title="${md.utils.escapeHtml(`${m[0]} — ${r.title}`)}">${m[1].slice(4)}</a></sup>`;
           const prev = kids[i - 1];
           const next = kids[i + 1];
-          if (prev?.type === "text" && next?.type === "text" && /\s\($/.test(prev.content) && next.content.startsWith(")")) {
-            prev.content = prev.content.replace(/\s\($/, "");
+          if (prev?.type === "text" && next?.type === "text" && /\($/.test(prev.content) && next.content.startsWith(")")) {
+            prev.content = prev.content.replace(/\s?\($/, "");
             next.content = next.content.slice(1);
+          } else if (next?.type === "text") {
+            // Üst simgeden sonra gelen ", [[ADR-…]]": virgülü stil koyar (art arda iki üst simge).
+            next.content = next.content.replace(/^,\s*(?=\[\[ADR-\d{4}\]\])/, "");
           }
         }
       }
@@ -203,7 +206,10 @@ export function docLinks(
         if (child.type !== "text" || !ID_RE.test(child.content)) continue;
         ID_RE.lastIndex = 0;
         child.type = "html_inline";
-        const text = q ? child.content.replace(ADR_ONLY_PARENS, "$1") : child.content;
+        // Karışık parantez ("(§2, [[ADR-0042]])"): atıf virgülsüz üst simge olarak öncekine yapışır → "(§2⁰⁰⁴²)".
+        const text = q
+          ? child.content.replace(ADR_ONLY_PARENS, "$1").replace(/,\s*(\[\[ADR-\d{4}\]\](?:\/[A-Za-z0-9.-]+)?)(?=\s*[);,])/g, "$1")
+          : child.content;
         child.content = md.utils.escapeHtml(text).replace(ID_RE, (_m, id: string, text: string | undefined, code: string | undefined) => {
           const r = resolve(id, rel);
           if (text) return r ? `<a href="${md.normalizeLink(r.href)}" title="${md.utils.escapeHtml(r.title)}">${text}</a>` : text;

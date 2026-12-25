@@ -236,10 +236,12 @@ ve uzaktan kimlik doğrulama sağlayıcısı entegrasyonu [[SPEC-ID-0003]]'tedir
 
 > **Not (2026-11-25, [[ADR-0098]]):** ticari uzaktan kimlik doğrulama sağlayıcısı kaldırıldı. Gerçek ağda bugün Tamga kimlik
 > belgesi verilmez; gerçek bir kimlik yolu (devletin PID'i, nitelikli e-imza sertifikasıyla kimlik ya da kimlik kartı çipi) ayrı
-> bir kararla açılana kadar. Aşağıdaki kurallar o yol açıldığında uygulanır; sandbox'ta kimlik adımı örnek kişiyle yapılır.
+> bir kararla açılana kadar. Aşağıdaki kurallar, daha önce verilmiş ve süresi dolmamış belgeler ile sandbox için bugün de
+> geçerlidir; sandbox'ta kimlik adımı örnek kişiyle yapılır.
 
-Devletin atadığı bir PID sağlayıcısı bulunana kadar **Tamga Network** bu rolü *geçici* olarak üstlenir: uzaktan kimlik
-doğrulamasının (belge, canlılık, yüz eşleştirmesi; NFC eklenebilir) ardından cüzdana Tamga kimlik belgesi verir. Kurallar:
+Bugün sağlayıcılı uzaktan kimlik doğrulama kullanılmıyor. Devletin atadığı bir PID sağlayıcısı bulunana kadar bu rol *geçici*
+olarak **Tamga Network**'tedir; bugün gerçek ağda yeni kimlik belgesi verilmez, yeni verme ancak bir kimlik yolu açılınca
+başlar. Aşağıdaki kurallar, daha önce verilmiş ve süresi dolmamış belgeler ile sandbox için bugün de geçerlidir:
 
 1. Bu belge PID değildir, bir EAA'dır; devlet sağlayıcısı atanınca halefiyetle devredilir (§5.7).
 2. Tamga bu veri için **KVKK veri sorumlusudur**: aydınlatma ve açık rıza belge verilmeden önce alınır; belge ve yüz
@@ -247,7 +249,7 @@ doğrulamasının (belge, canlılık, yüz eşleştirmesi; NFC eklenebilir) ard�
 3. Kimlik numarası yalnız bu belge türünde ve [[t:selective-disclosure]] ile taşınır.
 4. Kurumlar belgeyi yalnız **gösterme** yoluyla, kayıtlı kapsamlarında ve kendi kayıtlarıyla eşleştirmek için alır;
    eşleştirme anahtarlarını saklamaz.
-5. Uzaktan kimlik doğrulama sağlayıcısıyla yapılan sözleşme ETSI TS 119 461'e atıf yapar.
+5. Bir uzaktan kimlik doğrulama sağlayıcısı kullanılırsa onunla yapılacak sözleşme ETSI TS 119 461'e atıf yapar.
 6. Yayınlanacak üç aylık şeffaflık raporu verilen ve iptal edilen belge sayılarını içerir; kişi bilgisi içermez.
 
 Teknik profil [[SPEC-ID-0003]] §9'dadır.

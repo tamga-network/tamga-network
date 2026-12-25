@@ -106,7 +106,8 @@ Kişi bir belgeyi iki yoldan alır:
   okutur; teklif tek kullanımlıktır ve gerekirse ayrı bir kanaldan gönderilen işlem koduyla korunur.
 - **Cüzdanın başlattığı belge verme.** Kişi cüzdanda kurumu seçer ve belgesini ister. Kurum, kişinin kimliğini cüzdandaki
   doğrulanmış kimlik belgesinin sunumuyla eşler ve bilgileri imza anında kendi sisteminden ([[t:authentic-source]]) okur. Kişiye ait
-  bilgiler Tamga'da saklanmaz. Bu yol kimlik belgesine dayanır ve bugün yalnız sandbox'ta çalışır.
+  bilgiler Tamga'da saklanmaz. Kurum belgesinde kişinin kimlik belgesiyle
+  eşlenmesi bugün yalnız sandbox'ta çalışır.
 
 Gerçek ağda bugün kimlik belgesi verilmez. E-posta belgesini kişi cüzdandan kendisi ister ve adresine gelen kodla alır.
 Kurum belgeleri, ağa kurum katıldığında, bu süre içinde kurumun başlattığı, işlem koduyla (PIN) korunan teklifle verilir.
@@ -209,9 +210,9 @@ Tamga'nın bugün üstlendiği devlet rolleri geçicidir ve devlet adına yürü
 | Belge veren (Attestation Provider) | Elektronik öznitelik belgesi verir | Gerçek ağda henüz katılmış kurum yok (Tamga kimlik servisi e-posta belgesi verir); sandbox'ta örnek üniversite ve bilet satıcısı | Kurumlar ve kamu kurumları |
 | Yetkili kaynak | Bilginin asıl sahibi olan sistem | Kurumun kendi sistemi | Aynı, ayrıca kamu kaynakları |
 | Cüzdan sağlayıcısı | Cüzdanı sunar; cüzdan örneği kanıtı ve anahtar kanıtı imzalar | Cüzdanı sunan kuruluş (ilki Tamga Wallet; ayrı ürün). Ağ cüzdan sağlayıcısı işletmez, listeler | Kurallara uyan her sağlayıcı |
-| Doğrulayıcı (Relying Party) | Belge ister ve doğrular; kayıtlı ve kapsamı sınırlıdır | İşveren, web sitesi, kurum | Aynı |
+| Doğrulayıcı (Relying Party) | Belge ister ve doğrular; kayıtlı ve kapsamı sınırlıdır | Gerçek ağda henüz katılmış doğrulayıcı kurum yok (yalnız Tamga Verify kayıtlı); sandbox'ta örnek işveren, web sitesi ve kurum | Aynı |
 | Aracı doğrulayıcı (Intermediary) | Bir doğrulayıcı adına belge ister ve doğrular | Tamga Verify | Aynı |
-| Belge sahibi (Holder) | Belgeyi cüzdanında taşır ve kime göstereceğine karar verir | Öğrenci, mezun, kullanıcı | Vatandaş |
+| Belge sahibi (Holder) | Belgeyi cüzdanında taşır ve kime göstereceğine karar verir | Gerçek ağda e-posta belgesi alan kullanıcı; sandbox'ta örnek öğrenci ve mezun | Vatandaş |
 | Defter işletmecisi | Ortak defterin bir düğümünü işletir | Yok | En az iki bağımsız kurum |
 
 Rol ayrımı kuralı: Tamga barındırdığı hiçbir hizmette kurumların imzalama anahtarını tutmaz. Belge verme hizmeti Tamga'da
@@ -331,8 +332,9 @@ Her belge türünün kalıcı bir kimliği vardır (`urn:tamga:<alan>:<Tür>:<an
 [[t:selective-disclosure]] politikası tür tanımında (Type Metadata), veri kuralları JSON Schema'dadır. Yayınlanan tanım dosyaları
 değişmez; belge, tanımın özetini taşır ve doğrulayıcı katalogla karşılaştırır.
 
-Bugünkü türler: öğrenci belgesi, diploma, Tamga kimlik belgesi, e-posta ve telefon belgesi, etkinlik bileti, takma ad
-tohumu (yalnız cüzdanda kalır, hiçbir doğrulayıcıya gösterilmez).
+Katalogdaki türler: öğrenci belgesi, diploma, Tamga kimlik belgesi ve onun ZK kopyası, sürücü belgesi bilgisi, e-posta ve
+telefon belgesi, etkinlik bileti, takma ad tohumu (yalnız cüzdanda kalır, hiçbir doğrulayıcıya gösterilmez). Gerçek ağda bugün
+yeni belge olarak yalnız e-posta belgesi verilir; öbür türler sandbox'ta örnek kurumlarla denenir.
 
 ## 5.3 Tanımlayıcılar
 
@@ -442,7 +444,8 @@ bu kanıtları güven listesindeki sağlayıcıya karşı denetler. Anahtarlar c
 3. Sıfır bilgi ispatı, aynı belgenin farklı gösterimlerinin birbirine bağlanmasını engeller.
 4. İptal listeleri sabit aralıkla yayınlanır; iptal anı sızmaz.
 5. Her gösterme PIN ya da biyometri ister; aşırı talep ve belge verenin paylaşım kuralına uymayan istek kişiye gösterilir.
-6. Kimlik doğrulamada belge ve yüz görüntüleri Tamga'da saklanmaz.
+6. Gerçek ağda bugün kimlik doğrulama yapılmaz, belge ya da yüz görüntüsü alınmaz (sandbox'ta örnek kişi); bir kimlik yolu
+   açılırsa bu görüntüler Tamga'da saklanmaz.
 7. Kullanım istatistikleri yalnız toplu ve en az 50'lik gruplar hâlinde yayınlanır.
 
 ## 7.3 Uyum ve sertifikasyon

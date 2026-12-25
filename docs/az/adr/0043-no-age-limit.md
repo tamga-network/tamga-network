@@ -4,7 +4,7 @@ title: "Yaş həddi yoxdur: Aİ yanaşması"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 summary: >
   Tamga Network yaş həddi qoymur: nə şəbəkədə siyahıya alınan rəqəmsal cüzdanlar üçün, nə də şəbəkənin şəxsiyyət xidməti (şəxsiyyət sənədi) üçün. eIDAS 2.0 Avropa Rəqəmsal Şəxsiyyət Cüzdanı üçün minimum yaş nəzərdə tutmur; şəbəkə Avropa İttifaqı (Aİ) çərçivəsinə uyğun hərəkət edir. Rəqəmsal cüzdandan şəbəkədə istifadənin şərti yaş deyil, yoxlayan tərəfin şəxsiyyəti etibarlı şəxsiyyət sənədi ilə təsdiqləməsidir. Şəbəkədəki rəqəmsal cüzdanlar öz hüquqları başqa cür tələb etmədikcə eyni yanaşmanı izləyir; öz rəqəmsal sənədlərində uyğunluğu (məs. tələbə kartı) sənədi verən qurum müəyyən edir. Uşaqlar üçün valideyn razılığı axını (GDPR m. 8, Türkiyə hüququ) və şəxsiyyəti yoxlayan tərəfin (provayderin) hədləri sonrakı iş kimi qeydə alınır.
 domain: Identity
@@ -14,6 +14,9 @@ source_version: "1.0.0"
 
 > **Qeyd (2026-12-22, [[ADR-0107]]):** K2 dəyişdi: şəbəkədəki cüzdan, hüququ tələb etməsə də, öz minimum istifadəçi yaşını müəyyən
 > edə bilər; bu onun öz qaydasıdır və istifadəçilərinə açıq yazılır. Şəbəkə yaş həddi qoymur (K1, YS1) — bu dəyişməyib.
+>
+> **Qeyd (2026-12-25, [[ADR-0098]]):** Cüzdandan istifadənin şərtini şəxsiyyətin təsdiqi kimi yazan cümlələr bu gün qüvvədə
+> deyil ([[ADR-0098]] K5: cüzdan şəxsiyyət sənədi olmadan istifadə olunur).
 
 # Qısaca
 
@@ -70,5 +73,11 @@ tələbəyə) öz qeydlərinə əsasən müəyyən edir. Yaşdan asılı xidmət
 # Status
 
 **Qəbul edildi — 2026-10-08** (layihə rəhbərliyinin təsdiqi; hərfi sitat xüsusi təsdiq qeydindədir). DECISIONS: D-ID-10.
+
+2026-12-22: **K2 [[ADR-0107]] ilə dəyişdi** (D-ID-22) — şəbəkədəki cüzdan öz minimum istifadəçi yaşını müəyyən edə bilər. K1, K3, YS1 və
+YS2 qüvvədədir.
+
+**Qeyd (2026-12-25):** [[ADR-0098]]-dən sonra real şəbəkədə şəxsiyyət sənədi verilmir. Bu qərarın cüzdandan istifadənin şərti kimi
+şəxsiyyətin təsdiqini yazan cümləsinin yenilənməsi ayrıca nəzərdən keçirilir ([[ADR-0107]]); qərarın məzmunu dəyişmədi.
 
 **Qeyd (2026-11-04):** uzaqdan şəxsiyyət yoxlaması provayderinin ticarət adı, mühit dəyişəni və əmr adları açıq mətndən çıxarıldı ("uzaqdan şəxsiyyət yoxlaması provayderi"; parametr adları operatorun konfiqurasiya sənədindədir); qərarın məzmunu dəyişmədi (layihə rəhbərliyi).

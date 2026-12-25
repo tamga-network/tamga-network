@@ -4,7 +4,7 @@ title: "Wallet and key attestations"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-14
+last_updated: 2026-12-25
 summary: >
   Instead of a single 30-day WUA, the EU TS3 model: a Wallet Instance Attestation (WIA) living less than 24 hours, with a fresh key
   and a fresh status list entry for every credential transaction, plus a key attestation (KA, `key_attestation`) describing where
@@ -67,7 +67,8 @@ No personal data is kept. Requests about the unit are signed with the unit key.
   - `certification`,
   - `key_storage_status {status, exp}`.
 - **Honest level:** today the keys are in a software store (S-9). The KA says `key_storage: ["iso_18045_basic"]` and carries no
-  certification. The level rises with the move to secure hardware (Z1).
+  certification. The level rises with the move to secure hardware (Z1). **Note (2026-12-25):** the software key path is for
+  development and the sandbox only.
 - Revocation: **one shared entry per storage type** (TS3 Option 1). Software store, Secure Enclave and StrongBox each have one
   entry. The unit identity cannot be derived from the KA.
 - Transport: `key_attestation` in the header of the `jwt` proof. The proof is signed with `attested_keys[0]`; a batch is requested

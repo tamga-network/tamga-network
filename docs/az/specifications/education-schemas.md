@@ -105,9 +105,9 @@ bağlıdır. Beləliklə, [[t:verifier|yoxlayan tərəf]] iki sənədin eyni rə
 
 ### 1.2.3 İlk mərhələnin məhdudiyyəti (açıq şəkildə qeydə alınıb)
 
-Pilotda faktiki olaraq baş verən budur: yoxlayan tərəf sənəddəki `family_name`,
+Pilotda faktiki olaraq baş verən budur: bu sahələri tələb edən ssenarilərdə yoxlayan tərəf sənəddəki `family_name`,
 `given_name` və `birth_date` sahələrini namizədin ayrıca təqdim etdiyi şəxsiyyət
-sənədi ilə müqayisə edir.
+sənədi ilə müqayisə edir (§3.7-dəki işəgötürən nümunəsində bu sahələr açılmır).
 
 Bu, kriptoqrafik deyil, **prosedur** xarakterli uyğunlaşdırmadır və zəifdir. Lakin
 bu gün kağız diplomla edilənin eynisidir — yəni Tamga bu məsələdə

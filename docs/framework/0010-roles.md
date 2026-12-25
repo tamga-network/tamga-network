@@ -38,7 +38,7 @@ Rulebook'tadır (Ek B); burada her rolün hangi kural grubuna bağlı olduğu g�
 # 2. İşletmeci ve liste işletmecisi
 
 **Ne yapar.** Ağın ortak altyapısını işletir: listelerin listesini ve ulusal güven listelerini derler, imzalar ve yayınlar;
-çapa günlüğünü saatlik imzalar; belge türü kataloğunu değişmez dosyalar olarak yayınlar; şeffaflık raporunu çıkarır; açık
+çapa günlüğünü saatlik imzalar; belge türü kataloğunu değişmez dosyalar olarak yayınlar; şeffaflık raporunu yayınlayacak (henüz yayınlanmadı); açık
 kaynak paketleri yayınlar. AB'deki karşılığı güven listesi işletmecisidir ([[t:TLSO]]).
 
 **Bugün kim.** Tamga Network, geçici işletmeci olarak ve her ulusal liste için o devlet adına (`status = "provisional"`,
@@ -173,7 +173,7 @@ Devletler katıldığında ulusal akreditasyon kurumu ve bağımsız uygunluk de
 **Kurallar.** Ek A §4 (uyum rejimi, ISO/IEC 17000 rolleri, uyum testleri, gözetim, yaptırım merdiveni, olay müdahalesi);
 Ek B §10 (RB-ENF).
 
-**Neye ihtiyaç duyar.** Uyum test vektörleri, değişiklik günlüğü, şeffaflık raporları, olay kaydı ve kural kaynakları (Ek E §3).
+**Neye ihtiyaç duyar.** Uyum test vektörleri, değişiklik günlüğü, yayınlanacak şeffaflık raporları, olay kaydı ve kural kaynakları (Ek E §3).
 
 # Durum
 

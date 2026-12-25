@@ -4,7 +4,7 @@ title: "Risk kaydı"
 status: Active
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-12-04
+last_updated: 2026-12-25
 summary: >
   Tamga Network'ün risk kaydı: AB'nin cüzdanlar için ortak risk kaydının (Uygulama Tüzüğü (AB) 2024/2981 Ek I; AB ARF Ek 6)
   14 üst düzey riski, 3 sistem riski, 5 teknik tehdit ailesi ve 133 tehdit senaryosu için Tamga'da kimin sorumlu olduğunu,
@@ -80,7 +80,7 @@ Tüzüğe göre bu riskler birden çok tehdidin sistem düzeyindeki sonucudur; t
 | Kod | Risk | Tamga'daki başlıca önlemler | Durum |
 |---|---|---|---|
 | SR1 | Toplu gözetim | Hiçbir merkezî hizmet işlemleri görmez: listeler ve iptal listeleri toplu çekilir, sunum günlüğü cihazda, ortak kayıtlarda kişisel veri yok. Birden çok doğrulayıcının birleşmesine karşı sıfır bilgi ispatı yalnız kimlik belgesinde. | Kısmen |
-| SR2 | İtibar kaybı | Olay bildirim süreleri, herkese açık değişiklik günlüğü ve üç ayda bir şeffaflık raporu; bağımsız denetim ve sertifika yok. | Kısmen |
+| SR2 | İtibar kaybı | Olay bildirim süreleri, herkese açık değişiklik günlüğü ve üç ayda bir yayınlanacak şeffaflık raporu; bağımsız denetim ve sertifika yok. | Kısmen |
 | SR3 | Hukuka aykırılık | Ağ AB hukukuna bağlı değil, AB modelini izler; kişisel veri kuralları değişmezlerle korunur; çerçevenin hukuki incelemesi pilot öncesinde yapılacak. | Kısmen |
 
 # 5. Teknik tehditler
@@ -223,7 +223,7 @@ Teknik tehditler tek bir riske bağlı değildir; birçok saldırının aracıd�
 | TR107 | Bir cüzdanı taklit ederek kişiden bilgi çalmak. | çeşitli | Cüzdan sağlayıcısı | Belge veren yalnız listedeki sağlayıcının WIA'sını kabul eder ([[SPEC-PROTO-0001]]/PR11); "listeli" göstergesi ([[ADR-0049]]/LI1–LI3). Kişinin sahte uygulamaya veri girmesi önlenemez. | Kısmen |
 | TR108 | Bir veri isteğini (ör. kimlik doğrulama) tekrar oynatarak ya da taklit ederek geçerli görünen biçimde kişiyi taklit etmek. | çeşitli | Doğrulayıcı | `nonce` tek kullanımlık ([[SPEC-PROTO-0002]]/PV10), KB-JWT `aud` ve `iat` penceresi (PV7, [[SPEC-CRED-0002]]/C17). | Karşılandı |
 | TR109 | Onaylanmış bir isteği taklit etmek için gömülü açıklama politikasını kişiye karşı tekrar oynatmak. | çeşitli | Cüzdan sağlayıcısı | Politika belgeyle birlikte imzalı metadata'dan saklanır ([[ADR-0046]]/EP2); politika kişinin onayının yerini almaz, her gösterim onay ister (EP3). | Kısmen |
-| TR110 | Bir güvenlik ihlali ya da ele geçirilmeden sonra kişilerin bilgisizliğinden ya da gecikmeden yararlanmak. | çeşitli | İşletmeci, Cüzdan sağlayıcısı | Olay bildirim süreleri (RB-GEN-09), kişinin birim iptalini cüzdan dışından öğrenme yolu ([[ADR-0047]]/WR4), üç ayda bir şeffaflık raporu (RB-OP-12). Kişiye doğrudan uyarı kanalı yalnız cüzdanın kendi bildirimleri. | Kısmen |
+| TR110 | Bir güvenlik ihlali ya da ele geçirilmeden sonra kişilerin bilgisizliğinden ya da gecikmeden yararlanmak. | çeşitli | İşletmeci, Cüzdan sağlayıcısı | Olay bildirim süreleri (RB-GEN-09), kişinin birim iptalini cüzdan dışından öğrenme yolu ([[ADR-0047]]/WR4), üç ayda bir yayınlanacak şeffaflık raporu (RB-OP-12; henüz yayınlanmadı). Kişiye doğrudan uyarı kanalı yalnız cüzdanın kendi bildirimleri. | Kısmen |
 | TR111 | Daha önce kurulmuş meşru bir cüzdan örneğine kötü amaçlı özellikler eklemek. | çeşitli | Cüzdan sağlayıcısı | Cihaz kanıtı W3'te zorunlu (RB-WP-17); açık bulunursa sürüm bazında cüzdan kanıtı iptali (RB-WP-11). | Kısmen |
 | TR112 | Meşru bir cüzdan örneğini değiştirip kişilere meşru diye önermek. | çeşitli | Cüzdan sağlayıcısı | TR111 ile aynı; belge veren yalnız listedeki sağlayıcının WIA'sını kabul eder ([[SPEC-PROTO-0001]]/PR11). | Kısmen |
 | TR113 | Kullanıcı doğrulama mekanizmasının kendisini aşıp kişinin kimlik doğrulamasını atlatmak. | çeşitli | Cüzdan sağlayıcısı | Kullanıcı doğrulaması platformun biyometrisi ya da parolasıyla ([[SPEC-WALLET-0001]]/WL11); sertifikasyon yok. | Kısmen |

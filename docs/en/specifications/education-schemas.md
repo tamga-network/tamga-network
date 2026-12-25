@@ -107,8 +107,9 @@ two credentials belong to the same wallet, and the PID carries the identity. Thi
 
 ### 1.2.3 The initial-stage limitation (recorded explicitly)
 
-What actually happens in the pilot: the verifier compares the `family_name`, `given_name` and `birth_date` fields in the
-credential with an identity document the candidate presents separately.
+What actually happens in the pilot: in scenarios that request these fields, the verifier compares the `family_name`,
+`given_name` and `birth_date` fields in the credential with an identity document the candidate presents separately (in the
+employer example of §3.7 these fields are not disclosed).
 
 This is a **procedural**, not a cryptographic, match, and it is weak. But it is exactly what is done with a paper diploma
 today — so Tamga introduces no regression here; it only postpones the expected improvement to the state stage.

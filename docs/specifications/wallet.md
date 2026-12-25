@@ -664,7 +664,7 @@ veri kurumdadır; yol TS7 silme talebidir (Geçmiş → "Verilerimi silmesini is
 | **WL8** | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. |
 | **WL9** | Sunum anında şema sunucusuna istek yapılmaz. |
 | **WL10** | Tamga kullanıcı adına kurtarma anahtarı tutmaz. |
-| **WL11** | Her sunum kullanıcı doğrulaması gerektirir: güvenli donanım anahtarı olan cihazda cihazın biyometrisi ya da cihaz parolası (belge anahtarı telefon kilidine bağlıdır); yazılım anahtarı yolunda (S-9) uygulama PIN'i ya da biyometri. Geri düşüş ve vazgeçme §2.3'te. |
+| **WL11** | Her sunum kullanıcı doğrulaması gerektirir: güvenli donanım anahtarı olan cihazda cihazın biyometrisi ya da cihaz parolası (belge anahtarı telefon kilidine bağlıdır); yazılım anahtarı yolunda (yalnız geliştirme ve sandbox) uygulama PIN'i ya da biyometri. Geri düşüş ve vazgeçme §2.3'te. |
 | **WL12** | Geçiş kartı jetonu (`tamga-pass+jwt`) kişisel veri taşımaz: yalnızca `iss` (opak pass_id), `aud`, `iat` (≤ şimdi + 30 s), `exp` (ömür ≤ 60 s; ≤ şimdi + 60 s + 30 s saat kayması toleransı), `jti`; belge içeriği ve claim'ler QR'a girmez ([[ADR-0012]]). |
 | **WL13** | Geçiş kartı yalnızca güven listesinde kayıtlı bir RP/terminal grubu için üretilir ve kayıt anında verilen rıza süreli (en çok 6 ay — 184 gün) ve kapsamlıdır; kullanıcı rızayı istediği an geri alır (grant silinir). Tek kullanımlık bilet (`single_use`) 6 aylık tavandan muaftır: izni etkinlik bitişinde sona erer (`exp` = etkinlik bitişi, [[ADR-0012]] K4) ve ilk geçişte tükenir. WL11'in tek istisnasıdır. |
 | **WL14** | Her geçiş kartı gösterimi `presentation_log`'a yazılır (WL4 kapsamında, cihazda); Göster ekranı canlı saat ve süre gösterir. |

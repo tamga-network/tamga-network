@@ -23,14 +23,15 @@ summary: >
 > kaldırıldı. Gerçek ağda bugün kimlik belgesi, takma ad tohumu ve sürücü belgesi bilgisi verilmez; gerçek bir kimlik yolu
 > (devletin PID'i, nitelikli e-imza sertifikasıyla kimlik ya da kimlik kartı çipi) ayrı bir kararla açılana kadar. Sandbox'ta kimlik
 > adımı örnek kişiyle yapılır. §3'ün genel kuralları bir sağlayıcı kullanan her belge veren için geçerli kalır; §4–§5 tarihseldir.
+
 Bu belge, bir kurumun belge vermeden önce kişinin gerçekten o kişi olduğunu nasıl doğruladığını ([[t:identity-proofing|kimlik doğrulama]])
-anlatır. Okuru [[t:issuer|belge veren]] kurumlar ve kimlik doğrulama sağlayıcısıyla bağlantı kuran geliştiricilerdir.
+anlatır. Okuru [[t:issuer|belge veren]] kurumlar ve ileride bir kimlik doğrulama sağlayıcısıyla bağlantı kuracak geliştiricilerdir.
 
 **Ne zaman okunur**
 
 - Önce [Belge verme](/concepts/issuance) kavram sayfasını ve [[GUIDE-0003]] rehberini okuyun.
 - Belgenin cüzdana nasıl bağlandığı burada değil: [[SPEC-CRED-0002]].
-- Tamga'nın kimlik belgesi servisi için doğrudan §9'a gidin.
+- Tamga'nın kimlik belgesi servisi için doğrudan §9'a gidin (gerçek ağda bugün kimlik belgesi verilmez).
 
 **Sade anlatım**
 

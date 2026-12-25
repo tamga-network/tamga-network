@@ -4,7 +4,7 @@ title: "Şema kataloğu"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-18
+last_updated: 2026-12-25
 summary: >
   [[ADR-0007]] kararlarının normatif uygulaması. schemas.tamga.network URL şemasını
   ve isim alanlarını, her vct adresinde yayınlanan SD-JWT VC Type Metadata
@@ -571,10 +571,10 @@ JSON Schema tanımı (kök tipte, yeniden kullanılır):
 
 ## 8.3 Neden kod alanları asıl önemlidir
 
-Bir işveren `qualification_title` metnini okumaz; `isced_f_code` ve `eqf_level`
-alanlarını okur. Metin insan içindir, kod makine içindir ve **tanınırlığı
+Bir işverenin sistemi `qualification_title` metnini yorumlamaz; `eqf_level` alanını okur. `isced_f_code`
+alan sınıflaması ya da istatistik isteyen doğrulayıcılar içindir. Metin insan içindir, kod makine içindir ve **tanınırlığı
 sağlayan koddur.** Almanya'daki bir işveren "Bilgisayar Mühendisliği" ibaresini
-anlamak zorunda değildir; ISCED-F kodunu ve EQF seviyesini anlar.
+anlamak zorunda değildir; EQF seviyesini anlar.
 
 Bu, [[RS-SCHEMA-0001]]'in kontrollü sözlük vurgusunun pratik karşılığıdır.
 

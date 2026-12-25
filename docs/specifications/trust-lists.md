@@ -254,7 +254,7 @@ Devir: yalnızca `operator` alanı değişir.
 |---|---|
 | **TL1** | Her listede `operator.status` vardır ve liste aşaması boyunca `"provisional"`dır; `on_behalf_of` boş bırakılmaz. |
 | **TL2** | Liste ve çapa günlüğü sürümleri monoton artar; her sürüm bir öncekinin hash'ini taşır; hiçbir satır/kayıt silinmez (statü değişikliği `status_history`'ye eklenir). Tek istisna, ilk katılımcı kurum listeye girmeden önce çıkarılan sınama kayıtlarıdır ([[ADR-0081]]). |
-| **TL3** | Liste ve çapa imzası ≥2 kaydırmalı sertifikayla yapılır; rotasyon ≥30 gün önce duyurulur; yeni anahtar eskisiyle imzalanır. (Demo sapması S-6 beyanlı.) |
+| **TL3** | Liste ve çapa imzası ≥2 kaydırmalı sertifikayla yapılır; rotasyon ≥30 gün önce duyurulur; yeni anahtar eskisiyle imzalanır. (Bugün liste imzacısı tek sertifikadır; rotasyon duyurusu ve yeni anahtarın eskisiyle imzalanması henüz uygulanmıyor. Bu sapma beyan edilmiştir.) |
 | **TL4** | `TrustSource` dışında hiçbir bileşen liste dosyalarını yorumlamaz. |
 | **TL5** | `next_update` geçmiş veya erişilemeyen liste ile doğrulama **INDETERMINATE** üretir; asla ACCEPTED, asla REJECTED. |
 | **TL6** | Bilinmeyen `list_format_version` gören yükleyici durur ve alarm verir; kabul etmez. |
@@ -270,7 +270,7 @@ Devir: yalnızca `operator` alanı değişir.
 # Güvenlik ve Mahremiyet Notları
 
 - Bilinen zayıflama ([[ADR-0009]] K3): çapa tek operatör imzasına dayanır; operatör + kurum birlikte hareket ederse
-  çift-konuşma mümkündür — herkese açık günlük, `CHANGELOG`, üç aylık şeffaflık raporu (G8) ve bağımsız denetim
+  çift-konuşma mümkündür — herkese açık günlük, `CHANGELOG`, yayınlanacak üç aylık şeffaflık raporu (G8) ve bağımsız denetim
   caydırır. Pilot sınırlar bildirimi madde 5–6.
 - `list_uri` opak; `status_anchors` kurumu/kohortu kodlamaz (S8). IP loglanmaz (G2).
 

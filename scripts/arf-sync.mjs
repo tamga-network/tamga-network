@@ -441,6 +441,11 @@ function changesPage(lang) {
       : "For each release: document versions, the sections that changed and a line-by-line comparison. `+` marks an added line, `-` a removed line.",
     "",
   ];
+  // Tek yayın varken karşılaştırılacak önceki yayın yoktur; o yayının içinde yapılan değişiklik notları yine görünsün.
+  if (REL.releases.length === 1) {
+    const only = REL.releases[0];
+    out.push(`## ${only.id} (${DATE[lang](only.date)})`, "", ...only.notes[lang].map((n) => `- ${n}`), "");
+  }
   for (let k = 0; k < REL.releases.length - 1; k++) {
     const nw = REL.releases[k];
     const ol = REL.releases[k + 1];

@@ -46,8 +46,8 @@ Two basic distinctions apply to every role:
 ## 2. Operator and list operator
 
 **What it does.** Runs the network's shared infrastructure: compiles, signs and publishes the list of lists and the national
-trusted lists; signs the anchor log every hour; publishes the credential type catalogue as immutable files; issues the
-transparency report; publishes the open-source packages. Its EU counterpart is the trusted list scheme operator ([[t:TLSO]]).
+trusted lists; signs the anchor log every hour; publishes the credential type catalogue as immutable files; will publish the
+transparency report (not published yet); publishes the open-source packages. Its EU counterpart is the trusted list scheme operator ([[t:TLSO]]).
 
 **Who today.** Tamga Network, as provisional operator and, for each national list, on behalf of that state (`status = "provisional"`,
 `on_behalf_of`). Today the network is operated by a provisional operator on behalf of Tamga Network (foundation to be established). Once the foundation is formed, operation passes to it and the national lists pass to the states (Annex A §7).
@@ -187,7 +187,7 @@ bodies follow (Annex A §4.2).
 **Rules.** Annex A §4 (compliance regime, ISO/IEC 17000 roles, conformance tests, supervision, sanctions ladder, incident
 response); Annex B §10 (RB-ENF).
 
-**What it needs.** The conformance test vectors, the change log, transparency reports, the incident record and the rule sources
+**What it needs.** The conformance test vectors, the change log, the transparency reports to be published, the incident record and the rule sources
 (Annex E §3).
 
 ## Status

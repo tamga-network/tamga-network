@@ -4,7 +4,7 @@ title: "Rəqəmsal cüzdan və açar attestasiyası"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-14
+last_updated: 2026-12-25
 summary: >
   Tək, 30 günlük WUA əvəzinə Aİ TS3 modeli: ömrü 24 saatdan qısa olan, hər rəqəmsal sənəd əməliyyatında yeni açarlı və yeni ləğv siyahısı qeydli Wallet Instance Attestation (WIA) + rəqəmsal sənəd açarlarının anbarını təsvir edən key attestation (KA, `key_attestation`). Cüzdan provayderi wallet unit-i qeydiyyata alır, WIA ilə vahid arasındakı uyğunluğu saxlayır, ləğv siyahılarını dərc edir və istifadəçinin istəyi ilə vahidi ləğv edir. Sənədi verən qurumlar WIA və KA-nı, həmçinin onların ləğv statusunu yoxlayır. D-CRED-6-nın formatını dəyişir.
 domain: Wallet
@@ -64,7 +64,8 @@ Fərdi məlumatlar saxlanılmır. Vahidlə bağlı sorğular vahid açarı ilə 
   - `certification`,
   - `key_storage_status {status, exp}`.
 - **Dürüst səviyyə:** bu gün açarlar proqram anbarındadır (S-9). KA `key_storage: ["iso_18045_basic"]` bildirir və sertifikat yoxdur.
-  Təhlükəsiz aparat təminatına keçiddə (Z1) səviyyə yüksəlir.
+  Təhlükəsiz aparat təminatına keçiddə (Z1) səviyyə yüksəlir. **Qeyd (2026-12-25):** proqram açarı yolu yalnız inkişaf və sandbox
+  üçündür.
 - Ləğv: **növ üzrə ümumi qeyd** (TS3 Variant 1). Proqram anbarı, Secure Enclave və StrongBox-un hər birinin bir qeydi var.
   Vahidin identifikatoru KA-dan çıxarıla bilməz.
 - Ötürmə: `jwt` proof-unun başlığında `key_attestation`. Proof `attested_keys[0]` ilə imzalanır; paket tək proof ilə sorğulanır. Hər

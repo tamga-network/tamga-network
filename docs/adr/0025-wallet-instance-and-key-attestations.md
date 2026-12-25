@@ -4,7 +4,7 @@ title: "Cüzdan ve anahtar kanıtı"
 status: Active
 version: 1.0.0
 created: 2026-09-29
-last_updated: 2026-10-14
+last_updated: 2026-12-25
 summary: >
   Tek, 30 günlük WUA yerine AB TS3 modeli: 24 saatten kısa ömürlü, her belge işleminde yeni anahtarlı ve yeni iptal listesi
   girişli Wallet Instance Attestation (WIA) + belge anahtarlarının deposunu anlatan key attestation (KA, `key_attestation`).
@@ -65,7 +65,8 @@ Kişisel veri tutulmaz. Birimle ilgili istekler birim anahtarıyla imzalanır.
   - `certification`,
   - `key_storage_status {status, exp}`.
 - **Dürüst seviye:** bugün anahtarlar yazılım deposunda (S-9). KA `key_storage: ["iso_18045_basic"]` der ve sertifika yoktur.
-  Güvenli donanıma geçişte (Z1) seviye yükselir.
+  Güvenli donanıma geçişte (Z1) seviye yükselir. **Not (2026-12-25):** yazılım anahtarı yolu yalnız geliştirme ve sandbox
+  içindir.
 - İptal: **tür başına ortak giriş** (TS3 Seçenek 1). Yazılım deposu, Secure Enclave ve StrongBox'un her birinin bir girişi vardır.
   Birim kimliği KA'dan çıkarılamaz.
 - Taşıma: `jwt` proof'unun başlığında `key_attestation`. Proof, `attested_keys[0]` ile imzalanır; paket tek proof'la istenir. Her

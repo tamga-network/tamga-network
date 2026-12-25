@@ -78,7 +78,7 @@ Domainler: `ARF` (mimari çerçeve), `TF` (trust framework / yönetişim), `RB` 
 
 # Statü ve onay
 
-Set, DB-12 ("Tamga Trust Framework belgesi") kararının uygulamasıdır ve D-GOV-6 ile kabul edildi. Onay kayıtları
+Set, "Tamga Trust Framework belgesi" hazırlama kararının uygulamasıdır ve D-GOV-6 ile kabul edildi. Onay kayıtları
 operatörün arşivindedir. Bütün belgeler 1.0.0 sürümünde ve "Active" durumdadır.
 
 Değişiklik kuralı: bir ADR kabul edildiğinde etkilenen çerçeve belgesi aynı oturumda güncellenir

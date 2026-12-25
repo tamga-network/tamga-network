@@ -4,7 +4,7 @@ title: "Ek D — Tanımlar"
 status: Active
 version: 1.0.0
 created: 2026-10-01
-last_updated: 2026-11-16
+last_updated: 2026-12-25
 summary: >
   Tamga ARF'de kullanılan terimlerin ve kısaltmaların tanımları. AB ARF'sinin tanımlar ekinin karşılığıdır; AB adı ile
   Tamga'daki karşılığı birlikte verilir.
@@ -58,7 +58,7 @@ summary: >
 | Takma ad tohumu | Kimlik servisinin kişinin kimliğinden saklamadan türettiği ve yalnızca cüzdanda kalan gizli değer; takma adlar bundan türetilir. Gösterilemeyen ayrı bir belge türüyle verilir. |
 | Tamga Network | Bu çerçevenin tanımladığı güven ağı: kurallar, güven listeleri, belge türü kataloğu ve açık kaynak paketler. Ağ bir ürün satmaz. |
 | Tamga Verify | Ağın barındırılan doğrulayıcısı (aracı doğrulayıcı). |
-| Tamga Wallet | Ağın ilk cüzdanı; ayrı bir üründür ve açık kaynak lisansıyla (EUPL-1.2) geliştirilir. Ağın kurallarına her cüzdan gibi uyar. |
+| Tamga Wallet | Ağın ilk cüzdanı; ayrı bir üründür; açık kaynak lisansıyla (EUPL-1.2) yayımlanmaya hazırlanıyor, kaynak kodu henüz yayımlanmadı. Ağın kurallarına her cüzdan gibi uyar. |
 | Yetkili kaynak | Belgedeki bilginin asıl sahibi olan sistem; örneğin üniversitenin öğrenci bilgi sistemi. |
 | Yönetişim kurumu | Devletler katıldığında kurulan konsey ya da vakıf; listeleri ve ağ kurallarını yönetir. |
 

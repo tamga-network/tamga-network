@@ -4,7 +4,7 @@ title: "Risk reyestri"
 status: Active
 version: 1.0.0
 created: 2026-11-16
-last_updated: 2026-11-25
+last_updated: 2026-12-25
 summary: >
   Tamga Network-ün risk reyestri: Aİ-nin rəqəmsal cüzdanlar üçün ortaq risk reyestrinin (İcra Reqlamenti (Aİ) 2024/2981
   Əlavə I; Aİ ARF Əlavə 6) 14 yüksək səviyyəli riski, 3 sistem riski, 5 texniki təhdid ailəsi və 133 təhdid ssenarisi üçün
@@ -85,7 +85,7 @@ Reqlamentə görə bu risklər bir neçə təhdidin sistem səviyyəsindəki nə
 | Kod | Risk | Tamga-dakı əsas tədbirlər | Status |
 |---|---|---|---|
 | SR1 | Kütləvi müşahidə | Heç bir mərkəzi xidmət əməliyyatları görmür: siyahılar və ləğv siyahıları toplu yüklənir, təqdimat jurnalı cihazdadır, ortaq qeydlərdə fərdi məlumat yoxdur. Bir neçə yoxlayan tərəfin birləşməsinə qarşı sıfır bilik sübutu yalnız şəxsiyyət sənədindədir. | Qismən |
-| SR2 | Nüfuz itkisi | İnsident bildiriş müddətləri, açıq dəyişiklik jurnalı və rüblük şəffaflıq hesabatı; müstəqil audit və sertifikat yoxdur. | Qismən |
+| SR2 | Nüfuz itkisi | İnsident bildiriş müddətləri, açıq dəyişiklik jurnalı və dərc olunacaq rüblük şəffaflıq hesabatı; müstəqil audit və sertifikat yoxdur. | Qismən |
 | SR3 | Hüquqi uyğunsuzluq | Şəbəkə Aİ hüququna bağlı deyil, Aİ modelini izləyir; fərdi məlumat qaydaları dəyişməz qaydalarla qorunur; çərçivənin hüquqi baxışı pilotdan əvvəl aparılacaq. | Qismən |
 
 # 5. Texniki təhdidlər
@@ -228,7 +228,7 @@ Texniki təhdidlər bir riskə bağlı deyil; bir çox hücumun vasitəsidir.
 | TR107 | Rəqəmsal cüzdanı təqlid edərək şəxsdən məlumat oğurlamaq. | müxtəlif | Cüzdan provayderi | Sənədi verən yalnız siyahıdakı provayderin WIA-sını qəbul edir ([[SPEC-PROTO-0001]]/PR11); "siyahıda" göstəricisi ([[ADR-0049]]/LI1–LI3). Şəxsin saxta tətbiqə məlumat daxil etməsinin qarşısı alına bilməz. | Qismən |
 | TR108 | Məlumat sorğusunu (məs. autentifikasiya) təkrar oxutmaqla və ya təqlid etməklə etibarlı görünən şəkildə şəxsi təqlid etmək. | müxtəlif | Yoxlayan tərəf | Birdəfəlik `nonce` ([[SPEC-PROTO-0002]]/PV10), KB-JWT `aud` və `iat` pəncərəsi (PV7, [[SPEC-CRED-0002]]/C17). | Qarşılanıb |
 | TR109 | Təsdiq edilmiş sorğunu təqlid etmək üçün daxil edilmiş açıqlama siyasətini şəxsə qarşı təkrar oxutmaq. | müxtəlif | Cüzdan provayderi | Siyasət sənədlə birlikdə imzalı metaməlumatdan saxlanılır ([[ADR-0046]]/EP2); siyasət şəxsin təsdiqini əvəz etmir, hər təqdimat təsdiq tələb edir (EP3). | Qismən |
-| TR110 | Təhlükəsizlik pozuntusu və ya ələ keçirilmədən sonra şəxslərin məlumatsızlığından və ya gecikmədən istifadə etmək. | müxtəlif | Operator, Cüzdan provayderi | İnsident bildiriş müddətləri (RB-GEN-09), şəxsin vahid ləğvini rəqəmsal cüzdandan kənarda öyrənmə yolu ([[ADR-0047]]/WR4), rüblük şəffaflıq hesabatı (RB-OP-12). Şəxsə birbaşa xəbərdarlıq kanalı yalnız rəqəmsal cüzdanın öz bildirişləridir. | Qismən |
+| TR110 | Təhlükəsizlik pozuntusu və ya ələ keçirilmədən sonra şəxslərin məlumatsızlığından və ya gecikmədən istifadə etmək. | müxtəlif | Operator, Cüzdan provayderi | İnsident bildiriş müddətləri (RB-GEN-09), şəxsin vahid ləğvini rəqəmsal cüzdandan kənarda öyrənmə yolu ([[ADR-0047]]/WR4), rübdə bir dərc olunacaq şəffaflıq hesabatı (RB-OP-12; hələ dərc olunmayıb). Şəxsə birbaşa xəbərdarlıq kanalı yalnız rəqəmsal cüzdanın öz bildirişləridir. | Qismən |
 | TR111 | Əvvəllər quraşdırılmış qanuni cüzdan nümunəsinə zərərli funksiyalar əlavə etmək. | müxtəlif | Cüzdan provayderi | Cihaz sübutu W3-də məcburidir (RB-WP-17); zəiflik tapılarsa versiya üzrə cüzdan sübutlarının ləğvi (RB-WP-11). | Qismən |
 | TR112 | Qanuni cüzdan nümunəsini dəyişdirib şəxslərə qanuni kimi təklif etmək. | müxtəlif | Cüzdan provayderi | TR111 ilə eyni; sənədi verən yalnız siyahıdakı provayderin WIA-sını qəbul edir ([[SPEC-PROTO-0001]]/PR11). | Qismən |
 | TR113 | İstifadəçi yoxlaması mexanizminin özünü aşıb şəxsin autentifikasiyasını yan keçmək. | müxtəlif | Cüzdan provayderi | İstifadəçi yoxlaması platformanın biometriyası və ya parolu ilədir ([[SPEC-WALLET-0001]]/WL11); sertifikasiya yoxdur. | Qismən |

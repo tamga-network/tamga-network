@@ -4,7 +4,7 @@ title: "Schema catalogue"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-18
+last_updated: 2026-12-25
 summary: >
   The normative implementation of the [[ADR-0007]] decisions. Defines the schemas.tamga.network URL scheme and namespaces,
   the structure of the SD-JWT VC Type Metadata document published at every vct address, how the vct#integrity value is
@@ -568,9 +568,10 @@ JSON Schema definition (in the root type, reused):
 
 ## 8.3 Why the code fields are what really matters
 
-An employer does not read the `qualification_title` text; it reads the `isced_f_code` and `eqf_level` fields. Text is for
+An employer's system does not interpret the `qualification_title` text; it reads the `eqf_level` field. `isced_f_code` is for
+verifiers that need field classification or statistics. Text is for
 people, codes are for machines, and **it is the code that provides recognisability.** An employer in Germany does not need to
-understand the wording "Bilgisayar Mühendisliği"; it understands the ISCED-F code and the EQF level.
+understand the wording "Bilgisayar Mühendisliği"; it understands the EQF level.
 
 This is the practical counterpart of the controlled-vocabulary emphasis of [[RS-SCHEMA-0001]].
 

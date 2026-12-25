@@ -4,7 +4,7 @@ title: "No age limit: the EU approach"
 status: Active
 version: 1.0.0
 created: 2026-10-08
-last_updated: 2026-12-22
+last_updated: 2026-12-25
 summary: >
   Tamga Network sets no age limit: neither for wallets listed on the network nor for the network's identity service (the
   identity credential). eIDAS 2.0 sets no minimum age for the European Digital Identity Wallet; the network follows the EU
@@ -20,6 +20,9 @@ source_version: 1.0.0
 > **Note (2026-12-22, [[ADR-0107]]):** K2 has changed: a wallet on the network may set its own minimum user age even where its law
 > does not require one; that is the wallet's own rule and is stated clearly to its users. The network sets no age limit (K1, YS1) —
 > this has not changed.
+>
+> **Note (2026-12-25, [[ADR-0098]]):** The sentences that name identity verification as the condition for using a wallet do not
+> apply today ([[ADR-0098]] K5: a wallet is used without an identity credential).
 
 # In short
 
@@ -78,5 +81,12 @@ information it needs (e.g. `age_over_18`).
 
 **Accepted — 2026-10-08** (project management approval; the verbatim quote is in the private approval record). DECISIONS:
 D-ID-10.
+
+2026-12-22: **K2 was changed by [[ADR-0107]]** (D-ID-22) — a wallet on the network may set its own minimum user age. K1, K3, YS1 and
+YS2 remain in force.
+
+**Note (2026-12-25):** since [[ADR-0098]] no identity credential is issued on the real network. Updating the sentence of this
+decision that names identity verification as the condition for using a wallet is handled separately ([[ADR-0107]]); the decision
+content is unchanged.
 
 **Note (2026-11-04):** the trade name of the remote identity verification provider and the environment variable and command names were removed from the public text ("remote identity verification provider"; the setting names are in the operator's configuration document); the decision content is unchanged (project management).

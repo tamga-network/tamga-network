@@ -233,11 +233,12 @@ və məsafədən şəxsiyyət yoxlaması provayderinin inteqrasiyası [[SPEC-ID-
 
 > **Qeyd (2026-11-25, [[ADR-0098]]):** kommersiya məqsədli məsafədən şəxsiyyət yoxlaması provayderi çıxarıldı. Real şəbəkədə bu
 > gün Tamga şəxsiyyət sənədi verilmir; real şəxsiyyət yolu (dövlətin PID-i, ixtisaslaşdırılmış e-imza sertifikatı ilə şəxsiyyət və
-> ya şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açılana qədər. Aşağıdakı qaydalar həmin yol açıldıqda tətbiq edilir; sandbox-da
-> şəxsiyyət addımı nümunə şəxslə aparılır.
+> ya şəxsiyyət vəsiqəsinin çipi) ayrıca qərarla açılana qədər. Aşağıdakı qaydalar əvvəllər verilmiş və müddəti bitməmiş sənədlər
+> və sandbox üçün bu gün də qüvvədədir; sandbox-da şəxsiyyət addımı nümunə şəxslə aparılır.
 
-Dövlətin təyin etdiyi PID provayderi olmayana qədər **Tamga Network** bu rolu *müvəqqəti* olaraq öz üzərinə götürür: məsafədən şəxsiyyət
-təsdiqindən (sənəd, canlılıq yoxlaması, üz uyğunlaşdırması; NFC əlavə edilə bilər) sonra cüzdana Tamga şəxsiyyət sənədi verir. Qaydalar:
+Bu gün provayderli məsafədən şəxsiyyət yoxlamasından istifadə edilmir. Dövlətin təyin etdiyi PID provayderi olmayana qədər bu rol
+*müvəqqəti* olaraq **Tamga Network**-dadır; bu gün real şəbəkədə yeni şəxsiyyət sənədi verilmir, yeni vermə yalnız şəxsiyyət yolu
+açıldıqda başlayır. Aşağıdakı qaydalar əvvəllər verilmiş və müddəti bitməmiş sənədlər və sandbox üçün bu gün də qüvvədədir:
 
 1. Bu rəqəmsal sənəd PID deyil, EAA-dır; dövlət provayderi təyin edildikdə varislik qaydasında ötürülür (§5.7).
 2. Tamga bu məlumatlar üçün **KVKK üzrə məlumat nəzarətçisidir**: məlumatlandırma və açıq razılıq rəqəmsal sənəd verilməzdən əvvəl alınır; sənəd və üz
@@ -245,7 +246,7 @@ təsdiqindən (sənəd, canlılıq yoxlaması, üz uyğunlaşdırması; NFC əla
 3. Şəxsiyyət nömrəsi yalnız bu rəqəmsal sənəd növündə və [[t:selective-disclosure]] ilə ötürülür.
 4. Qurumlar (yoxlayan tərəf kimi) rəqəmsal sənədi yalnız **təqdimat** yolu ilə, qeydə alınmış əhatə dairələri çərçivəsində və öz qeydləri ilə uyğunlaşdırmaq üçün alır;
    uyğunlaşdırma açarlarını saxlamır.
-5. Məsafədən şəxsiyyət yoxlaması provayderi ilə bağlanan müqavilə ETSI TS 119 461-ə istinad edir.
+5. Məsafədən şəxsiyyət yoxlaması provayderindən istifadə edilərsə, onunla bağlanacaq müqavilə ETSI TS 119 461-ə istinad edir.
 6. Dərc olunacaq rüblük şəffaflıq hesabatı verilmiş və ləğv edilmiş rəqəmsal sənədlərin sayını əhatə edir; şəxsi məlumat əhatə etmir.
 
 Texniki profil [[SPEC-ID-0003]] §9-dadır.

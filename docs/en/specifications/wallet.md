@@ -646,7 +646,7 @@ my data").
 | **WL8** | The over-request warning requires a separate visual block + a delayed button. |
 | **WL9** | No request to the schema server at presentation time. |
 | **WL10** | Tamga does not hold a recovery key on the user's behalf. |
-| **WL11** | Every presentation requires user verification: on a device with a secure hardware key, the device's biometrics or device passcode (the credential key is bound to the phone lock); on the software-key path (S-9), the app PIN or biometrics. Fallback and cancellation in §2.3. |
+| **WL11** | Every presentation requires user verification: on a device with a secure hardware key, the device's biometrics or device passcode (the credential key is bound to the phone lock); on the software-key path (development and sandbox only), the app PIN or biometrics. Fallback and cancellation in §2.3. |
 | **WL12** | The pass token (`tamga-pass+jwt`) carries no personal data: only `iss` (opaque pass_id), `aud`, `iat` (≤ now + 30 s), `exp` (lifetime ≤ 60 s; ≤ now + 60 s + 30 s clock-skew tolerance), `jti`; credential content and claims do not enter the QR code ([[ADR-0012]]). |
 | **WL13** | A pass is generated only for an RP/terminal group registered in the trust list, and the consent given at registration is time-limited (at most 6 months — 184 days) and scoped; the user can withdraw consent at any moment (the grant is deleted). A single-use ticket (`single_use`) is exempt from the 6-month ceiling: its grant ends when the event ends (`exp` = end of the event, [[ADR-0012]] K4) and it is used up at the first passage. It is the only exception to WL11. |
 | **WL14** | Every display of a pass is written to the `presentation_log` (within WL4, on the device); the Show screen displays a live clock and the remaining time. |

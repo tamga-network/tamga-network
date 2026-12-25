@@ -42,7 +42,7 @@ npm install @tamga-network/wallet-core
 ## New in 0.8.8
 
 - **Wallet store encryption `tws2`** (ADR-0091 K2): each write uses its own HKDF-SHA-256 subkey. Old `tws1` records are no
-  longer read (removed in the release after 0.13.0; development phase, no backward compatibility).
+  longer read (removed in 0.14.0; development phase, no backward compatibility).
 - **Transaction data** (OpenID4VP `transaction_data`, ADR-0091 K4) (behaviour change): a request carrying transaction data is
   rejected (`invalid_transaction_data`) unless its type is listed in `transactionDataTypes` (empty by default); `respond`
   signs it only after `confirmTransactionData(approval, shownItems)`.

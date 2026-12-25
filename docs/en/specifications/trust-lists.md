@@ -263,7 +263,7 @@ Migration: the `archive/` versions are replayed in order as contract calls; the 
 |---|---|
 | **TL1** | Every list has `operator.status`, which is `"provisional"` throughout the list stage; `on_behalf_of` is never left empty. |
 | **TL2** | List and anchor log versions increase monotonically; every version carries the hash of the previous one; no line/record is deleted (status changes are appended to `status_history`). The only exception is test records removed before the first participant institution enters the list ([[ADR-0081]]). |
-| **TL3** | Lists and anchors are signed with ≥2 rolling certificates; a rotation is announced ≥30 days in advance; the new key is signed with the old one. (Demo deviation S-6 declared.) |
+| **TL3** | Lists and anchors are signed with ≥2 rolling certificates; a rotation is announced ≥30 days in advance; the new key is signed with the old one. (Today the list signer has a single certificate; the rotation announcement and signing the new key with the old one are not implemented yet. This deviation is declared.) |
 | **TL4** | No component other than `TrustSource` interprets the list files. |
 | **TL5** | Verification with a list whose `next_update` has passed, or that cannot be reached, produces **INDETERMINATE**; never ACCEPTED, never REJECTED. |
 | **TL6** | A loader that sees an unknown `list_format_version` stops and raises an alarm; it does not accept. |
@@ -279,7 +279,7 @@ Migration: the `archive/` versions are replayed in order as contract calls; the 
 # Security and privacy notes
 
 - Known weakening ([[ADR-0009]] K3): the anchor relies on a single operator signature; if the operator and an institution act
-  together, equivocation is possible — the public log, the `CHANGELOG`, the quarterly transparency report (G8) and independent
+  together, equivocation is possible — the public log, the `CHANGELOG`, the quarterly transparency report that will be published (G8) and independent
   audit deter this. Pilot limitations statement, items 5–6.
 - `list_uri` is opaque; `status_anchors` do not encode the institution or cohort (S8). IP addresses are not logged (G2).
 

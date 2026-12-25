@@ -23,15 +23,16 @@ source_version: 1.0.0
 > today, until a real identity path (the state PID, identity from a qualified e-signature certificate, or the ID card chip) is
 > opened by a separate decision. In the sandbox the identity step uses a sample person. The general rules of §3 still apply to any
 > issuer that uses a provider; §4–§5 are historical.
+
 This document describes how an institution verifies, before issuing a credential, that a person really is who they claim to
-be ([[t:identity-proofing]]). It is written for issuing institutions ([[t:issuer|issuers]]) and for developers who connect
-to an identity verification provider.
+be ([[t:identity-proofing]]). It is written for issuing institutions ([[t:issuer|issuers]]) and for developers who will connect
+to an identity verification provider in the future.
 
 **When to read**
 
 - First read the [Issuance](/concepts/issuance) concept page and the [[GUIDE-0003]] guide.
 - How the credential is bound to the wallet is not covered here: [[SPEC-CRED-0002]].
-- For Tamga's identity credential service, go straight to §9.
+- For Tamga's identity credential service, go straight to §9 (no identity credential is issued on the real network today).
 
 **Plain explanation**
 

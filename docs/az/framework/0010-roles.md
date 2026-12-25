@@ -38,7 +38,7 @@ Rulebook-dadır (Əlavə B); burada hər rolun hansı qaydalar qrupuna tabe oldu
 # 2. Operator və siyahı operatoru
 
 **Nə edir.** Şəbəkənin ümumi infrastrukturunu idarə edir: siyahılar siyahısını və milli etibar siyahılarını tərtib edir, imzalayır və dərc edir;
-anker jurnalını saatlıq imzalayır; sənəd növləri kataloqunu dəyişməz fayllar kimi dərc edir; şəffaflıq hesabatını hazırlayır; açıq
+anker jurnalını saatlıq imzalayır; sənəd növləri kataloqunu dəyişməz fayllar kimi dərc edir; şəffaflıq hesabatını dərc edəcək (hələ dərc olunmayıb); açıq
 mənbəli paketləri dərc edir. Aİ-dəki qarşılığı etibar siyahısı operatorudur ([[t:TLSO]]).
 
 **Bu gün kim.** Tamga Network, müvəqqəti operator kimi və hər milli siyahı üçün həmin dövlət adından (`status = "provisional"`,
@@ -173,7 +173,7 @@ Dövlətlər qoşulduqda milli akkreditasiya orqanı və uyğunluğun qiymətlə
 **Qaydalar.** Əlavə A §4 (uyğunluq rejimi, ISO/IEC 17000 rolları, uyğunluq testləri, nəzarət, sanksiya pillələri, insidentlərə cavab);
 Əlavə B §10 (RB-ENF).
 
-**Nəyə ehtiyac duyur.** Uyğunluq test vektorları, dəyişikliklər jurnalı, şəffaflıq hesabatları, insident qeydləri və qayda mənbələri (Əlavə E §3).
+**Nəyə ehtiyac duyur.** Uyğunluq test vektorları, dəyişikliklər jurnalı, dərc olunacaq şəffaflıq hesabatları, insident qeydləri və qayda mənbələri (Əlavə E §3).
 
 # Status
 

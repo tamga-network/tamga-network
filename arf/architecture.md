@@ -119,8 +119,8 @@ A person obtains a credential in one of two ways:
   separate channel.
 - **Wallet-initiated issuance.** The person selects the institution in the wallet and requests the credential. The
   institution matches the person through a presentation of the verified identity credential in the wallet and reads the
-  data from its own system (the [[t:authentic-source]]) at signing time. Personal data is not stored at Tamga. This path
-  relies on the identity credential and works only in the sandbox today.
+  data from its own system (the [[t:authentic-source]]) at signing time. Personal data is not stored at Tamga. For an
+  institution's credential, matching the person through the identity credential works only in the sandbox today.
 
 No identity credential is issued on the real network today. A person requests the email credential from the wallet and
 receives it after entering the code sent to the address. Once institutions join, their credentials are issued for now
@@ -226,9 +226,9 @@ when empty. The state roles Tamga holds today are provisional and carried out on
 | Attestation Provider                               | Issues electronic attestations of attributes                                                  | No institution has joined the real network yet (the Tamga identity service issues the email credential); in the sandbox, a sample university and ticket seller | Institutions and public bodies                     |
 | Authentic Source                                   | The system that owns the data                                                                 | The institution's own system                                                                                                                      | The same, plus public sources                      |
 | Wallet Provider                                    | Provides the wallet; signs wallet instance attestations and key attestations                  | The organisation that offers the wallet (the first is Tamga Wallet; a separate product). The network does not run wallet providers; it lists them | Every provider that follows the rules              |
-| Relying Party                                      | Requests and verifies credentials; registered and limited in scope                            | Employers, websites, institutions                                                                                                                 | The same                                           |
+| Relying Party                                      | Requests and verifies credentials; registered and limited in scope                            | No verifier institution has joined the real network yet (only Tamga Verify is registered); in the sandbox, a sample employer, website and institution | The same                                           |
 | Intermediary                                       | Requests and verifies credentials on behalf of a relying party                                | Tamga Verify                                                                                                                                      | The same                                           |
-| Holder                                             | Carries the credential in the wallet and decides whom to show it to                           | Students, graduates, users                                                                                                                        | Citizens                                           |
+| Holder                                             | Carries the credential in the wallet and decides whom to show it to                           | On the real network, users who hold the email credential; in the sandbox, sample students and graduates                                         | Citizens                                           |
 | Ledger operator                                    | Runs a node of the shared ledger                                                              | None                                                                                                                                              | At least two independent institutions              |
 
 Separation rule: Tamga does not hold institutions' signing keys in any service it hosts. Even when the issuing service runs
@@ -353,8 +353,10 @@ Each credential type has a permanent identifier (`urn:tamga:<domain>:<Type>:<maj
 definition files never change; the credential carries the digest of its definition and the verifier compares it with the
 catalogue.
 
-Current types: student certificate, diploma, Tamga identity credential, e-mail and phone credentials, event ticket, and the
-pseudonym seed (which stays in the wallet and is never shown to any verifier).
+Types in the catalogue: student certificate, diploma, Tamga identity credential and its ZK copy, driving licence information,
+e-mail and phone credentials, event ticket, and the pseudonym seed (which stays in the wallet and is never shown to any
+verifier). On the real network the only new credential issued today is the email credential; the other types are tried in the
+sandbox with sample institutions.
 
 ### 5.3 Identifiers
 
@@ -470,7 +472,8 @@ device attestation (Apple App Attest, Android key attestation). No credentials a
 4. Revocation lists are published at fixed intervals; the moment of revocation does not leak.
 5. Every presentation requires a PIN or biometrics; over-asking and requests that do not meet the issuer's sharing rule are
    shown to the person.
-6. In identity verification, document and face images are not stored at Tamga.
+6. On the real network no identity verification is performed today and no document or face image is collected (in the sandbox, a
+   sample person); if an identity path is opened, these images are not stored at Tamga.
 7. Usage statistics are published only in aggregate and in groups of at least 50.
 
 ### 7.3 Conformance and certification

@@ -110,9 +110,9 @@ kimliği PID taşır. EUDI ekosisteminin yaklaşımı budur ([[RS-EIDAS-0001]]).
 
 ### 1.2.3 ilk aşama sınırlaması (açıkça kaydedilmiştir)
 
-Pilotta gerçekte olan şudur: doğrulayıcı, belgedeki `family_name`,
+Pilotta gerçekte olan şudur: bu alanları isteyen senaryolarda doğrulayıcı, belgedeki `family_name`,
 `given_name` ve `birth_date` alanlarını, adayın ayrıca sunduğu bir kimlik
-belgesiyle karşılaştırır.
+belgesiyle karşılaştırır (§3.7'deki işveren örneğinde bu alanlar açılmaz).
 
 Bu, kriptografik değil **prosedürel** bir eşleştirmedir ve zayıftır. Ancak
 bugün kâğıt diplomayla yapılanın birebir aynısıdır — yani Tamga bu konuda bir

@@ -4,7 +4,7 @@ title: "Sxem kataloqu"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-11-18
+last_updated: 2026-12-25
 summary: >
   [[ADR-0007]] qərarlarının normativ tətbiqi. schemas.tamga.network URL sxemini və ad sahələrini, hər vct ünvanında dərc edilən SD-JWT VC Type Metadata sənədinin strukturunu, vct#integrity dəyərinin necə hesablandığını, kök tip TamgaBaseCredential-ı, SchemaRegistry və IssuerRegistry müqavilə interfeyslərini, sxemlərin dərc xəttini (repo → CI → hash → CDN → zəncir), yoxlayan tərəfdəki altı addımlı həll etmə alqoritmini, versiyalaşdırma və istifadədən çıxarma qaydalarını, çoxdilli sahə strukturunu və doqquz invariantı müəyyən edir.
 translation_of: SPEC-SCHEMA-0001
@@ -567,10 +567,10 @@ JSON Schema tərifi (kök tipdə, təkrar istifadə olunur):
 
 ## 8.3 Kod sahələri niyə əsl əhəmiyyət daşıyır
 
-İşəgötürən `qualification_title` mətnini oxumur; `isced_f_code` və `eqf_level`
-sahələrini oxuyur. Mətn insan üçündür, kod maşın üçündür və **tanınmanı
+İşəgötürənin sistemi `qualification_title` mətnini şərh etmir; `eqf_level` sahəsini oxuyur. `isced_f_code`
+sahə təsnifatı və ya statistika tələb edən yoxlayan tərəflər üçündür. Mətn insan üçündür, kod maşın üçündür və **tanınmanı
 təmin edən koddur.** Almaniyadakı işəgötürən "Kompüter mühəndisliyi" ifadəsini
-anlamaq məcburiyyətində deyil; ISCED-F kodunu və EQF səviyyəsini anlayır.
+anlamaq məcburiyyətində deyil; EQF səviyyəsini anlayır.
 
 Bu, [[RS-SCHEMA-0001]]-in nəzarət olunan lüğətə verdiyi önəmin praktik ifadəsidir.
 
