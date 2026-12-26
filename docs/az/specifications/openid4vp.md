@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Rəqəmsal sənədin rəqəmsal cüzdandan yoxlayan tərəfə necə təqdim edildiyini müəyyən edir. OpenID4VP 1.0 Final üzərində Tamga profili: DCQL sorğuları (Presentation Exchange İSTİFADƏ EDİLMİR), imzalı sorğu obyekti, cavabın şifrələnməsi, brauzerdə Digital Credentials API. Əsas tapıntı: HAIP-in məcburi etdiyi `x509_hash` client identifier prefiksi base64url(SHA-256(DER)) dəyəridir — bu, zəncirdəki `RelyingParty.accessCertFingerprint` ilə TAM EYNİ BAYTLARDIR. Buna görə rəqəmsal cüzdan sorğudakı client identifier-dən birbaşa zəncir qeydini tapa və həddindən artıq tələb nəzarətini ([[SPEC-BC-0001]] §6) protokol səviyyəsində tətbiq edə bilər. Bundan əlavə, istənilməyən sahələrin aşkarlanması, təqdimatdan sonra istifadəçi jurnalı və cavabın şifrələnməsi qaydaları.
 translation_of: SPEC-PROTO-0002
@@ -105,7 +105,7 @@ yoxlayan tərəfi **necə tanıyacağı** açıq qalmışdı. `x509_hash` bu bo�
 1. The request arrives, the x5c chain is verified (SPEC-ID-0002)
 2. The fingerprint is extracted from client_id
 3. It is looked up in RelyingPartyRegistry (through the indexer)
-   ├─ Not found         → "unregistered verifier" warning
+   ├─ Not found         → red warning if the registration certificate is valid; otherwise REJECT
    ├─ status != ACTIVE  → REJECT
    └─ Found             → allowedScopes are taken
 4. Does every claim in the DCQL query fall within the allowed scope?
@@ -411,13 +411,14 @@ da qaytarılır (Tamga genişlənməsi).
 
 > [[SPEC-BC-0001]] §6-nın protokol qarşılığı; §2.3-dəki təhlilə əsaslanır.
 
-## 6.1 Üç vəziyyət
+## 6.1 Dörd vəziyyət
 
 | Vəziyyət | Cüzdanın davranışı |
 |---|---|
 | Yoxlayan tərəf qeydiyyatdadır, bütün claim-lər scope daxilindədir | Adi təsdiq ekranı |
-| Yoxlayan tərəf qeydiyyatdadır, **bəzi claim-lər scope xaricindədir** | **Həddindən artıq tələb xəbərdarlığı** — scope xaricindəki sahələr ayrıca işarələnir; istifadəçi yenə də təsdiq edə bilər |
+| Yoxlayan tərəf qeydiyyatdadır, **bəzi claim-lər scope xaricindədir** | **Həddindən artıq tələb xəbərdarlığı** — scope xaricindəki sahələr ayrıca işarələnir; istifadəçi yenə də təsdiq edə bilər; standart seçim paylaşmamaqdır ([[ADR-0109]]) |
 | Yoxlayan tərəf **qeydiyyatda deyil** (qeydiyyat sertifikatı yoxdur və ya etibarsızdır) | Şəxsdən soruşulmadan **rədd edilir** (§7.5, [[ADR-0056]] K10) |
+| Yoxlayan tərəfin **siyahıda qeydi yoxdur**, etibarlı qeydiyyat sertifikatı var | **Qırmızı xəbərdarlıq**; standart seçim paylaşmamaqdır, qərar şəxsə məxsusdur ([[ADR-0100]] UR3) |
 
 **Dəyişiklik qeydi 2026-11-04 — mdoc əhatəsi.** mdoc qeydiyyatında əhatə **ad sahəsi + element cütü** ilə müqayisə edilir:
 qeydiyyat sertifikatı `[ad sahəsi, element]` icazəsini veribsə, başqa ad sahəsindəki eyni adlı element əhatədən kənardır; ad sahəsi

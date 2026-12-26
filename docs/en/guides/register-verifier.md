@@ -4,7 +4,7 @@ title: "Register as a verifier"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-05
+last_updated: 2026-12-26
 summary: >
   Registering a site or service as a verifier in the Tamga trust list: domain name and access certificate, the EU common
   registration data, intended uses (purpose, fields, privacy policy), the registration certificate, intermediaries and
@@ -19,8 +19,10 @@ This guide is for sites and services that will ask people's wallets for credenti
 event gates).
 
 **When to read it:**
-- Before you send your first presentation request. Every field an unregistered verifier asks for is shown to the person with a
-  separate "outside the registered scope" warning, and a pseudonym request is not accepted at all.
+- Before you send your first presentation request. In a remote presentation a request without a registration certificate is
+  refused without asking the person. The request of a verifier that has no entry in the trust list but carries a valid
+  registration certificate is shown with a red warning, every field marked "outside the registered scope"; in proximity a reader
+  whose entry is not found is refused ([[ADR-0103]]). A pseudonym request from an unregistered verifier is not accepted at all.
 - Next: [[GUIDE-0001]] (sign in with Tamga) or [[GUIDE-0002]] (verifying on the server).
 - For the application file, the access key and the setup check, use the onboarding tool: [[GUIDE-0014]].
 - If you want to issue credentials, read [[GUIDE-0007]] instead.

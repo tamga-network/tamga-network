@@ -37,9 +37,9 @@ idarə etmək istədiyiniz zaman. Daha sürətli başlanğıc üçün host edil�
 1. **Yoxlayan tərəf kimi qeydiyyat.** Tamga etibar siyahısında yoxlayan tərəf qeydiyyatınız olur: daimi identifikatorunuz domen adınızdır (`dns_name`),
    müştəri identifikatorunuz [[t:x509_hash|x509_hash:…]] formatındadır (siyahı naşiri onu [[t:access-certificate|giriş sertifikatınızdan]]
    hesablayır), bundan əlavə X.509 sertifikatınız
-   və tələb edə biləcəyiniz sahələrin əhatə dairəsi qeydə alınır. Sorğunuz bu əhatə dairəsini aşarsa, rəqəmsal cüzdan onu rədd edir.
-   **Qeyd (2026-12-26):** bu müddəa üçün [[ADR-0109]] layihəsi açıqdır; bugünkü davranış xəbərdarlıqdır (cüzdan şəxsi xəbərdar edir və
-   qərarı ona buraxır; host edilən yoxlayan tərəf əhatə dairəsini aşan sorğunu yaratmır).
+   və tələb edə biləcəyiniz sahələrin əhatə dairəsi qeydə alınır. Sorğunuz bu əhatə dairəsini aşarsa, rəqəmsal cüzdan şəxsi açıq şəkildə
+   xəbərdar edir və standart seçim paylaşmamaqdır; şəxs paylaşsa belə, yoxlama E3 addımında rədd edilir ([[ADR-0109]]). Sorğunuzu
+   qeydiyyatınızın əhatə dairəsində saxlayın.
 2. **Etibar mənbəyi.** `@tamga-network/trust` ilə etibar siyahılarını yükləyin: `loadTrustSourceFromDir(dist)` və ya müntəzəm
    endirmə + yenidən yükləmə (`guardedReload`). Etibarla bağlı hər sualı yalnız `TrustSource`-a verin.
 3. **Ləğv siyahılarını əvvəlcədən alın.** `new PrefetchStatusCache()` + müntəzəm `refresh(uriler)`. Yoxlama zamanı şəbəkəyə müraciət edilmir.

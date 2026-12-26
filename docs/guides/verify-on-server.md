@@ -36,9 +36,8 @@ yönetmek istediğinizde. Daha hızlı bir başlangıç için barındırılan do
 1. **Doğrulayıcı kaydı.** Tamga güven listesinde bir doğrulayıcı kaydınız olur: kalıcı kimliğiniz alan adınızdır (`dns_name`),
    istemci kimliğiniz [[t:x509_hash|x509_hash:…]] biçimindedir (liste yayıncısı bunu [[t:access-certificate|erişim sertifikanızdan]]
    hesaplar), ayrıca X.509 sertifikanız
-   ve isteyebileceğiniz alanların kapsamı kayıtlıdır. İsteğiniz bu kapsamı aşarsa cüzdan reddeder.
-   **Not (2026-12-26):** bu hüküm için [[ADR-0109]] taslağı açıktır; bugünkü davranış uyarıdır (cüzdan kişiyi uyarır ve kararı ona
-   bırakır; barındırılan doğrulayıcı kapsamı aşan isteği oluşturmaz).
+   ve isteyebileceğiniz alanların kapsamı kayıtlıdır. İsteğiniz bu kapsamı aşarsa cüzdan kişiyi açıkça uyarır ve varsayılan seçim
+   paylaşmamaktır; kişi paylaşsa da doğrulama E3 adımında reddedilir ([[ADR-0109]]). İsteğinizi kaydınızın kapsamında tutun.
 2. **Güven kaynağı.** `@tamga-network/trust` ile güven listelerini yükleyin: `loadTrustSourceFromDir(dist)` ya da düzenli
    indirme + yeniden yükleme (`guardedReload`). Güvenle ilgili her soruyu yalnızca `TrustSource`'a sorun.
 3. **İptal listelerini önceden çekin.** `new PrefetchStatusCache()` + düzenli `refresh(uriler)`. Doğrulama anında ağa çıkılmaz.

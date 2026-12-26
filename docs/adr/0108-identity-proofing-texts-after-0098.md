@@ -106,8 +106,8 @@ veri için, ilişki sonlanana kadar. IP4 ve RB-AP-23 daha önce verilmiş belgel
 
 Sandbox'ın örnek kişili akışı için işaretler: (a) kümesinden IP7 ile IDP5'in "karar, karar ucundan teyit edilir" yarısı sandbox'ta
 örnek kişi sağlayıcısıyla uygulanır. IP10'un arayüz yarısı sandbox'ta daha dar biçimde uygulanır; sağlayıcı ve iş akışı ayarı yarısı
-uygulanmaz. IP8'in ilk yarısı uygulanır (örnek kişi onaylanmazsa kod ve belge üretilmez); ikinci yarısı uygulanmaz: sandbox'ta örnek
-kişi sağlayıcısının durumu hata açıklamasında cüzdana aktarılır; gerçek bir sağlayıcı bağlanırsa IP8 uygulanmalıdır. RB-AP-24'ün
+uygulanmaz. IP8'in ilk yarısı uygulanır (örnek kişi onaylanmazsa kod ve belge üretilmez); ikinci yarısı da uygulanır: kimlik servisi
+örnek kişi sağlayıcısının durumunu cüzdana aktarmaz (2026-12-26 düzeltmesi, madde 6). RB-AP-24'ün
 eşleme yarısı sandbox'ta [[SPEC-ID-0003]] §5 tablosuyla uygulanmaz: kimlik servisi örnek kişinin onayını bir T seviyesi alanına
 yazmaz, yalnız doğrulama yöntemini ve yolunu kaydeder; kimlik belgesinin sunumunu kabul eden belge verme servisi bağlamayı kendi
 kaydında T2 diye işaretler. Seviye belgeye yazılmaz ve doğrulayıcıya taşınmaz. Kalanların sandbox'taki karşılığı şartnamede (§3, §8)
@@ -171,7 +171,7 @@ dolmamış kimlik belgeleri için şu kurallar yürürlüktedir ve yeniden yazı
 | IDT1 | Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz. |
 | IDT2 | Askıya alınan bir kural silinmez ve kodu yeniden kullanılmaz; yalnız bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar onu yeniden yürürlüğe alır ya da değiştirir. |
 | IDT3 | Askı, yasakları ve veri koruma kurallarını kapsamaz: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur, görüntü ve ham veri saklanmaz, kimlik numarası yalnız kimlik belgesinde taşınır. |
-| IDT4 | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının askıya alınması ya da iptali hâlleri saklıdır ([[ADR-0089]] K5). Kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
+| IDT4 | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının listede askıya alınması, iptali, emekli edilmesi ya da listede bulunmaması hâlleri saklıdır ([[ADR-0089]] K5). Kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
 
 # Uygulama sırası
 
@@ -179,11 +179,13 @@ dolmamış kimlik belgeleri için şu kurallar yürürlüktedir ve yeniden yazı
    kapanış notu; 2026-12-25 tarihli durum notundaki atıf bu karara çevrilir.
 2. [[SPEC-ID-0003]]: ön bilgi özeti ve 2026-11-25 tarihli not, §1 (T2 satırı ve ETSI notu), §2, §3 ve §8 (askı işaretleri), §7,
    §9 ve tabloları, §9.1, §9.3, güvenlik ve mahremiyet notları, açık konular 3 ve 4; K4 listesi §9'a eklenir (§9.4).
-3. [[FW-RB-0003]]: §4.2 "Ön koşul" satırı, §4.3 (tablo, kurallar paragrafı, yaş paragrafı), §4.4 (K4 ile aynı sözler).
+3. [[FW-RB-0003]]: §4.2 "Ön koşul" satırı, §4.3 (tablo, kurallar paragrafı, yaş paragrafı), §4.4 (K4 ile aynı sözler); §6.1 süre
+   tablosu (takma ad tohumu satırı; 2026-12-26 düzeltmesi). Aynı satır [[FW-POL-0001]] §2 tablosunda da düzeltilir.
 4. [[FW-RB-0001]]: kural satırları aynen kalır; RB-AP-ID-01 ve RB-AP-23 için "bugün bağlı sağlayıcı yok" notu. RB-AP-24 satırına
    askı işareti (2026-12-26 düzeltmesi).
 5. İngilizce ve Azerbaycanca çeviriler; ARF sitesinin İngilizce sayfaları ve yayın arşivi.
 6. Kural dizini yeniden üretilir; değişiklik günlüğü ve karar kütüğü güncellenir.
+7. [[ADR-0040]] ve [[ADR-0080]]: bağlamdaki geniş cümle için tarihli not (2026-12-26 düzeltmesi).
 
 Bu bir metin kararıdır; kod değişikliği yoktur.
 
@@ -191,8 +193,8 @@ Bu bir metin kararıdır; kod değişikliği yoktur.
 
 **Accepted — 2026-12-25.** DECISIONS: D-ID-23.
 
-**Düzeltme — 2026-12-26 (proje yönetimi onayıyla).** Kabulden sonraki okumada üç yer düzeltildi; yukarıdaki karar metni buna göre
-değiştirildi. Davranış değişmedi; kod değişikliği yoktur.
+**Düzeltme — 2026-12-26 (proje yönetimi onayıyla).** Kabulden sonraki okumada üç yer düzeltildi, aynı onayın tutarlılık sonucu olarak altı
+yer daha (aşağıda 4–9); yukarıdaki karar metni buna göre değiştirildi. Davranış değişmedi; kod değişikliği yoktur.
 
 1. **IDT3 daraltıldı.** Eski metin "kimlik doğrulama yalnız kimlik servisinde yapılır" diyordu; bu, kurumların kendi kimlik
    doğrulama yollarını (e-posta ve SMS, kayıt masası) da yasaklıyor gibi okunuyordu. Yeni metin yasağı olduğu gibi yazar: uzaktan
@@ -206,17 +208,20 @@ değiştirildi. Davranış değişmedi; kod değişikliği yoktur.
 Aynı onayın tutarlılık sonuçları olarak aynı gün şu yerler de düzeltildi:
 
 4. **IDT4 yenileme istisnasını anar.** Kural "kayıt bitişine kadar geçerlidir" diyordu ve K4 madde 1'deki istisnayı taşımıyordu.
-   Eklendi: cüzdan sağlayıcısının askıya alınması ya da iptali hâlleri saklıdır ([[ADR-0089]] K5).
+   Eklendi: cüzdan sağlayıcısının listede askıya alınması, iptali, emekli edilmesi ya da listede bulunmaması hâlleri saklıdır
+   ([[ADR-0089]] K5).
 5. **K2'nin sandbox işaretleri şartnameyle eşitlendi.** Eski metin "IP10 sandbox'ta uygulanır" ve "§6 arayüzü sandbox'ta kullanıldığı
    için kalır" diyordu. Yeni metin: IP10'un arayüz yarısı sandbox'ta daha dar biçimde uygulanır, sağlayıcı ve iş akışı ayarı yarısı
    uygulanmaz; §6 arayüzü sağlayıcılı yolun tasarımı olarak kalır, sandbox'ın örnek kişi sağlayıcısı daha dar bir arayüz uygular.
 6. **IP8'in ikinci yarısının sandbox durumu yazıldı.** "Ret gerekçesi sağlayıcı dilinde aktarılmaz" yarısı sandbox'ta uygulanmaz:
    örnek kişi sağlayıcısının durumu hata açıklamasında cüzdana aktarılır. Gerçek bir sağlayıcı bağlanırsa IP8 uygulanmalıdır.
+   (2026-12-26, aynı gün: uygulama düzeltildi; kimlik servisi sağlayıcının durumunu cüzdana aktarmaz, IP8 sandbox'ta da uygulanır.)
 7. **RB-AP-24'ün sandbox durumu yazıldı.** Kimlik servisi örnek kişinin onayını bir T seviyesi alanına yazmaz; yöntemi ve yolu
    kaydeder. Kimlik belgesinin sunumunu kabul eden belge verme servisi bağlamayı kendi kaydında T2 diye işaretler. Seviye belgeye
    yazılmaz ve doğrulayıcıya taşınmaz.
-8. **Takma ad tohumunun geçerlilik satırı düzeltildi** ([[FW-RB-0003]] §6.1). Eski metin "kimlik belgesiyle birlikte yenilenir"
+8. **Takma ad tohumunun geçerlilik satırı düzeltildi** ([[FW-RB-0003]] §6.1; aynı satır [[FW-POL-0001]] §2). Eski metin "kimlik belgesiyle birlikte yenilenir"
    diyordu. Tohum kimlik belgesi ilk verildiğinde bir kez verilir; kopya yenilemesinde yeniden verilmez. Gerçek ağda bugün yeni
    kimlik belgesi ve tohum verilmez ([[ADR-0098]]; mağaza inceleme kodu yolu ayrıdır, [[ADR-0033]]).
-9. **Eski kararlardaki geniş cümleye not düşüldü.** [[ADR-0040]] ve [[ADR-0080]] bağlamındaki "kimlik doğrulama yalnız kimlik
-   servisinde yapılır" cümlesinin kapsamı 1. maddedeki daraltmayla aynıdır; iki karara tarihli not eklendi.
+9. **Eski kararlardaki geniş cümleye not düşüldü.** [[ADR-0040]] bağlamındaki "kimlik doğrulama yalnız kimlik servisinde yapılır" ve
+   [[ADR-0080]] bağlamındaki "kimlik doğrulama yalnız kimlik servisindedir" cümlelerinin kapsamı 1. maddedeki daraltmayla aynıdır;
+   iki karara tarihli not eklendi.

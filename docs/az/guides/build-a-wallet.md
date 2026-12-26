@@ -4,7 +4,7 @@ title: "Rəqəmsal cüzdan hazırlamaq"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-16
+last_updated: 2026-12-26
 summary: >
   Tamga rəqəmsal sənədlərini qəbul edən, saxlayan və təqdim edən rəqəmsal cüzdan hazırlamaq: cüzdan provayderi kimi qeydiyyat, cihaz açarları, cihaz attestasiyası (App Attest, Android açar attestasiyası), Wallet Unit Attestation (WUA), OpenID4VCI ilə sənəd almaq, OpenID4VP ilə seçici paylaşım, razılıq ekranı, əməliyyat jurnalı və ixrac, cihaz dəyişmə, nəşrdən əvvəl yoxlama və riayət edilməli qaydalar. Şəbəkənin ilk cüzdanı olan Tamga Wallet (bir şirkətin ayrıca məhsulu; ayrıca repozitoriya, Expo) bu paketdən istifadə edir.
 translation_of: GUIDE-0005
@@ -164,7 +164,8 @@ const { state, credential } = receiveCredentials(walletState, out, { trust }); /
 
 ```ts
 import {
-  parseVpUri, fetchRequestObject, verifyRequestObject, matchDcql, fetchRpRecord, checkRp, planCopy, respond,
+  parseVpUri, fetchRequestObject, verifyRequestObject, matchDcql, fetchRpRecord, fetchRegistrarKeys,
+  registrationStatusRefs, fetchRegistrationStatuses, checkRegistrationCerts, checkRp, planCopy, respond,
 } from "@tamga-network/wallet-core";
 
 const { requestUri, clientId } = parseVpUri(scannedQr);
@@ -175,12 +176,30 @@ const match = matches[0];
 // The verifier's entry from the signed trust list (pinned root); for an intermediary request the actual site's entry too
 const rpRecord = await fetchRpRecord(TRUST_BASE, request.clientId, fetchHttp, TRUST_PINS);
 const onBehalf = request.onBehalfOf ? await fetchRpRecord(TRUST_BASE, request.onBehalfOf, fetchHttp, TRUST_PINS) : undefined;
-const rp = checkRp(rpRecord, request, match, Date.now(), onBehalf); // registered, active, out-of-scope fields (rp.overAsk)
 
-// On screen: rp.legalName, the purpose, the requested fields one by one; a separate warning if rp.overAsk is set; PIN/biometrics to approve
+// Registration certificate check (ADR-0056 K10, ADR-0100): registrar keys from the signed list, revocation status, trust in the
+// certificate that signed the request. rootCas: the `root_cas` certificates of the verified national list (for a verifier with no entry)
+const registrarKeys = await fetchRegistrarKeys(TRUST_BASE, fetchHttp, TRUST_PINS);
+const statuses = await fetchRegistrationStatuses(registrationStatusRefs(request, registrarKeys), fetchHttp, registrarKeys);
+const signerTrust = {
+  registeredFingerprints: rpRecord ? [rpRecord.access_cert_fingerprint_sha256] : [],
+  trustAnchors: rootCas,
+};
+const registration = checkRegistrationCerts(request, registrarKeys, match, undefined, statuses, signerTrust, onBehalf);
+
+// Approval gate: the result of the registration certificate check goes to checkRp; without it no approval is produced
+const rp = checkRp(rpRecord, request, match, undefined, onBehalf, registration);
+// Impersonation, an entry that is not active, an unverified intermediary relation, no valid registration certificate: refuse without asking
+if (!rp.approval) throw new Error(rp.registrationReason ?? "request refused");
+
+// Out-of-scope fields come from two sources: the trust list entry (rp.overAsk) and what the registration certificate does not allow
+const allowed = registration.allowedClaims ?? [];
+const overAsk = [...new Set([...rp.overAsk, ...match.requested.filter((c) => !allowed.includes(c))])];
+
+// On screen: rp.legalName, the purpose, the requested fields one by one; if overAsk is set, a separate warning and "Don't share" as the default; PIN/biometrics to approve
 const plan = planCopy(match.credential, request.rpKey); // always the same copy for the same site; if exhausted, ask the user
 if (plan.kind !== "exhausted") {
-  await respond({ request, keys, http: fetchHttp, matches: [{ match, keyRef: plan.keyRef, combined, disclose: match.requested }] });
+  await respond({ request, approval: rp.approval, keys, http: fetchHttp, matches: [{ match, keyRef: plan.keyRef, combined, disclose: match.requested }] });
 }
 ```
 
@@ -194,12 +213,13 @@ Tamga Wallet `app/src/present.ts`.
 
 Şəxs nəyə razılıq verdiyini ekranda görməlidir. Razılıq ekranında ən azı aşağıdakılar olur:
 
-1. **Kim tələb edir:** yoxlayan tərəfin adı (`rp.legalName`), vasitəçi varsa əsas sayt; qeydiyyatda deyilsə və ya qeydiyyatı aktiv deyilsə, bu
-   açıq şəkildə yazılır.
+1. **Kim tələb edir:** yoxlayan tərəfin adı (`rp.legalName`), vasitəçi varsa əsas sayt. Qeydi aktiv deyilsə, sorğu rədd edilir, təsdiq ekranı açılmır;
+   etibar siyahısında qeydi yoxdursa (etibarlı qeydiyyat sertifikatı ilə), bu, qırmızı xəbərdarlıqla açıq şəkildə yazılır ([[ADR-0109]] K3).
 2. **Nə üçün:** qeydiyyatdakı əhatə dairəsində göstərilən məqsəd, şəxsin dilində; məxfilik siyasətinə keçid.
 3. **Nə:** tələb olunan sahələr bir-bir, dəyərləri ilə.
-4. **Əhatə dairəsindən kənar tələb:** qeydiyyatdakı əhatə dairəsində olmayan hər sahə (`rp.overAsk`) **ayrıca vizual blokda** xəbərdarlıqla göstərilir və
-   razılıq düyməsi gecikmə ilə aktivləşir (WL8).
+4. **Əhatə dairəsindən kənar tələb:** qeydiyyatdakı əhatə dairəsində olmayan hər sahə (`rp.overAsk`) **ayrıca vizual blokda** xəbərdarlıqla göstərilir,
+   razılıq düyməsi gecikmə ilə aktivləşir və standart seçim paylaşmamaqdır (WL8, [[ADR-0109]]). Qeydiyyat sertifikatının icazə vermədiyi
+   sahə də əhatə dairəsindən kənardır (`registration.allowedClaims`).
 5. **Şikayət yolu:** yoxlayan tərəfin məlumatların qorunması orqanı ([[ADR-0024]]).
 6. **Razılıq:** PIN və ya biometrika (WL11). Razılıq olmadan təqdimat yoxdur.
 
@@ -251,7 +271,7 @@ Siyahı fayllarını özünüz şərh etməyin. Ətraflı: [[GUIDE-0006]].
 |---|---|
 | Açarlar cihazın təhlükəsiz zonasındadır; ixrac edilə bilməz; proqram açarlı cüzdan dəstəklənmir | WL1, WL3 |
 | Hər təqdimatda PIN və ya biometrika | WL11 |
-| Sahələr bir-bir göstərilir; əhatə dairəsindən kənar tələb ayrıca xəbərdarlıqla | WL8 |
+| Sahələr bir-bir göstərilir; əhatə dairəsindən kənar tələb ayrıca xəbərdarlıqla, standart seçim paylaşmamaqdır | WL8 |
 | Eyni yoxlayan tərəfə eyni nüsxə, fərqli yoxlayan tərəfə fərqli nüsxə | WL5, WL6 |
 | Təqdimat jurnalı cihazda qalır, serverə getmir | WL4 |
 | Sənədlərin ehtiyat nüsxəsi alınmır; köçürmə faylı sənəd dəyəri və açar daşımır; yeni cihazda sənədlər yenidən alınır | WL2, WL10 |

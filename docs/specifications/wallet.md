@@ -4,7 +4,7 @@ title: "Cüzdan kuralları"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Cüzdanın anahtar, depo, cihaz değişimi ve onay tasarımını tanımlar. Merkezî bulgu
   bir GERİLİMİN çözümüdür: [[SPEC-CRED-0001]] §3 belge sahibi anahtarının güvenli
@@ -385,20 +385,21 @@ Dördüncü madde alışılmadıktır ve bilinçlidir: kullanıcının [[t:selec
 
 > [[SPEC-PROTO-0002]] Açık Konu 1'i kapatır.
 
-Üç seviye, üç farklı görsel ağırlık:
+Dört durum, farklı görsel ağırlıklar:
 
 | Durum | Sunum |
 |---|---|
 | Kayıtlı + scope içinde | Normal ekran, uyarı yok |
-| Kayıtlı + **scope dışı alan var** | Scope dışı alanlar listede **ayrı bir blokta**, farklı renkte, "bu doğrulayıcı bu alanları istemeye yetkili değil" başlığıyla. Onay düğmesi **3 saniye gecikmeli** etkinleşir. |
-| **Kayıtsız doğrulayıcı** | Akışı kesen ayrı ekran: "Bu doğrulayıcı Tamga'da kayıtlı değil. Kim olduğunu doğrulayamıyoruz." → Devam / İptal |
+| Kayıtlı + **scope dışı alan var** | Scope dışı alanlar listede **ayrı bir blokta**, farklı renkte, "bu doğrulayıcı bu alanları istemeye yetkili değil" başlığıyla. Onay düğmesi **3 saniye gecikmeli** etkinleşir. Birincil düğme "Paylaşma"dır; istek reddedilmez, karar kişinindir ([[ADR-0109]]). |
+| **Kayıt sertifikası yok ya da geçersiz** | Kişiye sorulmadan ret ([[ADR-0056]] K10, [[ADR-0100]] UR1). |
+| **Listede kaydı yok, geçerli kayıt sertifikası var** (uzaktan) | Kırmızı uyarı: "Bu doğrulayıcı Tamga'da kayıtlı değil. Kim olduğunu doğrulayamıyoruz." Varsayılan "Paylaşma" ([[ADR-0100]] UR3). Yakın alanda ret ([[ADR-0103]]). |
 
 **Uyarı yorgunluğu önlemi:** Uyarı yalnızca **gerçekten anormal** durumda
 çıkar. Normal akışta hiçbir uyarı yoktur. Uyarıyı her sunuma koyarsak
 görünmez olur.
 
 **Değişmez WL8:** Aşırı talep uyarısı, onay düğmesinin yanındaki bir metin
-değildir; ayrı bir görsel blok ve gecikmeli düğme gerektirir.
+değildir; ayrı bir görsel blok ve gecikmeli düğme gerektirir. Varsayılan seçim paylaşmamaktır ([[ADR-0109]]).
 
 ## 5.3 Tekrarlayan farklı sorgular
 
@@ -661,7 +662,7 @@ veri kurumdadır; yol TS7 silme talebidir (Geçmiş → "Verilerimi silmesini is
 | **WL5** | Bir doğrulayıcıya her zaman aynı kopya; farklı doğrulayıcıya farklı kopya. |
 | **WL6** | Aynı doğrulayıcı + aynı `vct` için disclosure seti tutarlıdır. |
 | **WL7** | Kullanıcı eylemi olmadan yenileme yalnızca [[ADR-0023]] AR1–AR5 koşullarında yapılır. |
-| **WL8** | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. |
+| **WL8** | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. Varsayılan seçim paylaşmamaktır. |
 | **WL9** | Sunum anında şema sunucusuna istek yapılmaz. |
 | **WL10** | Tamga kullanıcı adına kurtarma anahtarı tutmaz. |
 | **WL11** | Her sunum kullanıcı doğrulaması gerektirir: güvenli donanım anahtarı olan cihazda cihazın biyometrisi ya da cihaz parolası (belge anahtarı telefon kilidine bağlıdır); yazılım anahtarı yolunda (yalnız geliştirme ve sandbox) uygulama PIN'i ya da biyometri. Geri düşüş ve vazgeçme §2.3'te. |

@@ -254,10 +254,10 @@ Yalnız e-posta ve SMS ile **diploma verilmez**.
 
 - Yalnız [[t:OpenID4VP]] ve [[t:DCQL]]; imzalı istek; şifreli yanıt (RB-RP-02).
 - [[t:verifier|Doğrulayıcı]] başına hep aynı kopya; aynı doğrulayıcı ve aynı tür için açılan alanlar tutarlıdır (RB-WP-05).
-- Doğrulayıcının kapsamı bu türün alanlarından bir alt kümedir; `grade`, `thesis_title` ya da `birth_date` isteyen doğrulayıcıya
-  karşı cüzdan **aşırı talep uyarısı** gösterir; bu alanlar kapsamda yoksa istek reddedilir.
-  **Not (2026-12-26):** bu hüküm için [[ADR-0109]] taslağı açıktır; bugünkü davranış uyarıdır (cüzdan isteği reddetmez, kişiyi
-  uyarır ve kararı ona bırakır).
+- Doğrulayıcının kapsamı bu türün alanlarından bir alt kümedir; `grade`, `thesis_title` ya da `birth_date` isteyen doğrulayıcının
+  kaydında bu alanlar yoksa cüzdan isteği reddetmez, **aşırı talep uyarısı** gösterir; varsayılan seçim paylaşmamaktır, son karar
+  kişinindir (RB-WP-04, [[ADR-0109]]). Doğrulayıcının doğrulama hattı kapsam dışı alanı taşıyan sunumu E3 adımında reddeder
+  ([[SPEC-API-0001]]); barındırılan doğrulayıcı kapsamını aşan isteği oluşturmaz (AP6).
 - **Gömülü açıklama politikası** ([[ADR-0046]]): kurum, bu türlerin yalnız belirli doğrulayıcılara gösterilmesini istiyorsa kuralı
   imzalı tanıtım bilgisinde (metadata) yayımlar; kural belgeye girmez. Cüzdan kuralı belge alırken saklar, gösterimde değerlendirir;
   kural tutmazsa ayrı bir uyarı gösterir, varsayılan seçim paylaşmamaktır (RB-AP-26, RB-WP-14).
@@ -384,5 +384,5 @@ ELM v3. Bu belgenin dayandığı Tamga kararları ve şartnameleri Ek E'de liste
 
 **Yürürlükte** — sürüm 1.0.0 (2026-10-16).
 
-**Not (2026-12-26; sürüm 1.0 kalır).** §4.5'in "bu alanlar kapsamda yoksa istek reddedilir" hükmü için [[ADR-0109]] taslağı açıldı;
-kural metni değişmedi, yalnız tarihli not eklendi.
+**Not (2026-12-26; sürüm 1.0 kalır).** §4.5'in üçüncü maddesi [[ADR-0109]] ile değişti: kapsam dışı alan isteğinde cüzdan isteği
+reddetmez, uyarır; varsayılan seçim paylaşmamaktır. Doğrulayıcının doğrulama hattındaki ret (E3) aynen kalır.

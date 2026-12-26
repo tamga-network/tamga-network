@@ -4,7 +4,7 @@ title: "Wallet rules"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Defines the wallet's key, storage, device change and consent design. The central finding resolves a TENSION: [[SPEC-CRED-0001]] §3
   says the holder key cannot leave the secure area, while the "back up with a 24-word seed" design in the project notes
@@ -364,19 +364,20 @@ grade average will not be shared" explains the product's value at a glance.
 
 > Closes Open question 1 of [[SPEC-PROTO-0002]].
 
-Three levels, three different visual weights:
+Four cases, different visual weights:
 
 | Situation | Presentation |
 |---|---|
 | Registered + within scope | Normal screen, no warning |
-| Registered + **fields outside scope** | Out-of-scope fields appear in the list **in a separate block**, in a different colour, under the heading "this verifier is not authorised to request these fields". The approve button becomes active **after a 3-second delay**. |
-| **Unregistered verifier** | A separate screen that interrupts the flow: "This verifier is not registered with Tamga. We cannot verify who it is." → Continue / Cancel |
+| Registered + **fields outside scope** | Out-of-scope fields appear in the list **in a separate block**, in a different colour, under the heading "this verifier is not authorised to request these fields". The approve button becomes active **after a 3-second delay**. The primary button is "Don't share"; the request is not rejected, the decision is the person's ([[ADR-0109]]). |
+| **No registration certificate, or an invalid one** | Refused without asking the person ([[ADR-0056]] K10, [[ADR-0100]] UR1). |
+| **No entry in the list, a valid registration certificate** (remote) | Red warning: "This verifier is not registered with Tamga. We cannot verify who it is." Default "Don't share" ([[ADR-0100]] UR3). In proximity, a refusal ([[ADR-0103]]). |
 
 **Avoiding warning fatigue:** a warning appears only in a **truly abnormal** situation. In the normal flow there is no
 warning. If we put a warning on every presentation, it becomes invisible.
 
 **Invariant WL8:** the over-request warning is not a line of text next to the approve button; it requires a separate visual
-block and a delayed button.
+block and a delayed button. The default choice is not to share ([[ADR-0109]]).
 
 ## 5.3 Repeated different queries
 
@@ -643,7 +644,7 @@ my data").
 | **WL5** | Always the same batch copy to a verifier; a different copy to a different verifier. |
 | **WL6** | The disclosure set is consistent for the same verifier + the same `vct`. |
 | **WL7** | Refresh without user action happens only under the conditions AR1–AR5 of [[ADR-0023]]. |
-| **WL8** | The over-request warning requires a separate visual block + a delayed button. |
+| **WL8** | The over-request warning requires a separate visual block + a delayed button. The default choice is not to share. |
 | **WL9** | No request to the schema server at presentation time. |
 | **WL10** | Tamga does not hold a recovery key on the user's behalf. |
 | **WL11** | Every presentation requires user verification: on a device with a secure hardware key, the device's biometrics or device passcode (the credential key is bound to the phone lock); on the software-key path (development and sandbox only), the app PIN or biometrics. Fallback and cancellation in §2.3. |

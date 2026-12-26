@@ -146,7 +146,7 @@ describe("drivingDenyReason", () => {
       ["nonce unknown or expired", "identity_inactive"],
       ["manual review required; please try again later", "review"],
       ["consent not given", "consent"],
-      ["identity verification failed (DECLINED)", "verification_failed"],
+      ["identity verification failed", "verification_failed"],
     ];
     for (const [d, r] of cases) expect(drivingDenyReason(d), d).toBe(r);
     expect(drivingDenyReason("something else")).toBeUndefined();

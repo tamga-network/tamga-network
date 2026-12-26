@@ -4,7 +4,7 @@ title: "Rəqəmsal cüzdan qaydaları"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Rəqəmsal cüzdanın açar, yerli yaddaş, cihaz dəyişməsi və təsdiq dizaynını müəyyən edir. Mərkəzi nəticə bir ZİDDİYYƏTİN həllidir: [[SPEC-CRED-0001]] §3 sənəd sahibi açarının təhlükəsiz zonadan çıxa bilməyəcəyini bildirir, lakin layihə qeydlərindəki "24 sözlük seed ilə ehtiyat nüsxə" dizaynı açarın bərpa oluna biləcəyini nəzərdə tuturdu. İkisi eyni anda doğru ola bilməz — seed-dən törədilə bilən sənəd sahibi açarı isə rəqəmsal sənədi ÖTÜRÜLƏ BİLƏN edərək holder binding boşluğunu arxa qapıdan geri qaytarır. Qərar: açarlar seed-dən törədilmir; cüzdan sənədlərin ehtiyat nüsxəsini almır, cihaz dəyişdikdə sənədlərin YENİDƏN VERİLMƏSİ tələb olunur; cihazdan kənara daşınan yeganə şey şəxsin başlatdığı köçürmə faylıdır ([[ADR-0078]]). Bundan əlavə, toplu verilən nüsxələrin hər yoxlayan tərəf üçün sabit ("yapışqan") istifadəsi iki açıq məsələni birdən bağlayır.
 translation_of: SPEC-WALLET-0001
@@ -367,20 +367,21 @@ məhsulun dəyərini bir baxışda izah edir.
 
 > [[SPEC-PROTO-0002]] Açıq Mövzu 1-i bağlayır.
 
-Üç səviyyə, üç fərqli vizual çəki:
+Dörd vəziyyət, fərqli vizual çəkilər:
 
 | Vəziyyət | Təqdimat |
 |---|---|
 | Qeydiyyatda + scope daxilində | Adi ekran, xəbərdarlıq yoxdur |
-| Qeydiyyatda + **scope xaricində sahə var** | Scope xaricindəki sahələr siyahıda **ayrıca blokda**, fərqli rəngdə, "bu yoxlayan tərəf bu sahələri istəməyə səlahiyyətli deyil" başlığı ilə göstərilir. Təsdiq düyməsi **3 saniyə gecikmə ilə** aktivləşir. |
-| **Qeydiyyatda olmayan yoxlayan tərəf** | Axını kəsən ayrıca ekran: "Bu yoxlayan tərəf Tamga-da qeydiyyatda deyil. Onun kim olduğunu yoxlaya bilmirik." → Davam et / Ləğv et |
+| Qeydiyyatda + **scope xaricində sahə var** | Scope xaricindəki sahələr siyahıda **ayrıca blokda**, fərqli rəngdə, "bu yoxlayan tərəf bu sahələri istəməyə səlahiyyətli deyil" başlığı ilə göstərilir. Təsdiq düyməsi **3 saniyə gecikmə ilə** aktivləşir. Əsas düymə "Paylaşma"dır; sorğu rədd edilmir, qərar şəxsə məxsusdur ([[ADR-0109]]). |
+| **Qeydiyyat sertifikatı yoxdur və ya etibarsızdır** | Şəxsdən soruşulmadan rədd ([[ADR-0056]] K10, [[ADR-0100]] UR1). |
+| **Siyahıda qeydi yoxdur, etibarlı qeydiyyat sertifikatı var** (uzaqdan) | Qırmızı xəbərdarlıq: "Bu yoxlayan tərəf Tamga-da qeydiyyatda deyil. Onun kim olduğunu yoxlaya bilmirik." Standart seçim "Paylaşma" ([[ADR-0100]] UR3). Yaxın məsafədə rədd ([[ADR-0103]]). |
 
 **Xəbərdarlıq yorğunluğuna qarşı tədbir:** Xəbərdarlıq yalnız **həqiqətən anormal** vəziyyətdə
 göstərilir. Adi axında heç bir xəbərdarlıq yoxdur. Xəbərdarlığı hər təqdimata əlavə etsək,
 o görünməz olar.
 
 **Dəyişməz WL8:** Həddindən artıq tələb xəbərdarlığı təsdiq düyməsinin yanındakı mətn
-deyil; ayrıca vizual blok və gecikməli düymə tələb edir.
+deyil; ayrıca vizual blok və gecikməli düymə tələb edir. Standart seçim paylaşmamaqdır ([[ADR-0109]]).
 
 ## 5.3 Təkrarlanan fərqli sorğular
 
@@ -602,7 +603,7 @@ məlumatlar qurumdadır; yol TS7 silmə tələbidir (Tarixçə → "Məlumatlar�
 | **WL5** | Bir yoxlayan tərəfə həmişə eyni nüsxə; fərqli yoxlayan tərəfə fərqli nüsxə. |
 | **WL6** | Eyni yoxlayan tərəf + eyni `vct` üçün disclosure dəsti ardıcıl qalır. |
 | **WL7** | İstifadəçi əməliyyatı olmadan yeniləmə yalnız [[ADR-0023]] AR1–AR5 şərtlərində aparılır. |
-| **WL8** | Həddindən artıq sorğu xəbərdarlığı ayrıca vizual blok + gecikdirilmiş düymə tələb edir. |
+| **WL8** | Həddindən artıq sorğu xəbərdarlığı ayrıca vizual blok + gecikdirilmiş düymə tələb edir. Standart seçim paylaşmamaqdır. |
 | **WL9** | Təqdimat anında sxem serverinə sorğu göndərilmir. |
 | **WL10** | Tamga istifadəçi adından bərpa açarı saxlamır. |
 | **WL11** | Hər təqdimat istifadəçinin təsdiqlənməsini tələb edir: təhlükəsiz aparat açarı olan cihazda cihazın biometrikası və ya cihaz parolu (rəqəmsal sənəd açarı telefon kilidinə bağlıdır); proqram açarı yolunda (yalnız inkişaf mühiti və sandbox) tətbiq PIN-i və ya biometrika. Ehtiyat yol (fallback) və imtina §2.3-dədir. |

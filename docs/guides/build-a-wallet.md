@@ -4,7 +4,7 @@ title: "Cüzdan geliştirmek"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-16
+last_updated: 2026-12-26
 summary: >
   Tamga belgelerini alan, saklayan ve gösteren bir cüzdan geliştirmek: cüzdan sağlayıcısı olarak kayıt, cihaz anahtarları,
   cihaz kanıtı (App Attest, Android anahtar kanıtı), Wallet Unit Attestation (WUA), OpenID4VCI ile belge alma, OpenID4VP ile
@@ -163,7 +163,8 @@ Kimlik belgesi gibi bazı türlerde aynı belgenin [[t:mdoc]] biçimi de gelir (
 
 ```ts
 import {
-  parseVpUri, fetchRequestObject, verifyRequestObject, matchDcql, fetchRpRecord, checkRp, planCopy, respond,
+  parseVpUri, fetchRequestObject, verifyRequestObject, matchDcql, fetchRpRecord, fetchRegistrarKeys,
+  registrationStatusRefs, fetchRegistrationStatuses, checkRegistrationCerts, checkRp, planCopy, respond,
 } from "@tamga-network/wallet-core";
 
 const { requestUri, clientId } = parseVpUri(scannedQr);
@@ -174,12 +175,30 @@ const match = matches[0];
 // Doğrulayıcının kaydı imzalı güven listesinden (sabitlenmiş kök); aracı istekte asıl sitenin kaydı da çözülür
 const rpRecord = await fetchRpRecord(TRUST_BASE, request.clientId, fetchHttp, TRUST_PINS);
 const onBehalf = request.onBehalfOf ? await fetchRpRecord(TRUST_BASE, request.onBehalfOf, fetchHttp, TRUST_PINS) : undefined;
-const rp = checkRp(rpRecord, request, match, Date.now(), onBehalf); // kayıtlı mı, etkin mi, kapsam dışı alan (rp.overAsk)
 
-// Ekranda: rp.legalName, amacı, istenen alanlar tek tek; rp.overAsk doluysa ayrı uyarı; onay için PIN/biyometri
+// Kayıt sertifikası denetimi (ADR-0056 K10, ADR-0100): kayıt kurumu anahtarları imzalı listeden, iptal durumu, isteği imzalayan
+// sertifikanın güveni. rootCas: doğrulanmış ulusal listenin `root_cas` sertifikaları (listede kaydı olmayan doğrulayıcı için)
+const registrarKeys = await fetchRegistrarKeys(TRUST_BASE, fetchHttp, TRUST_PINS);
+const statuses = await fetchRegistrationStatuses(registrationStatusRefs(request, registrarKeys), fetchHttp, registrarKeys);
+const signerTrust = {
+  registeredFingerprints: rpRecord ? [rpRecord.access_cert_fingerprint_sha256] : [],
+  trustAnchors: rootCas,
+};
+const registration = checkRegistrationCerts(request, registrarKeys, match, undefined, statuses, signerTrust, onBehalf);
+
+// Onay kapısı: kayıt sertifikası denetiminin sonucu checkRp'ye verilir; verilmezse onay belgesi üretilmez
+const rp = checkRp(rpRecord, request, match, undefined, onBehalf, registration);
+// Taklit, etkin olmayan kayıt, doğrulanmamış aracı ilişkisi, geçerli kayıt sertifikası yok: kişiye sorulmadan ret
+if (!rp.approval) throw new Error(rp.registrationReason ?? "request refused");
+
+// Kapsam dışı alanlar iki kaynaktan: güven listesi kaydı (rp.overAsk) ve kayıt sertifikasının izin vermedikleri
+const allowed = registration.allowedClaims ?? [];
+const overAsk = [...new Set([...rp.overAsk, ...match.requested.filter((c) => !allowed.includes(c))])];
+
+// Ekranda: rp.legalName, amacı, istenen alanlar tek tek; overAsk doluysa ayrı uyarı ve varsayılan "Paylaşma"; onay için PIN/biyometri
 const plan = planCopy(match.credential, request.rpKey); // aynı siteye hep aynı kopya; tükendiyse kullanıcıya sor
 if (plan.kind !== "exhausted") {
-  await respond({ request, keys, http: fetchHttp, matches: [{ match, keyRef: plan.keyRef, combined, disclose: match.requested }] });
+  await respond({ request, approval: rp.approval, keys, http: fetchHttp, matches: [{ match, keyRef: plan.keyRef, combined, disclose: match.requested }] });
 }
 ```
 
@@ -193,12 +212,13 @@ Tamga Wallet `app/src/present.ts`.
 
 Kişi neye onay verdiğini ekranda görmelidir. Onay ekranında en az şunlar bulunur:
 
-1. **Kim istiyor:** doğrulayıcının adı (`rp.legalName`), aracı varsa asıl site; kayıtlı değilse ya da kaydı etkin değilse bu
-   açıkça yazılır.
+1. **Kim istiyor:** doğrulayıcının adı (`rp.legalName`), aracı varsa asıl site. Kaydı etkin değilse istek reddedilir, onay
+   ekranı açılmaz; güven listesinde kaydı yoksa (geçerli kayıt sertifikasıyla) bu kırmızı uyarıyla açıkça yazılır ([[ADR-0109]] K3).
 2. **Neden:** kayıtlı kapsamdaki amaç, kişinin dilinde; gizlilik politikası bağlantısı.
 3. **Ne:** istenen alanlar tek tek, değerleriyle.
-4. **Kapsam dışı talep:** kayıtlı kapsamda olmayan her alan (`rp.overAsk`) **ayrı bir görsel blokta** uyarıyla gösterilir ve
-   onay düğmesi gecikmeli açılır (WL8).
+4. **Kapsam dışı talep:** kayıtlı kapsamda olmayan her alan (`rp.overAsk`) **ayrı bir görsel blokta** uyarıyla gösterilir,
+   onay düğmesi gecikmeli açılır ve varsayılan seçim paylaşmamaktır (WL8, [[ADR-0109]]). Kayıt sertifikasının izin vermediği alan da
+   kapsam dışıdır (`registration.allowedClaims`).
 5. **Şikâyet yolu:** doğrulayıcının veri koruma kurumu ([[ADR-0024]]).
 6. **Onay:** PIN ya da biyometri (WL11). Onaysız gösterim yoktur.
 
@@ -259,7 +279,7 @@ Liste dosyalarını kendiniz yorumlamayın. Ayrıntı: [[GUIDE-0006]].
 |---|---|
 | Anahtarlar cihazın güvenli bölgesinde; dışa aktarılamaz; yazılım anahtarlı cüzdan desteklenmez | WL1, WL3 |
 | Her gösterimde PIN veya biyometri | WL11 |
-| Alanlar tek tek gösterilir; kapsam dışı talep ayrı uyarıyla | WL8 |
+| Alanlar tek tek gösterilir; kapsam dışı talep ayrı uyarıyla, varsayılan seçim paylaşmamak | WL8 |
 | Aynı doğrulayıcıya aynı kopya, farklı doğrulayıcıya farklı kopya | WL5, WL6 |
 | Gösterim günlüğü cihazda kalır, sunucuya gitmez | WL4 |
 | Belgelerin yedeği alınmaz; taşıma dosyası belge değeri ve anahtar taşımaz; yeni cihazda belgeler yeniden alınır | WL2, WL10 |

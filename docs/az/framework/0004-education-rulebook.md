@@ -252,10 +252,10 @@ Yalnız e-poçt və SMS ilə **diplom verilmir**.
 
 - Yalnız [[t:OpenID4VP]] və [[t:DCQL]]; imzalı sorğu; şifrələnmiş cavab (RB-RP-02).
 - Hər [[t:verifier|yoxlayan tərəf]] üçün həmişə eyni nüsxə; eyni yoxlayan tərəf və eyni növ üçün açılan sahələr ardıcıldır (RB-WP-05).
-- Yoxlayan tərəfin əhatə dairəsi bu növün sahələrinin alt çoxluğudur; `grade`, `thesis_title` və ya `birth_date` istəyən yoxlayan tərəfə
-  qarşı cüzdan **həddən artıq sorğu xəbərdarlığı** göstərir; bu sahələr əhatə dairəsində yoxdursa, sorğu rədd edilir.
-  **Qeyd (2026-12-26):** bu müddəa üçün [[ADR-0109]] layihəsi açıqdır; bugünkü davranış xəbərdarlıqdır (cüzdan sorğunu rədd etmir,
-  şəxsi xəbərdar edir və qərarı ona buraxır).
+- Yoxlayan tərəfin əhatə dairəsi bu növün sahələrinin alt çoxluğudur; `grade`, `thesis_title` və ya `birth_date` istəyən yoxlayan tərəfin
+  qeydində bu sahələr yoxdursa, cüzdan sorğunu rədd etmir, **həddən artıq sorğu xəbərdarlığı** göstərir; standart seçim paylaşmamaqdır,
+  son qərar şəxsə məxsusdur (RB-WP-04, [[ADR-0109]]). Yoxlayan tərəfin yoxlama xətti əhatə dairəsindən kənar sahə daşıyan təqdimatı E3
+  addımında rədd edir ([[SPEC-API-0001]]); host edilən yoxlayan tərəf əhatə dairəsini aşan sorğunu yaratmır (AP6).
 - **Daxili açıqlama siyasəti** ([[ADR-0046]]): qurum bu növlərin yalnız müəyyən yoxlayan tərəflərə göstərilməsini istəyirsə, qaydanı
   imzalı təqdimat məlumatında (metadata) dərc edir; qayda sənədə daxil edilmir. Cüzdan qaydanı sənədi alarkən saxlayır, təqdimat zamanı qiymətləndirir;
   qayda ödənilmirsə, ayrıca xəbərdarlıq göstərir, defolt seçim paylaşmamaqdır (RB-AP-26, RB-WP-14).
@@ -384,5 +384,5 @@ ELM v3. Bu sənədin əsaslandığı Tamga qərarları və spesifikasiyaları Ə
 
 **Qüvvədədir** — versiya 1.0.0 (2026-10-16).
 
-**Qeyd (2026-12-26; versiya 1.0 qalır).** §4.5-in "bu sahələr əhatə dairəsində yoxdursa, sorğu rədd edilir" müddəası üçün
-[[ADR-0109]] layihəsi açıldı; qayda mətni dəyişmədi, yalnız tarixli qeyd əlavə edildi.
+**Qeyd (2026-12-26; versiya 1.0 qalır).** §4.5-in üçüncü bəndi [[ADR-0109]] ilə dəyişdi: əhatə dairəsindən kənar sahə sorğusunda cüzdan
+sorğunu rədd etmir, xəbərdar edir; standart seçim paylaşmamaqdır. Yoxlayan tərəfin yoxlama xəttindəki rədd (E3) olduğu kimi qalır.

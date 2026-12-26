@@ -216,7 +216,7 @@ Bu gün: şəbəkəni Tamga Network (yaradılacaq fond) adından müvəqqəti op
 | RB-WP-01 | Sənəd sahibinin açarları **MUST** cihazın təhlükəsiz zonasında (W2) və ya sertifikatlaşdırılmış təhlükəsiz aparat təminatında (W3) yaradılmaq; ixrac edilə bilməz; toxumdan törədilmir. Proqram açarlı (W1) cüzdana **MUST NOT** sənəd verilmək. |
 | RB-WP-02 | Cüzdan nümunəsi attestasiyası (WIA) **MUST** cüzdan versiyasını, açarın aparat təminatında olduğunu və PIN və ya biometrikanın aktiv olduğunu bəyan etmək; cüzdan provayderinin açarı `wallet_providers[]` siyahısındadır. |
 | RB-WP-03 | Hər təqdimat **MUST** PIN və ya biometrik təsdiq tələb etmək. |
-| RB-WP-04 | Təsdiq ekranı tələb olunan sahələri **bir-bir** göstərir; yoxlayan tərəfin əhatə dairəsini aşan və ya həddindən artıq tələblərdə ayrıca vizual blok və gecikdirilmiş düymə **MUST**. |
+| RB-WP-04 | Təsdiq ekranı tələb olunan sahələri **bir-bir** göstərir; yoxlayan tərəfin əhatə dairəsini aşan və ya həddindən artıq tələblərdə ayrıca vizual blok və gecikdirilmiş düymə **MUST**. Əhatə dairəsi aşıldıqda sorğu rədd edilmir; standart seçim paylaşmamaqdır, son qərar şəxsə məxsusdur ([[ADR-0109]]). |
 | RB-WP-05 | Bir yoxlayan tərəfə həmişə eyni nüsxə, fərqli yoxlayan tərəfə fərqli nüsxə göstərilir; eyni yoxlayan tərəf və eyni növ üçün açılan sahələr ardıcıldır. |
 | RB-WP-06 | Təqdimat jurnalı cihazda qalır; serverə göndərilmir. Yalnız şəxs özü onu öz parolu ilə şifrələnmiş fayl kimi ixrac edə bilər (Aİ TS10). |
 | RB-WP-07 | Cüzdan sənədlərin ehtiyat nüsxəsini almır; sənədlər cihaza bağlıdır və daşınmır, cihaz dəyişdirildikdə yenidən verilir. Cihazdan kənara yalnız şəxsin başlatdığı köçürmə faylı çıxır; fayl sənəd dəyəri və açar daşımır. Cüzdan provayderi **MUST NOT** istifadəçi adından bərpa açarı saxlamaq. |

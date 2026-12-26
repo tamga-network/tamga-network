@@ -4,7 +4,7 @@ title: Bağlayıcı kurallar
 status: Active
 version: 1.0.0
 created: 2026-10-02
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tüm spesifikasyon ve mimari dokümanlarındaki değişmezlerin (invariant) tek
   indeksi. ÜRETİLEN DOSYADIR — kaynak, her dokümanın kendi "Değişmezler"
@@ -32,7 +32,7 @@ da değişmez değildir; kaynak koda atıf verirler (D-GOV-6).
 **Bu dosya üretilir.** Bir değişmezi değiştirmek için kaynak dokümanı
 değiştir, sonra `node scripts/sync-invariants.mjs` ile bu indeksi yeniden üret. Elle düzenleme yapılmaz.
 
-**Toplam: 564 kodlanmış değişmez, 108 dokümanda.** Ayrıca bir Draft spec
+**Toplam: 568 kodlanmış değişmez, 109 dokümanda.** Ayrıca bir Draft spec
 (SPEC-ID-0001) doküman-kapsamlı **kısa kod atanmamış** numaralı değişmez listesi
 taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 "Kodlanmamış Değişmez Listeleri" altında not olarak izlenir (sayıya dahil değil).
@@ -1125,7 +1125,19 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `ADR-0108/IDT1` | Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz. |
 | `ADR-0108/IDT2` | Askıya alınan bir kural silinmez ve kodu yeniden kullanılmaz; yalnız bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar onu yeniden yürürlüğe alır ya da değiştirir. |
 | `ADR-0108/IDT3` | Askı, yasakları ve veri koruma kurallarını kapsamaz: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur, görüntü ve ham veri saklanmaz, kimlik numarası yalnız kimlik belgesinde taşınır. |
-| `ADR-0108/IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının askıya alınması ya da iptali hâlleri saklıdır ([[ADR-0089]] K5). Kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
+| `ADR-0108/IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının listede askıya alınması, iptali, emekli edilmesi ya da listede bulunmaması hâlleri saklıdır ([[ADR-0089]] K5). Kişinin silme isteği bütün kopyalarını iptal eder ve kaydı siler. |
+
+
+## ADR-0109
+
+*"Kayıtlı kapsam dışı alan isteğinde cüzdan uyarır, karar kişinindir"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0109/OA1` | Kimliği doğrulanmış, kaydı etkin bir doğrulayıcının kayıtlı kapsamı dışında alan istemesi cüzdanda ret nedeni değildir; cüzdan kapsam dışı alanları ayrı bir uyarıyla gösterir. |
+| `ADR-0109/OA2` | Kapsam dışı alan isteğinde varsayılan seçim paylaşmamaktır; son karar kişinindir. |
+| `ADR-0109/OA3` | Tamga'nın işlettiği doğrulayıcı uçları (barındırılan doğrulayıcı ve belge verme servisinin kimlik sunumu isteği) kayıtlı kapsamı aşan isteği oluşturmaz. |
+| `ADR-0109/OA4` | Uzaktan sunumda ve tarayıcı yolunda taklit, etkin olmayan kayıt, doğrulanmamış aracı ilişkisi ve geçerli kayıt sertifikası bulunmaması ret nedenidir; kişiye sorulmaz. Cüzdandan cüzdana yakın alan bu kuralın dışındadır; okuyuculu yakın alanda ADR-0103 geçerlidir. |
 
 
 ## ARCH-0003
@@ -1455,7 +1467,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `SPEC-WALLET-0001/WL5` | Bir doğrulayıcıya her zaman aynı kopya; farklı doğrulayıcıya farklı kopya. |
 | `SPEC-WALLET-0001/WL6` | Aynı doğrulayıcı + aynı `vct` için disclosure seti tutarlıdır. |
 | `SPEC-WALLET-0001/WL7` | Kullanıcı eylemi olmadan yenileme yalnızca [[ADR-0023]] AR1–AR5 koşullarında yapılır. |
-| `SPEC-WALLET-0001/WL8` | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. |
+| `SPEC-WALLET-0001/WL8` | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. Varsayılan seçim paylaşmamaktır. |
 | `SPEC-WALLET-0001/WL9` | Sunum anında şema sunucusuna istek yapılmaz. |
 | `SPEC-WALLET-0001/WL10` | Tamga kullanıcı adına kurtarma anahtarı tutmaz. |
 | `SPEC-WALLET-0001/WL11` | Her sunum kullanıcı doğrulaması gerektirir: güvenli donanım anahtarı olan cihazda cihazın biyometrisi ya da cihaz parolası (belge anahtarı telefon kilidine bağlıdır); yazılım anahtarı yolunda (yalnız geliştirme ve sandbox) uygulama PIN'i ya da biyometri. Geri düşüş ve vazgeçme §2.3'te. |
@@ -1480,12 +1492,12 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 
 # Kod Çakışmaları
 
-Şu an **çakışma yok**. 564 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
+Şu an **çakışma yok**. 568 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
 (üretici aynı dokümanda aynı kodu iki kez kabul etmez). Prefix uzayı (doküman kapsamlı):
-AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IDT, IR, IS, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
+AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IDT, IR, IS, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OA, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
 
 ---
 
 # Durum
 
-**Üretilen dosya** — 2026-12-25 (`scripts/sync-invariants.mjs`). Toplam 564 kodlanmış değişmez, 108 dokümanda.
+**Üretilen dosya** — 2026-12-26 (`scripts/sync-invariants.mjs`). Toplam 568 kodlanmış değişmez, 109 dokümanda.

@@ -113,9 +113,8 @@ earlier.
 Marks for the sandbox flow with a sample person: from group (a), the half of IP7 and IDP5 that says "the decision is confirmed
 from the decision endpoint" is applied in the sandbox with the sample-person provider. The interface half of IP10 is applied in
 the sandbox in a narrower form; the provider and workflow configuration half is not applied. The first half of IP8 is applied (if
-the sample person is not approved, no code and no credential is produced); the second half is not: in the sandbox the
-sample-person provider's status is passed to the wallet in the error description; if a real provider is connected, IP8 must be
-applied. The mapping half of RB-AP-24 is not applied in the sandbox with the table in [[SPEC-ID-0003]] §5: the identity service does
+the sample person is not approved, no code and no credential is produced); the second half is applied too: the identity service
+does not pass the sample-person provider's status to the wallet (correction of 2026-12-26, item 6). The mapping half of RB-AP-24 is not applied in the sandbox with the table in [[SPEC-ID-0003]] §5: the identity service does
 not write the sample person's approval into a T level field, it only records the verification method and the path; the issuing
 service that accepts a presentation of the identity credential marks the binding as T2 in its own record. The level is not written
 into the credential and is not passed to the verifier. The sandbox counterpart of the rest is marked one by one in the
@@ -183,7 +182,7 @@ needed.
 | IDT1 | A wallet is set up and used without an identity credential; the network sets no identity verification condition for using a wallet. |
 | IDT2 | A suspended rule is not deleted and its code is not reused; only a decision that opens a provider or a real identity path brings it back into force or changes it. |
 | IDT3 | Suspension does not cover prohibitions and data protection rules: only the identity service talks to a remote identity verification provider, images and raw data are not kept, the national identity number is carried only in the identity credential. |
-| IDT4 | An identity credential issued earlier is valid until the end of the identity record, except where the wallet provider is suspended or revoked ([[ADR-0089]] K5). The person's erasure request revokes all its copies and deletes the record. |
+| IDT4 | An identity credential issued earlier is valid until the end of the identity record, except where the wallet provider is suspended, revoked or retired in the list or is not listed ([[ADR-0089]] K5). The person's erasure request revokes all its copies and deletes the record. |
 
 # Implementation order
 
@@ -191,11 +190,14 @@ needed.
    "provider limits" follow-up; the reference in the status note dated 2026-12-25 is pointed to this decision.
 2. [[SPEC-ID-0003]]: front matter summary and the note of 2026-11-25, §1 (T2 row and ETSI note), §2, §3 and §8 (suspension
    marks), §7, §9 and its tables, §9.1, §9.3, security and privacy notes, open questions 3 and 4; the K4 list is added to §9 (§9.4).
-3. [[FW-RB-0003]]: the "Prerequisite" row of §4.2, §4.3 (table, rules paragraph, age paragraph), §4.4 (the same wording as K4).
+3. [[FW-RB-0003]]: the "Prerequisite" row of §4.2, §4.3 (table, rules paragraph, age paragraph), §4.4 (the same wording as K4);
+   the validity table of §6.1 (the pseudonym seed row; correction of 2026-12-26). The same row is corrected in the table of §2 of
+   [[FW-POL-0001]].
 4. [[FW-RB-0001]]: the rule rows stay as they are; a "no provider connected today" note for RB-AP-ID-01 and RB-AP-23. A
    suspension mark on the RB-AP-24 row (correction of 2026-12-26).
 5. English and Azerbaijani translations; the English pages of the ARF site and the release archive.
 6. The rule index is regenerated; the changelog and the decision register are updated.
+7. [[ADR-0040]] and [[ADR-0080]]: a dated note on the broad sentence in the context (correction of 2026-12-26).
 
 This is a decision about text; there is no code change.
 
@@ -203,8 +205,8 @@ This is a decision about text; there is no code change.
 
 **Accepted — 2026-12-25.** DECISIONS: D-ID-23.
 
-**Correction — 2026-12-26 (with project management approval).** A reading after acceptance led to three corrections; the decision
-text above was changed accordingly. Behaviour is unchanged; there is no code change.
+**Correction — 2026-12-26 (with project management approval).** A reading after acceptance led to three corrections, and to six
+more as a consistency follow-up of the same approval (items 4–9 below); the decision text above was changed accordingly. Behaviour is unchanged; there is no code change.
 
 1. **IDT3 is narrowed.** The old text said "identity verification is done only in the identity service"; that read as if it also
    prohibited the institutions' own identity proofing paths (e-mail and SMS, the registration desk). The new text states the
@@ -221,18 +223,20 @@ text above was changed accordingly. Behaviour is unchanged; there is no code cha
 As consistency consequences of the same approval, the following places were also corrected on the same day:
 
 4. **IDT4 mentions the renewal exception.** The rule said "valid until the end of the record" and did not carry the exception in
-   K4 item 1. Added: except where the wallet provider is suspended or revoked ([[ADR-0089]] K5).
+   K4 item 1. Added: except where the wallet provider is suspended, revoked or retired in the list or is not listed
+   ([[ADR-0089]] K5).
 5. **The sandbox marks of K2 are aligned with the specification.** The old text said "IP10 is applied in the sandbox" and "§6 stays
    because its interface is used in the sandbox". The new text: the interface half of IP10 is applied in the sandbox in a narrower
    form, the provider and workflow configuration half is not applied; the §6 interface stays as the design of the provider path,
    and the sandbox's sample-person provider implements a narrower interface.
 6. **The sandbox state of the second half of IP8 is written.** The half "the reason for a rejection is not passed on in the
    provider's wording" is not applied in the sandbox: the sample-person provider's status is passed to the wallet in the error
-   description. If a real provider is connected, IP8 must be applied.
+   description. If a real provider is connected, IP8 must be applied. (2026-12-26, the same day: the implementation was corrected;
+   the identity service does not pass the provider's status to the wallet, and IP8 is applied in the sandbox too.)
 7. **The sandbox state of RB-AP-24 is written.** The identity service does not write the sample person's approval into a T level
    field; it records the method and the path. The issuing service that accepts a presentation of the identity credential marks the
    binding as T2 in its own record. The level is not written into the credential and is not passed to the verifier.
-8. **The validity row of the pseudonym seed is corrected** ([[FW-RB-0003]] §6.1). The old text said "renewed together with the
+8. **The validity row of the pseudonym seed is corrected** ([[FW-RB-0003]] §6.1; the same row in [[FW-POL-0001]] §2). The old text said "renewed together with the
    identity credential". The seed is issued once, when the identity credential is first issued; it is not issued again when copies
    are renewed. On the real network no new identity credential and no seed is issued today ([[ADR-0098]]; the store review code
    path is separate, [[ADR-0033]]).

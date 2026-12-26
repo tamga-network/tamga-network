@@ -4,7 +4,7 @@ title: "Yoxlayan tərəf kimi qeydiyyatdan keçmək"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-05
+last_updated: 2026-12-26
 summary: >
   Saytın və ya xidmətin yoxlayan tərəf kimi Tamga etibar siyahısında qeydiyyatı: domen adı və giriş sertifikatı, Aİ-nin ümumi qeydiyyat məlumatları, istifadə əhatələri (məqsəd, sahələr, məxfilik siyasəti), qeydiyyat sertifikatı, vasitəçi yoxlayan tərəflər və psevdonim.
 translation_of: GUIDE-0008
@@ -16,8 +16,10 @@ source_version: "1.0.0"
 Bu bələdçi şəxslərin rəqəmsal cüzdanından rəqəmsal sənəd tələb edəcək saytlar və xidmətlər (mağaza, işəgötürən, qurum portalı, tədbirə giriş) üçündür.
 
 **Nə vaxt oxunmalıdır:**
-- İlk təqdimat sorğunuzu göndərməzdən əvvəl. Qeydiyyatsız yoxlayan tərəfin tələb etdiyi hər sahə şəxsə ayrıca xəbərdarlıqla "qeydiyyatdakı
-  əhatədən kənar" kimi göstərilir; psevdonim sorğusu ümumiyyətlə qəbul edilmir.
+- İlk təqdimat sorğunuzu göndərməzdən əvvəl. Uzaqdan təqdimatda qeydiyyat sertifikatı daşımayan sorğu şəxsdən soruşulmadan rədd edilir.
+  Etibar siyahısında qeydi olmayan, lakin etibarlı qeydiyyat sertifikatı daşıyan yoxlayan tərəfin sorğusu qırmızı xəbərdarlıqla, hər sahəsi
+  "qeydiyyatdakı əhatədən kənar" kimi göstərilir; yaxın məsafədə qeydi tapılmayan oxuyucu rədd edilir ([[ADR-0103]]). Qeydiyyatsız yoxlayan
+  tərəfin psevdonim sorğusu ümumiyyətlə qəbul edilmir.
 - Sonra: [[GUIDE-0001]] (Tamga ilə giriş) və ya [[GUIDE-0002]] (serverdə yoxlama).
 - Müraciət faylı, giriş açarı və quraşdırmanın yoxlanılması üçün qoşulma aləti: [[GUIDE-0014]].
 - Rəqəmsal sənəd vermək istəyirsinizsə, bunun əvəzinə [[GUIDE-0007]].

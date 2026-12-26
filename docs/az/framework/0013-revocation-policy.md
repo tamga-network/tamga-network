@@ -4,7 +4,7 @@ title: "Ləğv Siyasəti"
 status: Active
 version: 1.0.0
 created: 2026-10-11
-last_updated: 2026-12-04
+last_updated: 2026-12-26
 summary: >
   Tamga şəbəkəsində sənədi verənlərin (şəxsiyyət xidməti və qurumlar) verdiyi rəqəmsal sənədlərin hansı şərtlərlə ləğv edildiyini, ləğvi kimin tələb edə biləcəyini, dayandırmanı, ləğv siyahısının necə dərc edildiyini və ləğvin nə qədər müddətdə qüvvəyə mindiyini bir yerdə toplayan siyasət (Avropa İttifaqı (Aİ) ARF VCR_05). Sənəd növlərinin rulebook-larındakı ləğv qaydalarını və onların əsaslandığı qərarları toplayır; yeni qayda müəyyən etmir. Cüzdan attestasiyalarının (WIA, KA) ləğvi Cüzdan Attestasiyası Siyasətində verilib.
 translation_of: FW-POL-0001
@@ -27,7 +27,7 @@ mənbə hər sətirdə göstərilib. Ziddiyyət olduqda mənbə üstünlük tə�
 |---|---|---|
 | Tamga şəxsiyyət sənədi `urn:tamga:id:IdentityAttestation:1` | **Bəli** (məcburi) | Ən çox 2 il etibarlıdır; RB-AP-ID-04 |
 | ZK nüsxəsi `urn:tamga:id:ShortLivedIdentityAttestation:1` | Xeyr | Ən çox 24 saat etibarlıdır; qısa ömür ləğvi əvəz edir (ARF VCR_01; [[ADR-0044]]) |
-| Psevdonim toxumu `urn:tamga:id:PseudonymSeed:1` | Xeyr | Heç vaxt təqdim edilmir; şəxsiyyət sənədi ilə birlikdə yenilənir ([[ADR-0031]]) |
+| Psevdonim toxumu `urn:tamga:id:PseudonymSeed:1` | Xeyr | Heç vaxt təqdim edilmir; şəxsiyyət sənədi ilk dəfə veriləndə bir dəfə verilir, nüsxələr yenilənəndə yenidən verilmir ([[ADR-0031]]) |
 | Sürücülük vəsiqəsi məlumatı `urn:tamga:id:DrivingLicenceAttestation:1` | **Bəli** (məcburi) | [[ADR-0039]] |
 | Tələbə sənədi `urn:tamga:edu:StudentCredential:1` | Xeyr | Ən çox 90 gün etibarlıdır; qısa ömür ləğvi əvəz edir; müddəti bitməmiş, lakin artıq düzgün olmayan sənəd qəbul edilmiş riskdir ([[FW-RB-0002]] §6) |
 | Diplom `urn:tamga:edu:DiplomaCredential:1` | **Bəli** (məcburi) | Müddətsiz sənəd ([[FW-RB-0002]] §6) |

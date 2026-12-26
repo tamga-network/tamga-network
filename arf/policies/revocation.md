@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-POL-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
+**Document** FW-POL-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-26 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -36,7 +36,7 @@ decisions they rest on; the source is given on each row. In case of conflict the
 | --- | --- | --- |
 | Tamga identity credential `urn:tamga:id:IdentityAttestation:1` | **Yes** (mandatory) | Valid for at most 2 years; RB-AP-ID-04 |
 | ZK copy `urn:tamga:id:ShortLivedIdentityAttestation:1` | No | Valid for at most 24 hours; the short lifetime replaces revocation (ARF VCR_01; [[ADR-0044]]) |
-| Pseudonym seed `urn:tamga:id:PseudonymSeed:1` | No | Never presented; renewed together with the identity credential ([[ADR-0031]]) |
+| Pseudonym seed `urn:tamga:id:PseudonymSeed:1` | No | Never presented; issued once, when the identity credential is first issued, and not issued again when copies are renewed ([[ADR-0031]]) |
 | Driving licence information `urn:tamga:id:DrivingLicenceAttestation:1` | **Yes** (mandatory) | [[ADR-0039]] |
 | Student certificate `urn:tamga:edu:StudentCredential:1` | No | Valid for at most 90 days; the short lifetime replaces revocation; a credential that has not expired but is no longer correct is an accepted risk ([[FW-RB-0002]] §6) |
 | Diploma `urn:tamga:edu:DiplomaCredential:1` | **Yes** (mandatory) | A credential without expiry ([[FW-RB-0002]] §6) |

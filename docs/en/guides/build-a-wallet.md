@@ -4,7 +4,7 @@ title: "Build a wallet"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-11-16
+last_updated: 2026-12-26
 summary: >
   Building a wallet that receives, stores and presents Tamga credentials: registering as a wallet provider, device keys,
   device attestation (App Attest, Android key attestation), the Wallet Unit Attestation (WUA), receiving credentials with
@@ -175,7 +175,8 @@ For some types, such as the identity credential, the [[t:mdoc]] format of the sa
 
 ```ts
 import {
-  parseVpUri, fetchRequestObject, verifyRequestObject, matchDcql, fetchRpRecord, checkRp, planCopy, respond,
+  parseVpUri, fetchRequestObject, verifyRequestObject, matchDcql, fetchRpRecord, fetchRegistrarKeys,
+  registrationStatusRefs, fetchRegistrationStatuses, checkRegistrationCerts, checkRp, planCopy, respond,
 } from "@tamga-network/wallet-core";
 
 const { requestUri, clientId } = parseVpUri(scannedQr);
@@ -186,12 +187,30 @@ const match = matches[0];
 // The verifier's entry from the signed trust list (pinned root); for an intermediary request the actual site's entry too
 const rpRecord = await fetchRpRecord(TRUST_BASE, request.clientId, fetchHttp, TRUST_PINS);
 const onBehalf = request.onBehalfOf ? await fetchRpRecord(TRUST_BASE, request.onBehalfOf, fetchHttp, TRUST_PINS) : undefined;
-const rp = checkRp(rpRecord, request, match, Date.now(), onBehalf); // registered, active, out-of-scope fields (rp.overAsk)
 
-// On screen: rp.legalName, the purpose, the requested fields one by one; a separate warning if rp.overAsk is set; PIN/biometrics to approve
+// Registration certificate check (ADR-0056 K10, ADR-0100): registrar keys from the signed list, revocation status, trust in the
+// certificate that signed the request. rootCas: the `root_cas` certificates of the verified national list (for a verifier with no entry)
+const registrarKeys = await fetchRegistrarKeys(TRUST_BASE, fetchHttp, TRUST_PINS);
+const statuses = await fetchRegistrationStatuses(registrationStatusRefs(request, registrarKeys), fetchHttp, registrarKeys);
+const signerTrust = {
+  registeredFingerprints: rpRecord ? [rpRecord.access_cert_fingerprint_sha256] : [],
+  trustAnchors: rootCas,
+};
+const registration = checkRegistrationCerts(request, registrarKeys, match, undefined, statuses, signerTrust, onBehalf);
+
+// Approval gate: the result of the registration certificate check goes to checkRp; without it no approval is produced
+const rp = checkRp(rpRecord, request, match, undefined, onBehalf, registration);
+// Impersonation, an entry that is not active, an unverified intermediary relation, no valid registration certificate: refuse without asking
+if (!rp.approval) throw new Error(rp.registrationReason ?? "request refused");
+
+// Out-of-scope fields come from two sources: the trust list entry (rp.overAsk) and what the registration certificate does not allow
+const allowed = registration.allowedClaims ?? [];
+const overAsk = [...new Set([...rp.overAsk, ...match.requested.filter((c) => !allowed.includes(c))])];
+
+// On screen: rp.legalName, the purpose, the requested fields one by one; if overAsk is set, a separate warning and "Don't share" as the default; PIN/biometrics to approve
 const plan = planCopy(match.credential, request.rpKey); // always the same copy for the same site; if exhausted, ask the user
 if (plan.kind !== "exhausted") {
-  await respond({ request, keys, http: fetchHttp, matches: [{ match, keyRef: plan.keyRef, combined, disclose: match.requested }] });
+  await respond({ request, approval: rp.approval, keys, http: fetchHttp, matches: [{ match, keyRef: plan.keyRef, combined, disclose: match.requested }] });
 }
 ```
 
@@ -205,12 +224,14 @@ For a request that comes through an intermediary verifier (`request.onBehalfOf`)
 
 The person must see on screen what they are agreeing to. The consent screen shows at least:
 
-1. **Who is asking:** the verifier's name (`rp.legalName`), and the actual site if there is an intermediary; if it is not
-   registered, or its entry is not active, this is stated clearly.
+1. **Who is asking:** the verifier's name (`rp.legalName`), and the actual site if there is an intermediary. If its
+   entry is not active the request is refused and the consent screen is not opened; if it has no entry in the trust list (with a
+   valid registration certificate), this is stated clearly with a red warning ([[ADR-0109]] K3).
 2. **Why:** the purpose from the registered scope, in the person's language; a link to the privacy policy.
 3. **What:** the requested fields one by one, with their values.
 4. **Out-of-scope requests:** every field outside the registered scope (`rp.overAsk`) is shown **in a separate visual block**
-   with a warning, and the confirm button becomes active after a delay (WL8).
+   with a warning, the confirm button becomes active after a delay and the default choice is not to share (WL8, [[ADR-0109]]). A
+   field the registration certificate does not allow is out of scope too (`registration.allowedClaims`).
 5. **Where to complain:** the verifier's data protection authority ([[ADR-0024]]).
 6. **Confirmation:** PIN or biometrics (WL11). There is no presentation without it.
 
@@ -273,7 +294,7 @@ the list server is not trusted. Do not interpret the list files yourself. Detail
 |---|---|
 | Keys live in the device's secure area and cannot be exported; wallets with software keys are not supported | WL1, WL3 |
 | PIN or biometrics for every presentation | WL11 |
-| Fields are shown one by one; an out-of-scope request comes with a separate warning | WL8 |
+| Fields are shown one by one; an out-of-scope request comes with a separate warning, and the default choice is not to share | WL8 |
 | The same copy for the same verifier, a different copy for a different verifier | WL5, WL6 |
 | The presentation log stays on the device and never goes to a server | WL4 |
 | No backup of credentials is taken; the migration file carries no credential values and no keys; credentials are received again on a new device | WL2, WL10 |

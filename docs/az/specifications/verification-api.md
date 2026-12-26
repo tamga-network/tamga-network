@@ -4,7 +4,7 @@ title: "Yoxlama xətti və API"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Yoxlamanın kanonik alqoritmini və issuer/verifier servislərinin HTTP səthini müəyyən edir. Əsas töhfə ADDIM KODLARI REYESTRİdir: A1…E4, dörd spesifikasiyaya paylanmış yoxlama addımlarının vahid normativ siyahısı. Bu kodlar `failed_step` sahəsində maşınla oxunan formada ötürülür, beləliklə "yoxlama uğursuz oldu" əvəzinə "C2-də dayandı — issuer bu sxem üçün səlahiyyətli deyil" demək mümkündür. İkinci qayda: HTTP status kodu yoxlama nəticəsini KODLAŞDIRMIR — rədd edilmiş credential uğurlu API çağırışıdır; 4xx yalnız nəqliyyat/sorğu xətasıdır. Üçüncüsü: nəticə üçqiymətlidir və INDETERMINATE ayrıca səbəb sahəsi daşıyır.
 translation_of: SPEC-API-0001
@@ -114,7 +114,7 @@ Z1. A4–A7 Z1-in əhatəsindədir.
 |---|---|
 | `E1` | Assurance həddi (məs. `category=EDUCATION && assurance>=I2`) |
 | `E2` | Tələb olunan bütün claim-lər açıqlanıbmı |
-| `E3` | RP scope aşılmayıbmı ([[SPEC-PROTO-0002]] §6). RP qeydi məcburi girişdir: verilməməsi RƏDD, `null` (qeydiyyatsız RP) RƏDD; `"none"` addımı bilərəkdən buraxır və E3 `checks_skipped`-də görünür ([[ADR-0056]] K4). Əhatə yoxlamasına seçici paylaşılan bütün sahələr və qurumun açıq saxladığı sahələrdən siyasətin istədikləri daxildir; hər ikisi `disclosed_claims`-də görünür |
+| `E3` | RP scope aşılmayıbmı ([[SPEC-PROTO-0002]] §6). RP qeydi məcburi girişdir: verilməməsi RƏDD, `null` (qeydiyyatsız RP) RƏDD; `"none"` addımı bilərəkdən buraxır və E3 `checks_skipped`-də görünür ([[ADR-0056]] K4). Əhatə yoxlamasına seçici paylaşılan bütün sahələr və qurumun açıq saxladığı sahələrdən siyasətin istədikləri daxildir; hər ikisi `disclosed_claims`-də görünür. Cüzdan əhatə dairəsindən kənar sahəni xəbərdarlıqla paylaşsa belə, E3 rədd edir ([[ADR-0109]] K1) |
 | `E4` | Audit qeydi yazıldı — yalnız audit qeydi yeri (`audit`) verilibsə və qeyd yazılıbsa `checks_performed`-də; əks halda `checks_skipped`-də ([[ADR-0056]] K11). Audit yazıcısı xəta verərsə, yoxlama nəticəsi yenə qaytarılır və E4 `checks_skipped`-də görünür |
 
 ## 1.F — Psevdonim → [[ADR-0031]] (yalnız yerləşdirilmiş yoxlayıcı)

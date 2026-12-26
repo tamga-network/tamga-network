@@ -12,7 +12,7 @@ Rows without a test are either enforced by construction (types, schemas, data fi
 that do not cite the code, process rules (governance, documentation), or genuinely untested. Reviewers should treat
 untested rows in the parsing, signature, status and trust-list areas as priority questions.
 
-**Summary:** 564 invariants in 108 documents · 164 with at least one test reference (29%) · 52 with a direct reference.
+**Summary:** 568 invariants in 109 documents · 164 with at least one test reference (29%) · 52 with a direct reference.
 
 ## ADR-0013 — Kimlik belgesi için mdoc
 
@@ -824,7 +824,16 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `IDT1` | Cüzdan kimlik belgesi olmadan kurulur ve kullanılır; ağ, cüzdanı kullanmak için kimlik doğrulaması şartı koymaz. | — | none |
 | `IDT2` | Askıya alınan bir kural silinmez ve kodu yeniden kullanılmaz; yalnız bir sağlayıcıyı ya da gerçek bir kimlik yolunu açan karar onu yenide… | — | none |
 | `IDT3` | Askı, yasakları ve veri koruma kurallarını kapsamaz: uzaktan kimlik doğrulama sağlayıcısıyla yalnız kimlik servisi konuşur, görüntü ve ha… | — | none |
-| `IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının askıya alınması ya da iptali hâlleri s… | — | none |
+| `IDT4` | Daha önce verilmiş kimlik belgesi kimlik kaydının bitişine kadar geçerlidir; cüzdan sağlayıcısının listede askıya alınması, iptali, emekl… | — | none |
+
+## ADR-0109 — Kayıtlı kapsam dışı alan isteğinde cüzdan uyarır, karar kişinindir
+
+| Code | Rule (truncated) | Tests | Match |
+|---|---|---|---|
+| `OA1` | Kimliği doğrulanmış, kaydı etkin bir doğrulayıcının kayıtlı kapsamı dışında alan istemesi cüzdanda ret nedeni değildir; cüzdan kapsam dış… | — | none |
+| `OA2` | Kapsam dışı alan isteğinde varsayılan seçim paylaşmamaktır; son karar kişinindir. | — | none |
+| `OA3` | Tamga'nın işlettiği doğrulayıcı uçları (barındırılan doğrulayıcı ve belge verme servisinin kimlik sunumu isteği) kayıtlı kapsamı aşan ist… | — | none |
+| `OA4` | Uzaktan sunumda ve tarayıcı yolunda taklit, etkin olmayan kayıt, doğrulanmamış aracı ilişkisi ve geçerli kayıt sertifikası bulunmaması re… | — | none |
 
 ## ARCH-0003 — Bileşen mimarisi
 
@@ -1106,7 +1115,7 @@ untested rows in the parsing, signature, status and trust-list areas as priority
 | `WL5` | Bir doğrulayıcıya her zaman aynı kopya; farklı doğrulayıcıya farklı kopya. | `packages/wallet-core/src/copies.test.ts`<br>`packages/wallet-core/src/proximity.test.ts`<br>`packages/wallet-core/src/second-review.test.ts` +2 | scoped |
 | `WL6` | Aynı doğrulayıcı + aynı `vct` için disclosure seti tutarlıdır. | `packages/wallet-core/src/shared-with.test.ts` | unique |
 | `WL7` | Kullanıcı eylemi olmadan yenileme yalnızca ADR-0023 AR1–AR5 koşullarında yapılır. | `packages/wallet-core/src/copies.test.ts` | scoped |
-| `WL8` | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. | — | none |
+| `WL8` | Aşırı talep uyarısı ayrı görsel blok + gecikmeli düğme gerektirir. Varsayılan seçim paylaşmamaktır. | — | none |
 | `WL9` | Sunum anında şema sunucusuna istek yapılmaz. | — | none |
 | `WL10` | Tamga kullanıcı adına kurtarma anahtarı tutmaz. | — | none |
 | `WL11` | Her sunum kullanıcı doğrulaması gerektirir: güvenli donanım anahtarı olan cihazda cihazın biyometrisi ya da cihaz parolası (belge anahtar… | `packages/wallet-core/src/zk.test.ts` | unique |

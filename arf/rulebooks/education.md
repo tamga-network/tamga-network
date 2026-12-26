@@ -259,10 +259,11 @@ The level is not written into the [[t:credential]]; it is a prerequisite of the 
 - Only [[t:OpenID4VP]] and [[t:DCQL]]; signed request; encrypted response (RB-RP-02).
 - Always the same copy per [[t:verifier]]; the disclosed attributes for the same verifier and the same type are consistent
   (RB-WP-05).
-- The verifier's scope is a subset of this type's attributes; for a verifier asking for `grade`, `thesis_title` or `birth_date`
-  the wallet shows an **over-asking warning**; if these attributes are not in scope the request is rejected.
-  **Note (2026-12-26):** a draft decision, [[ADR-0109]], is open for this provision; today's behaviour is a warning (the wallet
-  does not reject the request, it warns the person and leaves the decision to them).
+- The verifier's scope is a subset of this type's attributes; if the entry of a verifier asking for `grade`, `thesis_title` or
+  `birth_date` does not contain these attributes, the wallet does not reject the request, it shows an **over-asking warning**;
+  the default choice is not to share, the final decision is the person's (RB-WP-04, [[ADR-0109]]). The verifier's verification
+  pipeline rejects a presentation that carries an out-of-scope attribute at step E3 ([[SPEC-API-0001]]); the hosted verifier does
+  not create a request that exceeds its scope (AP6).
 - **Embedded disclosure policy** ([[ADR-0046]]): if the institution wants these types to be shown only to certain verifiers, it
   publishes the rule in its signed metadata; the rule is not put into the credential. The wallet stores the rule when it receives the
   credential and evaluates it at presentation; if the rule does not match it shows a separate warning, and the default choice is not
@@ -386,5 +387,6 @@ List, ELM v3. The Tamga decisions and specifications this document rests on are 
 
 **Active** — version 1.0.0 (16 October 2026).
 
-**Note (2026-12-26; the version stays 1.0).** A draft decision, [[ADR-0109]], was opened for the provision of §4.5 "if these
-attributes are not in scope the request is rejected"; the rule text is unchanged, only a dated note was added.
+**Note (2026-12-26; the version stays 1.0).** The third item of §4.5 changed with [[ADR-0109]]: for a request with out-of-scope
+attributes the wallet does not reject the request, it warns; the default choice is not to share. The rejection in the verifier's
+verification pipeline (E3) stays as it is.

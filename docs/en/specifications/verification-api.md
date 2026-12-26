@@ -4,7 +4,7 @@ title: "Verification pipeline and API"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Defines the canonical verification algorithm and the HTTP surface of the issuer/verifier services. Its central contribution
   is the STEP CODE REGISTRY: A1…E4, the single normative list of the verification steps spread across four specifications.
@@ -118,7 +118,7 @@ A2 `msoX5chain` · A3 chain + certificate valid at proof time · A3b · Z1. A4�
 |---|---|
 | `E1` | Assurance threshold (e.g. `category=EDUCATION && assurance>=I2`) |
 | `E2` | Have all requested claims been disclosed |
-| `E3` | No RP scope overrun ([[SPEC-PROTO-0002]] §6). The RP registration is a required input: omission is REJECTED, `null` (unregistered RP) is REJECTED; `"none"` skips the step deliberately and E3 appears in `checks_skipped` ([[ADR-0056]] K4). The scope check covers every selectively disclosed claim plus those always-visible claims that the policy asks for; both appear in `disclosed_claims` |
+| `E3` | No RP scope overrun ([[SPEC-PROTO-0002]] §6). The RP registration is a required input: omission is REJECTED, `null` (unregistered RP) is REJECTED; `"none"` skips the step deliberately and E3 appears in `checks_skipped` ([[ADR-0056]] K4). The scope check covers every selectively disclosed claim plus those always-visible claims that the policy asks for; both appear in `disclosed_claims`. E3 rejects even if the wallet shared the out-of-scope claim after a warning ([[ADR-0109]] K1) |
 | `E4` | Audit record written — in `checks_performed` only when an audit sink (`audit`) was given and the record was written; otherwise in `checks_skipped` ([[ADR-0056]] K11). If the audit sink fails, the verification result is still returned and E4 appears in `checks_skipped` |
 
 ## 1.F — Pseudonym → [[ADR-0031]] (hosted verifier only)

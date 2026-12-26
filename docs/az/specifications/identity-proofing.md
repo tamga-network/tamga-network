@@ -160,8 +160,9 @@ qərar ucundan təsdiqlənir" yarısı və IP10-un adapter interfeysi yarısı (
 edilir; IP7-nin bildiriş yarısı, IP10-un provayder və iş axını identifikatoru parametri yarısı, IP3 və IP6 tətbiq
 edilmir (nümunə şəxs provayderinə gözlənilən şəxsiyyət məlumatı verilmir, bildiriş yoxdur). IP8-in birinci yarısı sandbox-da tətbiq
 edilir: nümunə şəxs təsdiqlənmədikdə kod və sənəd yaradılmır, cüzdana `access_denied` qayıdır; "qurumun qeydiyyat masasına müraciət
-edin" yönləndirməsi sandbox-da göstərilmir. IP8-in ikinci yarısı ("imtina səbəbi provayderin dilində çatdırılmır") sandbox-da tətbiq
-edilmir: nümunə şəxs provayderinin vəziyyəti xəta təsvirində cüzdana ötürülür; real provayder qoşularsa IP8 tətbiq edilməlidir. IP9 sandbox-da sınanmır: nümunə şəxs provayderi şəxsiyyət xidmətinin daxilində işləyir,
+edin" yönləndirməsi sandbox-da göstərilmir. IP8-in ikinci yarısı ("imtina səbəbi provayderin dilində çatdırılmır") sandbox-da da tətbiq
+edilir: şəxsiyyət xidməti nümunə şəxs provayderinin vəziyyətini cüzdana ötürmür, xəta təsviri sabit mətndir; vəziyyət yalnız server
+jurnalına yazılır. IP9 sandbox-da sınanmır: nümunə şəxs provayderi şəxsiyyət xidmətinin daxilində işləyir,
 provayder kəsintisi yaranmır.
 
 **Qüvvədə qalanlar.** IP1, IP2, IP4, IP5 və IP11 dayandırılmır (`ADR-0108/IDT3`). IP2 bu gün sandbox-ın nümunə şəxs provayderində
@@ -429,8 +430,8 @@ dayandırılmış IP8, IP9 və IDP8-in sandbox-dakı qarşılığı §3 və §8-
 istisnası "Bu gün (real şəbəkə)" cədvəlinə və §9.4 bənd 1-ə yazıldı ([[ADR-0089]] K5); §3 qeydi dayandırmanın real şəbəkəyə aid
 olduğunu bildirir və dayandırılmış hər qaydanın sandbox-dakı vəziyyəti yazıldı; §6 qeydi sandbox-ın daha dar interfeysini təsvir
 edir; §1-in T3 sətri və §4-ün "Kanal" sətri bugünkü vəziyyətə görə düzəldildi; məlumat paylaşımı təklifi təhlükəsizlik qeydlərinə
-qaytarıldı; IP8-in ikinci yarısının sandbox vəziyyəti §3-ə yazıldı (sandbox-da nümunə şəxs provayderinin vəziyyəti xəta təsvirində
-ötürülür).
+qaytarıldı; IP8-in ikinci yarısının sandbox vəziyyəti §3-ə yazıldı. Həmin gün tətbiq düzəldildi: şəxsiyyət xidməti provayderin
+vəziyyətini cüzdana ötürmür, IP8-in ikinci yarısı sandbox-da da tətbiq edilir.
 
 **Versiya qeydi (2026-11-19; audit turu — versiya 1.0 qalır).** §9 cədvəli şəxsiyyət xidmətinin bugünkü davranışına uyğunlaşdırıldı, davranış dəyişmədi: claim siyahısına `place_of_birth` (şərti), `issuing_authority` və `date_of_expiry` əlavə edildi ([[ADR-0091]]); müddət sətrində nüsxənin texniki `exp`-i (≤ 30 gün) inzibati bitmə tarixi `date_of_expiry`-dən ayrıldı ([[ADR-0089]]).
 

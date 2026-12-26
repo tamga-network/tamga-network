@@ -4,7 +4,7 @@ title: "Rəqəmsal cüzdanın buraxılışdan əvvəl yoxlama siyahısı"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-16
+last_updated: 2026-12-26
 summary: >
   Tamga ilə uyğun rəqəmsal cüzdanı mağazaya göndərməzdən əvvəl keçilməli olan yoxlama siyahısı: açarlar və cihaz attestasiyası, qeydiyyat, rəqəmsal sənədin alınması, təqdimat və təsdiq ekranı, məxfilik və jurnal, cihazın dəyişdirilməsi və silmə, etibar siyahısı, uyğunluq testləri və mağaza.
 translation_of: GUIDE-0010
@@ -44,7 +44,7 @@ Bu səhifə [[GUIDE-0005]]-də təsvir olunan rəqəmsal cüzdanı buraxılışa
 - Sorğunun imzası və sertifikatı yoxlanılır (`verifyRequestObject`); yoxlayan tərəfin qeydiyyatı imzalı siyahıdan oxunur (`checkRp`).
 - Ekranda yoxlayan tərəfin adı, məqsədi, tələb olunan sahələr bir-bir və məxfilik siyasəti var; vasitəçi olduqda əsl sayt göstərilir
   ([[ADR-0017]]).
-- Əhatə dairəsindən kənar sahə ayrıca vizual blokda, gecikməli düymə ilə göstərilir (WL8).
+- Əhatə dairəsindən kənar sahə ayrıca vizual blokda, gecikməli düymə ilə göstərilir; standart seçim "Paylaşma" (WL8, [[ADR-0109]]).
 - Sənədi verən qurumun paylaşım qaydası sənədlə birlikdə saxlanılır (`receiveCredentials`) və təqdimat zamanı şəbəkə sorğusu olmadan qiymətləndirilir
   (`checkDisclosurePolicy`); uyğun gəlmirsə və ya yoxlana bilmirsə, ayrıca xəbərdarlıq, standart seçim "Paylaşma", mövcuddursa "Qaydanı oxu" ([[ADR-0046]] EP2/EP3).
 - Hər təqdimat PIN və ya biometrika tələb edir (WL11).

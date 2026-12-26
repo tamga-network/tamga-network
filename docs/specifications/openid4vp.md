@@ -4,7 +4,7 @@ title: "OpenID4VP profili"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Bir belgenin cüzdandan doğrulayıcıya nasıl gösterildiğini tanımlar. OpenID4VP
   1.0 Final üzerine Tamga profili: DCQL sorguları (Presentation Exchange
@@ -112,7 +112,7 @@ doğrulayıcıyı **nasıl tanıyacağı** açık kalmıştı. `x509_hash` bu bo
 1. İstek gelir, x5c zinciri doğrulanır (SPEC-ID-0002)
 2. client_id'den fingerprint çıkarılır
 3. RelyingPartyRegistry'de aranır (indeksleyici üzerinden)
-   ├─ Bulunamadı        → "kayıtsız verifier" uyarısı
+   ├─ Bulunamadı        → kayıt sertifikası geçerliyse kırmızı uyarı; yoksa RET
    ├─ status != ACTIVE  → REDDET
    └─ Bulundu           → allowedScopes alınır
 4. DCQL sorgusundaki her claim, izinli scope'a düşüyor mu?
@@ -417,13 +417,14 @@ istisna geçiş kartı veren politikalardır ([[ADR-0012]] B): kabulde `pass_gra
 
 > [[SPEC-BC-0001]] §6'nın protokol karşılığı; §2.3'teki çözümlemeye dayanır.
 
-## 6.1 Üç durum
+## 6.1 Dört durum
 
 | Durum | Cüzdan davranışı |
 |---|---|
 | Doğrulayıcı kayıtlı, tüm claim'ler scope içinde | Normal onay ekranı |
-| Doğrulayıcı kayıtlı, **bazı claim'ler scope dışında** | **Aşırı talep uyarısı** — scope dışı alanlar ayrıca işaretlenir; kullanıcı yine de onaylayabilir |
+| Doğrulayıcı kayıtlı, **bazı claim'ler scope dışında** | **Aşırı talep uyarısı** — scope dışı alanlar ayrıca işaretlenir; kullanıcı yine de onaylayabilir; varsayılan seçim paylaşmamaktır ([[ADR-0109]]) |
 | Doğrulayıcı **kayıtsız** (kayıt sertifikası yok ya da geçersiz) | Kişiye sorulmadan **reddedilir** (§7.5, [[ADR-0056]] K10) |
+| Doğrulayıcının **listede kaydı yok**, geçerli kayıt sertifikası var | **Kırmızı uyarı**; varsayılan seçim paylaşmamaktır, karar kişinindir ([[ADR-0100]] UR3) |
 
 **Değişiklik notu 2026-11-04 — mdoc kapsamı.** mdoc kaydında kapsam **ad alanı + öğe çiftiyle** karşılaştırılır: kayıt sertifikası
 `[ad alanı, öğe]` iznini verdiyse başka ad alanındaki aynı adlı öğe kapsam dışıdır; ad alanı taşımayan tek elemanlı yol (`[öğe]`)

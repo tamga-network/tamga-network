@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-REF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-04 · **Licence** CC BY 4.0
+**Document** FW-REF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-26 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -164,7 +164,7 @@ and its source conflict, the source prevails.
 | RB-WP-01    | [[SPEC-WALLET-0001]]/WL1, WL3                                                                                  |
 | RB-WP-02    | [[SPEC-CRED-0001]] §4, [[ADR-0025]]                                                                            |
 | RB-WP-03    | [[SPEC-WALLET-0001]]/WL11                                                                                      |
-| RB-WP-04    | [[SPEC-WALLET-0001]]/WL8, [[SPEC-PROTO-0002]]                                                                  |
+| RB-WP-04    | [[SPEC-WALLET-0001]]/WL8, [[SPEC-PROTO-0002]], [[ADR-0109]]                                                    |
 | RB-WP-05    | [[SPEC-WALLET-0001]]/WL5, WL6                                                                                  |
 | RB-WP-06    | [[SPEC-WALLET-0001]]/WL4, [[ADR-0027]], [[SPEC-PROTO-0002]]/PV8                                                |
 | RB-WP-07    | [[SPEC-WALLET-0001]]/WL2, WL10                                                                                 |

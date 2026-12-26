@@ -4,7 +4,7 @@ title: "Problemlərin həlli"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tez-tez rast gəlinən problemlər və onların həlli: yoxlamada "yoxlanıla bilmədi" səbəbləri, rədd edilən addımlar, etibar siyahısının yüklənməsi xətaları, rəqəmsal cüzdanda rəqəmsal sənədin alınması və təqdim edilməsi xətaları, cihaz attestasiyası, qeydiyyat müraciəti və servis xətalarının formatı.
 translation_of: GUIDE-0012
@@ -99,7 +99,7 @@ provayderi). Öz provayderinizin sənədlərinə baxın.
 
 | Əlamət | Səbəb | Həll |
 |---|---|---|
-| Ekranda "qeydiyyatdakı əhatə dairəsindən kənar" xəbərdarlığı | Yoxlayan tərəf qeydiyyatda deyil və ya əhatə dairəsindən kənar sahələr tələb edir | Yoxlayan tərəfin qeydiyyatını və əhatə dairəsini düzəldin ([[GUIDE-0008]]) |
+| Ekranda "qeydiyyatdakı əhatə dairəsindən kənar" xəbərdarlığı | Yoxlayan tərəf əhatə dairəsindən kənar sahələr tələb edir və ya uzaqdan təqdimatda etibar siyahısında qeydi yoxdur (etibarlı qeydiyyat sertifikatı ilə); yaxın məsafədə qeydi tapılmayan oxuyucu rədd edilir ([[ADR-0103]]) | Yoxlayan tərəfin qeydiyyatını və əhatə dairəsini düzəldin ([[GUIDE-0008]]) |
 | Qeydiyyat sertifikatı uyğun gəlmir | Qeydiyyat sertifikatındakı qurumun identifikasiya nömrəsi giriş sertifikatındakı ilə eyni deyil | Hər ikisi eyni rəsmi identifikasiya nömrəsindən yaradılmalıdır ([[ADR-0026]]) |
 | Nüsxələr tükənib | Yoxlayan tərəf üçün xüsusi nüsxə qalmayıb | Şəxsə müraciət edin; yeniləmə qurumdan alınır ([[ADR-0023]]) |
 | Psevdonim sorğusu rədd edildi | Yoxlayan tərəf qeydiyyatda deyil və ya qeydiyyatında `pseudonyms` yoxdur | Qeydiyyata psevdonim parametrini əlavə edin ([[ADR-0031]]) |

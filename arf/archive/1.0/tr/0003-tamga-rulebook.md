@@ -216,7 +216,7 @@ Bugün: ağı Tamga Network (kurulacak vakıf) adına bir geçici işletmeci iş
 | RB-WP-01 | Belge sahibinin anahtarları **MUST** cihazın güvenli bölgesinde (W2) ya da sertifikalı güvenli donanımda (W3) üretilmek; dışa aktarılamaz; bir tohumdan türetilmez. Yazılım anahtarlı (W1) cüzdana **MUST NOT** belge verilmek. |
 | RB-WP-02 | Cüzdan örneği kanıtı (WIA) **MUST** cüzdan sürümünü, anahtarın donanımda olduğunu ve PIN ya da biyometrinin etkin olduğunu beyan etmek; cüzdan sağlayıcısının anahtarı `wallet_providers[]` listesindedir. |
 | RB-WP-03 | Her gösterim **MUST** PIN ya da biyometri onayı gerektirmek. |
-| RB-WP-04 | Onay ekranı istenen alanları **tek tek** gösterir; doğrulayıcının kapsamını aşan ya da aşırı taleplerde ayrı bir görsel blok ve gecikmeli düğme **MUST**. |
+| RB-WP-04 | Onay ekranı istenen alanları **tek tek** gösterir; doğrulayıcının kapsamını aşan ya da aşırı taleplerde ayrı bir görsel blok ve gecikmeli düğme **MUST**. Kapsam aşımında istek reddedilmez; varsayılan seçim paylaşmamaktır, son karar kişinindir ([[ADR-0109]]). |
 | RB-WP-05 | Bir doğrulayıcıya her zaman aynı kopya, farklı doğrulayıcıya farklı kopya gösterilir; aynı doğrulayıcı ve aynı tür için açılan alanlar tutarlıdır. |
 | RB-WP-06 | Gösterim günlüğü cihazda kalır; sunucuya gitmez. Yalnızca kişi, kendi parolasıyla şifreli bir dosya olarak dışa aktarabilir (AB TS10). |
 | RB-WP-07 | Cüzdan belgelerin yedeğini almaz; belgeler cihaza bağlıdır ve taşınmaz, cihaz değişiminde yeniden verilir. Cihaz dışına yalnızca kişinin başlattığı taşıma dosyası çıkar; dosya belge değeri ve anahtar taşımaz. Cüzdan sağlayıcısı **MUST NOT** kullanıcı adına kurtarma anahtarı tutmak. |

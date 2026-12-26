@@ -80,9 +80,10 @@ a failing external list makes questions about it UNKNOWN, it never degrades Tamg
 (C1/C2 evaluated at the credential's `iat`); holder binding via `cnf.jwk` (SD-JWT) / `deviceKey` (mdoc); status via IETF
 Token Status List signed by the issuer's registered status key (pinned, ADR-0056 K6).
 
-**Relying parties.** Requests are signed (`x509_hash` client identifier, HAIP); the wallet accepts a request only if the signing
-certificate maps to a registered relying party whose registration certificate covers every requested claim (ADR-0026);
-over-asking makes the request invalid. Response addresses must belong to the certificate's DNS names.
+**Relying parties.** Requests are signed (`x509_hash` client identifier, HAIP); the wallet accepts a request only if the request
+carries a valid registration certificate; attributes outside the registered scope are shown with a warning, the default choice is
+not to share and the person decides; the verification pipeline still rejects a presentation that discloses out-of-scope attributes
+at step E3 (ADR-0109). Response addresses must belong to the certificate's DNS names.
 
 **Result semantics.** Verification returns ACCEPTED / REJECTED / INDETERMINATE; infrastructure failure is INDETERMINATE, never
 REJECTED and never ACCEPTED (AP2, CMP9).

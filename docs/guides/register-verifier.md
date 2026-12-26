@@ -4,7 +4,7 @@ title: "Doğrulayıcı olarak kayıt olmak"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-11-05
+last_updated: 2026-12-26
 summary: >
   Bir sitenin ya da hizmetin doğrulayıcı olarak Tamga güven listesine kaydı: alan adı ve erişim sertifikası, AB ortak kayıt
   verileri, kullanım kapsamları (amaç, alanlar, gizlilik politikası), kayıt sertifikası, aracı doğrulayıcılar ve takma ad.
@@ -15,8 +15,10 @@ summary: >
 Bu rehber, kişilerin cüzdanından belge isteyecek siteler ve hizmetler (mağaza, işveren, kurum portalı, etkinlik girişi) içindir.
 
 **Ne zaman okunur:**
-- İlk sunum isteğinizi göndermeden önce. Kayıtsız bir doğrulayıcının istediği her alan, kişiye ayrı bir uyarıyla "kayıtlı
-  kapsamın dışında" diye gösterilir; takma ad isteği hiç kabul edilmez.
+- İlk sunum isteğinizi göndermeden önce. Uzaktan sunumda kayıt sertifikası taşımayan istek kişiye sorulmadan reddedilir. Güven
+  listesinde kaydı olmayan ama geçerli kayıt sertifikası taşıyan doğrulayıcının isteği kırmızı uyarıyla, her alanı "kayıtlı kapsamın
+  dışında" diye gösterilir; yakın alanda kaydı bulunamayan okuyucu reddedilir ([[ADR-0103]]). Kayıtsız doğrulayıcının takma ad isteği
+  hiç kabul edilmez.
 - Sonra: [[GUIDE-0001]] (Tamga ile giriş) ya da [[GUIDE-0002]] (sunucuda doğrulama).
 - Başvuru dosyası, erişim anahtarı ve kurulum denetimi için katılım aracı: [[GUIDE-0014]].
 - Belge vermek istiyorsanız bunun yerine [[GUIDE-0007]].

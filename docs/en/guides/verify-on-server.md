@@ -38,9 +38,8 @@ your own infrastructure. For a faster start, use the hosted verifier: [[GUIDE-00
 1. **Verifier registration.** You have a verifier entry in the Tamga trust list: your permanent identifier is your domain name
    (`dns_name`), your client identifier has the form [[t:x509_hash|x509_hash:…]] (the list publisher computes it from your
    [[t:access-certificate]]), and your X.509 certificate and the scope of the fields you may ask for are registered too. If
-   your request goes beyond that scope, the wallet refuses it.
-   **Note (2026-12-26):** a draft decision, [[ADR-0109]], is open for this provision; today's behaviour is a warning (the wallet
-   warns the person and leaves the decision to them; the hosted verifier does not create a request that exceeds the scope).
+   your request goes beyond that scope, the wallet warns the person clearly and the default choice is not to share; even if the
+   person shares, verification is rejected at step E3 ([[ADR-0109]]). Keep your request within the scope of your registration.
 2. **Trust source.** Load the trust lists with `@tamga-network/trust`: `loadTrustSourceFromDir(dist)`, or regular download +
    reload (`guardedReload`). Ask every trust question of `TrustSource` only.
 3. **Prefetch the status lists.** `new PrefetchStatusCache()` + a regular `refresh(uris)`. Nothing goes over the network at the

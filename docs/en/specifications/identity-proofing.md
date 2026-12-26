@@ -169,9 +169,9 @@ of IP7 that says "the decision is confirmed from the decision endpoint" and the 
 sample-person provider; the notification half of IP7, the provider and workflow setting half of IP10, IP3 and IP6 are not applied (no expected identity is given to the sample-person provider and there is no
 notification). The first half of IP8 is applied in the sandbox: if the sample person is not approved, no code and no credential are
 produced and the wallet receives `access_denied`; the "go to the institution's registration desk" guidance is not shown in the
-sandbox. The second half of IP8 ("the reason for rejection is not passed on in the provider's wording") is not applied in the
-sandbox: the sample-person provider's status is passed to the wallet in the error description; if a real provider is connected,
-IP8 must be applied. IP9 is not exercised in the sandbox: the sample-person provider runs inside the identity service, so a provider outage
+sandbox. The second half of IP8 ("the reason for rejection is not passed on in the provider's wording") is applied in the
+sandbox too: the identity service does not pass the sample-person provider's status to the wallet, the error description is a fixed
+text, and the status is written only to the server log. IP9 is not exercised in the sandbox: the sample-person provider runs inside the identity service, so a provider outage
 does not occur.
 
 **Still in force.** IP1, IP2, IP4, IP5 and IP11 are not suspended (`ADR-0108/IDT3`). IP2 is applied today at the sandbox's
@@ -443,7 +443,8 @@ IP8, IP9 and IDP8 is marked in §3 and §8. The same day (correction of [[ADR-01
 "Today (real network)" table and §9.4 item 1 ([[ADR-0089]] K5); the §3 note says that suspension concerns the real network and the
 sandbox state of every suspended rule is given; the §6 note describes the sandbox's narrower interface; the T3 row of §1 and the
 "Channel" row of §4 were brought up to date; the data-sharing proposal is restored in the security notes; the sandbox state of
-the second half of IP8 is written into §3 (in the sandbox the sample-person provider's status is passed on in the error description).
+the second half of IP8 is written into §3. The same day the implementation was corrected: the identity service does not pass the
+provider's status to the wallet, and the second half of IP8 is applied in the sandbox too.
 
 **Version note (2026-11-19; audit round — the version stays 1.0).** The §9 table was aligned with what the identity service does today, with no change in behaviour: `place_of_birth` (conditional), `issuing_authority` and `date_of_expiry` were added to the claim list ([[ADR-0091]]); the validity row separates the copy's technical `exp` (≤ 30 days) from the administrative expiry `date_of_expiry` ([[ADR-0089]]).
 

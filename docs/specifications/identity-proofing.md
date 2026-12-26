@@ -166,8 +166,8 @@ karar ucundan teyit edilir" yarısı ve IP10'un bağdaştırıcı arayüzü yar�
 uygulanır; IP7'nin bildirim yarısı, IP10'un sağlayıcı ve iş akışı kimliği ayarı yarısı, IP3 ve IP6 uygulanmaz (örnek
 kişi sağlayıcısına beklenen kimlik verilmez, bildirim yoktur). IP8'in ilk yarısı sandbox'ta uygulanır: örnek kişi onaylanmazsa kod ve
 belge üretilmez, cüzdana `access_denied` döner; "kurum kayıt masasına başvurun" yönlendirmesi sandbox'ta gösterilmez. IP8'in ikinci yarısı
-("ret gerekçesi sağlayıcı dilinde aktarılmaz") sandbox'ta uygulanmaz: örnek kişi sağlayıcısının durumu hata açıklamasında cüzdana
-aktarılır; gerçek bir sağlayıcı bağlanırsa IP8 uygulanmalıdır. IP9
+("ret gerekçesi sağlayıcı dilinde aktarılmaz") sandbox'ta da uygulanır: kimlik servisi örnek kişi sağlayıcısının durumunu cüzdana
+aktarmaz, hata açıklaması sabit bir metindir; durum yalnız sunucu günlüğüne yazılır. IP9
 sandbox'ta sınanmaz: örnek kişi sağlayıcısı kimlik servisinin içinde çalışır, sağlayıcı kesintisi oluşmaz.
 
 **Yürürlükte kalanlar.** IP1, IP2, IP4, IP5 ve IP11 askıya girmez (`ADR-0108/IDT3`). IP2 bugün sandbox'ın örnek kişi
@@ -432,8 +432,8 @@ konular 3 ve 4 güncellendi. Bölüm numaraları ve kodlar aynıdır. 2026-12-26
 §3 ve §8'de işaretlendi. Aynı gün ([[ADR-0108]] düzeltmesi): yenileme istisnası "Bugün (gerçek ağ)" tablosuna ve §9.4 madde 1'e yazıldı
 ([[ADR-0089]] K5); §3 notu askının gerçek ağ için olduğunu söyler ve askıdaki her kuralın sandbox'taki durumu yazıldı; §6 notu
 sandbox'ın daha dar arayüzünü anlatır; §1 T3 satırı ve §4 "Kanal" satırı bugünkü duruma göre düzeltildi; veri paylaşımı önerisi
-güvenlik notlarına geri yazıldı; IP8'in ikinci yarısının sandbox durumu §3'e yazıldı (sandbox'ta örnek kişi sağlayıcısının durumu hata
-açıklamasında aktarılır).
+güvenlik notlarına geri yazıldı; IP8'in ikinci yarısının sandbox durumu §3'e yazıldı. Aynı gün uygulama düzeltildi: kimlik servisi
+sağlayıcının durumunu cüzdana aktarmaz, IP8'in ikinci yarısı sandbox'ta da uygulanır.
 
 **Sürüm notu (2026-11-19; denetim turu — sürüm 1.0 kalır).** §9 tablosu kimlik servisinin bugünkü davranışına göre düzeltildi, davranış değişmedi: claim listesine `place_of_birth` (koşullu), `issuing_authority` ve `date_of_expiry` eklendi ([[ADR-0091]]); süre satırında kopyanın teknik `exp`'i (≤ 30 gün) ile idari bitiş `date_of_expiry` ayrıldı ([[ADR-0089]]).
 

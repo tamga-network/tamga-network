@@ -110,8 +110,8 @@ məlumat üçün, münasibət bitənə qədər. IP4 və RB-AP-23 əvvəl verilmi
 Sandbox-ın nümunə şəxsli axını üçün işarələr: (a) qrupundan IP7 ilə IDP5-in "qərar qərar ucundan təsdiqlənir" yarısı
 sandbox-da nümunə şəxs provayderi ilə tətbiq edilir. IP10-un interfeys yarısı sandbox-da daha dar formada tətbiq edilir; provayder və
 iş axını parametri yarısı tətbiq edilmir. IP8-in birinci yarısı tətbiq edilir (nümunə şəxs təsdiqlənməzsə kod və sənəd yaradılmır);
-ikinci yarısı tətbiq edilmir: sandbox-da nümunə şəxs provayderinin vəziyyəti xəta təsvirində cüzdana ötürülür; real provayder
-qoşularsa IP8 tətbiq edilməlidir. RB-AP-24-ün uyğunlaşdırma yarısı sandbox-da [[SPEC-ID-0003]] §5 cədvəli ilə tətbiq edilmir:
+ikinci yarısı da tətbiq edilir: şəxsiyyət xidməti nümunə şəxs provayderinin vəziyyətini cüzdana ötürmür (2026-12-26 düzəlişi,
+bənd 6). RB-AP-24-ün uyğunlaşdırma yarısı sandbox-da [[SPEC-ID-0003]] §5 cədvəli ilə tətbiq edilmir:
 şəxsiyyət xidməti nümunə şəxsin təsdiqini T səviyyəsi sahəsinə yazmır, yalnız yoxlama üsulunu və yolunu qeyd edir; şəxsiyyət
 sənədinin təqdimatını qəbul edən sənədi verən xidmət bağlamanı öz qeydində T2 kimi işarələyir. Səviyyə sənədə yazılmır və yoxlayan
 tərəfə ötürülmür. Qalanların sandbox-dakı qarşılığı spesifikasiyada (§3, §8) bir-bir işarələnib. (b) və (c) qrupları sandbox-da olduğu kimi tətbiq edilir (məlumatlandırma və açıq razılıq, şəxsə aid
@@ -176,7 +176,7 @@ bitməmiş şəxsiyyət sənədləri üçün bu qaydalar qüvvədədir və yenid
 | IDT1 | Cüzdan şəxsiyyət sənədi olmadan qurulur və istifadə edilir; şəbəkə cüzdanı istifadə etmək üçün şəxsiyyət yoxlaması şərti qoymur. |
 | IDT2 | Dayandırılmış qayda silinmir və kodu yenidən istifadə edilmir; onu yalnız provayderi və ya real bir şəxsiyyət yolunu açan qərar yenidən qüvvəyə mindirir və ya dəyişdirir. |
 | IDT3 | Dayandırma qadağaları və məlumatların qorunması qaydalarını əhatə etmir: məsafədən şəxsiyyət yoxlama provayderi ilə yalnız şəxsiyyət xidməti əlaqə qurur, təsvir və xam məlumat saxlanılmır, şəxsiyyət nömrəsi yalnız şəxsiyyət sənədində daşınır. |
-| IDT4 | Əvvəl verilmiş şəxsiyyət sənədi şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; cüzdan provayderinin dayandırılması və ya ləğvi halları istisnadır ([[ADR-0089]] K5). Şəxsin silmə sorğusu bütün nüsxələrini ləğv edir və qeydi silir. |
+| IDT4 | Əvvəl verilmiş şəxsiyyət sənədi şəxsiyyət qeydinin bitməsinə qədər etibarlıdır; cüzdan provayderinin siyahıda dayandırılması, ləğvi, fəaliyyətinin başa çatdırılması və ya siyahıda olmaması halları istisnadır ([[ADR-0089]] K5). Şəxsin silmə sorğusu bütün nüsxələrini ləğv edir və qeydi silir. |
 
 # Tətbiq ardıcıllığı
 
@@ -185,11 +185,13 @@ bitməmiş şəxsiyyət sənədləri üçün bu qaydalar qüvvədədir və yenid
 2. [[SPEC-ID-0003]]: ön məlumat xülasəsi və 2026-11-25 tarixli qeyd, §1 (T2 sətri və ETSI qeydi), §2, §3 və §8 (dayandırma
    işarələri), §7, §9 və cədvəlləri, §9.1, §9.3, təhlükəsizlik və məxfilik qeydləri, açıq məsələlər 3 və 4; K4 siyahısı §9-a
    əlavə edilir (§9.4).
-3. [[FW-RB-0003]]: §4.2 "Ön şərt" sətri, §4.3 (cədvəl, qaydalar abzası, yaş abzası), §4.4 (K4 ilə eyni sözlər).
+3. [[FW-RB-0003]]: §4.2 "Ön şərt" sətri, §4.3 (cədvəl, qaydalar abzası, yaş abzası), §4.4 (K4 ilə eyni sözlər); §6.1 müddət
+   cədvəli (psevdonim toxumu sətri; 2026-12-26 düzəlişi). Eyni sətir [[FW-POL-0001]] §2 cədvəlində də düzəldilir.
 4. [[FW-RB-0001]]: qayda sətirləri olduğu kimi qalır; RB-AP-ID-01 və RB-AP-23 üçün "bu gün bağlı provayder yoxdur" qeydi.
    RB-AP-24 sətrinə dayandırma işarəsi (2026-12-26 düzəlişi).
 5. İngilis və Azərbaycan dillərinə tərcümələr; ARF saytının ingiliscə səhifələri və buraxılış arxivi.
 6. Qayda indeksi yenidən yaradılır; dəyişikliklər jurnalı və qərar reyestri yenilənir.
+7. [[ADR-0040]] və [[ADR-0080]]: kontekstdəki geniş cümlə üçün tarixli qeyd (2026-12-26 düzəlişi).
 
 Bu, mətn qərarıdır; kod dəyişikliyi yoxdur.
 
@@ -197,8 +199,8 @@ Bu, mətn qərarıdır; kod dəyişikliyi yoxdur.
 
 **Accepted — 2026-12-25.** DECISIONS: D-ID-23.
 
-**Düzəliş — 2026-12-26 (layihə rəhbərliyinin təsdiqi ilə).** Qəbuldan sonrakı oxunuşda üç yer düzəldildi; yuxarıdakı qərar mətni
-buna uyğun dəyişdirildi. Davranış dəyişmədi; kod dəyişikliyi yoxdur.
+**Düzəliş — 2026-12-26 (layihə rəhbərliyinin təsdiqi ilə).** Qəbuldan sonrakı oxunuşda üç yer düzəldildi, eyni təsdiqin uyğunluq nəticəsi
+kimi daha altı yer (aşağıda 4–9); yuxarıdakı qərar mətni buna uyğun dəyişdirildi. Davranış dəyişmədi; kod dəyişikliyi yoxdur.
 
 1. **IDT3 daraldıldı.** Köhnə mətn "şəxsiyyət yoxlaması yalnız şəxsiyyət xidmətində aparılır" deyirdi; bu, qurumların öz şəxsiyyət
    yoxlama yollarını (e-poçt və SMS, qeydiyyat masası) da qadağan edirmiş kimi oxunurdu. Yeni mətn qadağanı olduğu kimi yazır:
@@ -214,18 +216,20 @@ buna uyğun dəyişdirildi. Davranış dəyişmədi; kod dəyişikliyi yoxdur.
 Eyni təsdiqin ardıcıllıq nəticələri kimi həmin gün bu yerlər də düzəldildi:
 
 4. **IDT4 yeniləmə istisnasını xatırladır.** Qayda "qeydin bitməsinə qədər etibarlıdır" deyirdi və K4 bənd 1-dəki istisnanı
-   daşımırdı. Əlavə edildi: cüzdan provayderinin dayandırılması və ya ləğvi halları istisnadır ([[ADR-0089]] K5).
+   daşımırdı. Əlavə edildi: cüzdan provayderinin siyahıda dayandırılması, ləğvi, fəaliyyətinin başa çatdırılması və ya siyahıda
+   olmaması halları istisnadır ([[ADR-0089]] K5).
 5. **K2-nin sandbox işarələri spesifikasiya ilə uyğunlaşdırıldı.** Köhnə mətn "IP10 sandbox-da tətbiq edilir" və "§6 interfeysi
    sandbox-da istifadə edildiyi üçün qalır" deyirdi. Yeni mətn: IP10-un interfeys yarısı sandbox-da daha dar formada tətbiq edilir,
    provayder və iş axını parametri yarısı tətbiq edilmir; §6 interfeysi provayderli yolun dizaynı kimi qalır, sandbox-ın nümunə şəxs
    provayderi daha dar interfeys tətbiq edir.
 6. **IP8-in ikinci yarısının sandbox vəziyyəti yazıldı.** "İmtina səbəbi provayderin dilində çatdırılmır" yarısı sandbox-da tətbiq
    edilmir: nümunə şəxs provayderinin vəziyyəti xəta təsvirində cüzdana ötürülür. Real provayder qoşularsa IP8 tətbiq edilməlidir.
+   (2026-12-26, həmin gün: tətbiq düzəldildi; şəxsiyyət xidməti provayderin vəziyyətini cüzdana ötürmür, IP8 sandbox-da da tətbiq edilir.)
 7. **RB-AP-24-ün sandbox vəziyyəti yazıldı.** Şəxsiyyət xidməti nümunə şəxsin təsdiqini T səviyyəsi sahəsinə yazmır; üsulu və yolu
    qeyd edir. Şəxsiyyət sənədinin təqdimatını qəbul edən sənədi verən xidmət bağlamanı öz qeydində T2 kimi işarələyir. Səviyyə
    sənədə yazılmır və yoxlayan tərəfə ötürülmür.
-8. **Psevdonim toxumunun etibarlılıq sətri düzəldildi** ([[FW-RB-0003]] §6.1). Köhnə mətn "şəxsiyyət sənədi ilə birlikdə yenilənir"
+8. **Psevdonim toxumunun etibarlılıq sətri düzəldildi** ([[FW-RB-0003]] §6.1; eyni sətir [[FW-POL-0001]] §2). Köhnə mətn "şəxsiyyət sənədi ilə birlikdə yenilənir"
    deyirdi. Toxum şəxsiyyət sənədi ilk dəfə veriləndə bir dəfə verilir; nüsxələr yenilənəndə yenidən verilmir. Real şəbəkədə bu gün
    yeni şəxsiyyət sənədi və toxum verilmir ([[ADR-0098]]; mağaza baxış kodu yolu ayrıdır, [[ADR-0033]]).
-9. **Əvvəlki qərarlardakı geniş cümləyə qeyd əlavə edildi.** [[ADR-0040]] və [[ADR-0080]] kontekstindəki "şəxsiyyət yoxlaması yalnız
-   şəxsiyyət xidmətində aparılır" cümləsinin əhatəsi 1-ci bənddəki daraltma ilə eynidir; hər iki qərara tarixli qeyd əlavə edildi.
+9. **Əvvəlki qərarlardakı geniş cümləyə qeyd əlavə edildi.** [[ADR-0040]] və [[ADR-0080]] kontekstindəki "şəxsiyyətin yoxlanılması
+   yalnız şəxsiyyət xidmətində aparılır" cümləsinin əhatəsi 1-ci bənddəki daraltma ilə eynidir; hər iki qərara tarixli qeyd əlavə edildi.

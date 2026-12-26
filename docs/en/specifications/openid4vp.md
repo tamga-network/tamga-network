@@ -4,7 +4,7 @@ title: "OpenID4VP profile"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Defines how a credential is presented from the wallet to the verifier. The Tamga profile on top of OpenID4VP 1.0 Final:
   DCQL queries (Presentation Exchange is NOT used), a signed request object, response encryption, the Digital Credentials API
@@ -107,7 +107,7 @@ x509_hash:Uvo3Htu…  →  base64url-decode  →  32 bytes  →  rpId lookup
 1. The request arrives, the x5c chain is verified (SPEC-ID-0002)
 2. The fingerprint is extracted from client_id
 3. It is looked up in RelyingPartyRegistry (through the indexer)
-   ├─ Not found         → "unregistered verifier" warning
+   ├─ Not found         → red warning if the registration certificate is valid; otherwise REJECT
    ├─ status != ACTIVE  → REJECT
    └─ Found             → allowedScopes are taken
 4. Does every claim in the DCQL query fall within the allowed scope?
@@ -404,13 +404,14 @@ on ACCEPTED they also return `pass_grant` and `pass` (a Tamga extension).
 
 > The protocol counterpart of [[SPEC-BC-0001]] §6; it relies on the resolution in §2.3.
 
-## 6.1 Three cases
+## 6.1 Four cases
 
 | Case | Wallet behaviour |
 |---|---|
 | Verifier registered, all claims within scope | Normal consent screen |
-| Verifier registered, **some claims outside scope** | **Over-asking warning** — out-of-scope fields are marked separately; the user can still approve |
+| Verifier registered, **some claims outside scope** | **Over-asking warning** — out-of-scope fields are marked separately; the user can still approve; the default choice is not to share ([[ADR-0109]]) |
 | Verifier **unregistered** (no registration certificate, or an invalid one) | **Rejected** without asking the person (§7.5, [[ADR-0056]] K10) |
+| Verifier has **no entry in the list**, a valid registration certificate | **Red warning**; the default choice is not to share, the decision is the person's ([[ADR-0100]] UR3) |
 
 **Change note 2026-11-04 — mdoc scope.** For an mdoc registration the scope is compared as a **namespace + element pair**: if the
 registration certificate allows `[namespace, element]`, the same element name in another namespace is out of scope; a

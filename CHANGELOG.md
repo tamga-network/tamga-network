@@ -37,9 +37,24 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
   Rulebook gives the sandbox state of RB-AP-24; the pseudonym seed row of the Identity Rulebook says the seed is issued once and
   not again when copies are renewed; ADR-0040 and ADR-0080 carry a dated note on the narrowed sentence; the Azerbaijani texts use
   one term for the identity verification provider.
-- Decisions: ADR-0109 drafted (Proposed, 2026-12-26; tr / en, no code change, no rule text changed): for a request outside the
-  verifier's registered scope the wallet warns and the decision is the person's; the hosted verifier's refusal stays. The Education
-  Rulebook §4.5 and the server verification guide carry a dated note pointing to the draft.
+- ADR-0108 correction, remaining items (2026-12-26; tr / en / az): the pseudonym seed row of the Revocation Policy says the seed
+  is issued once and not again when copies are renewed; IDT4 lists every case of the renewal exception (the wallet provider
+  suspended, revoked or retired in the list, or not listed); the correction note counts its consistency items and quotes the
+  sentences of ADR-0040 and ADR-0080 as written. The identity proofing specification no longer carries a sandbox exception for the
+  second half of IP8: the identity service does not pass the sample-person provider's status to the wallet (the error description
+  is a fixed text). A test string in `@tamga-network/wallet-core` follows the new error description.
+- Decisions: ADR-0109 accepted (2026-12-26; tr / en; affected texts tr / en / az; no change in code behaviour). For a request with
+  attributes outside the verifier's registered scope the wallet does not reject the request: it shows the out-of-scope attributes
+  with a separate warning, the default choice is not to share and the decision is the person's. The rule on the verifier's side is
+  unchanged: the verification pipeline rejects a presentation that carries a disclosed attribute beyond the registered scope (step
+  E3), and the verifier endpoints operated by Tamga do not create a request that exceeds the scope (AP6). Refusal and warning are
+  listed in one place for a verifier whose identity or registration cannot be verified. New rules OA1–OA4. Texts changed: Education
+  Rulebook §4.5, Tamga Rulebook RB-WP-04, the wallet specification §5.2 and WL8 (the default choice is not to share), the OpenID4VP
+  specification §2.3 and §6.1 (a fourth case: no entry in the list but a valid registration certificate → red warning), a note on
+  step E3 of the verification API, risk TR51, the references annex, the architecture summary for independent review, and the
+  guides for verifying on a server, registering as a verifier, troubleshooting, the wallet checklist and building a wallet. The
+  code example of the wallet-building guide now passes the registration certificate check to `checkRp` and the approval to
+  `respond`, as the API requires.
 
 - Azerbaijani docs, terminology (2026-12-26): one form per term in text, page titles, summaries and headings (some heading anchors
   changed) — "rulebook" is not translated; status list "ləğv siyahısı"; qualified "kvalifikasiyalı"; suspension "dayandırma";

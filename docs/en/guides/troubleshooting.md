@@ -4,7 +4,7 @@ title: "Troubleshooting"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Common problems and how to fix them: reasons for "could not be verified", rejected steps, trust list loading errors, wallet
   errors when receiving and presenting credentials, device attestation, registration applications and the service error format.
@@ -101,7 +101,7 @@ provider). Check your own provider's documentation.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| "Outside the registered scope" warning on screen | The verifier is not registered, or asks for fields outside its scope | Fix the verifier's entry and scope ([[GUIDE-0008]]) |
+| "Outside the registered scope" warning on screen | The verifier asks for fields outside its scope, or in a remote presentation has no entry in the trust list (with a valid registration certificate); in proximity a reader whose entry is not found is refused ([[ADR-0103]]) | Fix the verifier's entry and scope ([[GUIDE-0008]]) |
 | Registration certificate does not match | The organisation identifier in the registration certificate differs from the one in the access certificate | Both must come from the same official identification number ([[ADR-0026]]) |
 | Copies ran out | No verifier-specific copy is left | Ask the person; renewal comes from the institution ([[ADR-0023]]) |
 | Pseudonym request refused | The verifier is not registered, or its entry has no `pseudonyms` setting | Add the pseudonym setting to the entry ([[ADR-0031]]) |

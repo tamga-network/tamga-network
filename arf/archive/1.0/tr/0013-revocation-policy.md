@@ -4,7 +4,7 @@ title: "İptal Politikası"
 status: Active
 version: 1.0.0
 created: 2026-10-11
-last_updated: 2026-12-04
+last_updated: 2026-12-26
 summary: >
   Tamga ağındaki belge verenlerin (kimlik servisi ve kurumlar) verdiği belgelerin hangi koşullarda iptal edildiğini, kimin
   iptal isteyebileceğini, askıya almayı, iptal listesinin nasıl yayımlandığını ve iptalin ne kadar sürede etkili olduğunu tek
@@ -28,7 +28,7 @@ kaynak her satırda yazılıdır. Çelişkide kaynak geçerlidir (RB-ENF-05).
 |---|---|---|
 | Tamga kimlik belgesi `urn:tamga:id:IdentityAttestation:1` | **Evet** (zorunlu) | En çok 2 yıl geçerli; RB-AP-ID-04 |
 | ZK kopyası `urn:tamga:id:ShortLivedIdentityAttestation:1` | Hayır | En çok 24 saat geçerli; kısa ömür iptalin yerini tutar (ARF VCR_01; [[ADR-0044]]) |
-| Takma ad tohumu `urn:tamga:id:PseudonymSeed:1` | Hayır | Hiç gösterilmez; kimlik belgesiyle birlikte yenilenir ([[ADR-0031]]) |
+| Takma ad tohumu `urn:tamga:id:PseudonymSeed:1` | Hayır | Hiç gösterilmez; kimlik belgesi ilk verildiğinde bir kez verilir, kopya yenilemesinde yeniden verilmez ([[ADR-0031]]) |
 | Sürücü belgesi bilgisi `urn:tamga:id:DrivingLicenceAttestation:1` | **Evet** (zorunlu) | [[ADR-0039]] |
 | Öğrenci belgesi `urn:tamga:edu:StudentCredential:1` | Hayır | En çok 90 gün geçerli; kısa ömür iptalin yerini tutar; süresi dolmamış ama artık doğru olmayan belge kabul edilmiş bir risktir ([[FW-RB-0002]] §6) |
 | Diploma `urn:tamga:edu:DiplomaCredential:1` | **Evet** (zorunlu) | Süresiz belge ([[FW-RB-0002]] §6) |

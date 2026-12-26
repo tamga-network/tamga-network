@@ -4,7 +4,7 @@ title: "Sorun giderme"
 status: Active
 version: 1.0.0
 created: 2026-10-03
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Sık karşılaşılan sorunlar ve çözümleri: doğrulamada "doğrulanamadı" sebepleri, reddedilen adımlar, güven listesi yükleme
   hataları, cüzdanda belge alma ve gösterme hataları, cihaz kanıtı, kayıt başvurusu ve servis hata biçimi.
@@ -98,7 +98,7 @@ sağlayıcısı). Kendi sağlayıcınızın belgesine bakın.
 
 | Belirti | Sebep | Çözüm |
 |---|---|---|
-| Ekranda "kayıtlı kapsamın dışında" uyarısı | Doğrulayıcı kayıtlı değil ya da kapsamı dışında alan istiyor | Doğrulayıcı kaydını ve kapsamını düzeltin ([[GUIDE-0008]]) |
+| Ekranda "kayıtlı kapsamın dışında" uyarısı | Doğrulayıcı kapsamı dışında alan istiyor ya da uzaktan sunumda güven listesinde kaydı yok (geçerli kayıt sertifikasıyla); yakın alanda kaydı bulunamayan okuyucu reddedilir ([[ADR-0103]]) | Doğrulayıcı kaydını ve kapsamını düzeltin ([[GUIDE-0008]]) |
 | Kayıt sertifikası eşleşmiyor | Kayıt sertifikasındaki kurum kimlik numarası erişim sertifikasındakiyle aynı değil | İkisi de aynı resmî kimlik numarasından üretilmelidir ([[ADR-0026]]) |
 | Kopyalar tükendi | Doğrulayıcıya özel kopya kalmadı | Kişiye sorun; kurumdan yenileme alınır ([[ADR-0023]]) |
 | Takma ad isteği reddedildi | Doğrulayıcı kayıtlı değil ya da kaydında `pseudonyms` yok | Kayda takma ad ayarını ekleyin ([[ADR-0031]]) |

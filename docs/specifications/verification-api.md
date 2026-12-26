@@ -4,7 +4,7 @@ title: "Doğrulama hattı ve API"
 status: Active
 version: 1.0.0
 created: 2026-09-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Doğrulamanın kanonik algoritmasını ve issuer/verifier servislerinin HTTP
   yüzeyini tanımlar. Merkezî katkı ADIM KODU KAYIT DEFTERİdir: A1…E4, dört
@@ -119,7 +119,7 @@ Z1. A4–A7 Z1 kapsamındadır.
 |---|---|
 | `E1` | Assurance eşiği (ör. `category=EDUCATION && assurance>=I2`) |
 | `E2` | İstenen claim'lerin hepsi açıklanmış mı |
-| `E3` | RP scope aşımı yok mu ([[SPEC-PROTO-0002]] §6). RP kaydı zorunlu girdidir: verilmemesi RED, `null` (kayıtsız RP) RED; `"none"` adımı bilerek atlar ve E3 `checks_skipped`'te görünür ([[ADR-0056]] K4). Kapsam denetimine seçici açıklanan bütün alanlar ile kurumun açıkta bıraktığı alanlardan politikanın istedikleri girer; ikisi de `disclosed_claims`'te görünür |
+| `E3` | RP scope aşımı yok mu ([[SPEC-PROTO-0002]] §6). RP kaydı zorunlu girdidir: verilmemesi RED, `null` (kayıtsız RP) RED; `"none"` adımı bilerek atlar ve E3 `checks_skipped`'te görünür ([[ADR-0056]] K4). Kapsam denetimine seçici açıklanan bütün alanlar ile kurumun açıkta bıraktığı alanlardan politikanın istedikleri girer; ikisi de `disclosed_claims`'te görünür. Cüzdan kapsam dışı alanı uyarıyla paylaşsa da E3 reddeder ([[ADR-0109]] K1) |
 | `E4` | Denetim kaydı yazıldı — yalnız denetim kaydı yeri (`audit`) verildiyse ve kayıt yazıldıysa `checks_performed`'te; yoksa `checks_skipped`'te ([[ADR-0056]] K11). Denetim yazıcısı hata verirse doğrulama sonucu yine döner ve E4 `checks_skipped`'te görünür |
 
 ## 1.F — Takma ad → [[ADR-0031]] (yalnız barındırılan doğrulayıcı)
