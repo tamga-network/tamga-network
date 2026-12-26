@@ -9,7 +9,7 @@ outline: [2, 3]
 
 <div class="arf-meta">
 
-**Document** FW-TF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-25 · **Licence** CC BY 4.0
+**Document** FW-TF-0001 · **Version** 1.0.0 · **Status** Active · **Updated** 2026-12-26 · **Licence** CC BY 4.0
 Official English translation of the Turkish source text; in case of conflict the Turkish text prevails.
 
 </div>
@@ -205,7 +205,8 @@ purpose and the **privacy policy** for each intended use, whether it is a public
 intermediary relationship and the data protection authority it reports to. Only legal persons register. The fields that may be
 requested are then reviewed under data minimisation, an [[t:access-certificate]] is issued and the verifier is added to the list.
 A verifier cannot request fields outside its scope; the wallet shows the scope to the person. A verifier can run its own
-software or use the hosted verifier (an [[t:intermediary]]); in the second case the result and values are given only to the
+software, use the hosted verifier (an [[t:intermediary]]), or use both (the path is registered for each intended use,
+[[ADR-0110]]); on the intermediated path the result and values are given only to the
 verifier that proves itself with a signed statement, and only once.
 
 **[[t:registration-certificate|Registration certificate]].** The registrar (today Tamga, on behalf of the state) issues an [[t:ETSI]] TS 119 475

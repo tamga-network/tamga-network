@@ -114,7 +114,7 @@ Z1. A4–A7 Z1-in əhatəsindədir.
 |---|---|
 | `E1` | Assurance həddi (məs. `category=EDUCATION && assurance>=I2`) |
 | `E2` | Tələb olunan bütün claim-lər açıqlanıbmı |
-| `E3` | RP scope aşılmayıbmı ([[SPEC-PROTO-0002]] §6). RP qeydi məcburi girişdir: verilməməsi RƏDD, `null` (qeydiyyatsız RP) RƏDD; `"none"` addımı bilərəkdən buraxır və E3 `checks_skipped`-də görünür ([[ADR-0056]] K4). Əhatə yoxlamasına seçici paylaşılan bütün sahələr və qurumun açıq saxladığı sahələrdən siyasətin istədikləri daxildir; hər ikisi `disclosed_claims`-də görünür. Cüzdan əhatə dairəsindən kənar sahəni xəbərdarlıqla paylaşsa belə, E3 rədd edir ([[ADR-0109]] K1) |
+| `E3` | RP scope aşılmayıbmı ([[SPEC-PROTO-0002]] §6). RP qeydi məcburi girişdir: verilməməsi RƏDD, `null` (qeydiyyatsız RP) RƏDD; `"none"` addımı bilərəkdən buraxır və E3 `checks_skipped`-də görünür ([[ADR-0056]] K4). Əhatə yoxlamasına seçici paylaşılan bütün sahələr və qurumun açıq saxladığı sahələrdən siyasətin istədikləri daxildir; hər ikisi `disclosed_claims`-də görünür. Cüzdan əhatə dairəsindən kənar sahəni xəbərdarlıqla paylaşsa belə, E3 rədd edir ([[ADR-0109]] K1). Əhatə sorğunun yoluna görə hesablanır ([[ADR-0110]] IU4, IU6): yoxlama xəttinə təqdimatı açan vasitəçi bildirilməzsə (`viaIntermediary`, vasitəçinin `dns_name`-i) sorğu vasitəçisiz sayılır və yalnız `via_intermediary` daşımayan istifadələr əhatədir; bildirilərsə yalnız həmin vasitəçiyə bağlı istifadələr |
 | `E4` | Audit qeydi yazıldı — yalnız audit qeydi yeri (`audit`) verilibsə və qeyd yazılıbsa `checks_performed`-də; əks halda `checks_skipped`-də ([[ADR-0056]] K11). Audit yazıcısı xəta verərsə, yoxlama nəticəsi yenə qaytarılır və E4 `checks_skipped`-də görünür |
 
 ## 1.F — Psevdonim → [[ADR-0031]] (yalnız yerləşdirilmiş yoxlayıcı)
@@ -231,7 +231,7 @@ arasındakı fərq bir insanın işə götürülüb-götürülməməsidir.
   "indeterminate_reason": null,
 
   "spec_version": "SPEC-API-0001@1.0.0",
-  "sdk_version": "@tamga-network/verifier@0.14.0",
+  "sdk_version": "@tamga-network/verifier@0.15.0",
   "checks_performed": ["T0",
                        "A1","A2","A3","A3b","A3d","A4","A5","A6","A7","A8",
                        "B1","B2","B3","B4","B6",
@@ -475,6 +475,12 @@ müəyyən edilərkən bloklanır.
 yoxlayan tərəfin etibar siyahısındakı əhatəsini aşırsa, `POST /presentations` `400 policy_exceeds_scope` qaytarır (`detail` aşan
 sahələri sadalayır) və sorğu obyekti heç yaradılmır — həddi aşan tələb cüzdana çatmır.
 
+**Sorğunun yolu ([[ADR-0110]], 2026-12-26).** AP6 və E3 əhatəni sorğunun yoluna görə hesablayır. Yerləşdirilmiş yoxlayıcı bir
+yoxlayan tərəf adından təqdimat açdıqda yalnız həmin tərəfin **ona bağlı** istifadələri (`scopes[].via_intermediary` =
+yerləşdirilmiş yoxlayıcının `dns_name`-i) sayılır; yoxlayan tərəfin vasitəçisiz istifadələrinin sahələri vasitəçi üzərindən
+istənilə bilməz ([[ADR-0017]] HV6 bu istiqamətdə daraldı). Öz proqram təminatı ilə yoxlayan qurumda yalnız vasitəçisiz
+istifadələr sayılır; sorğuya əlavə edilən qeydiyyat sertifikatı da eyni yoldakı istifadədən seçilir (IU3–IU6).
+
 ---
 
 # 5. Sənədi verən servisin API-si
@@ -650,7 +656,7 @@ Nümunə saytın təqdimat başlatma ucu (`/sample-site/start`, yalnız sandbox)
 | **AP3** | Nəticə obyekti claim dəyərlərini deyil, adlarını daşıyır. |
 | **AP4** | `idx` heç bir API cavabında və ya qeyddə olmur. |
 | **AP5** | HTTP status kodu yoxlama nəticəsini kodlaşdırmır. |
-| **AP6** | Siyasətin `required_claims`-i RP-nin etibar siyahısındakı qeydinin scope-unu aşa bilməz. |
+| **AP6** | Siyasətin `required_claims`-i RP-nin etibar siyahısındakı qeydinin scope-unu aşa bilməz. Əhatə sorğunun yolundakı istifadələrdən hesablanır ([[ADR-0110]] IU4). |
 | **AP7** | Xətanın `detail` sahəsi fərdi məlumat ehtiva etmir. |
 | **AP8** | `C2` (sxem səlahiyyəti) heç bir konfiqurasiya ilə yan keçilə bilməz. |
 | **AP11** | `C1` və `C2` rəqəmsal sənədin `iat`-ını götürür; rəqəmsal sənədin verilmə vaxtına aid sorğular yoxlamada istifadə olunmur. İstisna: ZK təqdimatında (`mso_mdoc_zk`) sənədin imzalanma anı sübutda gizlidir; `C1` və `C2` sübutun vaxt damğasını götürür (§1.1, [[ADR-0032]]). |

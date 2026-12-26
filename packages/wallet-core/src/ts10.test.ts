@@ -9,6 +9,7 @@ import {
   encryptTs10,
   newState,
   ts10Identifier,
+  ts10LookupFromTrust,
   ts10MigrationData,
   ts10TransactionLog,
   ts8ReportAttachment,
@@ -184,6 +185,61 @@ describe("TS10 işlem günlüğü", () => {
     >;
     expect(plain.isIntermediary).toBe(false);
     expect(plain).not.toHaveProperty("intermediaryName");
+  });
+
+  it("ADR-0110: amaç ve gizlilik politikası isteğin yolundaki kullanımdan — doğrudan istekte aracısız, aracılıda o aracının kullanımı", () => {
+    const VCT = "urn:tamga:edu:DiplomaCredential:1";
+    const claims = ["is_graduate", "eqf_level"];
+    const use = (scope_id: string, via?: string) => ({
+      scope_id,
+      vct: VCT,
+      claims,
+      purpose: `purpose of ${scope_id}`,
+      privacy_policy_uri: `https://employer.example/privacy/${scope_id}`,
+      ...(via ? { via_intermediary: via } : {}),
+    });
+    const employer = {
+      dns_name: "employer.example",
+      legal_name: "Employer",
+      uses_intermediaries: ["hub.example", "hub2.example"],
+      scopes: [use("hiring-1", "hub.example"), use("hiring-direct-1"), use("hiring-2", "hub2.example")],
+    };
+    const hub = { dns_name: "hub.example", legal_name: "Hub", scopes: [] };
+    const byId: Record<string, unknown> = { "x509_hash:employer": employer, "x509_hash:hub": hub };
+    const byDns: Record<string, unknown> = { "employer.example": employer, "hub.example": hub };
+    const lk = ts10LookupFromTrust(
+      {
+        relyingParty: (id) => byId[id] ?? null,
+        relyingPartyByDnsName: (dns) => byDns[dns] ?? null,
+        issuer: () => null,
+      },
+      "https://trust.example/tl-tr.jws",
+    );
+    const entry = (intermediary?: string) => ({
+      ts: Date.UTC(2026, 11, 26),
+      clientId: "employer.example",
+      vct: VCT,
+      requested: claims,
+      disclosed: claims,
+      outcome: "sent" as const,
+      ...(intermediary ? { intermediary } : {}),
+    });
+    const tx = (intermediary?: string) =>
+      ts10TransactionLog({ ...newState("inst"), presentationLog: [entry(intermediary)] }, lk)[0].presentation as {
+        purpose?: Array<{ content: string }>;
+        privacyPolicy?: { policyURI: string };
+        interactingPartyName?: string;
+      };
+    // işverenin doğrudan isteği: aracısız kullanımın amacı (listede ilk sırada aracılı kullanım olsa da)
+    expect(tx().purpose?.[0].content).toBe("purpose of hiring-direct-1");
+    expect(tx().privacyPolicy?.policyURI).toBe("https://employer.example/privacy/hiring-direct-1");
+    // aracılı istek: o aracının kullanımı — aracı kayıt kimliğiyle de alan adıyla da yazılmış olabilir
+    expect(tx("x509_hash:hub").purpose?.[0].content).toBe("purpose of hiring-1");
+    expect(tx("hub.example").purpose?.[0].content).toBe("purpose of hiring-1");
+    expect(tx("x509_hash:hub").privacyPolicy?.policyURI).toBe("https://employer.example/privacy/hiring-1");
+    // listede çözülemeyen aracı: başka yolun amacı yazılmaz (ad ve kimlik yine dolar)
+    expect(tx("x509_hash:gone").purpose).toBeUndefined();
+    expect(tx("x509_hash:gone").interactingPartyName).toBe("Employer");
   });
 
   it("taşıma verisi: belge değeri ve anahtarı girmez", () => {

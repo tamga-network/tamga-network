@@ -166,7 +166,7 @@ bağlar (`BELGE/KOD` biçimi). "Proje yönetimi kararı", ağın geçici işletm
 | RB-WP-10 | [[ADR-0049]] |
 | RB-WP-11 | [[FW-TF-0001]] §4.6 |
 | RB-WP-12 | [[SPEC-CRED-0003]]/S14 |
-| RB-WP-13 | [[ADR-0017]] HV6; [[SPEC-WALLET-0001]]/WL5; [[ADR-0104]]/IB1, IB2 |
+| RB-WP-13 | [[ADR-0017]] HV6; [[SPEC-WALLET-0001]]/WL5; [[ADR-0104]]/IB1, IB2; [[ADR-0110]]/IU4, IU5 |
 | RB-WP-14 | [[ADR-0046]] EP2, EP3 |
 | RB-WP-15 | [[ADR-0047]] K3, WR3; AB ARF WURevocation_10, WIAM_06 |
 | RB-WP-16 | [[ADR-0047]] K4, WR4; AB ARF WURevocation_14, WURevocation_16 |

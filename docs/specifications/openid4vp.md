@@ -543,6 +543,16 @@ sunum için ikinci bir DC API isteği verir (politika tek `mso_mdoc` belgesi ist
   `sub`'ı, isteğin adına yapıldığı doğrulayıcının güven listesindeki kimlik numarasından (`identifiers[]`) yayıncının kuralıyla
   türetilen kurum kimliğine eşitse ait sayılır; değilse ya da o kayıtta kimlik numarası yoksa kayıt sertifikası denetimi geçersizdir
   ve istek reddedilir (IB1, IB2). Türetme işlevi yayıncı ve cüzdan çekirdeğinde ortaktır.
+- **Kullanım başına aracı ([[ADR-0110]], 2026-12-26):** bir doğrulayıcı aynı anda hem aracı üzerinden hem kendi yazılımıyla
+  doğrulama yapabilir; yol kullanım kaydında yazılıdır (`scopes[].via_intermediary`; alan yoksa kullanım aracısızdır). Yayıncı
+  aracısız kullanımın kayıt sertifikasına `intermediary` yazmaz, aracılı kullanımınkine yalnız o kullanımın aracısını yazar (IU3).
+  Cüzdan kapsamı isteğin yoluna göre hesaplar: aracısız istekte yalnız aracısız kullanımlar, aracılı istekte
+  (`tamga_on_behalf_of`) yalnız isteği imzalayan aracıya bağlı kullanımlar sayılır (IU4). Her sertifika yalnız üretildiği yolda
+  geçerlidir: bir doğrulayıcı adına yapılan istekte `intermediary` taşımayan sertifika, kimse adına yapılmayan istekte
+  `intermediary` taşıyan sertifika bu isteğe ait sayılmaz ve istek reddedilir (IU5). Sertifika ayrıca kaydın o yoldaki bir
+  kullanımına ait olmalıdır: kullanım kimliği (`intended_use_id`) doğrudan istekte imzalayanın aracısız bir kullanımının, aracılı
+  istekte asıl doğrulayıcının isteği imzalayan aracıya bağlı bir kullanımının `scope_id`'sidir (kurum kimlik numarası tek başına
+  yolu ayırmaz); imzalayan listede kayıtlı değilse bu bağ aranmaz.
 - **Yakın alan:** okuyucu kayıt sertifikasını CBOR biçiminde (`rc-wrp+cwt`, ETSI TS 119 475 §5.2.3) ItemsRequest'in
   `requestInfo.euWrprc` alanında gönderir (ISO/IEC 18013-5-REQ-04…07) ve isteği okuyucu sertifikasıyla imzalar (`readerAuth`).
   Cüzdan uzaktan akıştaki 1–4'ü uygular; 3'teki bağ `readerAuth` sertifikasındaki `organizationIdentifier` ile kurulur
@@ -705,7 +715,7 @@ kullanıcının hangi belgelere sahip olduğunu sorgu yaparak haritalayabilir.
 | **PV11** | `mso_mdoc` sunumunda cihaz imzası, client identifier'ın tamamını (prefix dahil), `nonce`'u, `response_uri`'yi ve yanıtın şifrelendiği anahtarın parmak izini bağlayan SessionTranscript (OpenID4VPHandover) üzerindedir; başka bir isteğe taşınan DeviceResponse A6'da reddedilir. |
 | **PV12** | Cüzdan, istenen alanlardan birini taşımayan belgeyi göndermez (`claim_sets` yoksa bütün alanlar, varsa seçilen kombinasyonun bütün alanları belgede olmalıdır); isteğe bağlı alan `claim_sets` ile istenir. |
 | **PV13** | Cüzdan imzalı istek nesnesini zamanla ve hedefle denetler: `exp` zorunludur ve geçmiş olamaz, `iat` 60 sn'den fazla ileri tarihli olamaz (saat kayması toleransı 60 sn), `aud` verilmişse `https://self-issued.me/v2` olmalıdır; aksi hâlde istek reddedilir. `dc+sd-jwt` sorgusu türü `meta.vct_values` ile belirtmelidir (türsüz sorgu reddedilir). |
-| **PV14** | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. |
+| **PV14** | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. Hangi kullanımın o aracıyla yapıldığı kullanım kaydındadır (`scopes[].via_intermediary`); aracı yalnız kendisine bağlı kullanımların alanlarını isteyebilir ([[ADR-0110]] IU2, IU4). |
 | **PV15** | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa ve dalsız yolu (DC API, Ek C) yoksa REJECTED olur ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
 **Uygulama notu.** PV9'u cüzdan uygular (§4.4): sınırı aşan imzalı istek reddedilir ve takma ad sorgusu da sayıya girer;

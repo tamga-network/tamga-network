@@ -4,7 +4,7 @@ title: "Əlavə A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga ekosisteminin idarəetmə çərçivəsi. World Bank-ın "Digital Wallets: Trust Frameworks" beşqatlı modeli əsasında qurulmuşdur: strategiya (vizyon, prinsiplər, hüquqi kontekst, risk, idarəetmə orqanları), texnologiya (əsas sənədə istinad), sxem qaydaları (rollar, qoşulma qapıları, həyat dövrü, təminat), uyğunluq (rejim, ISO/IEC 17000 rolları, uyğunluq testi, nəzarət, sanksiyalar, insidentlərə cavab) və müqavilələr (müqavilələr toplusu, xidmət səviyyələri, məsuliyyət, müqaviləyə xitam, varislik). eIDAS 2.0 və onun icra aktları qatının Türk dünyasındakı qarşılığıdır və dövlət öz üzərinə götürdükdə ona təhvil veriləcək aktivdir.
 translation_of: FW-TF-0001
@@ -189,7 +189,7 @@ nömrəsi (VKN və ya MERSİS), ünvan, əlaqə, xidmətin təsviri, hər istifa
 qurumu olub-olmaması, səlahiyyət növü, vasitəçi əlaqəsi və tabe olduğu məlumatların qorunması qurumu. Yalnız hüquqi şəxslər qeydiyyatdan keçir.
 Sonra tələb edilə biləcək sahələr məlumatların minimallaşdırılması prinsipi ilə yoxlanılır, [[t:access-certificate|giriş sertifikatı]] verilir və yoxlayan tərəf
 siyahıya əlavə olunur. Yoxlayan tərəf əhatə dairəsindən kənar sahə tələb edə bilməz; cüzdan əhatə dairəsini şəxsə göstərir. Yoxlayan tərəf öz proqram təminatını
-işlədə bilər və ya host edilən yoxlama xidmətindən ([[t:intermediary|vasitəçi]]) istifadə edə bilər; ikinci halda nəticə və dəyərlər yalnız
+işlədə bilər, host edilən yoxlama xidmətindən ([[t:intermediary|vasitəçi]]) istifadə edə bilər və ya ikisini birlikdə istifadə edə bilər (yol hər istifadə üçün ayrıca qeydə alınır, [[ADR-0110]]); vasitəçili yolda nəticə və dəyərlər yalnız
 imzalı bəyanatı ilə özünü sübut edən yoxlayan tərəfə və bir dəfə verilir.
 
 **[[t:registration-certificate|Qeydiyyat sertifikatı]].** Qeydiyyat orqanı (bu gün dövlət adından Tamga) hər istifadə üçün [[t:ETSI]] TS 119 475

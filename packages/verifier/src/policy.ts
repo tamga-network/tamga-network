@@ -7,6 +7,7 @@ import { pidSdJwtName } from "@tamga-network/core/pid";
 import { millisOrNow, type EpochMillis } from "@tamga-network/core/time";
 import { ALL as SCHEMA_DEFS } from "@tamga-network/schemas";
 import { constraintProblems, isRangeConstraint, validRangeConstraint } from "./policy-check.js";
+import { scopeOnPath } from "./scope-path.js";
 
 export type Assurance = "I1" | "I2" | "I3";
 export interface PolicyCredential {
@@ -187,8 +188,17 @@ export function scopeCovers(allowed: Set<string>, claim: string): boolean {
   return false;
 }
 
-/** AP6 — politika RP'nin kayıtlı scope'unu aşıyorsa hata listesi döner (boş = uygun). `nowMs` Unix milisaniyesi (ADR-0056 K12). */
-export function policyScopeViolations(p: Policy, rp: RelyingParty | null, nowMs?: EpochMillis): string[] {
+/**
+ * AP6 — politika RP'nin kayıtlı scope'unu aşıyorsa hata listesi döner (boş = uygun). `nowMs` Unix milisaniyesi (ADR-0056 K12).
+ * ADR-0110 IU4: kapsam isteğin yoluna göre — `viaIntermediary` (sunumu açacak aracının `dns_name`'i) verilmezse yalnız aracısız
+ * kullanımlar, verilirse yalnız o aracıya bağlı kullanımlar sayılır.
+ */
+export function policyScopeViolations(
+  p: Policy,
+  rp: RelyingParty | null,
+  nowMs?: EpochMillis,
+  viaIntermediary?: string,
+): string[] {
   const now = millisOrNow(nowMs);
   if (!rp) return ["relying party not registered"];
   // güvenlik incelemesi 2026-12-02: yalnız etkin kayıt (E3 ile aynı kural)
@@ -203,6 +213,7 @@ export function policyScopeViolations(p: Policy, rp: RelyingParty | null, nowMs?
         .filter(
           (s) =>
             c.vct_values.includes(s.vct) &&
+            scopeOnPath(s, viaIntermediary) &&
             new Date(s.valid_from).getTime() <= now &&
             (!s.valid_until || now < new Date(s.valid_until).getTime()),
         )
@@ -218,11 +229,14 @@ export function policyScopeViolations(p: Policy, rp: RelyingParty | null, nowMs?
 /**
  * ADR-0026: her DCQL sorgusunu karşılayan TEK kullanım (aynı vct ve sunum biçimi, geçerli, istenen alanların tamamı kapsamda). Kayıt sertifikası
  * kullanım başınadır; sorgu birden çok kullanıma yayılıyorsa ya da hiçbiri tam karşılamıyorsa o sorgu için sertifika eklenmez.
+ * ADR-0110 IU4: yalnız isteğin yolundaki kullanım seçilir (`viaIntermediary` yoksa aracısız kullanım) — aracısız kullanımın
+ * sertifikası aracılı istekte, aracılı kullanımınki doğrudan istekte cüzdanda geçmez (IU5).
  */
 export function registrationScopesFor(
   p: Policy,
   rp: RelyingParty | null,
   nowMs?: EpochMillis,
+  viaIntermediary?: string,
 ): Array<{ queryId: string; scopeId: string }> {
   const now = millisOrNow(nowMs);
   if (!rp || rp.status !== "ACTIVE") return [];
@@ -231,6 +245,7 @@ export function registrationScopesFor(
     const s = rp.scopes.find(
       (x) =>
         c.vct_values.includes(x.vct) &&
+        scopeOnPath(x, viaIntermediary) &&
         // 0.7.4: kullanım sunum biçimiyle kayıtlı (WRPRC `credentials` aynı biçimde; ARF RPRC_21 — eudi-dev K2 2026-10-29); biçimsiz
         // kullanım ve biçimsiz sorgu `dc+sd-jwt`
         ((x as { format?: string }).format ?? "dc+sd-jwt") === (c.format ?? "dc+sd-jwt") &&

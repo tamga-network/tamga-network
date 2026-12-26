@@ -529,6 +529,18 @@ gives a second DC API request for the same presentation (when the policy asks fo
   the identification number (`identifiers[]`) in the trust list record of the relying party on whose behalf the request is made;
   otherwise, or if that record has no identification number, the registration certificate check is invalid and the request is
   rejected (IB1, IB2). The publisher and the wallet core share the derivation function.
+- **Intermediary per use ([[ADR-0110]], 2026-12-26):** a verifier can verify both through an intermediary and with its own
+  software at the same time; the path is written on the use record (`scopes[].via_intermediary`; a use without the field is
+  direct). The publisher writes no `intermediary` into the registration certificate of a direct use, and writes only that use's
+  intermediary into the certificate of an intermediated use (IU3). The wallet computes the scope by the path of the request: in a
+  direct request only direct uses count, in an intermediated request (`tamga_on_behalf_of`) only the uses bound to the
+  intermediary that signed the request (IU4). Each certificate is valid only on the path it was produced for: a certificate
+  without `intermediary` in a request made on behalf of a verifier, and a certificate with `intermediary` in a request made on
+  behalf of no one, do not belong to the request and the request is rejected (IU5). The certificate must also belong to a use
+  of the record on that path: its use identifier (`intended_use_id`) is the `scope_id` of a direct use of the signer in a direct
+  request, and of a use of the principal verifier bound to the intermediary that signed the request in an intermediated one
+  (the organisation identifier alone does not separate the paths); if the signer is not registered in the list this binding is
+  not checked.
 - **Proximity:** the reader sends the registration certificate in CBOR form (`rc-wrp+cwt`, ETSI TS 119 475 §5.2.3) in the
   ItemsRequest's `requestInfo.euWrprc` (ISO/IEC 18013-5-REQ-04…07) and signs the request with its reader certificate
   (`readerAuth`). The wallet applies steps 1–4 of the remote flow; the binding in step 3 is made with the `organizationIdentifier`
@@ -698,7 +710,7 @@ verifier could map which credentials the user holds by sending queries.
 | **PV11** | In an `mso_mdoc` presentation, the device signature is over the SessionTranscript (OpenID4VPHandover) that binds the full client identifier (prefix included), the `nonce`, the `response_uri` and the thumbprint of the key the response is encrypted to; a DeviceResponse carried to another request is rejected in A6. |
 | **PV12** | The wallet does not send a credential that lacks any requested claim (without `claim_sets` every claim, with `claim_sets` every claim of the chosen combination must be in the credential); an optional claim is requested with `claim_sets`. |
 | **PV13** | The wallet checks the signed request object's time and audience: `exp` is required and must not have passed, `iat` must not be more than 60 s in the future (clock-skew tolerance 60 s), and `aud`, if present, must be `https://self-issued.me/v2`; otherwise the request is refused. A `dc+sd-jwt` query must name the type with `meta.vct_values` (an untyped query is refused). |
-| **PV14** | An intermediary verifier ([[ADR-0017]] K7) may send a request on behalf of an RP only when the relationship is written in both records: the RP lists the intermediary in `uses_intermediaries` and the intermediary lists the RP in `served_relying_parties`; on a one-sided claim the wallet refuses the request. |
+| **PV14** | An intermediary verifier ([[ADR-0017]] K7) may send a request on behalf of an RP only when the relationship is written in both records: the RP lists the intermediary in `uses_intermediaries` and the intermediary lists the RP in `served_relying_parties`; on a one-sided claim the wallet refuses the request. Which use runs through that intermediary is on the use record (`scopes[].via_intermediary`); the intermediary can request only the attributes of the uses bound to it ([[ADR-0110]] IU2, IU4). |
 | **PV15** | Every fetch of the `request_uri` is a separate request branch with a fresh `state` (≥ 128 bits, secret), a fresh `nonce` and a fresh ephemeral encryption key; a wallet error response closes only its own branch, and the presentation becomes REJECTED only if it has had a single fetch and has no branchless path (DC API, Annex C) ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
 **Implementation note.** The wallet enforces PV9 (§4.4): a signed request over the limit is rejected, and a pseudonym query

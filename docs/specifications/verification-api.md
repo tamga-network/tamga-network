@@ -119,7 +119,7 @@ Z1. A4–A7 Z1 kapsamındadır.
 |---|---|
 | `E1` | Assurance eşiği (ör. `category=EDUCATION && assurance>=I2`) |
 | `E2` | İstenen claim'lerin hepsi açıklanmış mı |
-| `E3` | RP scope aşımı yok mu ([[SPEC-PROTO-0002]] §6). RP kaydı zorunlu girdidir: verilmemesi RED, `null` (kayıtsız RP) RED; `"none"` adımı bilerek atlar ve E3 `checks_skipped`'te görünür ([[ADR-0056]] K4). Kapsam denetimine seçici açıklanan bütün alanlar ile kurumun açıkta bıraktığı alanlardan politikanın istedikleri girer; ikisi de `disclosed_claims`'te görünür. Cüzdan kapsam dışı alanı uyarıyla paylaşsa da E3 reddeder ([[ADR-0109]] K1) |
+| `E3` | RP scope aşımı yok mu ([[SPEC-PROTO-0002]] §6). RP kaydı zorunlu girdidir: verilmemesi RED, `null` (kayıtsız RP) RED; `"none"` adımı bilerek atlar ve E3 `checks_skipped`'te görünür ([[ADR-0056]] K4). Kapsam denetimine seçici açıklanan bütün alanlar ile kurumun açıkta bıraktığı alanlardan politikanın istedikleri girer; ikisi de `disclosed_claims`'te görünür. Cüzdan kapsam dışı alanı uyarıyla paylaşsa da E3 reddeder ([[ADR-0109]] K1). Kapsam isteğin yoluna göre hesaplanır ([[ADR-0110]] IU4, IU6): doğrulama hattına sunumu açan aracı bildirilmezse (`viaIntermediary`, aracının `dns_name`'i) istek aracısız sayılır ve yalnız `via_intermediary` taşımayan kullanımlar kapsamdır; bildirilirse yalnız o aracıya bağlı kullanımlar |
 | `E4` | Denetim kaydı yazıldı — yalnız denetim kaydı yeri (`audit`) verildiyse ve kayıt yazıldıysa `checks_performed`'te; yoksa `checks_skipped`'te ([[ADR-0056]] K11). Denetim yazıcısı hata verirse doğrulama sonucu yine döner ve E4 `checks_skipped`'te görünür |
 
 ## 1.F — Takma ad → [[ADR-0031]] (yalnız barındırılan doğrulayıcı)
@@ -243,7 +243,7 @@ arasındaki fark, bir insanın işe alınıp alınmamasıdır.
   "indeterminate_reason": null,
 
   "spec_version": "SPEC-API-0001@1.0.0",
-  "sdk_version": "@tamga-network/verifier@0.14.0",
+  "sdk_version": "@tamga-network/verifier@0.15.0",
   "checks_performed": ["T0",
                        "A1","A2","A3","A3b","A3d","A4","A5","A6","A7","A8",
                        "B1","B2","B3","B4","B6",
@@ -487,6 +487,12 @@ tanımlanırken engellenir.
 güven listesindeki kapsamını aşıyorsa `POST /presentations` `400 policy_exceeds_scope` döner (`detail` aşan alanları sayar) ve
 istek nesnesi hiç üretilmez — aşan talep cüzdana ulaşmaz.
 
+**İsteğin yolu ([[ADR-0110]], 2026-12-26).** AP6 ve E3 kapsamı isteğin yoluna göre hesaplar. Barındırılan doğrulayıcı bir
+doğrulayıcı adına sunum açtığında yalnız o doğrulayıcının **kendisine bağlı** kullanımları (`scopes[].via_intermediary` =
+barındırılan doğrulayıcının `dns_name`'i) sayılır; doğrulayıcının aracısız kullanımlarının alanları aracı üzerinden istenemez
+([[ADR-0017]] HV6 bu yönde daraldı). Kendi yazılımıyla doğrulayan kurumda yalnız aracısız kullanımlar sayılır; isteğe eklenen
+kayıt sertifikası da aynı yoldaki kullanımdan seçilir (IU3–IU6).
+
 ---
 
 # 5. Belge veren servis API'si
@@ -662,7 +668,7 @@ paralel yaşar ([[ARCH-0005]] §5.3 ile aynı politika).
 | **AP3** | Sonuç nesnesi claim değerlerini değil adlarını taşır. |
 | **AP4** | `idx` hiçbir API yanıtında veya kayıtta bulunmaz. |
 | **AP5** | HTTP durum kodu doğrulama sonucunu kodlamaz. |
-| **AP6** | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. |
+| **AP6** | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. Kapsam isteğin yolundaki kullanımlardan hesaplanır ([[ADR-0110]] IU4). |
 | **AP7** | Hata `detail` alanı kişisel veri içermez. |
 | **AP8** | `C2` (şema yetkisi) hiçbir yapılandırmayla atlanamaz. |
 | **AP11** | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgenin imza anı ispatta gizlidir; `C1` ve `C2` ispatın zaman damgasını alır (§1.1, [[ADR-0032]]). Ele geçirilme nedeniyle sert iptal edilmiş kurumun belgesi `iat`'tan bağımsız reddedilir ([[ADR-0099]] VT1). |

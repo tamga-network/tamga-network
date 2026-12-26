@@ -3,6 +3,13 @@ import { describe, it, expect } from "vitest";
 import { ENTITLEMENT_URI, buildWrprcPayloads, semanticIdentifier } from "../src/wrprc.js";
 import { assignWrprcStatus, emptyState } from "../src/wrprc-status.js";
 
+/** ADR-0110 K1: doğrulayıcının bütün kullanımları adı verilen aracıya bağlanmış hâli. */
+const via = <T extends { scopes: object[] }>(r: T, hub: string) => ({
+  ...r,
+  uses_intermediaries: [hub],
+  scopes: r.scopes.map((x) => ({ ...x, via_intermediary: hub })),
+});
+
 const now = new Date("2026-10-01T00:00:00Z");
 const nowSec = Math.floor(now.getTime() / 1000);
 const reg = {
@@ -215,7 +222,7 @@ describe("kayıt sertifikası (ADR-0026)", () => {
       served_relying_parties: ["shop.example"],
     };
     const { items } = buildWrprcPayloads(
-      { relying_parties: [{ ...rp, uses_intermediaries: [hub.dns_name] }, hub], issuers: [] },
+      { relying_parties: [via(rp, hub.dns_name), hub], issuers: [] },
       { now, registryUri: "u" },
     );
     expect(items[0].payload.intermediary).toEqual({ sub: "VATTR-9", sname: "Hub" });
@@ -243,7 +250,7 @@ describe("kayıt sertifikası (ADR-0026)", () => {
       scopes: [],
       served_relying_parties: ["shop.example"],
     };
-    const tl = { relying_parties: [{ ...rp, uses_intermediaries: [hub.dns_name] }, hub], issuers: [] };
+    const tl = { relying_parties: [via(rp, hub.dns_name), hub], issuers: [] };
     const ids: Record<string, string> = { "shop.example": "VATTR-1234567890", "verify.example": "VATTR-9" };
     expect(buildWrprcPayloads(tl, { now, registryUri: "u", orgIdOf: (d) => ids[d] }).items).toHaveLength(1);
     expect(
@@ -263,7 +270,7 @@ describe("ADR-0017 K7: aracı etkin ve ilişki iki kayıtta yazılı olmadan ser
     scopes: [],
     served_relying_parties: ["shop.example"],
   };
-  const shop = { ...rp, uses_intermediaries: [hub.dns_name] };
+  const shop = via(rp, hub.dns_name);
   const build = (h: Record<string, unknown>) =>
     buildWrprcPayloads({ relying_parties: [shop, h], issuers: [] }, { now, registryUri: "u" });
 
@@ -286,5 +293,77 @@ describe("ADR-0017 K7: aracı etkin ve ilişki iki kayıtta yazılı olmadan ser
     expect(r.items).toEqual([]);
     expect(r.skipped[0]).toMatch(/served_relying_parties/);
     expect(build({ ...hub, served_relying_parties: undefined }).items).toEqual([]);
+  });
+});
+
+describe("ADR-0110: aracı bilgisi kullanım başına (IU1–IU3)", () => {
+  const hub = {
+    ...rp,
+    rp_id: "0xhub",
+    client_id: `x509_hash:${"H".repeat(43)}`,
+    dns_name: "verify.example",
+    trade_name: "Hub",
+    identifiers: [{ scheme: "TR-VKN", value: "9" }],
+    scopes: [],
+    served_relying_parties: ["shop.example"],
+  };
+  const direct = { ...rp.scopes[0], scope_id: "discount-direct-1" };
+  const mediated = { ...rp.scopes[0], via_intermediary: hub.dns_name };
+  const shop = { ...rp, uses_intermediaries: [hub.dns_name], scopes: [mediated, direct] };
+  const ids: Record<string, string> = { "shop.example": "VATTR-1234567890", "verify.example": "VATTR-9" };
+  const build = (h: Record<string, unknown> = hub, s: Record<string, unknown> = shop, orgIds = ids) =>
+    buildWrprcPayloads({ relying_parties: [s, h], issuers: [] }, { now, registryUri: "u", orgIdOf: (d) => orgIds[d] });
+  const byScope = (r: ReturnType<typeof build>) => Object.fromEntries(r.items.map((i) => [i.scope_id, i.payload]));
+
+  it("IU1/IU3: kökte aracı yazılı olsa da alanı taşımayan kullanım aracısızdır — sertifikada intermediary yok (miras yok)", () => {
+    const c = byScope(build());
+    expect(Object.keys(c).sort()).toEqual(["discount-1", "discount-direct-1"]);
+    expect(c["discount-direct-1"].intermediary).toBeUndefined();
+    expect(c["discount-direct-1"].sub).toBe("VATTR-1234567890");
+    expect(c["discount-1"].intermediary).toEqual({ sub: "VATTR-9", sname: "Hub" });
+  });
+
+  it("IU3: aracılı kullanıma yalnız O kullanımın aracısı yazılır (kökteki ilk aracı değil)", () => {
+    const hub2 = {
+      ...hub,
+      rp_id: "0xhub2",
+      dns_name: "second.example",
+      trade_name: "Second",
+      identifiers: [{ scheme: "TR-VKN", value: "8" }],
+    };
+    const two = {
+      ...rp,
+      uses_intermediaries: [hub.dns_name, hub2.dns_name],
+      scopes: [mediated, { ...direct, scope_id: "discount-2", via_intermediary: hub2.dns_name }],
+    };
+    const r = buildWrprcPayloads({ relying_parties: [two, hub, hub2], issuers: [] }, { now, registryUri: "u" });
+    const c = Object.fromEntries(r.items.map((i) => [i.scope_id, i.payload.intermediary]));
+    expect(c).toEqual({
+      "discount-1": { sub: "VATTR-9", sname: "Hub" },
+      "discount-2": { sub: "VATTR-8", sname: "Second" },
+    });
+  });
+
+  it("K3: aracı sorunluysa (askıda, ilişki tek taraflı, kökte yazılı değil, kimlik numarası yok) YALNIZ o kullanım düşer", () => {
+    for (const bad of [
+      build({ ...hub, status: "SUSPENDED" }),
+      build({ ...hub, served_relying_parties: [] }),
+      build(hub, { ...shop, uses_intermediaries: [] }),
+      build({ ...hub, identifiers: [] }),
+    ]) {
+      expect(bad.items.map((i) => i.scope_id)).toEqual(["discount-direct-1"]);
+      expect(bad.items[0].payload.intermediary).toBeUndefined();
+      expect(bad.skipped.join(" ")).toMatch(/discount-1.*verify\.example/);
+    }
+  });
+
+  it("K3/K6-6: aracısız kullanımın bağı doğrulayıcının KENDİ erişim sertifikasıyla; numara yoksa yalnız aracısız kullanım düşer", () => {
+    const r = build(hub, shop, { "verify.example": "VATTR-9" });
+    expect(r.items.map((i) => i.scope_id)).toEqual(["discount-1"]);
+    expect(r.skipped.join(" ")).toMatch(/discount-direct-1.*shop\.example.*organizationIdentifier yok/);
+    // aracının sertifikası tutmuyorsa yalnız aracılı kullanım düşer
+    expect(build(hub, shop, { "shop.example": "VATTR-1234567890" }).items.map((i) => i.scope_id)).toEqual([
+      "discount-direct-1",
+    ]);
   });
 });

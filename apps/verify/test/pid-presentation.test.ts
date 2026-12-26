@@ -24,6 +24,7 @@ import {
   matchDcql,
   registrarKeysOf,
   newState,
+  parseDcApiRequest,
   parseVpUri,
   receiveCredentials,
   respond,
@@ -269,6 +270,70 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
     expect(checkRp(rec, req, matches[0], epochMillis(Date.now()), undefined, reg).approval).toBeTruthy();
     // denetim sonucu verilmezse onay yok (ADR-0056 MR1 kalıbı)
     expect(checkRp(rec, req, matches[0], epochMillis(Date.now())).registrationReason).toBe("registration_not_checked");
+  });
+
+  it("ADR-0110 IU4: tarayıcı (DC API) yolunda aracılı sunum — kapsam asıl doğrulayıcının aracıya bağlı kullanımından, ACCEPTED", async () => {
+    const r = await walletWithPid(statusUris.ok, "pid-dc-api");
+    const owner = await pemRpSigner(key("rp-sikkebank"), cert("rp-sikkebank"));
+    const auth = async () => `Bearer ${await createRpAssertion(owner, BASE)}`;
+    const ownerRec = rpRecordOf(app.trust(), owner.clientId) as RpRecord;
+    // yol: asıl doğrulayıcının PID kullanımı aracıya (bu servise) bağlı; aracısız kullanımı yok
+    expect(ownerRec.scopes.filter((s) => s.vct === VCT).every((s) => !!s.via_intermediary)).toBe(true);
+    const origin = `https://${ownerRec.dns_name}`;
+    const made = await app.inject({
+      method: "POST",
+      url: "/presentations",
+      headers: { accept: "application/json", "content-type": "application/json", authorization: await auth() },
+      payload: { policy_id: "bank-account-opening-pid", dc_api_origin: origin },
+    });
+    expect(made.statusCode, made.body).toBe(200);
+    const created = made.json() as {
+      presentation_id: string;
+      dc_api_request?: { protocol: string; data: { request: string } };
+    };
+    const req = parseDcApiRequest(created.dc_api_request!, origin, LOCAL);
+    expect(req.onBehalfOf).toBe(owner.clientId);
+    const { matches } = matchDcql(req.dcql, r.state.credentials);
+    const signerRec = rpRecordOf(app.trust(), req.clientId) as RpRecord;
+    const registrarKeys = registrarKeysOf({ lotl: JSON.parse(readFileSync(resolve(DIST, "lotl.json"), "utf8")) });
+    const reg = checkRegistrationCerts(
+      req,
+      registrarKeys,
+      matches[0],
+      epochMillis(Date.now()),
+      undefined,
+      { registeredFingerprints: [signerRec.access_cert_fingerprint_sha256] },
+      ownerRec,
+      signerRec,
+    );
+    expect(reg).toMatchObject({ present: true, valid: true, signerTrusted: true });
+    const chk = checkRp(signerRec, req, matches[0], epochMillis(Date.now()), ownerRec, reg);
+    expect(chk.approval).toBeTruthy();
+    expect(chk.overAsk).toEqual([]);
+    const copy = matches[0].credential.copies[0];
+    const out = await respond({
+      approval: chk.approval!,
+      request: req,
+      matches: [{ match: matches[0], keyRef: copy.keyRef, combined: copy.combined, disclose: matches[0].requested }],
+      keys,
+      http,
+      allowLocalDevHost: true,
+    });
+    const posted = await app.inject({
+      method: "POST",
+      url: "/vp/response",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      payload: `response=${encodeURIComponent(out.dcApiResponse!.response)}`,
+    });
+    expect(posted.statusCode, posted.body).toBe(200);
+    const res = (
+      await app.inject({
+        method: "GET",
+        url: `/presentations/${created.presentation_id}`,
+        headers: { authorization: await auth() },
+      })
+    ).json() as { outcome: string; failed_step: string | null; failed_reason: string | null };
+    expect(res.outcome, JSON.stringify([res.failed_step, res.failed_reason])).toBe("ACCEPTED");
   });
 
   it("iptal edilmiş PID REJECTED (D)", async () => {

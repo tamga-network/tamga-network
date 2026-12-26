@@ -142,6 +142,8 @@ export interface Wrprc {
   /** ETSI TS 119 475: kullanımın amacı, dil başına (`value`; ETSI TS 119 602 biçimindeki `content` da okunur) */
   purpose?: Array<{ lang?: string; value?: string; content?: string }>;
   intermediary?: { sub?: string };
+  /** Kayıttaki kullanımın kimliği (`scopes[].scope_id`; ETSI TS 119 475 `intended_use_id`) */
+  intended_use_id?: string;
   /** ADR-0068 / ETSI TS 119 475 §6.1.3: politika kimlikleri (OID) ve politika belgesinin adresi */
   policy_id?: string[];
   certificate_policy?: string;
@@ -346,18 +348,57 @@ export function issuerRegistrationStatusRefs(
 }
 
 /** ADR-0104: aracılı istekte asıl doğrulayıcının kaydından gereken alanlar (`rpRecordOf(source, req.onBehalfOf)`). */
-export type OnBehalfRecord = Pick<RpRecord, "client_id" | "dns_name" | "identifiers">;
+export type OnBehalfRecord = Pick<RpRecord, "client_id" | "dns_name" | "identifiers"> & {
+  /** ADR-0110: kullanımlar — verilirse sertifikanın kullanım kimliği isteğin yolundaki bir kullanımla eşleşmelidir */
+  scopes?: UseRef[];
+};
+/** Bir kullanımın yolu için gereken alanlar (`RpRecord.scopes` öğesi bu biçimdedir). */
+export type UseRef = { scope_id: string; via_intermediary?: string };
+/** ADR-0110: isteği imzalayanın imzalı listedeki kaydından gereken alanlar (`rpRecordOf(source, req.clientId)`). */
+export type SignerRecord = Pick<RpRecord, "dns_name"> & { scopes?: UseRef[] };
+
+/**
+ * ADR-0110 (uygulama notu, sertifika–kullanım bağı): sertifika, kaydın isteğin yolundaki bir kullanımına mı ait — sorun yoksa
+ * `null`. Kurum kimlik numarası tek başına yolu ayırmaz (aracı ile kurum, ya da iki aracı aynı numarayı taşıyabilir): sertifikanın
+ * `intended_use_id`'si doğrudan istekte imzalayanın aracısız bir kullanımının, aracılı istekte asıl doğrulayıcının İMZALAYAN
+ * aracıya bağlı bir kullanımının `scope_id`'sidir. İlgili kayıt verilmediyse (imzalayan listede kayıtlı değil) bağ aranmaz;
+ * aracılı istekte imzalayanın kaydı verilmediyse kimlik en azından aracılı bir kullanıma ait olmalıdır.
+ */
+function useProblem(
+  req: VpRequest,
+  payload: Wrprc,
+  onBehalf: OnBehalfRecord | null | undefined,
+  signer: SignerRecord | null | undefined,
+): string | null {
+  const scopes = req.onBehalfOf ? onBehalf?.scopes : signer?.scopes;
+  if (!Array.isArray(scopes)) return null;
+  const onPath = (s: UseRef) =>
+    req.onBehalfOf
+      ? signer?.dns_name
+        ? s.via_intermediary === signer.dns_name
+        : s.via_intermediary !== undefined
+      : s.via_intermediary === undefined;
+  const id = payload.intended_use_id;
+  return typeof id === "string" && scopes.some((s) => s.scope_id === id && onPath(s))
+    ? null
+    : "registration certificate is not for a registered use on the path of this request";
+}
 
 /**
  * ADR-0104 IB1/IB2: sertifika, isteğin adına yapıldığı doğrulayıcıya mı ait — sorun yoksa `null`, varsa neden. Aracılı istekte
  * `sub` asıl doğrulayıcının (kaydı bu isteğin `onBehalfOf`'una ait olmalı) kimlik numarasından türetilen kimliğe eşit olmalı;
- * kimlik numarası ya da kayıt yoksa geçersiz. Kimse adına olmayan istekte aracılı sertifika sayılmaz.
+ * kimlik numarası ya da kayıt yoksa geçersiz. Kimse adına olmayan istekte aracılı sertifika sayılmaz; bir doğrulayıcı adına
+ * yapılan istekte aracısız sertifika sayılmaz (ADR-0110 IU5 — her sertifika yalnız üretildiği yolda geçerlidir).
  */
 function principalProblem(req: VpRequest, payload: Wrprc, onBehalf: OnBehalfRecord | null | undefined): string | null {
   if (!req.onBehalfOf)
     return payload.intermediary
       ? "intermediated registration certificate in a request that is not made on behalf of a relying party"
       : null;
+  // ADR-0110 IU5 (K5): bir doğrulayıcı adına yapılan istekte yalnız aracılı kullanımın sertifikası sayılır — aracısız kullanımın
+  // sertifikası (`intermediary` yok) aracının imzaladığı istekte geçmez (aracı ile asıl doğrulayıcı aynı kurum numarasını taşısa da)
+  if (!payload.intermediary?.sub)
+    return "registration certificate of a direct use in a request made on behalf of a relying party";
   const forThis = !!onBehalf && (onBehalf.client_id === req.onBehalfOf || onBehalf.dns_name === req.onBehalfOf);
   const want = forThis ? semanticIdentifier(onBehalf.identifiers) : null;
   return want && payload.sub === want
@@ -396,6 +437,8 @@ export function relevantRegistrationCerts(
   statuses?: RegistrationStatusLookup,
   signerTrust?: Partial<ReaderTrust> | "none",
   onBehalf?: OnBehalfRecord | null,
+  /** ADR-0110: isteği imzalayanın imzalı listedeki kaydı (kayıtlı değilse `null`) — sertifika–kullanım bağı için */
+  signer?: SignerRecord | null,
 ): {
   present: boolean;
   valid: boolean;
@@ -436,7 +479,7 @@ export function relevantRegistrationCerts(
         reason: "registration certificate does not belong to the reader's certificate",
         certs: [],
       };
-    const principal = principalProblem(req, v.payload, onBehalf);
+    const principal = principalProblem(req, v.payload, onBehalf) ?? useProblem(req, v.payload, onBehalf, signer);
     if (principal) return { present: true, valid: false, reason: principal, certs: [] };
     if (untrusted) return { present: true, valid: false, reason: "untrusted_access_certificate", certs: [] };
     const st = registrationStatusOf(v.payload, statuses);
@@ -472,7 +515,7 @@ export function relevantRegistrationCerts(
     const expectedSub = payload.intermediary?.sub ?? payload.sub;
     if (!orgId || !expectedSub || orgId !== expectedSub)
       return fail("registration certificate does not belong to the certificate that signed the request");
-    const principal = principalProblem(req, payload, onBehalf);
+    const principal = principalProblem(req, payload, onBehalf) ?? useProblem(req, payload, onBehalf, signer);
     if (principal) return fail(principal);
     if (untrusted) return fail("untrusted_access_certificate");
     // ADR-0068 K5: iptal edilmiş sertifika isteği bütünüyle geçersiz kılar (WRC4)
@@ -515,9 +558,14 @@ export function checkRegistrationCerts(
   statuses?: RegistrationStatusLookup,
   signerTrust?: Partial<ReaderTrust> | "none",
   onBehalf?: OnBehalfRecord | null,
+  /**
+   * ADR-0110: isteği imzalayanın imzalı listedeki kaydı (`checkRp`'ye verilen `rp`; kayıtlı değilse `null`). VERİLMELİDİR:
+   * verilirse sertifika yalnız isteğin yolundaki bir kullanıma aitse geçerlidir; verilmezse doğrudan istekte bu bağ aranamaz.
+   */
+  signer?: SignerRecord | null,
 ): RegistrationCertCheck {
   const now = millisOrNow(nowMs);
-  const r = relevantRegistrationCerts(req, registrarKeys, match, now, statuses, signerTrust, onBehalf);
+  const r = relevantRegistrationCerts(req, registrarKeys, match, now, statuses, signerTrust, onBehalf, signer);
   if (!r.present) return missingRegistrationPolicy();
   if (!r.valid) return { present: true, valid: false, reason: r.reason };
   const relevant = r.certs.map((c) => c.payload);

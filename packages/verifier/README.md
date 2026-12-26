@@ -74,6 +74,12 @@ A complete, tested version: [`examples/02-verify-own-server`](https://github.com
 
 - `verifyPresentation` requires `rp`: the relying party's registration, `null` for an unregistered party (rejected), or `"none"`
   to skip the scope check (E3) deliberately. E4 is reported as performed only when you pass an `audit` function.
+- The scope follows the path of the request: uses registered for an intermediary (`scopes[].via_intermediary`) count only when
+  you pass that intermediary's `dns_name` as `viaIntermediary` — to `verifyPresentation`, and as the last argument of
+  `policyScopeViolations`, `registrationScopesFor` and `registrationPicksFor`. Without it the request is treated as direct and only
+  the verifier's direct uses count. Pass it only if you open presentations on behalf of other verifiers. If the audience is a
+  certificate identifier (`x509_hash:`) and `rp` is the record of a different verifier, `verifyPresentation` rejects at E3 unless
+  `viaIntermediary` is given — an intermediary cannot forget the path.
 - `isYes(output, "age_over_18")` reads a yes/no attribute safely: `true` only for an ACCEPTED result whose value is exactly `true`.
 - `PassRegistry.issue({ verified, presentationId, policy })` takes the ACCEPTED output of `verifyPresentation` itself; anything
   else (rejected, hand-made or modified) throws.

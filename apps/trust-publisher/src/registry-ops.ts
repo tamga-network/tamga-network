@@ -8,7 +8,7 @@
  */
 import { issuerGaps, issuerEntitlements, rpGaps } from "./registration.js";
 import { semanticIdentifier } from "./wrprc.js";
-import { contactProblems, normalizeDnsName } from "./source-checks.js";
+import { contactProblems, intermediaryUseProblems, normalizeDnsName } from "./source-checks.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Rec = Record<string, any>;
@@ -182,6 +182,9 @@ export function addRelyingParty(src: Rec, app: Rec, env: RegistryEnv, opts: { ap
   const scopes = (app.scopes ?? []) as Rec[];
   if (!scopes.length) p.push("scopes: en az bir kullanım");
   p.push(...scopeProblems(scopes, env));
+  // ADR-0110 K6: kullanımın aracısı kökteki listede; kökteki her aracı en az bir kullanımda (başvurunun kendi kullanımlarında)
+  p.push(...intermediaryUseProblems([{ ...app, scopes: Array.isArray(app.scopes) ? app.scopes : [] }], env.now));
+  p.push(...intermediaryRelationProblems(rps, app.dns_name, scopes));
   for (const g of rpGaps(app)) p.push(`kayıt verisi eksik (ADR-0024): ${g}`);
   p.push(...contactProblems("başvuru", app.contact));
   if (reRegister) {
@@ -222,6 +225,30 @@ export function addRelyingParty(src: Rec, app: Rec, env: RegistryEnv, opts: { ap
   return out;
 }
 
+/**
+ * ADR-0110 K6/5: kullanımda adı geçen aracı kayıtlı ve etkin bir doğrulayıcıdır ve ilişkiyi kendi kaydında karşılıklı yazmıştır
+ * (`served_relying_parties`, ADR-0017 K7). Yalnız eklenen kullanımlara bakılır; yayın aynı koşulu kullanım başına yeniden arar
+ * (`wrprc.ts` — aracı sonradan askıya alınırsa yalnız o kullanımın sertifikası üretilmez).
+ */
+function intermediaryRelationProblems(rps: Rec[], dnsName: unknown, scopes: Rec[]): string[] {
+  const out: string[] = [];
+  const self = typeof dnsName === "string" ? normalizeDnsName(dnsName) : "";
+  for (const name of new Set(scopes.map((s) => s?.via_intermediary).filter((v) => typeof v === "string") as string[])) {
+    const via = rps.find((r) => normalizeDnsName(r.dns_name) === normalizeDnsName(name));
+    if (!via || via.status !== "ACTIVE")
+      out.push(`via_intermediary: ${name} kayıtlı ve etkin bir doğrulayıcı değil (ADR-0110 K6, ADR-0017 K7)`);
+    else if (
+      !((via.served_relying_parties as unknown[] | undefined) ?? []).some(
+        (d) => typeof d === "string" && normalizeDnsName(d) === self,
+      )
+    )
+      out.push(
+        `via_intermediary: ${name} bu doğrulayıcıyı served_relying_parties listesinde yazmıyor — ilişki karşılıklı olmalı (ADR-0110 K6, ADR-0017 K7)`,
+      );
+  }
+  return out;
+}
+
 /** Kayıtlı doğrulayıcıya yeni kullanım (kapsam) ekler. */
 export function addScope(src: Rec, dnsName: string, scope: Rec, env: RegistryEnv): Rec {
   const out = clone(src);
@@ -229,6 +256,9 @@ export function addScope(src: Rec, dnsName: string, scope: Rec, env: RegistryEnv
   if (!rp) throw new RegistryError([`doğrulayıcı yok: ${dnsName}`]);
   const p = scopeProblems([scope], env);
   if ((rp.scopes as Rec[]).some((s) => s.scope_id === scope.scope_id)) p.push(`scope_id zaten var: ${scope.scope_id}`);
+  // ADR-0110 K6: yeni kullanımın aracısı doğrulayıcının kökteki listesinde olmalı (alan yoksa kullanım aracısızdır)
+  p.push(...intermediaryUseProblems([{ ...rp, scopes: [...(rp.scopes as Rec[]), scope] }], env.now));
+  p.push(...intermediaryRelationProblems((out.relying_parties ?? []) as Rec[], dnsName, [scope]));
   if (p.length) throw new RegistryError(p);
   rp.scopes.push(withScopeDates(scope, env.now));
   return out;

@@ -440,6 +440,11 @@ export interface RpScope {
   privacy_policy_uri?: string;
   /** 0.7.4: kullanımın sunum biçimi (yoksa `dc+sd-jwt`); mdoc biçimlerinde `vct` docType'tır */
   format?: "dc+sd-jwt" | "mso_mdoc" | "mso_mdoc_zk";
+  /**
+   * ADR-0110 (IU1): bu kullanımı yürüten aracının `dns_name`'i. Yoksa kullanım aracısızdır (doğrulayıcı isteği kendi imzalar);
+   * kökteki `uses_intermediaries` kullanıma miras kalmaz.
+   */
+  via_intermediary?: string;
 }
 export interface RpRecord {
   /** ADR-0034: `x509_hash:<b64u(SHA-256(erişim sertifikası))>` */
@@ -1102,7 +1107,8 @@ function approvedFor(approval: unknown, req: VpRequest): boolean {
  * Cüzdandan cüzdana yakın alan bu kapıdan geçmez (`presentProximity`, `registrarKeys: false`).
  *
  * `rp`: isteği imzalayanın (client_id) kaydı. Aracı istekte (`req.onBehalfOf`) `onBehalf` asıl RP'nin kaydıdır: ad ve kapsam ondan,
- * sertifika eşleşmesi imzalayandan denetlenir (HV6). Asıl RP kayıtsızsa ya da aracı ilişkisi iki kayıtta karşılıklı yazılı
+ * sertifika eşleşmesi imzalayandan denetlenir (HV6). ADR-0110 IU4: kapsam isteğin yoluna göre hesaplanır — aracısız istekte yalnız
+ * `via_intermediary` taşımayan kullanımlar, aracılı istekte yalnız isteği imzalayan aracıya bağlı kullanımlar sayılır. Asıl RP kayıtsızsa ya da aracı ilişkisi iki kayıtta karşılıklı yazılı
  * değilse (ADR-0017 K7: `uses_intermediaries` ↔ `served_relying_parties`) `registered: false` — cüzdan isteği reddeder.
  * İmzalayan sertifika kayıttakiyle eşleşmiyorsa `registered: false`, `impersonation: true` (kayıtlı ad asla gösterilmez).
  */
@@ -1134,6 +1140,8 @@ function checkRpRecord(
   onBehalf: RpRecord | null | undefined,
   /** aracı istekte asıl RP'nin kaydına sertifika karşılaştırması uygulanmaz (imzalayan aracıdır) */
   skipCert: boolean,
+  /** ADR-0110 IU4: isteği imzalayan aracının `dns_name`'i (aracılı istek); verilmezse istek aracısızdır */
+  via?: string,
 ): RpCheck {
   const impostor = (): RpCheck => ({
     registered: false,
@@ -1149,7 +1157,7 @@ function checkRpRecord(
     // K7: kayıtlarda karşılıklı yazılı olmayan aracı ilişkisi → kayıtsız (asıl RP'nin adı gösterilmez, paylaşım yok)
     if (!intermediaryAllowed(req, rp, onBehalf))
       return { registered: false, active: false, scopeClaims: [], overAsk: match.requested, certMatches: true };
-    const inner = checkRpRecord(onBehalf, { ...req, onBehalfOf: undefined }, match, now, undefined, true);
+    const inner = checkRpRecord(onBehalf, { ...req, onBehalfOf: undefined }, match, now, undefined, true, rp.dns_name);
     return {
       ...inner,
       active: inner.active && rp.status === "ACTIVE",
@@ -1161,9 +1169,11 @@ function checkRpRecord(
   if (!skipCert && rp.access_cert_fingerprint_sha256 !== req.leafFingerprint) return impostor();
   // kayıttaki kullanımın türü sunulan temsilin türüdür (ZK kopyası, AB PID mdoc docType'ı — güvenlik incelemesi 2026-12-02)
   const type = presentedTypeOf(match);
+  // ADR-0110 IU4: kullanımın yolu isteğin yoluyla aynı olmalı (alan yok = aracısız; miras yok)
   const scopes = rp.scopes.filter(
     (s) =>
       s.vct === type &&
+      s.via_intermediary === via &&
       new Date(s.valid_from).getTime() <= now &&
       (!s.valid_until || now < new Date(s.valid_until).getTime()),
   );

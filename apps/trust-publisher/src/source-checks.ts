@@ -124,6 +124,7 @@ export const SOURCE_FIELDS = {
     "privacy_policy_uri",
     "format",
     "mdoc_namespace",
+    "via_intermediary",
   ),
   terminal_group: set(
     "group_id",
@@ -374,6 +375,46 @@ export function registrationValueProblems(rps: Rec[], issuers: Rec[], environmen
       ...entitlementProblems(`issuer ${String(i.slug ?? i.legal_name)}`, issuerEnts(i), environment),
     ]),
   ];
+}
+
+/**
+ * ADR-0110 K6 (IU1–IU2): kullanımın aracı alanı (`scopes[].via_intermediary`). Saf işlev — yayın (`build`) ve kayıt aracı
+ * aynı denetimi kullanır; sorun varsa yayın durur / başvuru reddedilir.
+ *  - K6/2: değer liste biçiminde bir `dns_name`'dir ve doğrulayıcının kendi adı değildir
+ *  - K6/3: değer kökteki `uses_intermediaries` listesindedir
+ *  - K6/4: kökteki her aracı en az bir GEÇERLİ (süresi bitmemiş) kullanımda geçer (kullanılmayan beyan kalmaz)
+ * Kayıt silinmediği için süresi bitmiş kullanımlar kaynakta kalır. K6/2 (biçim, kendi adı) onlara da uygulanır: şema her kullanımı
+ * sınar, bozuk değer imzalanırsa yükleyici bütün listeyi reddeder. Bitmiş kullanım yalnız K6/3'ten muaftır (aracı kökten
+ * kaldırılmış olabilir) ve K6/4'te sayılmaz. Kapanmış kayıtta (REVOKED / RETIRED) bütün kullanımlar kapanmıştır ve kayıt
+ * değişmez: K6/4 orada aranmaz. Aracının kayıtlı, etkin ve ilişkiyi karşılıklı yazmış olması (K6/5) kayıt aracında başvuruda
+ * (`registry-ops.ts`), yayında kullanım başına (`wrprc.ts`: eksikse yalnız o kullanımın sertifikası üretilmez) aranır.
+ */
+export function intermediaryUseProblems(rps: Rec[], now: Date): string[] {
+  const out: string[] = [];
+  const ended = (s: Rec) => typeof s?.valid_until === "string" && Date.parse(s.valid_until) <= now.getTime();
+  for (const r of rps) {
+    const who = `relying_party ${String(r.dns_name ?? "?")}`;
+    const declared = Array.isArray(r.uses_intermediaries) ? (r.uses_intermediaries as unknown[]) : [];
+    const scopes = (Array.isArray(r.scopes) ? r.scopes : []) as Rec[];
+    for (const s of scopes) {
+      const via = s?.via_intermediary;
+      if (via === undefined) continue;
+      const at = `${who} / ${String(s.scope_id ?? "?")}: via_intermediary`;
+      if (typeof via !== "string" || !DNS_NAME_RE.test(via))
+        out.push(`${at} alan adı biçiminde değil (aracının dns_name'i; küçük harf, sonda nokta yok — ADR-0110 K6)`);
+      else if (via === r.dns_name)
+        out.push(`${at} doğrulayıcının kendi adı olamaz (aracısız kullanımda alan yazılmaz — ADR-0110 K1)`);
+      else if (!ended(s) && !declared.includes(via))
+        out.push(`${at} "${via}" kökteki uses_intermediaries listesinde yok (ADR-0110 K6)`);
+    }
+    if (r.status === "REVOKED" || r.status === "RETIRED") continue;
+    for (const d of declared)
+      if (!scopes.some((s) => s?.via_intermediary === d && !ended(s)))
+        out.push(
+          `${who}: uses_intermediaries "${String(d)}" hiçbir geçerli kullanımda geçmiyor — kullanıma via_intermediary yazın ya da beyanı kaldırın (ADR-0110 K6)`,
+        );
+  }
+  return out;
 }
 
 export function relyingPartyNameProblems(rps: Rec[]): string[] {

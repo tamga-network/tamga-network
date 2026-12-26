@@ -1253,6 +1253,26 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
+        },
+        {
+          "scope_id": "hiring-direct-1",
+          "service_id": "hiring",
+          "purpose": "Hiring — proof of graduation for a job application, verified with the employer’s own software",
+          "purpose_localized": {
+            "tr-TR": "İşe alım — iş başvurusunda mezuniyet teyidi, işverenin kendi yazılımıyla",
+            "tk-TM": "Işe almak — iş arzasy üçin uçurymlygy tassyklamak, iş berijiniň öz programmasy bilen"
+          },
+          "vct": "urn:tamga:edu:DiplomaCredential:1",
+          "claims": [
+            "is_graduate",
+            "eqf_level",
+            "qualification_title",
+            "awarding_body_name"
+          ],
+          "valid_from": "2026-12-26T00:00:00Z",
+          "valid_until": "2027-11-19T00:00:00Z",
           "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
         }
       ],
@@ -1323,7 +1343,8 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         },
         {
           "scope_id": "account-opening-pid-1",
@@ -1343,7 +1364,8 @@
           ],
           "valid_from": "2026-11-21T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         }
       ],
       "trade_name": "Sikke Bank (TEST)",
@@ -1409,7 +1431,8 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         }
       ],
       "trade_name": "Sayfalık Kütüphanesi (TEST)",
@@ -1476,7 +1499,8 @@
           ],
           "valid_from": "2026-12-24T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         },
         {
           "scope_id": "student-discount-1",
@@ -1493,7 +1517,8 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         },
         {
           "scope_id": "age-over-18-1",
@@ -1511,7 +1536,8 @@
           ],
           "valid_from": "2026-12-24T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         },
         {
           "scope_id": "age-over-18-zk-1",
@@ -1529,7 +1555,8 @@
           ],
           "valid_from": "2026-12-24T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         }
       ],
       "trade_name": "Kampüskart İndirim Mağazası (TEST)",
@@ -1596,7 +1623,8 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2026-11-21T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         },
         {
           "scope_id": "car-rental-driving-21-1",
@@ -1613,7 +1641,8 @@
           ],
           "valid_from": "2026-11-21T00:00:00Z",
           "valid_until": "2027-11-21T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         }
       ],
       "trade_name": "Yolgezer Araç Kiralama (TEST)",
@@ -1682,7 +1711,8 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         },
         {
           "scope_id": "hotel-check-in-pid-1",
@@ -1701,7 +1731,8 @@
           ],
           "valid_from": "2026-11-21T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         }
       ],
       "trade_name": "Gecekonak Otel (TEST)",
@@ -1771,7 +1802,8 @@
           ],
           "valid_from": "2026-11-19T00:00:00Z",
           "valid_until": "2027-11-19T00:00:00Z",
-          "privacy_policy_uri": "https://sandbox.tamga.network/privacy"
+          "privacy_policy_uri": "https://sandbox.tamga.network/privacy",
+          "via_intermediary": "verify.sandbox.tamga.network"
         }
       ],
       "trade_name": "Kampüsyuva Öğrenci Yurdu (TEST)",

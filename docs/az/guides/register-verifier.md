@@ -117,6 +117,13 @@ Başqa saytlar adından yoxlama aparan xidmətsinizsə (host edilən yoxlayan t�
 (`served_relying_parties[]`); əsas sayt da öz qeydində sizi göstərir (`uses_intermediaries[]`). Rəqəmsal cüzdan ekranda **əsas saytın** adını
 göstərir və əhatəni onun qeydinə əsasən yoxlayır ([[ADR-0017]]).
 
+**İki yol birlikdə ([[ADR-0110]]).** Sayt eyni vaxtda həm vasitəçi üzərindən, həm də öz proqram təminatı ilə yoxlama apara bilər.
+Yol hər istifadə üçün ayrıca yazılır: vasitəçi ilə aparılan istifadəyə `via_intermediary` sahəsi əlavə olunur (dəyəri vasitəçinin
+domen adıdır, qeyddəki `uses_intermediaries[]` siyahısından); sahəni daşımayan istifadə **vasitəçisizdir** və sorğu saytın öz
+giriş sertifikatı ilə imzalanır. Eyni sahələr hər iki yoldan istəniləcəksə, iki ayrı istifadə qeydə alınır (bir istifadə bir
+yoldur). Vasitəçi yalnız özünə bağlı istifadələrin sahələrini istəyə bilər; saytın vasitəçisiz istifadəsindəki sahələr vasitəçi
+üzərindən istənilə bilməz. Kökdə yazılmış vasitəçi heç bir istifadədə keçmirsə, müraciət rədd edilir.
+
 ## 6. Psevdonim (könüllü)
 
 Şəxsi kimliyini öyrənmədən tanımaq istəyirsinizsə (məsələn, təkrar gələn müştəri), sayta xas psevdonim tələb edə bilərsiniz.

@@ -196,7 +196,11 @@ describe("operatör kayıt aracı", () => {
       served_relying_parties: ["shop.example"],
     };
     const withHub = (h: Record<string, unknown> = hub) => ({ ...src(), relying_parties: [h] });
-    const app = { ...rpApp, uses_intermediaries: ["verify.example"] };
+    const app = {
+      ...rpApp,
+      uses_intermediaries: ["verify.example"],
+      scopes: rpApp.scopes.map((s) => ({ ...s, via_intermediary: "verify.example" })),
+    };
     // başka kurumun numarasını taşıyan erişim sertifikasıyla başka bir kurumun kimliği iddia edilemez
     expect(() => addRelyingParty(withHub(), app, withOrg({ "rp-yeni": "VATTR-5555555555" }))).toThrow(/aynı değil/);
     expect(() => addRelyingParty(withHub(), app, withOrg({}, true))).toThrow(/organizationIdentifier\) yok/);
@@ -322,5 +326,98 @@ describe("operatör kayıt aracı", () => {
   it("özet eksik kayıt verisini gösterir", () => {
     const lines = summarize(src());
     expect(lines[0]).toMatch(/^kurum\s+example-university\s+ACTIVE\s+EDUCATION\/EAA\/I2\s+1 tür\s+eksik: trade_name/);
+  });
+});
+
+describe("ADR-0110 K6: kayıt aracı kullanımın aracı alanını denetler", () => {
+  const hub = {
+    dns_name: "verify.example",
+    status: "ACTIVE",
+    access_cert: "rp-hub",
+    scopes: [],
+    status_history: [],
+    served_relying_parties: ["shop.example"],
+  };
+  const e: RegistryEnv = { ...env, certExists: (r) => ["rp-yeni", "rp-hub"].includes(r) };
+  const withHub = () => ({ ...src(), relying_parties: [hub] as Record<string, unknown>[] });
+  const scope = rpApp.scopes[0];
+  const mediated = { ...scope, via_intermediary: "verify.example" };
+  const direct = { ...scope, scope_id: "student-discount-direct-1" };
+  const app = (scopes: object[], uses: string[] | null = ["verify.example"]) => ({
+    ...rpApp,
+    ...(uses ? { uses_intermediaries: uses } : {}),
+    scopes,
+  });
+
+  it("aracılı ve aracısız kullanım aynı başvuruda kaydedilir; alan kayda olduğu gibi girer", () => {
+    const out = addRelyingParty(withHub(), app([mediated, direct]), e);
+    const rp = out.relying_parties[1];
+    expect(rp.scopes.map((s: Record<string, unknown>) => s.via_intermediary)).toEqual(["verify.example", undefined]);
+  });
+
+  it("K6/2–4: bozuk ad, kendi adı, kökte olmayan aracı ve hiçbir kullanımda geçmeyen kök beyanı reddedilir", () => {
+    const bad = (a: Record<string, unknown>, re: RegExp) => expect(() => addRelyingParty(withHub(), a, e)).toThrow(re);
+    bad(app([{ ...direct, via_intermediary: "Verify.Example" }, mediated]), /alan adı biçiminde/);
+    bad(app([{ ...direct, via_intermediary: "shop.example" }, mediated]), /kendi adı/);
+    bad(app([{ ...direct, via_intermediary: "other.example" }, mediated]), /other\.example.*uses_intermediaries/);
+    bad(app([mediated], null), /verify\.example.*uses_intermediaries/);
+    bad(app([direct]), /verify\.example.*hiçbir geçerli kullanımda/);
+  });
+
+  it("K6/5: kullanımın aracısı kayıtlı, etkin ve ilişkiyi karşılıklı yazmış olmalı — değilse başvuru reddedilir", () => {
+    const withRec = (h: Record<string, unknown> | null) => ({ ...src(), relying_parties: h ? [h] : [] });
+    const a = app([mediated, direct]);
+    expect(() => addRelyingParty(withRec(null), a, e)).toThrow(/via_intermediary.*verify\.example.*kayıtlı ve etkin/);
+    expect(() => addRelyingParty(withRec({ ...hub, status: "SUSPENDED" }), a, e)).toThrow(
+      /via_intermediary.*verify\.example.*kayıtlı ve etkin/,
+    );
+    for (const served of [undefined, [], ["other.example"]])
+      expect(() => addRelyingParty(withRec({ ...hub, served_relying_parties: served }), a, e)).toThrow(
+        /via_intermediary.*verify\.example.*served_relying_parties/,
+      );
+    expect(() => addRelyingParty(withRec(hub), a, e)).not.toThrow();
+  });
+
+  it("K6/5 yeni kullanımda da (addScope): aracı sonradan askıya alınmış ya da ilişkiyi kaldırmışsa kullanım eklenmez", () => {
+    const base = addRelyingParty(withHub(), app([mediated]), e);
+    const next = { ...mediated, scope_id: "student-discount-2" };
+    const withHubAs = (h: Record<string, unknown>) => ({
+      ...base,
+      relying_parties: [h, ...base.relying_parties.slice(1)],
+    });
+    expect(() => addScope(withHubAs({ ...hub, status: "SUSPENDED" }), "shop.example", next, e)).toThrow(
+      /via_intermediary.*verify\.example.*kayıtlı ve etkin/,
+    );
+    expect(() => addScope(withHubAs({ ...hub, served_relying_parties: [] }), "shop.example", next, e)).toThrow(
+      /via_intermediary.*verify\.example.*served_relying_parties/,
+    );
+    // aracısız kullanım aracının durumundan etkilenmez
+    expect(() => addScope(withHubAs({ ...hub, status: "SUSPENDED" }), "shop.example", direct, e)).not.toThrow();
+  });
+
+  it("yeni kullanım (addScope): aracı kökte yazılı olmalı; aracısız kullanım her zaman eklenebilir", () => {
+    const base = addRelyingParty(withHub(), app([mediated]), e);
+    expect(() => addScope(base, "shop.example", { ...direct, via_intermediary: "other.example" }, e)).toThrow(
+      /other\.example.*uses_intermediaries/,
+    );
+    const out = addScope(base, "shop.example", direct, e);
+    expect(out.relying_parties[1].scopes.map((s: Record<string, unknown>) => s.via_intermediary)).toEqual([
+      "verify.example",
+      undefined,
+    ]);
+    const more = addScope(out, "shop.example", { ...mediated, scope_id: "student-discount-2" }, e);
+    expect(more.relying_parties[1].scopes[2].via_intermediary).toBe("verify.example");
+  });
+
+  it("K6/6: aracısız kullanımı olan başvuruda erişim sertifikası kurum numarasını taşır ve kayıttakiyle aynıdır", () => {
+    const org = (m: Record<string, string | null>, requireCertOrgId = false): RegistryEnv => ({
+      ...e,
+      certOrgId: (ref) => m[ref] ?? null,
+      requireCertOrgId,
+    });
+    const a = app([mediated, direct]);
+    expect(() => addRelyingParty(withHub(), a, org({ "rp-yeni": "VATTR-5555555555" }))).toThrow(/aynı değil/);
+    expect(() => addRelyingParty(withHub(), a, org({}, true))).toThrow(/organizationIdentifier\) yok/);
+    expect(() => addRelyingParty(withHub(), a, org({ "rp-yeni": "VATTR-1234567890" }, true))).not.toThrow();
   });
 });

@@ -15,6 +15,7 @@ import {
 import { SignJWT, exportJWK, generateKeyPair, type JWK } from "jose";
 import {
   checkDisclosurePolicy,
+  disclosurePolicyContext,
   disclosurePolicyFromMetadata,
   evaluateDisclosurePolicy,
   offlineDisclosurePolicy,
@@ -229,6 +230,26 @@ describe("değerlendirme (K3, EDP_02/03/06)", () => {
     // ADR-0104 IB1: kimse adına olmayan istekte aracılı sertifika bu isteğe ait sayılmaz — kural değerlendirilemez, hiçbir zaman "geçti" değil
     expect(await check(byRp, [via])).toMatchObject({ outcome: "not_evaluable", reason: "no_registration_certificate" });
     expect(await check(ARP({ entitlements: [SP] }), [via])).toMatchObject({ outcome: "not_evaluable" });
+  });
+
+  it("ADR-0110 IU5: bir doğrulayıcı adına yapılan istekte aracısız kullanımın sertifikası izin taşımaz (bağlam elle kurulsa da)", async () => {
+    // aracısız sertifika, doğrudan istekte geçerli bir bağlam üretir; aynı bağlam aracılı isteğe taşınırsa sertifika atlanır
+    const direct = await wrprc({ sub: "VATTR-1234567890", serviceIdentifier: "hiring" });
+    const ctx = disclosurePolicyContext(
+      await request([direct]),
+      [registrar.fp],
+      { queryId: "diploma" },
+      epochMillis(NOW),
+      [],
+      [hr.fp],
+    )!;
+    expect(ctx).not.toBeNull();
+    const byRp = stored(ARP({ relying_parties: [{ rp_id: "VATTR-1234567890", service_id: "hiring" }] }));
+    const byEnt = stored(ARP({ entitlements: [SP] }));
+    expect(evaluateDisclosurePolicy(byRp, ctx)).toMatchObject({ outcome: "passed", matchedBy: "rp" });
+    const mediated = { ...ctx, onBehalfOf: `x509_hash:${"S".repeat(43)}` };
+    expect(evaluateDisclosurePolicy(byRp, mediated)).toMatchObject({ outcome: "failed", reason: "not_authorized" });
+    expect(evaluateDisclosurePolicy(byEnt, mediated)).toMatchObject({ outcome: "failed", reason: "not_authorized" });
   });
 
   it("(c) yetki türü (TS 119 475 entitlement)", async () => {

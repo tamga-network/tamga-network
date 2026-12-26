@@ -4,7 +4,7 @@ title: "Ek A — Trust Framework"
 status: Active
 version: 1.0.0
 created: 2026-09-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 summary: >
   Tamga ekosisteminin yönetişim çerçevesi. World Bank "Digital Wallets: Trust Frameworks" beş katmanlı modeliyle
   yapılandırılmıştır: strateji (vizyon, ilkeler, hukuki bağlam, risk, yönetişim organları), teknoloji (ana belgeye işaret),
@@ -192,7 +192,7 @@ numarası (VKN ya da MERSİS), adres, iletişim, hizmet açıklaması, her kulla
 kurumu olup olmadığı, yetki türü, aracı ilişkisi ve bağlı olduğu veri koruma kurumu. Yalnız tüzel kişiler kaydolur.
 Ardından istenebilecek alanlar veri azaltma ilkesiyle incelenir, [[t:access-certificate|erişim sertifikası]] verilir ve doğrulayıcı
 listeye eklenir. Doğrulayıcı kapsamını aşan alan isteyemez; cüzdan kapsamı kişiye gösterir. Doğrulayıcı kendi yazılımını
-çalıştırabilir ya da barındırılan doğrulayıcıyı ([[t:intermediary|aracı]]) kullanabilir; ikincisinde sonuç ve değerler yalnızca
+çalıştırabilir, barındırılan doğrulayıcıyı ([[t:intermediary|aracı]]) kullanabilir ya da ikisini birlikte kullanabilir (yol her kullanım için ayrı kaydedilir, [[ADR-0110]]); aracılı yolda sonuç ve değerler yalnızca
 imzalı beyanıyla kendini kanıtlayan doğrulayıcıya ve bir kez verilir.
 
 **[[t:registration-certificate|Kayıt sertifikası]].** Kayıt kurumu (bugün devlet adına Tamga) her kullanım için [[t:ETSI]] TS 119 475

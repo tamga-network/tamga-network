@@ -13,6 +13,7 @@ import { createRpAssertion, pemRpSigner, policyScopeViolations, registrationPick
 import { checkRp, parseVpUri, rpRecordOf, verifyRequestObject, type RpRecord } from "@tamga-network/wallet-core";
 import { certFingerprintSha256Hex, epochMillis, pemToDer } from "@tamga-network/core";
 import { buildVerifyApp } from "../src/app.js";
+import { scopePathOf } from "../src/routes/presentations.js";
 import { POLICIES } from "../src/policies.js";
 import type { VerifyConfig } from "../src/config.js";
 
@@ -47,6 +48,15 @@ const ready =
   CASES.every(([n]) => existsSync(resolve(PKI, `${n}.pkcs8.pem`))) &&
   existsSync(resolve(PKI, "rp-verify.pkcs8.pem")) &&
   existsSync(resolve(DIST, "lotl.jws"));
+
+/** İşverenin yayımlanan kayıt sertifikalarının klasörü (`wrprc/rp/<rp_id>/`) — indeks dosyasından. */
+const rpIdOfBitbahce = () => {
+  const idx = JSON.parse(readFileSync(resolve(DIST, "wrprc/index.json"), "utf8")) as {
+    items: Array<{ path: string; scope_id?: string }>;
+  };
+  const item = idx.items.find((i) => i.path.endsWith("/hiring-direct-1.jwt"))!;
+  return item.path.split("/")[2];
+};
 
 const signerOf = (name: string) =>
   pemRpSigner(
@@ -138,6 +148,43 @@ describe.skipIf(!ready)("sandbox kurgusal doğrulayıcılar (aracı istek, ADR-0
       expect((mine.json() as { state: string }).state).toBe("PENDING");
     });
 
+  it("ADR-0110 IU3/IU4: işverenin iki yolu var — aracılı istek aracılı kullanımın kayıt sertifikasını taşır", async () => {
+    const owner = await signerOf("rp-bitbahce");
+    const made = await app.inject({
+      method: "POST",
+      url: "/presentations",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        authorization: `Bearer ${await createRpAssertion(owner, BASE)}`,
+      },
+      payload: { policy_id: "job-application-degree" },
+    });
+    expect(made.statusCode, made.body).toBe(200);
+    const uri = parseVpUri((made.json() as { qr_payload: string }).qr_payload, LOCAL);
+    const fetched = await app.inject({ method: "GET", url: new URL(uri.requestUri).pathname });
+    const req = verifyRequestObject(fetched.body.trim(), uri.clientId, LOCAL);
+    const info = (req.payload as { verifier_info?: Array<{ format: string; data: string }> }).verifier_info ?? [];
+    expect(info.map((i) => i.format)).toEqual(["registration_cert"]);
+    const cert = JSON.parse(Buffer.from(info[0].data.split(".")[1], "base64url").toString("utf8")) as {
+      intended_use_id: string;
+      intermediary?: { sub: string };
+    };
+    // kayıtta aynı dört alanı kapsayan iki kullanım var (hiring-1 aracılı, hiring-direct-1 aracısız): aracı yalnız kendisine bağlı olanı seçer
+    expect(cert.intended_use_id).toBe("hiring-1");
+    expect(cert.intermediary?.sub).toMatch(/^VATTR-/);
+    // yayımlanan aracısız kullanımın sertifikası aracı taşımaz
+    const direct = JSON.parse(
+      Buffer.from(
+        readFileSync(resolve(DIST, "wrprc/rp", rpIdOfBitbahce(), "hiring-direct-1.jwt"), "utf8").split(".")[1],
+        "base64url",
+      ).toString("utf8"),
+    ) as { intermediary?: unknown; intended_use_id: string; sub: string };
+    expect(direct.intermediary).toBeUndefined();
+    expect(direct.intended_use_id).toBe("hiring-direct-1");
+    expect(direct.sub).toBe("VATTR-0000000013");
+  });
+
   it("AP6: kaydının kapsamı dışındaki politika açılmaz (kütüphane banka hesabı isteyemez)", async () => {
     const owner = await signerOf("rp-sayfalik");
     const r = await app.inject({
@@ -170,7 +217,14 @@ describe("sandbox kurgusal doğrulayıcılar — kayıt, sertifika ve politika t
         identifiers?: Array<{ scheme: string; value: string }>;
         uses_intermediaries?: string[];
         served_relying_parties?: string[];
-        scopes: Array<{ vct: string; claims: string[]; valid_from: string; valid_until?: string }>;
+        scopes: Array<{
+          scope_id: string;
+          vct: string;
+          claims: string[];
+          valid_from: string;
+          valid_until?: string;
+          via_intermediary?: string;
+        }>;
       }
     >;
   };
@@ -200,8 +254,26 @@ describe("sandbox kurgusal doğrulayıcılar — kayıt, sertifika ve politika t
       expect(verify.served_relying_parties).toContain(rec.dns_name);
       // AP6: politika kaydın kapsamında; aşırı istek yok
       const policy = POLICIES.find((p) => p.policy_id === policyId)!;
-      expect(policyScopeViolations(policy, { ...rec, status: "ACTIVE" } as never)).toEqual([]);
+      // ADR-0110 IU4: bu politikalar aracı (sandbox doğrulayıcısı) üzerinden açılır — kapsam o aracıya bağlı kullanımlardan
+      expect(policyScopeViolations(policy, { ...rec, status: "ACTIVE" } as never, undefined, verify.dns_name)).toEqual(
+        [],
+      );
+      // her kullanım aracıya bağlı yazılmış (ADR-0110 K7); işverenin ayrıca aracısız bir kullanımı var
+      const direct = rec.scopes.filter((s) => s.via_intermediary === undefined).map((s) => s.scope_id);
+      expect(direct).toEqual(name === "rp-bitbahce" ? ["hiring-direct-1"] : []);
+      // aracı bildirilmezse (IU6) aracılı kullanımlar sayılmaz: yalnız aracısız kullanımı olan işveren kendi yolundan geçer
+      const alone = policyScopeViolations(policy, { ...rec, status: "ACTIVE" } as never);
+      if (name === "rp-bitbahce") expect(alone).toEqual([]);
+      else if (policy.credentials.length) expect(alone.length).toBeGreaterThan(0);
     });
+
+  it("ADR-0110: işverenin iki kullanımı aynı dört alanı kapsar; kayıt sertifikası seçimi isteğin yolunu izler", () => {
+    const rec = { ...SRC.relying_parties.find((r) => r.access_cert === "rp-bitbahce")!, status: "ACTIVE" } as never;
+    const policy = POLICIES.find((p) => p.policy_id === "job-application-degree")!;
+    const pick = (via?: string) => registrationPicksFor(policy, rec, undefined, via).map((x) => x.scopeId);
+    expect(pick(verify.dns_name)).toEqual(["hiring-1"]);
+    expect(pick()).toEqual(["hiring-direct-1"]);
+  });
 
   it("aracının hizmet verdiği her RP kayıtlı ve aracıyı listeliyor (tek taraflı beyan yok)", () => {
     for (const dns of verify.served_relying_parties ?? []) {
@@ -216,6 +288,8 @@ describe("sandbox kurgusal doğrulayıcılar — kayıt, sertifika ve politika t
       registrationPicksFor(
         POLICIES.find((p) => p.policy_id === id)!,
         rec,
+        undefined,
+        "verify.sandbox.tamga.network",
       ).map((x) => x.scopeId);
     expect(picks("site-signup")).toEqual(["site-signup-1"]);
     expect(picks("age-over-18-mdoc")).toEqual(["age-over-18-1"]);
@@ -223,5 +297,56 @@ describe("sandbox kurgusal doğrulayıcılar — kayıt, sertifika ve politika t
     expect(picks("student-discount")).toEqual(["student-discount-1"]);
     // belgesiz istek bütün geçerli kullanımları aday verir; isteğe ilki girer
     expect(picks("site-signin")[0]).toBe("site-signup-1");
+  });
+});
+
+describe("ADR-0110 / ADR-0017 K7: barındırılan doğrulayıcıda sunumun yolu (scopePathOf)", () => {
+  const SELF = "x509_hash:self";
+  const OWNER = "x509_hash:owner";
+  const self = (o: Record<string, unknown> = {}) => ({
+    client_id: SELF,
+    dns_name: "verify.example",
+    status: "ACTIVE",
+    served_relying_parties: ["shop.example"],
+    ...o,
+  });
+  const owner = (o: Record<string, unknown> = {}) => ({
+    client_id: OWNER,
+    dns_name: "shop.example",
+    status: "ACTIVE",
+    uses_intermediaries: ["verify.example"],
+    ...o,
+  });
+  const path = (recs: Record<string, unknown>, who: string | undefined) =>
+    scopePathOf(
+      { cfg: { clientId: SELF }, trust: () => ({ relyingParty: (id: string) => recs[id] ?? null }) } as never,
+      who,
+    );
+
+  it("kendi sunumu: kendi kaydı, aracı yok; başkası adına: asıl doğrulayıcının kaydı + kendi alan adı", () => {
+    const recs = { [SELF]: self(), [OWNER]: owner() };
+    expect(path(recs, undefined)).toEqual({ rp: recs[SELF] });
+    expect(path(recs, SELF)).toEqual({ rp: recs[SELF] });
+    expect(path(recs, OWNER)).toEqual({ rp: recs[OWNER], viaIntermediary: "verify.example" });
+  });
+
+  it("aracının kendi kaydı listede yoksa ya da ACTIVE değilse kapsam hesaplanmaz (rp: null — E3 / AP6 kapalı güvenli)", () => {
+    expect(path({ [OWNER]: owner() }, OWNER)).toEqual({ rp: null });
+    for (const status of ["SUSPENDED", "REVOKED", "RETIRED"])
+      expect(path({ [SELF]: self({ status }), [OWNER]: owner() }, OWNER)).toEqual({ rp: null });
+  });
+
+  it("ilişki iki kayıtta karşılıklı yazılı değilse rp: null (tek taraflı beyan yetmez)", () => {
+    const cases: Array<[Record<string, unknown>, Record<string, unknown>]> = [
+      [self({ served_relying_parties: [] }), owner()],
+      [self({ served_relying_parties: undefined }), owner()],
+      [self({ served_relying_parties: ["other.example"] }), owner()],
+      [self(), owner({ uses_intermediaries: [] })],
+      [self(), owner({ uses_intermediaries: undefined })],
+      [self(), owner({ uses_intermediaries: ["other.example"] })],
+    ];
+    for (const [s, o] of cases) expect(path({ [SELF]: s, [OWNER]: o }, OWNER)).toEqual({ rp: null });
+    // asıl doğrulayıcı listede yok: zaten kayıtsız
+    expect(path({ [SELF]: self() }, OWNER)).toEqual({ rp: null });
   });
 });

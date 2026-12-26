@@ -24,6 +24,7 @@ import { isIP } from "node:net";
 import type { ExternalIssuerAnswer, TrustSource } from "@tamga-network/trust";
 import { assuranceAtLeast, constraintOk, scopeClaimName, scopeCovers, type Policy } from "./policy.js";
 import { policyShapeProblems } from "./policy-check.js";
+import { scopeOnPath } from "./scope-path.js";
 import { pointOf, verifyMdocFormat, type FormatResult } from "./mdoc-format.js";
 import { verifyIdentifierListToken } from "@tamga-network/mdoc";
 import { b64uToBytes, certFingerprintSha256Hex } from "@tamga-network/core";
@@ -851,6 +852,20 @@ export function stepE(ctx: VerifyCtx): StepFail | undefined {
   // güvenlik incelemesi 2026-12-02: askıya alınmış / iptal edilmiş kayıt kapsam taşısa da veri alamaz (kayıt okuyucusu durumu süzmez)
   if (input.rp !== "none" && input.rp.status !== "ACTIVE")
     return reject("E3", `relying party registration not active (${input.rp.status})`);
+  // ADR-0110 (uygulama notu): sunumun hedefi bir sertifika kimliğiyse (`x509_hash:`) ve verilen kayıt o kimliğin değilse sunumu
+  // başka bir doğrulayıcı (aracı) açmıştır — yol bildirilmeden aracısız kapsam sayılmaz (aracı, asıl doğrulayıcının kaydını verip
+  // `viaIntermediary`'yi unutursa kapalı kalır). `origin:` hedefli (tarayıcı) sunumda kimlik karşılaştırılamaz: orada kural aranmaz.
+  if (
+    input.rp !== "none" &&
+    input.viaIntermediary === undefined &&
+    typeof input.aud === "string" &&
+    input.aud.startsWith("x509_hash:") &&
+    input.rp.client_id !== input.aud
+  )
+    return reject(
+      "E3",
+      "audience is not the relying party given (pass viaIntermediary when the presentation was opened on behalf of a relying party)",
+    );
   if (input.rp !== "none") {
     const nowMs = now * 1000;
     const allowed = new Set(
@@ -858,6 +873,8 @@ export function stepE(ctx: VerifyCtx): StepFail | undefined {
         .filter(
           (s) =>
             s.vct === a.vct &&
+            // ADR-0110 IU4/IU6: yalnız isteğin yolundaki kullanımlar; aracı bildirilmezse istek aracısızdır
+            scopeOnPath(s, input.viaIntermediary) &&
             new Date(s.valid_from).getTime() <= nowMs &&
             (!s.valid_until || nowMs < new Date(s.valid_until).getTime()),
         )

@@ -12,6 +12,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { nowMillis, type EpochMillis } from "@tamga-network/core/time";
 import { PSEUDONYM_QUERY_ID, registrationScopesFor, type Policy } from "./policy.js";
+import { scopeOnPath } from "./scope-path.js";
 
 interface IndexItem {
   kind: "rp" | "issuer";
@@ -61,17 +62,22 @@ function indexOf(trustDist: string): IndexItem[] {
  * Sertifika seçiminin girdisi: belge isteyen politikada DCQL sorgularının kullanım eşlemesi (`registrationScopesFor`). Belge
  * istemeyen politikada (yalnız site takma adı) doğrulayıcının ACTIVE kaydındaki, şu an geçerli kullanımların hepsi kayıt sırasıyla
  * — sertifika doğrulayıcının kayıtlı olduğunu kanıtlar. Belge isteyip hiçbir kullanıma eşlenmeyen politika sertifikasız kalır.
+ * ADR-0110 IU4: yalnız isteğin yolundaki kullanımlar (`viaIntermediary`: sunumu açan aracının `dns_name`'i; yoksa aracısız).
  */
 export function registrationPicksFor(
   policy: Policy,
   rp: Parameters<typeof registrationScopesFor>[1],
   nowMs: EpochMillis = nowMillis(),
+  viaIntermediary?: string,
 ): ScopePick[] {
-  if (policy.credentials.length) return registrationScopesFor(policy, rp, nowMs);
+  if (policy.credentials.length) return registrationScopesFor(policy, rp, nowMs, viaIntermediary);
   if (!rp || rp.status !== "ACTIVE") return [];
   return rp.scopes
     .filter(
-      (s) => new Date(s.valid_from).getTime() <= nowMs && (!s.valid_until || nowMs < new Date(s.valid_until).getTime()),
+      (s) =>
+        scopeOnPath(s, viaIntermediary) &&
+        new Date(s.valid_from).getTime() <= nowMs &&
+        (!s.valid_until || nowMs < new Date(s.valid_until).getTime()),
     )
     .map((s) => ({ queryId: PSEUDONYM_QUERY_ID, scopeId: s.scope_id }));
 }

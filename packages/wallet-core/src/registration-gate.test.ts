@@ -112,6 +112,7 @@ const payload = (o: Record<string, unknown> = {}) => ({
   credentials: [{ format: "dc+sd-jwt", meta: { vct_values: [VCT] }, claim: [{ path: ["is_enrolled"] }] }],
   iat: nowSec - 10,
   exp: nowSec + 86400,
+  intended_use_id: "s", // `rec()` kaydındaki kullanımın kimliği (ADR-0110: sertifika kayıttaki bir kullanıma aittir)
   ...o,
 });
 
@@ -161,8 +162,13 @@ const rec = (p: Party, o: Partial<RpRecord> = {}): RpRecord => ({
   ...o,
 });
 const now = () => epochMillis(NOW);
-const regOf = (req: VpRequest, trust: Parameters<typeof checkRegistrationCerts>[5], onBehalf?: RpRecord | null) =>
-  checkRegistrationCerts(req, [registrar.fp], match, now(), undefined, trust, onBehalf);
+const regOf = (
+  req: VpRequest,
+  trust: Parameters<typeof checkRegistrationCerts>[5],
+  onBehalf?: RpRecord | null,
+  /** ADR-0110: isteği imzalayanın imzalı listedeki kaydı (kayıtsızsa `null`) */
+  signer?: RpRecord | null,
+) => checkRegistrationCerts(req, [registrar.fp], match, now(), undefined, trust, onBehalf, signer);
 
 describe("ADR-0100 UR1: onay, bu isteğe ait geçerli kayıt sertifikası denetimine bağlı", () => {
   it("denetim sonucu verilmezse onay yok (unutmak red demektir — ADR-0056 MR1)", async () => {
@@ -271,6 +277,7 @@ const site = (clientId: string, dns: string, identifiers?: Array<{ scheme: strin
   legal_name: dns,
   access_cert_fingerprint_sha256: "cd".repeat(32),
   uses_intermediaries: ["inter.example"],
+  scopes: rec(shop).scopes.map((s) => ({ ...s, via_intermediary: "inter.example" })),
   ...(identifiers ? { identifiers } : {}),
 });
 const siteA = () => site(SITE_A, "a.example", [{ scheme: "TR-VKN", value: "TR1111111111" }]);
@@ -366,5 +373,137 @@ describe("ADR-0104 IB2: kimlik numarası olmayan doğrulayıcı adına aracılı
     });
     const { identifiers: _drop, ...noIds } = siteA();
     expect(regOf(req, INTER_TRUST(), noIds as RpRecord).valid).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------- ADR-0110
+
+describe("ADR-0110 IU5 (K5): aracılı istekte yalnız aracılı kayıt sertifikası sayılır", () => {
+  // aracı ile asıl doğrulayıcı AYNI kurum kimlik numarasını taşıyor (aynı tüzel kişinin iki alan adı): aracısız sertifikanın
+  // `sub`'ı imzalayanın erişim sertifikasındaki numarayla eşleşir — dolaylı koruma (sub ≠ imzalayan) burada çalışmaz
+  const SAME = [{ scheme: "TR-VKN", value: "TR5555555555" }];
+  const siteSame = () => site(SITE_A, "a.example", SAME);
+  const directCert = () => wrprc(payload({ sub: "VATTR-5555555555" }));
+  const viaCert = () => wrprc(payload({ sub: "VATTR-5555555555", intermediary: { sub: "VATTR-5555555555" } }));
+  const req = async (data: string) =>
+    request(inter, {
+      host: "inter.example",
+      onBehalfOf: SITE_A,
+      verifierInfo: [{ format: "registration_cert", data }],
+    });
+
+  it("aracısız kullanımın sertifikası aracının imzaladığı istekte AÇIK kuralla reddedilir (onay yok)", async () => {
+    const r = await req(await directCert());
+    const reg = regOf(r, INTER_TRUST(), siteSame());
+    expect(reg.valid).toBe(false);
+    expect(reg.reason).toMatch(/direct use.*on behalf of/);
+    expect(checkRp(interRec(), r, match, now(), siteSame(), reg).approval).toBeUndefined();
+    expect(disclosurePolicyContext(r, [registrar.fp], match, now(), [], [inter.fp], siteSame())).toBeNull();
+  });
+
+  it("aynı kurumda aracılı sertifika aracılı istekte geçerli (kural yalnız yolu ayırır)", async () => {
+    const r = await req(await viaCert());
+    const reg = regOf(r, INTER_TRUST(), siteSame());
+    expect(reg).toMatchObject({ valid: true, signerTrusted: true });
+    expect(checkRp(interRec(), r, match, now(), siteSame(), reg).approval).toBeTruthy();
+  });
+
+  it("öteki yön değişmedi: kimse adına olmayan istekte aracılı sertifika sayılmaz", async () => {
+    const r = await request(inter, {
+      host: "inter.example",
+      verifierInfo: [{ format: "registration_cert", data: await viaCert() }],
+    });
+    expect(regOf(r, INTER_TRUST()).reason).toMatch(/not made on behalf of/);
+  });
+});
+
+describe("ADR-0110: kayıt sertifikası isteğin yolundaki bir kullanıma ait olmalı (sertifika–kullanım bağı)", () => {
+  const SAME = [{ scheme: "TR-VKN", value: "TR5555555555" }];
+  const use = (scope_id: string, via?: string) => ({
+    ...rec(shop).scopes[0],
+    scope_id,
+    ...(via ? { via_intermediary: via } : {}),
+  });
+  /** kurum: aracıyla AYNI kurum numarası; bir aracısız, bir aracılı (inter.example) kullanımı var */
+  const institution = (): RpRecord => ({
+    ...site(SITE_A, "a.example", SAME),
+    uses_intermediaries: ["inter.example"],
+    scopes: [use("a-direct-1"), use("a-via-1", "inter.example")],
+  });
+  /** aracının kendi kaydı: kendi adına tek aracısız kullanım */
+  const hub = (o: Partial<RpRecord> = {}) =>
+    rec(inter, {
+      dns_name: "inter.example",
+      legal_name: "Aracı",
+      served_relying_parties: ["a.example"],
+      scopes: [use("hub-own-1")],
+      ...o,
+    });
+  const cert = (intended_use_id: string | undefined, mediated = false) =>
+    wrprc(
+      payload({
+        sub: "VATTR-5555555555",
+        intended_use_id,
+        ...(mediated ? { intermediary: { sub: "VATTR-5555555555" } } : {}),
+      }),
+    );
+  const ask = async (data: string, onBehalfOf?: string) =>
+    request(inter, {
+      host: "inter.example",
+      ...(onBehalfOf ? { onBehalfOf } : {}),
+      verifierInfo: [{ format: "registration_cert", data }],
+    });
+  const NOT_ON_PATH = /not for a registered use on the path of this request/;
+
+  it("(a) aracı `tamga_on_behalf_of` yazmadan kurumun aracısız sertifikasını ekler → sertifika geçersiz, onay yok", async () => {
+    // kurum numarası aynı olduğundan sertifikanın `sub`'ı imzalayanın erişim sertifikasıyla eşleşir; ayıran kullanım kimliğidir
+    const r = await ask(await cert("a-direct-1"));
+    const reg = regOf(r, INTER_TRUST(), undefined, hub());
+    expect(reg.valid).toBe(false);
+    expect(reg.reason).toMatch(NOT_ON_PATH);
+    expect(checkRp(hub(), r, match, now(), undefined, reg).approval).toBeUndefined();
+  });
+
+  it("imzalayanın kendi aracısız kullanımının sertifikası doğrudan istekte geçerli", async () => {
+    const r = await ask(await cert("hub-own-1"));
+    const reg = regOf(r, INTER_TRUST(), undefined, hub());
+    expect(reg).toMatchObject({ valid: true, signerTrusted: true });
+    expect(checkRp(hub(), r, match, now(), undefined, reg).approval).toBeTruthy();
+  });
+
+  it("doğrudan istekte imzalayanın ARACILI kullanımının kimliği sayılmaz; kullanım kimliği taşımayan sertifika da", async () => {
+    const own = hub({ uses_intermediaries: ["x.example"], scopes: [use("hub-via-1", "x.example")] });
+    expect(regOf(await ask(await cert("hub-via-1")), INTER_TRUST(), undefined, own).reason).toMatch(NOT_ON_PATH);
+    expect(regOf(await ask(await cert(undefined)), INTER_TRUST(), undefined, hub()).reason).toMatch(NOT_ON_PATH);
+  });
+
+  it("(b) aynı kurum numaralı iki aracı birbirinin sertifikasını kullanamaz: kullanım imzalayan aracıya bağlı olmalı", async () => {
+    // sertifika kurumun inter.example üzerinden işleyen kullanımına ait; isteği aynı numarayı taşıyan BAŞKA aracı imzalıyor
+    const data = await cert("a-via-1", true);
+    const other = hub({ dns_name: "inter2.example" });
+    const r = await ask(data, SITE_A);
+    const bad = regOf(r, INTER_TRUST(), institution(), other);
+    expect(bad.valid).toBe(false);
+    expect(bad.reason).toMatch(NOT_ON_PATH);
+    // doğru aracı: geçerli
+    const ok = regOf(r, INTER_TRUST(), institution(), hub());
+    expect(ok).toMatchObject({ valid: true, signerTrusted: true });
+    expect(checkRp(hub(), r, match, now(), institution(), ok).approval).toBeTruthy();
+  });
+
+  it("aracılı istekte kurumun aracısız kullanımının kimliğini taşıyan (aracılı görünen) sertifika sayılmaz", async () => {
+    const r = await ask(await cert("a-direct-1", true), SITE_A);
+    expect(regOf(r, INTER_TRUST(), institution(), hub()).reason).toMatch(NOT_ON_PATH);
+    // imzalayanın kaydı verilmese de asıl doğrulayıcının kaydı yeter: kimlik aracılı bir kullanıma ait olmalı
+    expect(regOf(r, INTER_TRUST(), institution()).reason).toMatch(NOT_ON_PATH);
+  });
+
+  it("imzalayan listede kayıtlı değilse (kayıt yok) bağ aranmaz — ADR-0100 UR3 değişmedi", async () => {
+    const r = await ask(await cert("anything-1"));
+    expect(regOf(r, { trustAnchors: [] }, undefined, null).reason).not.toMatch(NOT_ON_PATH);
+    const anchored = await request(anchoredShop, {
+      verifierInfo: [{ format: "registration_cert", data: await wrprc(payload({ intended_use_id: "anything-1" })) }],
+    });
+    expect(regOf(anchored, { trustAnchors: [caDer] }, undefined, null)).toMatchObject({ valid: true });
   });
 });

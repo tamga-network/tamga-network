@@ -6,6 +6,13 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+## 0.15.0 — 2026-12-26
+
+Version set on 2026-12-26 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.
+
+**Breaking (development phase, no backward compatibility):** the intermediary is recorded per intended use (ADR-0110; details in
+the entry below) — `@tamga-network/trust`, `@tamga-network/onboard`, `@tamga-network/wallet-core`, `@tamga-network/verifier`.
+
 - Decisions: ADR-0108 accepted (2026-12-25; tr / en / az). The identity proofing texts are brought into line with ADR-0098, with no
   code change: the sentence of ADR-0043 K1 that made identity verification the condition for using a wallet is withdrawn (a wallet
   is set up and used without an identity credential; the network still sets no age limit) and its "provider limits" follow-up is
@@ -56,6 +63,51 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
   code example of the wallet-building guide now passes the registration certificate check to `checkRp` and the approval to
   `respond`, as the API requires.
 
+- ADR-0110 follow-up (2026-12-26; implementation notes in the ADR, no new invariant):
+  - `@tamga-network/wallet-core` — **breaking:** `checkRegistrationCerts` / `relevantRegistrationCerts` take the signer's list
+    record as a new last argument (`signer`, `null` if not registered). A registration certificate is valid only if its
+    `intended_use_id` is a use on the path of the request: a direct use of the signer, or a use of the principal verifier bound
+    to the signing intermediary (two parties sharing an organisation identifier can no longer use each other's certificates).
+    The embedded disclosure policy skips a direct-use certificate in a request made on behalf of a verifier. The TS10 export
+    takes purpose and privacy policy from the use on the path of the request (`Ts10Lookup.relyingParty` gets a fourth,
+    optional `path` argument).
+  - `@tamga-network/verifier` — **behaviour:** `verifyPresentation` rejects at E3 when `aud` is an `x509_hash:` identifier,
+    `rp` is another verifier's record and `viaIntermediary` is not given.
+  - Hosted verifier: a presentation opened on behalf of a verifier gets a scope only if the hosted verifier's own record is
+    ACTIVE and the relationship is written in both records; otherwise it is treated as unregistered.
+  - Publisher and registry tool: the format check of `via_intermediary` also applies to ended uses; an intermediary declared
+    at the root must appear in a valid (not ended) use, except in REVOKED / RETIRED records; `register rp` and `add scope`
+    refuse a use whose intermediary is not registered, active and mutually declared (K6/5).
+- Decisions: ADR-0110 accepted (2026-12-26; tr / en; affected texts tr / en / az) — **the intermediary is recorded per intended
+  use**. A verifier can now verify both through an intermediary and with its own software. The relationship stays at the root of
+  the registration (`uses_intermediaries` ↔ `served_relying_parties`); which use runs through which intermediary is written on
+  the use record in the new optional field `scopes[].via_intermediary` (the intermediary's `dns_name`). A use without the field
+  is direct; the root intermediary is not inherited. New rules IU1–IU6. Breaking, no backward compatibility:
+  - `@tamga-network/trust`: `RpScope` gains `via_intermediary`.
+  - List publisher (`apps/trust-publisher`): the registration certificate of a direct use carries no `intermediary` and is bound
+    to the verifier's own access certificate; an intermediated use names only its own intermediary, and if that intermediary is
+    not listed at the root, not active, has not written the relationship or has no identification number, only that use's
+    certificate is skipped (before, every use of a verifier with a root intermediary got an intermediated certificate). The
+    source check stops publication, and the registry tool rejects the application, when a use names an intermediary that is not
+    in the root list, names the verifier itself or a malformed name, or when a root intermediary appears in no use. A registry
+    source that lists an intermediary at the root must add `via_intermediary` to the uses that go through it.
+  - `@tamga-network/onboard`: the application rules know the field and apply the same checks.
+  - `@tamga-network/wallet-core`: `checkRp` computes the registered scope by the path of the request — in a direct request only
+    direct uses count, in a request made on behalf of a verifier only the uses bound to the intermediary that signed it. A
+    registration certificate without `intermediary` is refused by an explicit rule in a request made on behalf of a verifier
+    (before, it was refused only because the organisation identifiers differed). `RpScope` gains `via_intermediary`.
+  - `@tamga-network/verifier`: `verifyPresentation` accepts the optional `viaIntermediary` (the `dns_name` of the intermediary
+    that opened the presentation); step E3 counts only the uses on that path, and without it the request is treated as direct.
+    `policyScopeViolations`, `registrationScopesFor` and `registrationPicksFor` take the same value as an optional last
+    parameter. A caller that opens presentations on behalf of other verifiers must pass it, otherwise intermediated uses do not
+    count (fail closed).
+  - Reference verifier (`apps/verify`): presentations opened on behalf of a verifier use only that verifier's uses bound to the
+    hosted verifier, for the scope check (AP6), the registration certificate and step E3.
+  - Sandbox registry: every use of the fictional verifiers that goes through the sandbox verifier carries `via_intermediary`;
+    the fictional employer (`bitbahce.example`) gains a second, direct use (`hiring-direct-1`, the same four attributes).
+  - Texts: the trust list specification (verifier record), the OpenID4VP specification (§7.5, PV14), the verification API (E3,
+    AP6), the verifier registration guide (§5), an implementation note on ADR-0017 (HV6 narrowed), Tamga Rulebook RB-WP-13, the
+    Trust Framework and the references annex.
 - Azerbaijani docs, terminology (2026-12-26): one form per term in text, page titles, summaries and headings (some heading anchors
   changed) — "rulebook" is not translated; status list "ləğv siyahısı"; qualified "kvalifikasiyalı"; suspension "dayandırma";
   selective disclosure "seçici paylaşım"; attestation "attestasiya"; verification pipeline "yoxlama xətti"; invariant "dəyişməz".

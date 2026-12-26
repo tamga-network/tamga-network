@@ -462,7 +462,7 @@ describe("parseVpUri / DCQL / RP", () => {
       legal_name: "Örnek Site",
       status: "ACTIVE",
       access_cert_fingerprint_sha256: "cd",
-      scopes: [scope],
+      scopes: [{ ...scope, via_intermediary: "verify.tamga.network" }],
       uses_intermediaries: ["verify.tamga.network"],
     };
     const req = { leafFingerprint: "ab", onBehalfOf: SITE, clientId: inter.client_id } as never;
@@ -481,6 +481,62 @@ describe("parseVpUri / DCQL / RP", () => {
       expect(c.legalName).toBeUndefined();
       expect(stableRpKey(req, i, s)).toBe(inter.client_id); // asıl RP'nin kimliği kullanılmaz
     }
+  });
+  it("ADR-0110 IU4: kapsam isteğin yoluna göre — aracısız istekte yalnız aracısız, aracılıda yalnız o aracıya bağlı kullanımlar", () => {
+    const SITE = `x509_hash:${"S".repeat(43)}`;
+    const VCT = "urn:tamga:edu:DiplomaCredential:1";
+    const use = (scope_id: string, claims: string[], via?: string) => ({
+      scope_id,
+      purpose: scope_id,
+      vct: VCT,
+      claims,
+      valid_from: "2026-01-01T00:00:00Z",
+      valid_until: null,
+      ...(via ? { via_intermediary: via } : {}),
+    });
+    const inter: RpRecord = {
+      client_id: `x509_hash:${"A".repeat(43)}`,
+      dns_name: "verify.tamga.network",
+      legal_name: "Aracı",
+      status: "ACTIVE",
+      access_cert_fingerprint_sha256: "ab",
+      scopes: [],
+      served_relying_parties: ["site.example"],
+    };
+    const site: RpRecord = {
+      client_id: SITE,
+      dns_name: "site.example",
+      legal_name: "Örnek Site",
+      status: "ACTIVE",
+      access_cert_fingerprint_sha256: "cd",
+      uses_intermediaries: ["verify.tamga.network", "other.example"],
+      scopes: [
+        use("via-1", ["is_graduate", "eqf_level"], "verify.tamga.network"),
+        use("direct-1", ["is_graduate", "grade"]),
+        use("other-1", ["awarding_body_name"], "other.example"),
+      ],
+    };
+    const all = ["is_graduate", "eqf_level", "grade", "awarding_body_name"];
+    const match = { queryId: "d", credential: cred(VCT, { is_graduate: true }), requested: all };
+    const t = epochMillis(Date.now());
+    // aracılı istek: yalnız bu aracıya bağlı kullanım
+    const viaReq = { leafFingerprint: "ab", onBehalfOf: SITE, clientId: inter.client_id } as never;
+    const mediated = checkRp(inter, viaReq, match, t, site);
+    expect(mediated.registered).toBe(true);
+    expect(mediated.scopeClaims).toEqual(["is_graduate", "eqf_level"]);
+    expect(mediated.overAsk).toEqual(["grade", "awarding_body_name"]);
+    expect(mediated.purpose).toBe("via-1");
+    // aracısız istek (doğrulayıcının kendi imzası): yalnız alanı taşımayan kullanım
+    const directReq = { leafFingerprint: "cd", clientId: SITE } as never;
+    const direct = checkRp(site, directReq, match, t);
+    expect(direct.scopeClaims).toEqual(["is_graduate", "grade"]);
+    expect(direct.overAsk).toEqual(["eqf_level", "awarding_body_name"]);
+    expect(direct.purpose).toBe("direct-1");
+    // IU1 miras yok: kökte aracı yazılı ama hiçbir kullanım ona bağlı değilse aracılı istekte kapsam boştur
+    const rootOnly = { ...site, scopes: [use("direct-1", ["is_graduate", "grade"])] };
+    const none = checkRp(inter, viaReq, { ...match, requested: ["is_graduate"] }, t, rootOnly);
+    expect(none.scopeClaims).toEqual([]);
+    expect(none.overAsk).toEqual(["is_graduate"]);
   });
 });
 

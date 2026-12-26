@@ -111,10 +111,13 @@ export interface WrprcItem {
  * sertifika üretilmez. Üretilseydi cüzdan bağı kuramaz ve isteği bütünüyle reddederdi (2026-10-09 sandbox: erişim sertifikasında
  * organizationIdentifier yoktu, bütün doğrulama senaryoları düştü).
  *
- * ADR-0017 K7: aracı kullanan doğrulayıcının (`uses_intermediaries`) sertifikası yalnız ETKİN ve asıl doğrulayıcıyı
- * `served_relying_parties`'te listeleyen bir aracıyı adlandırır (cüzdandaki iki taraflı kuralın aynısı). Böyle bir aracı yoksa
- * (askıya alınmış, iptal edilmiş, ilişkiyi yazmamış) sertifika üretilmez — önceki yayının indeksi `registration_ended` ile iptal
- * edilir; askıdaki aracı, temsil ettiği doğrulayıcının geçerli sertifikasıyla iş görmeyi sürdüremez.
+ * ADR-0110 (IU1–IU3; ADR-0017 K7): aracı bilgisi KULLANIM başınadır. Kullanım `via_intermediary` taşımıyorsa aracısızdır:
+ * sertifikada `intermediary` yoktur ve bağ doğrulayıcının kendi erişim sertifikasıyla kurulur (kökteki `uses_intermediaries`
+ * kullanıma miras kalmaz). Taşıyorsa sertifika yalnız o aracıyı adlandırır; aracı kökteki `uses_intermediaries`'te yazılı, ETKİN,
+ * asıl doğrulayıcıyı `served_relying_parties`'te listeleyen ve kimlik numarası olan bir kayıt olmalıdır (cüzdandaki iki taraflı
+ * kuralın aynısı). Değilse YALNIZ o kullanımın sertifikası üretilmez — önceki yayının indeksi `registration_ended` ile iptal
+ * edilir; askıdaki aracı, temsil ettiği doğrulayıcının geçerli sertifikasıyla iş görmeyi sürdüremez. Doğrulayıcının öteki
+ * kullanımları etkilenmez.
  */
 export function buildWrprcPayloads(
   tl: { relying_parties: Rec[]; issuers: Rec[] },
@@ -149,27 +152,31 @@ export function buildWrprcPayloads(
         serviceIdentifier: s.service_id ?? s.scope_id,
         exp: expOf(now, until),
       };
-      // ADR-0017: aracı doğrulayıcı (bu RP'nin kullandığı, etkin ve ilişkiyi karşılıklı yazmış ilk aracı)
-      const declared = (rp.uses_intermediaries as string[] | undefined) ?? [];
-      const via = declared
-        .map((d) => byDns.get(d))
-        .find(
-          (r) =>
-            !!r &&
-            r.status === "ACTIVE" &&
-            ((r.served_relying_parties as string[] | undefined) ?? []).includes(rp.dns_name),
-        );
-      if (declared.length && !via) {
-        skipped.push(
-          `relying_party ${rp.dns_name} / ${s.scope_id}: aracı (${declared.join(", ")}) etkin değil ya da bu doğrulayıcıyı served_relying_parties'te listelemiyor (ADR-0017 K7)`,
-        );
-        continue;
+      // ADR-0110 K1/K3: kullanımın yolu — `via_intermediary` yoksa aracısız; varsa yalnız o aracı (kökte yazılı, etkin, ilişkiyi
+      // karşılıklı yazmış, kimlik numarası olan). Aracı sorunluysa yalnız bu kullanım düşer
+      const viaName = s.via_intermediary as string | undefined;
+      let via: Rec | undefined;
+      let viaSub: string | null = null;
+      if (viaName !== undefined) {
+        const declared = ((rp.uses_intermediaries as string[] | undefined) ?? []).includes(viaName);
+        const rec = byDns.get(viaName);
+        const mutual =
+          !!rec &&
+          rec.status === "ACTIVE" &&
+          ((rec.served_relying_parties as string[] | undefined) ?? []).includes(rp.dns_name);
+        viaSub = declared && mutual ? semanticIdentifier(rec!.identifiers) : null;
+        if (!viaSub) {
+          skipped.push(
+            `relying_party ${rp.dns_name} / ${s.scope_id}: aracı (${String(viaName)}) kökteki uses_intermediaries'te yazılı değil, etkin değil, bu doğrulayıcıyı served_relying_parties'te listelemiyor ya da kimlik numarası yok (ADR-0110 K3, ADR-0017 K7)`,
+          );
+          continue;
+        }
+        via = rec;
+        payload.intermediary = { sub: viaSub, sname: via!.trade_name ?? via!.legal_name };
       }
-      const viaSub = via ? semanticIdentifier(via.identifiers) : null;
-      if (via && viaSub) payload.intermediary = { sub: viaSub, sname: via.trade_name ?? via.legal_name };
       if (opts.orgIdOf) {
-        const signer = via && viaSub ? via : rp;
-        const want = via && viaSub ? viaSub : sub;
+        const signer = via ?? rp;
+        const want = viaSub ?? sub;
         const got = opts.orgIdOf(signer.dns_name) ?? null;
         if (got !== want) {
           skipped.push(

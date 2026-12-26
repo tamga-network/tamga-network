@@ -405,6 +405,13 @@ describe.skipIf(!ready)("trust-publisher CLI — yayın öncesi denetimler (0.8.
   });
 
   it("kayıt komutu: liste doğrulaması başarısızsa kaynak geri alınır ve günlüğe yazılmaz; --reason süzülür; kayıt kilidi beklenir", async () => {
+    // ADR-0110 K6/5: aracı, başvuranı kendi kaydında karşılıklı yazmış olmalı (yoksa başvuru kayıt denetiminde reddedilir)
+    const prepared = readSrc();
+    (prepared.relying_parties[0] as Rec).served_relying_parties = [
+      ...(((prepared.relying_parties[0] as Rec).served_relying_parties as string[] | undefined) ?? []),
+      "shop.example",
+    ];
+    writeFileSync(SRC, JSON.stringify(prepared, null, 2));
     const raw = readFileSync(SRC, "utf8");
     const version = payload("tl-tr.jws").version;
     const base = readSrc().relying_parties[0] as Rec;
@@ -447,6 +454,7 @@ describe.skipIf(!ready)("trust-publisher CLI — yayın öncesi denetimler (0.8.
           vct: base.scopes[0].vct,
           claims: [],
           privacy_policy_uri: "https://shop.example/privacy",
+          via_intermediary: base.dns_name,
         },
       ],
     };

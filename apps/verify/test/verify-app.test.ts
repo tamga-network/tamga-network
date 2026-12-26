@@ -2066,7 +2066,8 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
       dns_name: "site.example",
       legal_name: "Örnek Site A.Ş.",
       uses_intermediaries: [listed.dns_name],
-      scopes: [{ ...inter.scopes[0], vct: VCT, claims: ["is_graduate"] }],
+      // ADR-0110: kullanım aracıyla işler — aracı alanı kullanımda yazılı (yoksa aracılı istekte sayılmaz)
+      scopes: [{ ...inter.scopes[0], vct: VCT, claims: ["is_graduate"], via_intermediary: listed.dns_name }],
     } as RpRecord;
     const ok = checkRp(inter, req, match, epochMillis(Date.now()), site);
     expect(ok.legalName).toBe("Örnek Site A.Ş.");
@@ -2078,114 +2079,34 @@ describe.skipIf(!ready)("apps/verify e2e", () => {
     expect(stableRpKey(req, inter, site)).toBe("site.example");
   });
 
-  it("ADR-0017 K7/HV6: E3 sunumu açan RP'nin kapsamıyla — aracının kapsamında olup asıl RP'ninkinde olmayan alan RED", async () => {
-    const ID_ISS = "https://id.tamga.network";
-    const ID_VCT = "urn:tamga:id:IdentityAttestation:1";
-    const ID_STATUS = "https://id.tamga.network/status/feedfacefeedface";
-    const now = Math.floor(Date.now() / 1000);
-    const st = await pemIssuerSigner(
-      readFileSync(resolve(PKI, "issuer-id-status.pkcs8.pem"), "utf8"),
-      readFileSync(resolve(PKI, "issuer-id-status.cert.pem"), "utf8"),
-    );
-    const idStatusTok = await signStatusListToken({
-      signer: st,
-      iss: ID_ISS,
-      uri: ID_STATUS,
-      bitstring: new StatusBitstring(MIN_CAPACITY),
-      iat: now,
-      ttlSec: 3600,
-    });
-    const app3 = await buildVerifyApp(cfg, {
-      showcase: true,
-      fetchText: async (u) => (u === ID_STATUS ? idStatusTok : null),
-    });
-    await app3.statusCache.refresh([ID_STATUS]);
-    const http3: Http = async (url, init) => {
-      const r = await app3.inject({
-        method: init?.method ?? "GET",
-        url: url.slice(BASE.length),
-        headers: init?.headers,
-        payload: init?.body,
-      });
-      return { status: r.statusCode, text: async () => r.body };
-    };
-    const catalogue = JSON.parse(readFileSync(resolve(ROOT, "packages/schemas/dist/index.json"), "utf8")) as Array<{
-      vct: string;
-      content_hash: string;
-    }>;
-    const cnf = await keys.generate("w.e3");
-    const issued = await issueSdJwtVc({
-      signer: await pemIssuerSigner(
-        readFileSync(resolve(PKI, "issuer-id.pkcs8.pem"), "utf8"),
-        readFileSync(resolve(PKI, "issuer-id.cert.pem"), "utf8"),
-      ),
-      iss: ID_ISS,
-      vct: ID_VCT,
-      vctIntegrity: catalogue.find((c) => c.vct === ID_VCT)!.content_hash,
-      iat: now,
-      exp: now + 365 * 86400,
-      cnfJwk: cnf as never,
-      status: { status_list: { idx: 9, uri: ID_STATUS } },
-      claims: { family_name: "Yılmaz", given_name: "Ayşe", age_over_18: true },
-      sdPolicy: { family_name: "always", given_name: "always", age_over_18: "always" },
-    });
-    const wallet = receiveCredentials(
-      newState("w3"),
-      {
-        credentialIssuer: ID_ISS,
-        vct: ID_VCT,
-        issuedAt: now,
-        copies: [{ combined: issued.combined, keyRef: "w.e3", cnf }],
-        metadata: {
-          credential_issuer: ID_ISS,
-          credential_endpoint: ID_ISS + "/credential",
-          credential_configurations_supported: { [ID_VCT]: { format: "dc+sd-jwt" } },
-        },
-      },
-      { now, trust: "none" },
-    ).state;
-    // Asıl RP: test listesindeki ikinci kayıt (kimlik kapsamı: kimlik no, doğum tarihi, ad, soyad — `age_over_18` YOK);
-    // doğrulayıcının kendi kaydında `age_over_18` var
+  it("ADR-0017 K7 / ADR-0110: ilişkisi iki kayıtta karşılıklı yazılı olmayan doğrulayıcı adına sunum açılmaz (kayıtsız sayılır, AP6)", async () => {
+    // Test listesindeki ikinci kayıt bu doğrulayıcıyı aracı olarak yazmıyor (uses_intermediaries yok), bu doğrulayıcı da onu
+    // served_relying_parties listesinde yazmıyor: cüzdan böyle bir aracılı isteği zaten reddeder (checkRp). Barındırılan doğrulayıcı
+    // da aynı kuralı uygular — kapsam hesaplanmaz, sunum hiç açılmaz. Kapsamın asıl doğrulayıcının aracıya bağlı kullanımından
+    // geldiği (aracının kendi kapsamından değil) sandbox listesiyle sınanır: sandbox-verifiers.test.ts ve pid-presentation.test.ts.
+    const app3 = await buildVerifyApp(cfg, { showcase: true, fetchText: async () => null });
     const owner = await pemRpSigner(
       readFileSync(resolve(PKI, "rp-issuer-bilgi.pkcs8.pem"), "utf8"),
       readFileSync(resolve(PKI, "rp-issuer-bilgi.cert.pem"), "utf8"),
     );
-    const ownerAuth = async () => `Bearer ${await createRpAssertion(owner, BASE)}`;
-    const run = async (disclose: string[]) => {
-      const made = await app3.inject({
-        method: "POST",
-        url: "/presentations",
-        headers: { accept: "application/json", "content-type": "application/json", authorization: await ownerAuth() },
-        payload: { policy_id: "event-tamga-id" }, // alan istemez: politika her iki kapsamda
-      });
-      expect(made.statusCode).toBe(200);
-      const { presentation_id, qr_payload } = made.json() as { presentation_id: string; qr_payload: string };
-      const uri = parseVpUri(qr_payload, LAN);
-      const req = verifyRequestObject(await fetchRequestObject(uri.requestUri, http3, LAN), uri.clientId, LAN);
-      expect(req.onBehalfOf).toBe(owner.clientId);
-      const { matches } = matchDcql(req.dcql, wallet.credentials);
-      const copy = matches[0].credential.copies[0];
-      // Bu test doğrulayıcı tarafını sınar (fazla açıklayan bir cüzdan): Tamga cüzdanı K7 ilişkisi iki kayıtta yazılı değilse
-      // aracı isteği reddeder (ADR-0056 K8 onayı çıkmaz) — burada aracı bilgisini yok sayan bir cüzdan gibi yanıtlanır
-      const direct = { ...req, onBehalfOf: undefined };
-      await respond({
-        approval: testApproval(direct),
-        request: direct,
-        matches: [{ match: matches[0], keyRef: copy.keyRef, combined: copy.combined, disclose }],
-        keys,
-        http: http3,
-        now,
-      });
-      const res = await app3.inject({
-        method: "GET",
-        url: `/presentations/${presentation_id}`,
-        headers: { authorization: await ownerAuth() },
-      });
-      return res.json() as { outcome: string; failed_step: string | null };
-    };
-    expect((await run([])).outcome).toBe("ACCEPTED");
-    // aracının (doğrulayıcının) kapsamında ama asıl RP'nin kapsamında değil → asıl RP'ye gitmez
-    expect(await run(["age_over_18"])).toMatchObject({ outcome: "REJECTED", failed_step: "E3" });
+    const ownerRec = app3.trust().relyingParty(owner.clientId);
+    const selfRec = app3.trust().relyingParty(cfg.clientId);
+    expect(ownerRec?.status).toBe("ACTIVE");
+    expect(ownerRec?.uses_intermediaries ?? []).not.toContain(selfRec!.dns_name);
+    const made = await app3.inject({
+      method: "POST",
+      url: "/presentations",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        authorization: `Bearer ${await createRpAssertion(owner, BASE)}`,
+      },
+      payload: { policy_id: "event-tamga-id" }, // alan istemez: kapsam aşımı yok — ret yalnız kayıt/ilişki yüzünden
+    });
+    expect(made.statusCode, made.body).toBe(400);
+    expect(made.json()).toMatchObject({ error: "policy_exceeds_scope" });
+    expect(made.body).toContain("relying party not registered");
+    await app3.close();
   });
 
   it("AP6: scope'u aşan politika 400", async () => {

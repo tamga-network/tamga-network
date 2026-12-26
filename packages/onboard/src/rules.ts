@@ -83,6 +83,7 @@ const SCOPE_FIELDS = new Set([
   "format",
   "mdoc_namespace",
   "valid_years",
+  "via_intermediary",
 ]);
 const CONTACT_FIELDS = new Set(["support_uri", "email", "phone"]);
 
@@ -284,13 +285,41 @@ export function validateRpApplication(app: Rec, o: RuleOptions = {}): Findings {
     f.problems.push("access_cert: rp-<ad> (küçük harf, rakam, tire)");
   const scopes = (app.scopes ?? []) as Rec[];
   if (!Array.isArray(scopes) || !scopes.length) f.problems.push("scopes: en az bir kullanım");
-  else f.problems.push(...scopeProblems(scopes, known));
+  else {
+    f.problems.push(...scopeProblems(scopes, known));
+    f.problems.push(...intermediaryUseProblems(app, scopes));
+  }
   for (const g of rpGaps(app)) f.problems.push(`kayıt verisi eksik (ADR-0024): ${g}`);
   if (app.pseudonyms !== undefined && app.pseudonyms !== "single" && app.pseudonyms !== "multiple")
     f.problems.push(`pseudonyms: "single" ya da "multiple"`);
   if (app.service_description && typeof app.service_description === "object" && !app.service_description["en-US"])
     f.warnings.push("service_description: İngilizce (en-US) açıklama da verin (cüzdan dile göre gösterir)");
   return f;
+}
+
+/** Aracının `dns_name`'inin liste biçimi (tek etiketli ad da geçerli; kayıt aracıyla aynı kalıp). */
+const VIA_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
+
+/**
+ * ADR-0110 K6: kullanımın aracı alanı (`via_intermediary`) — kayıt aracıyla aynı kurallar. Alan yoksa kullanım aracısızdır
+ * (kurum isteği kendi erişim sertifikasıyla imzalar); varsa değer kökteki `uses_intermediaries` listesindedir ve kökteki her
+ * aracı en az bir kullanımda geçer.
+ */
+function intermediaryUseProblems(app: Rec, scopes: Rec[]): string[] {
+  const p: string[] = [];
+  const declared = Array.isArray(app.uses_intermediaries) ? (app.uses_intermediaries as unknown[]) : [];
+  for (const s of scopes) {
+    const via = s?.via_intermediary;
+    if (via === undefined) continue;
+    const at = `scopes[${String(s?.scope_id ?? "")}].via_intermediary`;
+    if (typeof via !== "string" || !VIA_RE.test(via)) p.push(`${at}: alan adı biçiminde değil (aracının alan adı)`);
+    else if (via === app.dns_name) p.push(`${at}: kurumun kendi adı olamaz (aracısız kullanımda alan yazılmaz)`);
+    else if (!declared.includes(via)) p.push(`${at}: "${via}" uses_intermediaries listesinde yok`);
+  }
+  for (const d of declared)
+    if (!scopes.some((s) => s?.via_intermediary === d))
+      p.push(`uses_intermediaries: "${String(d)}" hiçbir kullanımda geçmiyor (kullanıma via_intermediary yazın)`);
+  return p;
 }
 
 function scopeProblems(scopes: Rec[], known: ReadonlySet<string>): string[] {

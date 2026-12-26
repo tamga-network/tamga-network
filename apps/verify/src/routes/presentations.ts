@@ -537,8 +537,9 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
           trust: ctx.trust(),
           statusCache: ctx.statusCache,
           rootCertsDer: ctx.rootDer(),
-          // E3 (AP6, ADR-0017 K7/HV6): açıklanan alanlar sunumu açan (asıl) RP'nin kayıtlı kapsamıyla sınırlı — aracının değil
-          rp: ctx.trust().relyingParty(p.owner ?? cfg.clientId),
+          // E3 (AP6, ADR-0017 K7/HV6): açıklanan alanlar sunumu açan (asıl) RP'nin kayıtlı kapsamıyla sınırlı — aracının değil;
+          // ADR-0110 IU4: aracılı sunumda yalnız bu aracıya bağlı kullanımlar
+          ...scopePathOf(ctx, p.owner),
           allowLocalIssuerUrls: !cfg.publicBase.startsWith("https://"), // yalnız yerel geliştirme
           // SPEC-CRED-0003 §9.1 / T1: yalnız sandbox'taki OpenID uyum öz-testi politikası (test aracının liste adresi her testte yeni)
           ...(statusFetchOnDemandFor(cfg.network, p.policy) ? { statusFetchOnDemand: { timeoutMs: 4000 } } : {}),
@@ -732,7 +733,7 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
         trust: ctx.trust(),
         statusCache: ctx.statusCache,
         rootCertsDer: ctx.rootDer(),
-        rp: ctx.trust().relyingParty(p.owner ?? cfg.clientId), // E3: asıl RP'nin kapsamı (ADR-0017 K7/HV6)
+        ...scopePathOf(ctx, p.owner), // E3: asıl RP'nin kapsamı (ADR-0017 K7/HV6), isteğin yolundaki kullanımlar (ADR-0110 IU4)
         allowLocalIssuerUrls: !cfg.publicBase.startsWith("https://"),
         now: nowSec(),
         verificationId: `vrf_${pid.slice(4)}`,
@@ -838,6 +839,35 @@ export function registerPresentationRoutes(app: FastifyInstance, ctx: VerifyCont
 }
 
 /**
+ * ADR-0110 (IU4, IU6): sunumun yolu — kapsam denetimlerinin (AP6, E3) ve kayıt sertifikası seçiminin ortak girdisi. Sunumu
+ * kendimiz açıyorsak (sahip yok ya da biziz) istek aracısızdır: kendi kaydımız, aracı yok. Başka bir doğrulayıcı adına açıyorsak
+ * (`tamga_on_behalf_of`) `rp` asıl doğrulayıcının kaydıdır ve yalnız BİZE (kendi `dns_name`'imize) bağlı kullanımları sayılır.
+ * Kendi kaydımız listede çözülemiyorsa aracılı sunumda kapsam hesaplanamaz: `rp: null` (kapalı güvenli — AP6
+ * `policy_exceeds_scope`, E3 "relying party not registered"); aracısız sayıp asıl doğrulayıcının doğrudan kullanımlarını açmayız.
+ * Aynı kapalı sonuç, kendi kaydımız ACTIVE değilse ya da ilişki iki kayıtta karşılıklı yazılı değilse de verilir (ADR-0017 K7:
+ * `uses_intermediaries` ↔ `served_relying_parties`; cüzdanın `checkRp` kuralının doğrulayıcı tarafındaki karşılığı) — listede
+ * ilişkisi kalkmış ya da askıya alınmış bir aracı, asıl doğrulayıcının aracılı kapsamını kullanamaz.
+ */
+export function scopePathOf(
+  ctx: VerifyContext,
+  owner: string | undefined,
+): { rp: ReturnType<ReturnType<VerifyContext["trust"]>["relyingParty"]>; viaIntermediary?: string } {
+  const trust = ctx.trust();
+  const self = ctx.cfg.clientId;
+  if (!owner || owner === self) return { rp: trust.relyingParty(self) };
+  const mine = trust.relyingParty(self);
+  const viaIntermediary = mine?.dns_name;
+  if (!mine || !viaIntermediary || mine.status !== "ACTIVE") return { rp: null };
+  const rp = trust.relyingParty(owner);
+  const mutual =
+    !!rp?.dns_name &&
+    (rp.uses_intermediaries ?? []).includes(viaIntermediary) &&
+    (mine.served_relying_parties ?? []).includes(rp.dns_name);
+  if (!mutual) return { rp: null };
+  return { rp, viaIntermediary };
+}
+
+/**
  * Sunum oluştur (HTTP ucu ve örnek site ortak). `owner`: sunumu açan RP; kapsam denetimi onun kaydına göre (AP6/K2);
  * aracıysak istek nesnesi `tamga_on_behalf_of` taşır (K7).
  */
@@ -850,8 +880,9 @@ export async function createPresentation(
   quotaKey?: string,
 ): Promise<{ p: Presentation } | { error: string; detail?: unknown }> {
   const { cfg } = ctx;
-  const rpRec = ctx.trust().relyingParty(owner ?? cfg.clientId);
-  const viol = policyScopeViolations(policy, rpRec);
+  // ADR-0110 IU4: kapsam ve kayıt sertifikası isteğin yoluna göre — aracılı sunumda yalnız bu aracıya bağlı kullanımlar
+  const { rp: rpRec, viaIntermediary } = scopePathOf(ctx, owner);
+  const viol = policyScopeViolations(policy, rpRec, undefined, viaIntermediary);
   if (viol.length) return { error: "policy_exceeds_scope", detail: viol }; // AP6
   const content = {
     signer: ctx.signer,
@@ -862,7 +893,11 @@ export async function createPresentation(
     passGrantOffered: !!policy.proximity, // a3/WL13: cüzdan geçiş kartı için ayrı anahtar hazırlar
     // ADR-0026 K4: isteğin kullanımının kayıt sertifikası (varsa; istek başına tek — RPRC_19) verifier_info ile; belge istemeyen
     // (yalnız takma ad) istekte kaydın geçerli kullanımlarından birininki (2026-12-04)
-    registrationCert: registrationCertFor(cfg.trustDist, owner ?? cfg.clientId, registrationPicksFor(policy, rpRec)),
+    registrationCert: registrationCertFor(
+      cfg.trustDist,
+      owner ?? cfg.clientId,
+      registrationPicksFor(policy, rpRec, undefined, viaIntermediary),
+    ),
     // 0.8.9: istekteki adresler https; yerel / özel ağ yayın adresinde (geliştirme, LAN sahneleri) http. Gerçek ağda TAMGA_LIVE=1
     // kilidi yayın adresini zaten https'e zorlar — bu izin orada hiçbir adresi açmaz.
     allowLocalDevHost: true,
@@ -909,7 +944,11 @@ export async function createPresentation(
         policy,
         origin: dcApiOrigin,
         readerAuth: ctx.readerAuth,
-        registrationCwt: registrationCwtFor(cfg.trustDist, owner ?? cfg.clientId, registrationPicksFor(policy, rpRec)),
+        registrationCwt: registrationCwtFor(
+          cfg.trustDist,
+          owner ?? cfg.clientId,
+          registrationPicksFor(policy, rpRec, undefined, viaIntermediary),
+        ),
       });
       if (mdocDc) p.mdocDc = mdocDc;
     }

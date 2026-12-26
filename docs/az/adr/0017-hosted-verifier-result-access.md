@@ -4,7 +4,7 @@ title: "Yoxlama nəticəsinə giriş"
 status: Active
 version: 1.0.0
 created: 2026-09-27
-last_updated: 2026-10-07
+last_updated: 2026-12-26
 summary: >
   Host edilən yoxlayan tərəfin (`verify.tamga.network`) təsdiqlənmiş sahələri qaytaran son nöqtəsi (`GET /presentations/:id/claims`) bu gün təqdimat identifikatorunu bilən hər kəsə cavab verir (imkan URL-i). Real saytlar üçün açılmazdan əvvəl təqdimatı açan yoxlayan tərəf (RP) etibar siyahısında qeydiyyatda olan açarı ilə imzalanmış qısamüddətli bəyanla öz kimliyini sübut edir; sahələr yalnız həmin RP-yə və yalnız bir dəfə verilir. Yeni sirr və ya yeni infrastruktur tələb olunmur.
 domain: Services
@@ -96,6 +96,11 @@ təlimatlar GUIDE-0001/0002.
 Tətbiq qeydi (K7, 2026-10-07): vasitəçi əlaqəsi hər iki qeyddə yazılı olmalıdır — əsl RP vasitəçini `uses_intermediaries` sahəsində,
 vasitəçi isə əsl RP-ni `served_relying_parties` sahəsində sadalayır. Birtərəfli bəyan olduqda rəqəmsal cüzdan sorğunu rədd edir (`@tamga-network/wallet-core`;
 [[SPEC-PROTO-0002]]/PV14).
+
+Tətbiq qeydi (HV6, 2026-12-26; [[ADR-0110]]): vasitəçi məlumatı hər istifadə üzrədir. HV6-dakı "əhatə əsl RP-nin qeydinə görə"
+qaydası daraldı: vasitəçi üzərindən gələn sorğuda əhatə əsl RP-nin **həmin vasitəçiyə bağlı** istifadələrindən hesablanır
+(`scopes[].via_intermediary`); əsl RP-nin vasitəçisiz istifadələrinin sahələri vasitəçi üzərindən istənilə bilməz. Kökdəki
+`uses_intermediaries` ↔ `served_relying_parties` əlaqəsi (K7) olduğu kimi qüvvədədir.
 
 **Tətbiq qeydi.** K5 nümunəsi yoxlayan tərəfin öz axınlarına da tətbiq olunur: sərt rejimdə bəyansız `POST /presentations`
 (əsas səhifədəki "QR yarat"; rəqəmsal cüzdanın başlatdığı yoxlama və keçid kartı axınları, [[ADR-0012]] B/C) təqdimatı yoxlayan tərəfin **öz**

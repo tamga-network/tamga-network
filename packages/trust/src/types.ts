@@ -320,6 +320,9 @@ export const Issuer = z
   .passthrough();
 export type Issuer = z.infer<typeof Issuer>;
 
+/** Doğrulayıcının kalıcı kimliği olan alan adının liste biçimi: küçük harf/rakam/tire etiketler, noktayla ayrılmış; sonda nokta yok. */
+export const DNS_NAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
+
 export const RpScope = z
   .object({
     scope_id: z.string(),
@@ -346,6 +349,12 @@ export const RpScope = z
     format: z.enum(["dc+sd-jwt", "mso_mdoc", "mso_mdoc_zk"]).optional(),
     /** `format` mdoc ise öğelerin ad alanı (ör. `tamga.id.1`); mdoc biçiminde zorunlu. */
     mdoc_namespace: z.string().min(1).max(128).optional(),
+    /**
+     * ADR-0110 (IU1): bu kullanımı yürüten aracı doğrulayıcının kalıcı kimliği (`dns_name`, liste biçiminde). Alan YOKSA kullanım
+     * aracısızdır — doğrulayıcı isteği kendi erişim sertifikasıyla imzalar; kökteki `uses_intermediaries` kullanıma miras kalmaz.
+     * Varsa kullanım yalnız o aracıyla yapılır ve değer kökteki `uses_intermediaries` listesinde bulunur (yayıncı denetler).
+     */
+    via_intermediary: z.string().regex(DNS_NAME_RE).optional(),
   })
   .passthrough()
   .refine((s) => !s.format || s.format === "dc+sd-jwt" || !!s.mdoc_namespace, {
@@ -378,9 +387,6 @@ export const TerminalGroup = z
   .passthrough();
 export type TerminalGroup = z.infer<typeof TerminalGroup>;
 
-/** Doğrulayıcının kalıcı kimliği olan alan adının liste biçimi: küçük harf/rakam/tire etiketler, noktayla ayrılmış; sonda nokta yok. */
-export const DNS_NAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
-
 export const RelyingParty = z
   .object({
     rp_id: z.string(),
@@ -403,7 +409,10 @@ export const RelyingParty = z
     scopes: z.array(RpScope),
     status_history: z.array(StatusHistoryEntry),
     ...RegistrationData,
-    /** TS6 14–16: aracı ilişkisi (ADR-0017) — RP: kullandığı aracılar; aracı: hizmet verdiği RP'ler (`dns_name`, ADR-0034) */
+    /**
+     * TS6 14–16: aracı ilişkisi (ADR-0017) — RP: kullandığı aracılar; aracı: hizmet verdiği RP'ler (`dns_name`, ADR-0034).
+     * ADR-0110: hangi kullanımın hangi aracıyla yapıldığı kullanım kaydındadır (`scopes[].via_intermediary`); kök yalnız ilişkidir.
+     */
     uses_intermediaries: z.array(z.string()).optional(),
     served_relying_parties: z.array(z.string()).optional(),
     /** ADR-0031 K4: site başına takma ad — `single` (varsayılan; kişi başına bir hesap) ya da `multiple` */

@@ -167,6 +167,8 @@ export function evaluateDisclosurePolicy(
     for (const { payload } of certs) {
       // aracılı sertifika yalnız aracılanan doğrulayıcı adına yapılan istekte sayılır (aracı kendi adına onun iznini kullanamaz)
       if (payload.intermediary && !ctx.onBehalfOf) continue;
+      // ADR-0110 IU5: tersi de — bir doğrulayıcı adına yapılan istekte aracısız kullanımın sertifikası sayılmaz
+      if (ctx.onBehalfOf && !payload.intermediary?.sub) continue;
       // (a) ARF EDP_02 ikilisi — aracılı istekte de `sub` aracılanan (asıl) doğrulayıcıdır
       if (
         p.relying_parties?.some(

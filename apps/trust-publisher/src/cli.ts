@@ -123,6 +123,7 @@ import {
   missingOperatorConfigProblems,
   accessCertNameProblem,
   relyingPartyNameProblems,
+  intermediaryUseProblems,
   registrarRoleProblems,
   resolveSigningKeyRefs,
   tlSourceFieldProblems,
@@ -1334,6 +1335,9 @@ async function build() {
   // ADR-0075 RO5: `dns_name` kaynakta tek ve liste biçiminde (harf büyüklüğü ve sondaki nokta sayılmadan yinelenemez)
   const rpNames = relyingPartyNameProblems(tlSrc.relying_parties);
   if (rpNames.length) throw new Error(`ADR-0075 RO5: ${rpNames.join("; ")}`);
+  // ADR-0110 K6: kullanımın aracısı kökteki listede, kökteki her aracı en az bir kullanımda — tutarsız kaynak yayımlanmaz
+  const viaProblems = intermediaryUseProblems(tlSrc.relying_parties as Array<Record<string, unknown>>, new Date());
+  if (viaProblems.length) throw new Error(`ADR-0110 K6: ${viaProblems.join("; ")}`);
   // ADR-0102 LR1/LR3: doğrulayıcı yalnız kayıt makamı rolü etkin ülkenin listesine yazılır — yükleyicinin reddedeceği liste
   // yayımlanmaz (öteki ülke listeleri zaten doğrulayıcı taşıyamaz, `prepareSecondaryLists`)
   const registrar = registrarRoleProblems(lotlSrc, cc, tlSrc.relying_parties);
@@ -2139,6 +2143,7 @@ async function registryWrite(cmd: string, args: string[], p: string) {
   const sourceProblems = [
     ...tlSourceFieldProblems(next),
     ...relyingPartyNameProblems((next.relying_parties ?? []) as Array<Record<string, unknown>>),
+    ...intermediaryUseProblems((next.relying_parties ?? []) as Array<Record<string, unknown>>, new Date()),
     ...registrationValueProblems(
       (next.relying_parties ?? []) as Array<Record<string, unknown>>,
       (next.issuers ?? []) as Array<Record<string, unknown>>,

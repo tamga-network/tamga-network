@@ -22,6 +22,7 @@ import {
   constraintOk,
   policyScopeViolations,
   registrationScopesFor,
+  registrationPicksFor,
   MemoryStatusCache,
   createPresentationRequest,
   createRequestBranch,
@@ -32,7 +33,7 @@ import {
   type Policy,
 } from "./index.js";
 import { encryptJwe, utf8 } from "@tamga-network/wallet-core";
-import { certFingerprintSha256Hex, epochSeconds } from "@tamga-network/core";
+import { certFingerprintSha256Hex, epochMillis, epochSeconds } from "@tamga-network/core";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const PKI = resolve(ROOT, "ops/pki");
@@ -872,6 +873,137 @@ describe.skipIf(!ready)("verifyPresentation (dev PKI + dist)", () => {
     const broken = await run(now - 900, now - 10, "bozuk-tarih");
     expect(broken.result.outcome).toBe("INDETERMINATE");
     expect(broken.result.failed_step).toBe("D5");
+  });
+
+  describe("ADR-0110 IU4/IU6: kapsam isteğin yoluna göre", () => {
+    const HUB = "hub.example";
+    const FOUR = ["is_graduate", "eqf_level", "qualification_title", "awarding_body_name"];
+    const use = (scope_id: string, claims: string[], via?: string) => ({
+      scope_id,
+      purpose: scope_id,
+      vct: VCT,
+      claims,
+      valid_from: "2026-01-01T00:00:00Z",
+      valid_until: null,
+      ...(via ? { via_intermediary: via } : {}),
+    });
+    /** dört alan yalnız aracılı kullanımda; aracısız kullanım yalnız mezuniyet bilgisini kapsar */
+    const mixed = () => ({
+      ...trust.relyingParty(AUD)!,
+      uses_intermediaries: [HUB],
+      scopes: [use("via-1", FOUR, HUB), use("direct-1", ["is_graduate"])],
+    });
+    const only = (claims: string[]): Policy => ({
+      ...policy,
+      credentials: [{ ...policy.credentials[0], required_claims: claims, constraints: {} }],
+    });
+
+    it("AP6 (policyScopeViolations): aracı verilmezse yalnız aracısız kullanımlar; verilirse yalnız o aracıya bağlı kullanımlar", () => {
+      const rp = mixed();
+      expect(policyScopeViolations(policy, rp)).toEqual([
+        "diploma.eqf_level outside scope",
+        "diploma.qualification_title outside scope",
+        "diploma.awarding_body_name outside scope",
+      ]);
+      expect(policyScopeViolations(policy, rp, undefined, HUB)).toEqual([]);
+      expect(policyScopeViolations(only(["is_graduate"]), rp)).toEqual([]);
+      // başka bir aracı: bu doğrulayıcının ona bağlı kullanımı yok
+      expect(policyScopeViolations(only(["is_graduate"]), rp, undefined, "other.example")).toEqual([
+        "diploma.is_graduate outside scope",
+      ]);
+    });
+
+    it("kayıt sertifikası seçimi (registrationScopesFor / registrationPicksFor): isteğin yolundaki kullanım", () => {
+      const rp = mixed();
+      expect(registrationScopesFor(policy, rp)).toEqual([]);
+      expect(registrationScopesFor(policy, rp, undefined, HUB)).toEqual([{ queryId: "diploma", scopeId: "via-1" }]);
+      expect(registrationScopesFor(only(["is_graduate"]), rp)).toEqual([{ queryId: "diploma", scopeId: "direct-1" }]);
+      // aynı alanları iki yolda da kapsayan doğrulayıcıda aracılı istek aracılı kullanımın sertifikasını seçer (ilk eşleşeni değil)
+      const both = { ...rp, scopes: [use("direct-1", FOUR), use("via-1", FOUR, HUB)] };
+      expect(registrationScopesFor(policy, both, undefined, HUB)).toEqual([{ queryId: "diploma", scopeId: "via-1" }]);
+      expect(registrationScopesFor(policy, both)).toEqual([{ queryId: "diploma", scopeId: "direct-1" }]);
+      // belge istemeyen politika (yalnız takma ad): yalnız isteğin yolundaki kullanımların sertifikaları
+      const bare = { ...policy, credentials: [] };
+      const t = epochMillis(Date.now());
+      expect(registrationPicksFor(bare, both, t).map((p) => p.scopeId)).toEqual(["direct-1"]);
+      expect(registrationPicksFor(bare, both, t, HUB).map((p) => p.scopeId)).toEqual(["via-1"]);
+    });
+
+    it("E3: sunumu açan aracı bildirilmezse istek aracısız sayılır (IU6) — aracılı kullanımın alanları sayılmaz", async () => {
+      const now = Math.floor(Date.now() / 1000);
+      const { combined, ref } = await issue(27, now);
+      const cache = new MemoryStatusCache();
+      cache.set(STATUS_URI, await statusToken(now), now);
+      const pres = await presentSdJwt({
+        combined,
+        discloseClaims: FOUR,
+        keys,
+        keyRef: ref,
+        aud: AUD,
+        nonce: "n-iu4",
+        iat: now,
+      });
+      const base = {
+        presentation: pres,
+        aud: AUD,
+        nonce: "n-iu4",
+        policy,
+        policyCredentialId: "diploma",
+        trust,
+        statusCache: cache,
+        rootCertsDer: rootDer,
+        rp: mixed(),
+        now: epochSeconds(now),
+      };
+      const direct = await verifyPresentation(base);
+      expect(direct.result).toMatchObject({ outcome: "REJECTED", failed_step: "E3" });
+      expect(direct.result.failed_reason).toMatch(/^scope exceeded: .* \(AP6\)$/);
+      for (const c of FOUR.slice(1)) expect(direct.result.failed_reason).toContain(c);
+      expect(direct.result.failed_reason).not.toContain("is_graduate");
+      expect((await verifyPresentation({ ...base, viaIntermediary: HUB })).result.outcome).toBe("ACCEPTED");
+      const other = await verifyPresentation({ ...base, viaIntermediary: "other.example" });
+      expect(other.result).toMatchObject({ outcome: "REJECTED", failed_step: "E3" });
+    });
+
+    it("E3: sunumun hedefi (`aud`, x509_hash) verilen kaydın sahibi değilse ve aracı bildirilmemişse ret — aracı yolu unutamaz", async () => {
+      const now = Math.floor(Date.now() / 1000);
+      const { combined, ref } = await issue(28, now);
+      const cache = new MemoryStatusCache();
+      cache.set(STATUS_URI, await statusToken(now), now);
+      const pres = await presentSdJwt({
+        combined,
+        discloseClaims: ["is_graduate"],
+        keys,
+        keyRef: ref,
+        aud: AUD,
+        nonce: "n-aud",
+        iat: now,
+      });
+      // asıl doğrulayıcının kaydı: aracısız kullanımı açıklanan alanı kapsıyor — yol unutulursa kapsam "tutar" görünürdü
+      const principal = { ...mixed(), client_id: `x509_hash:${"P".repeat(43)}` };
+      const base = {
+        presentation: pres,
+        aud: AUD, // sunumu açan (aracı) doğrulayıcının kimliği
+        nonce: "n-aud",
+        policy: only(["is_graduate"]),
+        policyCredentialId: "diploma",
+        trust,
+        statusCache: cache,
+        rootCertsDer: rootDer,
+        now: epochSeconds(now),
+      };
+      const forgot = await verifyPresentation({ ...base, rp: principal });
+      expect(forgot.result).toMatchObject({ outcome: "REJECTED", failed_step: "E3" });
+      expect(forgot.result.failed_reason).toMatch(/audience is not the relying party given/);
+      // aracı bildirilince: yalnız aracılı kullanım sayılır ve alanı kapsar
+      expect((await verifyPresentation({ ...base, rp: principal, viaIntermediary: HUB })).result.outcome).toBe(
+        "ACCEPTED",
+      );
+      // kendi kaydıyla (hedef = kayıt) aracısız doğrulama değişmedi
+      expect((await verifyPresentation({ ...base, rp: { ...mixed(), client_id: AUD } })).result.outcome).toBe(
+        "ACCEPTED",
+      );
+    });
   });
 
   it("AP6: politika RP scope'unu aşarsa reddedilir; istek nesnesi + JWE gidiş-dönüş", async () => {

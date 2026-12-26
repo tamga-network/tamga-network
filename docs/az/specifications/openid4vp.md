@@ -527,6 +527,16 @@ təqdimat üçün ikinci DC API sorğusu verir (siyasət tək `mso_mdoc` rəqəm
   sonra rədd" keçidi ləğv edildi.
 - **Təsdiq ([[ADR-0056]] K8):** cüzdan nüvəsinin `respond`-u yalnız `checkRp`-nin bu sorğuya bağlı təsdiqi (`approval`) ilə işləyir;
   saxtakarlıq, ACTIVE olmayan qeydiyyat və ya yoxlanılmamış vasitəçi olan sorğuda təsdiq verilmir.
+- **Hər istifadə üzrə vasitəçi ([[ADR-0110]], 2026-12-26):** yoxlayan tərəf eyni vaxtda həm vasitəçi üzərindən, həm də öz proqram
+  təminatı ilə yoxlama apara bilər; yol istifadə qeydində yazılır (`scopes[].via_intermediary`; sahə yoxdursa istifadə
+  vasitəçisizdir). Dərcedici vasitəçisiz istifadənin qeydiyyat sertifikatına `intermediary` yazmır, vasitəçili istifadəninkinə
+  yalnız həmin istifadənin vasitəçisini yazır (IU3). Cüzdan əhatəni sorğunun yoluna görə hesablayır: vasitəçisiz sorğuda yalnız
+  vasitəçisiz istifadələr, vasitəçili sorğuda (`tamga_on_behalf_of`) yalnız sorğunu imzalayan vasitəçiyə bağlı istifadələr sayılır
+  (IU4). Hər sertifikat yalnız yaradıldığı yolda etibarlıdır: bir yoxlayan tərəf adına edilən sorğuda `intermediary` daşımayan
+  sertifikat, heç kimin adına edilməyən sorğuda `intermediary` daşıyan sertifikat bu sorğuya aid sayılmır və sorğu rədd edilir
+  (IU5). Sertifikat həmçinin qeydin həmin yoldakı bir istifadəsinə aid olmalıdır: istifadə identifikatoru (`intended_use_id`)
+  birbaşa sorğuda imzalayanın vasitəçisiz bir istifadəsinin, vasitəçili sorğuda əsas yoxlayan tərəfin sorğunu imzalayan vasitəçiyə
+  bağlı bir istifadəsinin `scope_id`-sidir; imzalayan siyahıda qeydiyyatda deyilsə bu bağ axtarılmır.
 - **Yaxın sahə:** oxuyucu qeydiyyat sertifikatını CBOR formatında (`rc-wrp+cwt`, ETSI TS 119 475 §5.2.3) ItemsRequest-in
   `requestInfo.euWrprc` sahəsində göndərir (ISO/IEC 18013-5-REQ-04…07) və sorğunu oxuyucu sertifikatı ilə imzalayır (`readerAuth`).
   Cüzdan uzaqdan axındakı 1–4-cü addımları tətbiq edir; 3-cü addımdakı bağ `readerAuth` sertifikatındakı `organizationIdentifier` ilə qurulur
@@ -678,7 +688,7 @@ sorğular göndərməklə istifadəçinin hansı rəqəmsal sənədlərə malik 
 | **PV11** | `mso_mdoc` təqdimatında cihaz imzası client identifier-in tamamını (prefiks daxil), `nonce`-u, `response_uri`-ni və cavabın şifrələndiyi açarın barmaq izini bağlayan SessionTranscript (OpenID4VPHandover) üzərindədir; başqa sorğuya daşınan DeviceResponse A6-da rədd edilir. |
 | **PV12** | Rəqəmsal cüzdan tələb olunan sahələrdən birini daşımayan rəqəmsal sənədi göndərmir (`claim_sets` yoxdursa bütün sahələr, varsa seçilmiş kombinasiyanın bütün sahələri rəqəmsal sənəddə olmalıdır); ixtiyari sahə `claim_sets` ilə tələb edilir. |
 | **PV13** | Rəqəmsal cüzdan imzalı sorğu obyektini zaman və hədəf baxımından yoxlayır: `exp` məcburidir və keçmiş ola bilməz, `iat` 60 saniyədən çox irəli tarixli ola bilməz (saat sürüşməsi tolerantlığı 60 san), `aud` verilibsə `https://self-issued.me/v2` olmalıdır; əks halda sorğu rədd edilir. `dc+sd-jwt` sorğusu növü `meta.vct_values` ilə göstərməlidir (növsüz sorğu rədd edilir). |
-| **PV14** | Vasitəçi yoxlayan tərəf ([[ADR-0017]] K7) bir RP adından yalnız əlaqə hər iki qeyddə yazılıbsa sorğu göndərə bilər: əsas RP vasitəçini `uses_intermediaries`-də, vasitəçi əsas RP-ni `served_relying_parties`-də sadalayır; birtərəfli bəyanda rəqəmsal cüzdan sorğunu rədd edir. |
+| **PV14** | Vasitəçi yoxlayan tərəf ([[ADR-0017]] K7) bir RP adından yalnız əlaqə hər iki qeyddə yazılıbsa sorğu göndərə bilər: əsas RP vasitəçini `uses_intermediaries`-də, vasitəçi əsas RP-ni `served_relying_parties`-də sadalayır; birtərəfli bəyanda rəqəmsal cüzdan sorğunu rədd edir. Hansı istifadənin həmin vasitəçi ilə aparıldığı istifadə qeydindədir (`scopes[].via_intermediary`; sahə yoxdursa istifadə vasitəçisizdir); vasitəçi yalnız özünə bağlı istifadələrin sahələrini istəyə bilər. Hər qeydiyyat sertifikatı yalnız yaradıldığı yolda etibarlıdır: yoxlayan tərəf adından edilən sorğuda `intermediary` daşımayan sertifikat, heç kimin adından edilməyən sorğuda `intermediary` daşıyan sertifikat sayılmır ([[ADR-0110]] IU2–IU5). |
 | **PV15** | `request_uri`-nin hər çəkilişi təzə `state` (≥ 128 bit, gizli), təzə `nonce` və təzə efemer şifrələmə açarı ilə ayrıca çəkiliş qoludur; cüzdanın xəta cavabı yalnız öz qolunu bağlayır və təqdimat yalnız bir çəkilişi varsa REJECTED olur ([[ADR-0067]] RQ1–RQ6). |
 
 **Tətbiq qeydi.** PV9-u cüzdan tətbiq edir (§4.4): həddi aşan imzalı sorğu rədd edilir və psevdonim

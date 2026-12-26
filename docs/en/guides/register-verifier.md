@@ -123,6 +123,14 @@ If you verify on behalf of other sites (such as a hosted verifier), you register
 (`served_relying_parties[]`), and the actual site lists you in its own entry (`uses_intermediaries[]`). The wallet shows the
 **actual site's** name and checks the scope against its entry ([[ADR-0017]]).
 
+**Both paths together ([[ADR-0110]]).** A site can verify both through an intermediary and with its own software at the same
+time. The path is written for each intended use: a use carried out through the intermediary gets the `via_intermediary` field
+(its value is the intermediary's domain name, from the `uses_intermediaries[]` list of the entry); a use without the field is
+**direct** and the request is signed with the site's own access certificate. If the same attributes are to be requested on both
+paths, two separate uses are registered (one use is one path). The intermediary can request only the attributes of the uses
+bound to it; the attributes of the site's direct use cannot be requested through the intermediary. If an intermediary listed at
+the root appears in no use, the application is rejected.
+
 ## 6. Pseudonyms (optional)
 
 If you want to recognise a person without learning who they are (for example a returning customer), you can ask for a

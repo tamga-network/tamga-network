@@ -116,6 +116,13 @@ Başka siteler adına doğrulama yapan bir hizmetseniz (barındırılan doğrula
 (`served_relying_parties[]`); asıl site de kaydında sizi gösterir (`uses_intermediaries[]`). Cüzdan ekranda **asıl sitenin** adını
 gösterir ve kapsamı onun kaydına göre denetler ([[ADR-0017]]).
 
+**İki yol birlikte ([[ADR-0110]]).** Bir site aynı anda hem aracı üzerinden hem kendi yazılımıyla doğrulama yapabilir. Yol her
+kullanım için ayrı yazılır: aracıyla yapılan kullanıma `via_intermediary` alanı eklenir (değeri aracının alan adı, kayıttaki
+`uses_intermediaries[]` listesinden); alanı taşımayan kullanım **aracısızdır** ve istek sitenin kendi erişim sertifikasıyla
+imzalanır. Aynı alanlar iki yoldan da istenecekse iki ayrı kullanım kaydedilir (bir kullanım tek yoldur). Aracı yalnız kendisine
+bağlı kullanımların alanlarını isteyebilir; sitenin aracısız kullanımındaki alanlar aracı üzerinden istenemez. Kökte yazılı bir
+aracı hiçbir kullanımda geçmiyorsa başvuru reddedilir.
+
 ## 6. Takma ad (isteğe bağlı)
 
 Kişiyi kimliğini öğrenmeden tanımak istiyorsanız (örneğin tekrar gelen müşteri) siteye özel takma ad isteyebilirsiniz.

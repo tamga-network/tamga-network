@@ -32,7 +32,7 @@ da değişmez değildir; kaynak koda atıf verirler (D-GOV-6).
 **Bu dosya üretilir.** Bir değişmezi değiştirmek için kaynak dokümanı
 değiştir, sonra `node scripts/sync-invariants.mjs` ile bu indeksi yeniden üret. Elle düzenleme yapılmaz.
 
-**Toplam: 568 kodlanmış değişmez, 109 dokümanda.** Ayrıca bir Draft spec
+**Toplam: 574 kodlanmış değişmez, 110 dokümanda.** Ayrıca bir Draft spec
 (SPEC-ID-0001) doküman-kapsamlı **kısa kod atanmamış** numaralı değişmez listesi
 taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 "Kodlanmamış Değişmez Listeleri" altında not olarak izlenir (sayıya dahil değil).
@@ -1140,6 +1140,20 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `ADR-0109/OA4` | Uzaktan sunumda ve tarayıcı yolunda taklit, etkin olmayan kayıt, doğrulanmamış aracı ilişkisi ve geçerli kayıt sertifikası bulunmaması ret nedenidir; kişiye sorulmaz. Cüzdandan cüzdana yakın alan bu kuralın dışındadır; okuyuculu yakın alanda ADR-0103 geçerlidir. |
 
 
+## ADR-0110
+
+*"Aracı bilgisi kullanım başına yazılır: bir doğrulayıcı aracılı ve aracısız yolu birlikte kullanabilir"*
+
+| Kod | Açıklama |
+|---|---|
+| `ADR-0110/IU1` | Bir kullanım ya aracısızdır ya da tek bir aracıya bağlıdır; bağ kullanım kaydında yazılır. Alan yoksa kullanım aracısızdır. |
+| `ADR-0110/IU2` | Kullanımın gösterdiği aracı, doğrulayıcının kökteki aracı listesinde bulunur; ilişki iki kayıtta karşılıklı yazılıdır (PV14). |
+| `ADR-0110/IU3` | Yayıncı aracısız kullanımın kayıt sertifikasına `intermediary` yazmaz; aracılı kullanımınkine yalnız o kullanımın aracısını yazar. |
+| `ADR-0110/IU4` | Kapsam isteğin yoluna göre hesaplanır: aracısız istekte yalnız aracısız kullanımlar, aracılı istekte yalnız o aracıya bağlı kullanımlar sayılır (cüzdan, AP6, E3). |
+| `ADR-0110/IU5` | Bir doğrulayıcı adına yapılan istekte yalnız `intermediary` taşıyan ve `intermediary.sub`'ı isteği imzalayana ait olan kayıt sertifikası sayılır; kimse adına yapılmayan istekte `intermediary` taşıyan sertifika sayılmaz. |
+| `ADR-0110/IU6` | Doğrulama hattına sunumu açan aracı bildirilmezse istek aracısız sayılır. |
+
+
 ## ARCH-0003
 
 *"Bileşen mimarisi"*
@@ -1189,7 +1203,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `SPEC-API-0001/AP3` | Sonuç nesnesi claim değerlerini değil adlarını taşır. |
 | `SPEC-API-0001/AP4` | `idx` hiçbir API yanıtında veya kayıtta bulunmaz. |
 | `SPEC-API-0001/AP5` | HTTP durum kodu doğrulama sonucunu kodlamaz. |
-| `SPEC-API-0001/AP6` | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. |
+| `SPEC-API-0001/AP6` | Politikanın `required_claims`'i RP'nin güven listesindeki kaydının scope'unu aşamaz. Kapsam isteğin yolundaki kullanımlardan hesaplanır ([[ADR-0110]] IU4). |
 | `SPEC-API-0001/AP7` | Hata `detail` alanı kişisel veri içermez. |
 | `SPEC-API-0001/AP8` | `C2` (şema yetkisi) hiçbir yapılandırmayla atlanamaz. |
 | `SPEC-API-0001/AP11` | `C1` ve `C2` belgenin `iat`'ını alır; belge verme zamanı sorguları doğrulamada kullanılmaz. İstisna: ZK sunumunda (`mso_mdoc_zk`) belgenin imza anı ispatta gizlidir; `C1` ve `C2` ispatın zaman damgasını alır (§1.1, [[ADR-0032]]). Ele geçirilme nedeniyle sert iptal edilmiş kurumun belgesi `iat`'tan bağımsız reddedilir ([[ADR-0099]] VT1). |
@@ -1373,7 +1387,7 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 | `SPEC-PROTO-0002/PV11` | `mso_mdoc` sunumunda cihaz imzası, client identifier'ın tamamını (prefix dahil), `nonce`'u, `response_uri`'yi ve yanıtın şifrelendiği anahtarın parmak izini bağlayan SessionTranscript (OpenID4VPHandover) üzerindedir; başka bir isteğe taşınan DeviceResponse A6'da reddedilir. |
 | `SPEC-PROTO-0002/PV12` | Cüzdan, istenen alanlardan birini taşımayan belgeyi göndermez (`claim_sets` yoksa bütün alanlar, varsa seçilen kombinasyonun bütün alanları belgede olmalıdır); isteğe bağlı alan `claim_sets` ile istenir. |
 | `SPEC-PROTO-0002/PV13` | Cüzdan imzalı istek nesnesini zamanla ve hedefle denetler: `exp` zorunludur ve geçmiş olamaz, `iat` 60 sn'den fazla ileri tarihli olamaz (saat kayması toleransı 60 sn), `aud` verilmişse `https://self-issued.me/v2` olmalıdır; aksi hâlde istek reddedilir. `dc+sd-jwt` sorgusu türü `meta.vct_values` ile belirtmelidir (türsüz sorgu reddedilir). |
-| `SPEC-PROTO-0002/PV14` | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. |
+| `SPEC-PROTO-0002/PV14` | Aracı doğrulayıcı ([[ADR-0017]] K7) bir RP adına ancak ilişki iki kayıtta da yazılıysa istek gönderebilir: asıl RP aracıyı `uses_intermediaries`'te, aracı asıl RP'yi `served_relying_parties`'te listeler; tek taraflı beyanda cüzdan isteği reddeder. Hangi kullanımın o aracıyla yapıldığı kullanım kaydındadır (`scopes[].via_intermediary`); aracı yalnız kendisine bağlı kullanımların alanlarını isteyebilir ([[ADR-0110]] IU2, IU4). |
 | `SPEC-PROTO-0002/PV15` | `request_uri`'nin her çekimi taze `state` (≥ 128 bit, gizli), taze `nonce` ve taze efemer şifreleme anahtarıyla ayrı bir çekim dalıdır; cüzdanın hata yanıtı yalnız kendi dalını kapatır ve sunum ancak tek çekimi varsa ve dalsız yolu (DC API, Ek C) yoksa REJECTED olur ([[ADR-0067]] RQ1–RQ6; [[ADR-0101]] BD1). |
 
 
@@ -1492,12 +1506,12 @@ taşır; [[SPEC-ID-0002]] ile superseded olduğu için kodlanmadı ve aşağıda
 
 # Kod Çakışmaları
 
-Şu an **çakışma yok**. 568 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
+Şu an **çakışma yok**. 574 kodlanmış değişmezin `DOC-ID/KOD` uzayında yinelenen giriş yoktur
 (üretici aynı dokümanda aynı kodu iki kez kabul etmez). Prefix uzayı (doküman kapsamlı):
-AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IDT, IR, IS, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OA, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
+AC, AG, AP, AR, AS, AT, BD, BL, C, CA, CE, CH, CI, CMP, CP, CR, CS, CT, CV, D, DK, DL, DP, DS, DY, E, EA, EP, FD, FN, FS, GA, GC, GD, GE, GV, HA, HV, I, IB, IC, IDC, IDP, IDR, IDT, IR, IS, IU, K, KC, KG, KH, L, LI, LP, LR, LS, LX, MD, MR, N, NS, NW, OA, OP, PD, PJ, PN, PO, PP, PR, PS, PV, R, RG, RO, RPR, RQ, RR, RS, RT, RV, S, SB, SC, SD, SG, SI, SK, SP, SU, SY, TG, TI, TK, TL, TS, TX, UL, UR, VL, VT, W, WIA, WL, WR, WRC, WRS, XC, YE, YO, YS, ZC, ZK, ZS.
 
 ---
 
 # Durum
 
-**Üretilen dosya** — 2026-12-26 (`scripts/sync-invariants.mjs`). Toplam 568 kodlanmış değişmez, 109 dokümanda.
+**Üretilen dosya** — 2026-12-26 (`scripts/sync-invariants.mjs`). Toplam 574 kodlanmış değişmez, 110 dokümanda.

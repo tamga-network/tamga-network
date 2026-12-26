@@ -13,6 +13,7 @@ import {
   accessCertNameProblem,
   entitlementProblems,
   identifierSchemeProblems,
+  intermediaryUseProblems,
   registrationValueProblems,
   contactProblems,
   listOperatorProblems,
@@ -51,6 +52,7 @@ describe("mevcut kayıt defterleri yeni denetimlerden geçer (salt okunur)", () 
       expect(tlSourceFieldProblems(tl)).toEqual([]);
       expect(lotlSourceFieldProblems(lotl)).toEqual([]);
       expect(relyingPartyNameProblems(tl.relying_parties)).toEqual([]);
+      expect(intermediaryUseProblems(tl.relying_parties, new Date())).toEqual([]);
       expect(listOperatorProblems(operatorsOf(tl, lotl))).toEqual([]);
       for (const r of [...tl.issuers, ...tl.relying_parties, ...lotl.wallet_providers] as Rec[])
         expect(contactProblems(String(r.slug ?? r.dns_name ?? r.provider_id), r.contact)).toEqual([]);
@@ -306,5 +308,83 @@ describe("ADR-0102 LR1/LR3: doğrulayıcı yalnız kayıt makamı rolü etkin ü
   it("doğrulayıcı taşımayan liste rol istemez", () => {
     expect(registrarRoleProblems(slot(), "TR", [])).toEqual([]);
     expect(registrarRoleProblems(slot({ registrar: { status: "RESERVED" } }), "TR", undefined)).toEqual([]);
+  });
+});
+
+describe("ADR-0110 K6: kullanımın aracı alanı (IU1–IU2)", () => {
+  const now = new Date("2026-12-26T00:00:00Z");
+  const use = (scope_id: string, via?: string, valid_until: string | null = null) => ({
+    scope_id,
+    valid_until,
+    ...(via === undefined ? {} : { via_intermediary: via }),
+  });
+  const shop = (scopes: Rec[], uses: string[] | null = ["hub.example"], status = "ACTIVE") => ({
+    dns_name: "shop.example",
+    status,
+    ...(uses ? { uses_intermediaries: uses } : {}),
+    scopes,
+  });
+  const check = (rp: Rec) => intermediaryUseProblems([rp], now);
+
+  it("alan kayıt kaynağının izinli alanlarındadır (TL11; K6/1)", () => {
+    const tl = { relying_parties: [shop([use("a-1", "hub.example")])], issuers: [] };
+    expect(tlSourceFieldProblems(tl)).toEqual([]);
+  });
+
+  it("aracılı ve aracısız kullanım birlikte geçerli; aracısız kayıt (kök ve alan yok) geçerli", () => {
+    expect(check(shop([use("a-1", "hub.example"), use("a-direct-1")]))).toEqual([]);
+    expect(check(shop([use("a-direct-1")], null))).toEqual([]);
+  });
+
+  it("K6/2: değer liste biçiminde bir dns_name ve doğrulayıcının kendi adı değil", () => {
+    expect(check(shop([use("a-1", "Hub.Example."), use("b-1", "hub.example")])).join()).toMatch(
+      /a-1.*alan adı biçiminde/,
+    );
+    expect(check(shop([use("a-1", 5 as unknown as string), use("b-1", "hub.example")])).join()).toMatch(
+      /a-1.*alan adı biçiminde/,
+    );
+    expect(check(shop([use("a-1", "shop.example")], ["shop.example"])).join()).toMatch(/a-1.*kendi adı/);
+  });
+
+  it("K6/3: değer kökteki uses_intermediaries listesinde olmalı", () => {
+    expect(check(shop([use("a-1", "other.example"), use("b-1", "hub.example")])).join()).toMatch(
+      /a-1.*other\.example.*uses_intermediaries/,
+    );
+    expect(check(shop([use("a-1", "hub.example")], null)).join()).toMatch(/a-1.*hub\.example.*uses_intermediaries/);
+  });
+
+  it("K6/4: kökteki her aracı en az bir kullanımda geçmeli (kullanılmayan beyan yayını durdurur)", () => {
+    expect(check(shop([use("a-direct-1")])).join()).toMatch(/hub\.example.*hiçbir geçerli kullanımda/);
+    expect(check(shop([use("a-1", "hub.example")], ["hub.example", "second.example"])).join()).toMatch(
+      /second\.example.*hiçbir geçerli kullanımda/,
+    );
+  });
+
+  const ended = "2026-01-01T00:00:00Z";
+  it("süresi bitmiş kullanım yalnız K6/3'ten muaf: kökte artık yazılı olmayan aracı tarih için kalabilir", () => {
+    expect(check(shop([use("old-1", "gone.example", ended), use("a-1", "hub.example")]))).toEqual([]);
+  });
+
+  it("K6/2 süresi bitmiş kullanımda da uygulanır (şema her kullanımı sınar; yükleyici bütün listeyi reddederdi)", () => {
+    const live = use("a-1", "hub.example");
+    expect(check(shop([use("old-1", "Gone.Example.", ended), live])).join()).toMatch(/old-1.*alan adı biçiminde/);
+    expect(check(shop([use("old-1", 5 as unknown as string, ended), live])).join()).toMatch(
+      /old-1.*alan adı biçiminde/,
+    );
+    expect(check(shop([use("old-1", "shop.example", ended), live])).join()).toMatch(/old-1.*kendi adı/);
+  });
+
+  it("K6/4: süresi bitmiş kullanım sayılmaz — kökteki aracı yalnız bitmiş kullanımda geçiyorsa yayın durur", () => {
+    expect(check(shop([use("old-1", "hub.example", ended), use("a-direct-1")])).join()).toMatch(
+      /hub\.example.*hiçbir geçerli kullanımda/,
+    );
+  });
+
+  it("K6/4 kapanmış kayıtta (REVOKED / RETIRED) aranmaz: kayıt silinmez, bütün kullanımları kapanmıştır", () => {
+    for (const st of ["REVOKED", "RETIRED"])
+      expect(check(shop([use("old-1", "hub.example", ended)], ["hub.example"], st))).toEqual([]);
+    expect(check(shop([use("old-1", "hub.example", ended)], ["hub.example"], "SUSPENDED")).join()).toMatch(
+      /hiçbir geçerli kullanımda/,
+    );
   });
 });

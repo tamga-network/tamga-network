@@ -58,8 +58,17 @@ export interface Ts10Party {
   supplyPointURL?: string;
 }
 export interface Ts10Lookup {
-  /** `claims`: istenen alanlar — doğrulayıcının aynı türde birden çok kullanımı varsa amacı isteği karşılayan kullanımdan seçmek için */
-  relyingParty?: (clientId: string, vct: string, claims?: string[]) => Ts10Party | undefined;
+  /**
+   * `claims`: istenen alanlar — doğrulayıcının aynı türde birden çok kullanımı varsa amacı isteği karşılayan kullanımdan seçmek için.
+   * `path` (ADR-0110): isteğin yolu — verilirse amaç ve gizlilik politikası yalnız o yoldaki kullanımdan alınır
+   * (`intermediary`: isteği imzalayan aracının günlükteki kimliği; yoksa istek aracısızdır). Verilmezse yola bakılmaz.
+   */
+  relyingParty?: (
+    clientId: string,
+    vct: string,
+    claims?: string[],
+    path?: { intermediary?: string },
+  ) => Ts10Party | undefined;
   issuer?: (issuerId: string) => Ts10Party | undefined;
 }
 
@@ -100,7 +109,8 @@ function intermediaryOf(e: PresentationLogEntry, lookup: Ts10Lookup) {
 }
 
 function presentationTx(e: PresentationLogEntry, i: number, lookup: Ts10Lookup) {
-  const rp = lookup.relyingParty?.(e.clientId, e.vct, e.requested ?? e.disclosed);
+  // ADR-0110: amaç isteğin yolundaki kullanımdan (aracılı istekte o aracının kullanımı, doğrudan istekte aracısız kullanım)
+  const rp = lookup.relyingParty?.(e.clientId, e.vct, e.requested ?? e.disclosed, { intermediary: e.intermediary });
   const presented = e.outcome === "sent" ? e.disclosed : [];
   return {
     presentation: {
@@ -448,16 +458,20 @@ export function ts10LookupFromTrust(
   registrarURL: string,
 ): Ts10Lookup {
   return {
-    relyingParty(clientId, vct, claims) {
-      const rp = (
-        !clientId.includes(":") && source.relyingPartyByDnsName
-          ? source.relyingPartyByDnsName(clientId)
-          : source.relyingParty(clientId)
-      ) as Rec | null;
+    relyingParty(clientId, vct, claims, path) {
+      const record = (id: string) =>
+        (!id.includes(":") && source.relyingPartyByDnsName
+          ? source.relyingPartyByDnsName(id)
+          : source.relyingParty(id)) as Rec | null;
+      const rp = record(clientId);
       if (!rp) return undefined;
+      // ADR-0110 IU4: kullanımın yolu isteğin yoluyla aynı olmalı. Aracı listede çözülemiyorsa hiçbir kullanım eşleşmez (başka
+      // yolun amacı yazılmaz). `path` verilmemişse (yolu bilinmeyen kayıt, ör. silme isteği) yola bakılmaz.
+      const via = path?.intermediary ? (record(path.intermediary)?.dns_name ?? null) : undefined;
+      const onPath = (s: Rec) => !path || (via !== null && s.via_intermediary === via);
       // amaç isteği karşılayan kullanımdan (onay ekranındaki `checkRp` kuralı; güvenlik incelemesi 2026-12-02): istenen alanların
       // hepsini kapsayan, yoksa türdeki ilk kullanım
-      const ofType = ((rp.scopes ?? []) as Rec[]).filter((s) => s.vct === vct);
+      const ofType = ((rp.scopes ?? []) as Rec[]).filter((s) => s.vct === vct && onPath(s));
       const scope =
         (claims?.length
           ? ofType.find((s) => claims.every((c) => ((s.claims ?? []) as string[]).includes(c)))

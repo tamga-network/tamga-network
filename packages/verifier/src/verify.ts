@@ -136,6 +136,13 @@ export interface VerifyInput {
    */
   rp: RelyingParty | null | "none";
   /**
+   * ADR-0110 (IU4, IU6) — E3: sunumu açan aracı doğrulayıcının kalıcı kimliği (`dns_name`, `client_id` DEĞİL). Yalnız aracı
+   * doğrulayıcı (başka bir RP adına sunum açan) verir; o zaman `rp`'nin yalnız bu aracıya bağlı kullanımları
+   * (`scopes[].via_intermediary`) kapsam sayılır. Verilmezse istek aracısızdır: yalnız aracı alanı taşımayan kullanımlar sayılır
+   * (kapalı güvenli — aracılı kullanımın alanları sayılmaz).
+   */
+  viaIntermediary?: string;
+  /**
    * Yalnız yerel geliştirme: `iss` yerel/IP adresiyse kayıtlı `issuer_url` ile tutarlılık denetimi atlanır (LAN'da adresler farklı).
    * Varsayılan kapalı; canlı (https) doğrulayıcı açmaz.
    */
@@ -176,7 +183,7 @@ export interface VerifyOutput {
 }
 
 export const SPEC_VERSION = "SPEC-API-0001@1.0.0"; // spec sürüm notuyla birlikte güncellenir
-export const SDK_VERSION = "@tamga-network/verifier@0.14.0"; // packages/verifier/package.json sürümüyle aynı (verifier.test.ts denetler)
+export const SDK_VERSION = "@tamga-network/verifier@0.15.0"; // packages/verifier/package.json sürümüyle aynı (verifier.test.ts denetler)
 
 /**
  * Evet/hayır sonucunun güvenli okunuşu (ADR-0056): doğrulama KABUL edildiyse ve açıklanan değer tam olarak `true` ise `true`

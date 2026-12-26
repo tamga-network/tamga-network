@@ -68,6 +68,16 @@ const RP_MUTATIONS: Mut[] = [
   ["service_description yok", (a) => delete a.service_description],
   ["is_public_sector_body yok", (a) => delete a.is_public_sector_body],
   ["entitlements yok", (a) => delete a.entitlements],
+  // ADR-0110 K6: kullanımın aracı alanı
+  [
+    "kullanımın aracısı kökte yazılı değil",
+    (a) => ((a.scopes as Record<string, unknown>[])[0].via_intermediary = "hub.example"),
+  ],
+  [
+    "kullanımın aracısı alan adı biçiminde değil",
+    (a) => ((a.scopes as Record<string, unknown>[])[0].via_intermediary = "Hub"),
+  ],
+  ["kökteki aracı hiçbir kullanımda geçmiyor", (a) => (a.uses_intermediaries = ["hub.example"])],
 ];
 
 describe("onboard kuralları ↔ kayıt aracı eşitliği", () => {
@@ -137,5 +147,35 @@ describe("yardımcılar", () => {
     expect(iscedFOk("1234")).toBe(false);
     expect(iscedFOk("613")).toBe(false);
     expect(iscedFOk(613)).toBe(false);
+  });
+});
+
+describe("ADR-0110 K6: kullanımın aracı alanı (kurum tarafı ön denetim)", () => {
+  const hub = { dns_name: "hub.example", status: "ACTIVE", access_cert: "rp-hub", scopes: [], status_history: [] };
+  const withVia = (via: unknown, uses: string[] | null = ["hub.example"]) => {
+    const a = rpBase();
+    if (uses) a.uses_intermediaries = uses;
+    (a.scopes as Record<string, unknown>[])[0].via_intermediary = via;
+    return a;
+  };
+  it("alan bilinir; aracılı başvuru iki kural kümesinden de geçer", () => {
+    const a = withVia("hub.example");
+    expect(validateRpApplication(a).problems).toEqual([]);
+    // K6/5 kayıt aracında: aracı başvuranı kendi kaydında karşılıklı yazmış olmalı (başvuran bunu ön denetimde göremez)
+    const mutual = { ...hub, served_relying_parties: [a.dns_name] };
+    expect(registryAccepts(() => addRelyingParty({ ...src, relying_parties: [mutual] }, a, env))).toBe(true);
+    expect(registryAccepts(() => addRelyingParty({ ...src, relying_parties: [hub] }, a, env))).toBe(false);
+  });
+  it("bozuk ad, kendi adı, kökte olmayan aracı, kullanılmayan kök beyanı", () => {
+    expect(validateRpApplication(withVia("Hub.Example")).problems.join()).toMatch(/alan adı biçiminde/);
+    const own = withVia("x");
+    (own.scopes as Record<string, unknown>[])[0].via_intermediary = own.dns_name;
+    expect(validateRpApplication(own).problems.join()).toMatch(/kendi adı/);
+    expect(validateRpApplication(withVia("other.example")).problems.join()).toMatch(
+      /other\.example.*uses_intermediaries/,
+    );
+    const unused = rpBase();
+    unused.uses_intermediaries = ["hub.example"];
+    expect(validateRpApplication(unused).problems.join()).toMatch(/hub\.example.*hiçbir kullanımda/);
   });
 });

@@ -118,7 +118,7 @@ A2 `msoX5chain` · A3 chain + certificate valid at proof time · A3b · Z1. A4�
 |---|---|
 | `E1` | Assurance threshold (e.g. `category=EDUCATION && assurance>=I2`) |
 | `E2` | Have all requested claims been disclosed |
-| `E3` | No RP scope overrun ([[SPEC-PROTO-0002]] §6). The RP registration is a required input: omission is REJECTED, `null` (unregistered RP) is REJECTED; `"none"` skips the step deliberately and E3 appears in `checks_skipped` ([[ADR-0056]] K4). The scope check covers every selectively disclosed claim plus those always-visible claims that the policy asks for; both appear in `disclosed_claims`. E3 rejects even if the wallet shared the out-of-scope claim after a warning ([[ADR-0109]] K1) |
+| `E3` | No RP scope overrun ([[SPEC-PROTO-0002]] §6). The RP registration is a required input: omission is REJECTED, `null` (unregistered RP) is REJECTED; `"none"` skips the step deliberately and E3 appears in `checks_skipped` ([[ADR-0056]] K4). The scope check covers every selectively disclosed claim plus those always-visible claims that the policy asks for; both appear in `disclosed_claims`. E3 rejects even if the wallet shared the out-of-scope claim after a warning ([[ADR-0109]] K1). The scope is computed by the path of the request ([[ADR-0110]] IU4, IU6): if the intermediary that opened the presentation is not given to the pipeline (`viaIntermediary`, the intermediary's `dns_name`), the request is treated as direct and only uses without `via_intermediary` are in scope; if it is given, only the uses bound to that intermediary |
 | `E4` | Audit record written — in `checks_performed` only when an audit sink (`audit`) was given and the record was written; otherwise in `checks_skipped` ([[ADR-0056]] K11). If the audit sink fails, the verification result is still returned and E4 appears in `checks_skipped` |
 
 ## 1.F — Pseudonym → [[ADR-0031]] (hosted verifier only)
@@ -242,7 +242,7 @@ The difference between "this diploma is fake" and "I cannot check right now" is 
   "indeterminate_reason": null,
 
   "spec_version": "SPEC-API-0001@1.0.0",
-  "sdk_version": "@tamga-network/verifier@0.14.0",
+  "sdk_version": "@tamga-network/verifier@0.15.0",
   "checks_performed": ["T0",
                        "A1","A2","A3","A3b","A3d","A4","A5","A6","A7","A8",
                        "B1","B2","B3","B4","B6",
@@ -483,6 +483,12 @@ by `GET /policies`); there is no endpoint that saves a policy. AP6 is therefore 
 policy exceeds the scope of the opening verifier in the trust list, `POST /presentations` answers `400 policy_exceeds_scope`
 (`detail` lists what goes beyond it) and no request object is created — the over-asking request never reaches a wallet.
 
+**Path of the request ([[ADR-0110]], 2026-12-26).** AP6 and E3 compute the scope by the path of the request. When the hosted
+verifier opens a presentation on behalf of a verifier, only that verifier's uses **bound to it** (`scopes[].via_intermediary` =
+the hosted verifier's `dns_name`) count; the attributes of the verifier's direct uses cannot be requested through the
+intermediary ([[ADR-0017]] HV6 is narrowed in this direction). For an organisation that verifies with its own software only
+direct uses count; the registration certificate attached to the request is chosen from a use on the same path (IU3–IU6).
+
 ---
 
 # 5. Issuer service API
@@ -657,7 +663,7 @@ The sample site's start endpoint (`/sample-site/start`, sandbox only) is limited
 | **AP3** | The result object carries claim names, not values. |
 | **AP4** | `idx` appears in no API response or record. |
 | **AP5** | The HTTP status code does not encode the verification result. |
-| **AP6** | A policy's `required_claims` cannot exceed the scope of the RP's trust list record. |
+| **AP6** | A policy's `required_claims` cannot exceed the scope of the RP's trust list record. The scope is computed from the uses on the path of the request ([[ADR-0110]] IU4). |
 | **AP7** | The error `detail` field contains no personal data. |
 | **AP8** | `C2` (schema authorisation) cannot be skipped by any configuration. |
 | **AP11** | `C1` and `C2` take the credential's `iat`; issuance-time queries are not used in verification. Exception: in a ZK presentation (`mso_mdoc_zk`) the signing time of the credential is hidden in the proof; `C1` and `C2` take the proof timestamp (§1.1, [[ADR-0032]]). A credential of an issuer hard revoked because of compromise is rejected regardless of its `iat` ([[ADR-0099]] VT1). |
