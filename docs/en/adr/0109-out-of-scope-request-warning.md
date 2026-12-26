@@ -212,10 +212,9 @@ corrected to match today's behaviour as listed in K3.
 by an independent reading are corrected first; the corrections are in this text (the E3 rejection of the verification pipeline is
 written into K1, the proximity exception is added to OA4 and K4, and the list of affected texts is completed).
 
-**Source note — 2026-12-26.** After acceptance the EU text was checked against the primary source; the decision is unchanged. ARF
+**Source note — 2026-12-26.** After acceptance the decision was compared with the text of the ARF; the decision is unchanged. ARF
 3.0.0 Annex 2, RPRC_21: the wallet compares the requested attributes with the list in the registration certificate and warns the
 person when more is requested; the wallet provider decides, on its own risk analysis, whether the person may share everything, only
-the registered attributes, or whether the request is rejected. Approval after the warning must be explicit (RPA_07b). The same rule
-is in CIR 2026/1731 (WRP-OVERASKING-02 and -03). K1 is the first of these options. Where the registration certificate is absent the
+the registered attributes, or whether the request is rejected. Approval after the warning must be explicit (RPA_07b). K1 is the first of these options. Where the registration certificate is absent the
 ARF requires a warning and again leaves it to the wallet provider whether the person may continue (RPRC_17); in this network that
 case is a rejection (OA4), which is the strict end of the range the EU allows.

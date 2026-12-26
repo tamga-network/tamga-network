@@ -197,9 +197,9 @@ sürdüğünü not eder. 5, 7, 8, 9, 12, 13, 14 ve 15 kapsam aşımıyla ilgili 
 koşuluyla kabul etti; düzeltmeler bu metne işlendi (doğrulama hattının E3 reddi K1'e yazıldı, yakın alan istisnası OA4'e ve K4'e
 eklendi, etkilenen metin listesi tamamlandı).
 
-**Kaynak notu — 2026-12-26.** Kabulden sonra AB metni birincil kaynaktan doğrulandı; karar değişmedi. ARF 3.0.0 Ek 2, RPRC_21:
+**Kaynak notu — 2026-12-26.** Kabulden sonra karar ARF metniyle karşılaştırıldı; karar değişmedi. ARF 3.0.0 Ek 2, RPRC_21:
 cüzdan istenen alanları kayıt sertifikasındaki listeyle karşılaştırır, fazlası varsa kişiyi uyarır; kişinin hepsini, yalnız kayıtlı
 alanları paylaşabilmesi ya da isteğin reddedilmesi arasındaki seçimi cüzdan sağlayıcısı kendi risk analizine göre yapar. Uyarıdan
-sonraki onay açık olmalıdır (RPA_07b). Aynı kural CIR 2026/1731'de de vardır (WRP-OVERASKING-02 ve -03). K1 bu seçeneklerden
+sonraki onay açık olmalıdır (RPA_07b). K1 bu seçeneklerden
 ilkidir. Kayıt sertifikası hiç yoksa ARF uyarıyı zorunlu tutar ve devam edilip edilemeyeceğini yine cüzdan sağlayıcısına bırakır
 (RPRC_17); bu ağda o durum rettir (OA4), yani kural AB'nin izin verdiği aralığın sıkı ucundadır.
