@@ -506,9 +506,38 @@ describe("ZK arka ucu yük sınırları (kuyruk tavanı, süre sınırı)", () =
   it("WASM: kuyruk doluysa yeni iş beklemeye alınmaz → Z1 DOĞRULANAMADI; sıradaki iş yine biter", async () => {
     const w = new WasmZkBackend({ maxQueue: 1 });
     try {
-      const [a, b] = await Promise.all([run(valid, { backend: w }), run(valid, { backend: w })]);
-      expect(a.ok).toBe(true);
+      // İki iş gerçek arka uca belirli sırayla ve aynı eşzamanlı adımda verilir. `run` arka uca varmadan önce sertifika zincirini
+      // eşzamansız doğrular; iki işi doğrudan `Promise.all` ile koşmak tek yeri hangisinin alacağını o bekleyişlerin bitiş sırasına
+      // bırakırdı (yük altında sıra değişir, beklenen iş "dolu" yanıtını alır). Burada ilk iş arka ucun kapısında bekletilir;
+      // ikinci iş kapıya gelince önce ilki, hemen ardından (araya işçinin yanıtı giremeden) ikincisi sunulur: ilki tek yeri alır,
+      // ikincisi dolu kuyrukla karşılaşır.
+      let submitFirst!: () => void;
+      let parked!: () => void;
+      const firstParked = new Promise<void>((r) => (parked = r));
+      const first: ZkBackend = {
+        verify: (args) =>
+          new Promise<number>((done) => {
+            submitFirst = () => done(w.verify(args));
+            parked();
+          }),
+      };
+      const second: ZkBackend = {
+        verify: (args) => {
+          submitFirst();
+          return w.verify(args);
+        },
+      };
+      const pa = run(valid, { backend: first });
+      await Promise.race([
+        firstParked,
+        pa.then((r) => {
+          throw new Error(`first job ended before reaching the backend: ${JSON.stringify(r)}`);
+        }),
+      ]);
+      const b = await run(valid, { backend: second });
       expect(b).toMatchObject({ ok: false, failedStep: "Z1", indeterminate: "SDK_VERSION_MISMATCH" });
+      const a = await pa;
+      expect(a.ok).toBe(true);
     } finally {
       await w.close();
     }
