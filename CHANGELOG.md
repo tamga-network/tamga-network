@@ -1,7 +1,7 @@
 # Changelog — tamga-network
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The `@tamga-network/*` packages are versioned together and
-published on npm as test releases; `0.14.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
+published on npm as test releases; `0.15.0` is the current one on npm (the API may change until the stable `1.0.0`). The documents
 (docs, Tamga ARF) stay at 1.0.0 until the public announcement; their changes are folded into that release (last entry).
 
 ## [Unreleased]
@@ -11,7 +11,7 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
 
 ## 0.15.0 — 2026-12-26
 
-Version set on 2026-12-26 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.
+Version set on 2026-12-26 (all ten packages, `SDK_VERSION`); published on npm on 2026-12-27 by the release workflow.
 
 **Breaking (development phase, no backward compatibility):** the intermediary is recorded per intended use (ADR-0110; details in
 the entry below) — `@tamga-network/trust`, `@tamga-network/onboard`, `@tamga-network/wallet-core`, `@tamga-network/verifier`.
