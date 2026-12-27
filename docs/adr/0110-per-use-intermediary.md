@@ -224,7 +224,7 @@ yüzden iki zorunlu açıklama: (1) süresi bitmiş bir kullanımın aracısı a
 bitmemiş kullanımlarda aranır (biçim ve "kendi adı değil" denetimi, K6/2, bitmiş kullanımda da uygulanır; şema her kullanımı
 sınar). (2) Kapanmış kayıtta (`REVOKED` / `RETIRED`) bütün kullanımlar kapanmıştır ve kayıt artık değişmez — K6/4 orada aranmaz.
 K6/4'te yalnız geçerli (süresi bitmemiş) kullanımlar sayılır: kökte yazılı bir aracı yalnız bitmiş kullanımlarda geçiyorsa yayın
-durur (kapatılan soru 3); beyan kökten kaldırılır ya da aracıya bağlı geçerli bir kullanım yazılır.
+durur (kapatılan soru 3); beyan kökten kaldırılır ya da aracıya bağlı geçerli bir kullanım yazılır. Kayıt aracının `end-use` komutu, biten kullanım aracının son geçerli kullanımıysa beyanı iki kayıttan da kaldırır; süresi kendiliğinden bitmiş kullanımda da aynı komut kullanılır.
 
 **Uygulama notu — 2026-12-26 (sertifika ile kullanımın bağı; K4–K5 ve IU4–IU5'in uygulaması).** Kayıt sertifikasının isteğe
 bağlandığı kurum kimlik numarası tek başına yolu ayırmaz: aracı ile kurum, ya da iki aracı aynı numarayı taşıyabilir. Cüzdan

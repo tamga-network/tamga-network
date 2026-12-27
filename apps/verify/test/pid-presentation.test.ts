@@ -272,8 +272,9 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
     expect(checkRp(rec, req, matches[0], epochMillis(Date.now())).registrationReason).toBe("registration_not_checked");
   });
 
-  it("ADR-0110 IU4: tarayıcı (DC API) yolunda aracılı sunum — kapsam asıl doğrulayıcının aracıya bağlı kullanımından, ACCEPTED", async () => {
-    const r = await walletWithPid(statusUris.ok, "pid-dc-api");
+  /** Aracılı sunum, tarayıcı (DC API) yolu; `beforePost` sunum açıldıktan sonra, yanıt gelmeden önce çalışır. */
+  const intermediatedDcApi = async (label: string, beforePost?: (ownerDns: string) => void) => {
+    const r = await walletWithPid(statusUris.ok, label);
     const owner = await pemRpSigner(key("rp-sikkebank"), cert("rp-sikkebank"));
     const auth = async () => `Bearer ${await createRpAssertion(owner, BASE)}`;
     const ownerRec = rpRecordOf(app.trust(), owner.clientId) as RpRecord;
@@ -319,6 +320,7 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
       http,
       allowLocalDevHost: true,
     });
+    beforePost?.(ownerRec.dns_name!);
     const posted = await app.inject({
       method: "POST",
       url: "/vp/response",
@@ -326,14 +328,34 @@ describe.skipIf(!ready)("ADR-0094 K7 — PID ile banka hesabı açma (gerçek is
       payload: `response=${encodeURIComponent(out.dcApiResponse!.response)}`,
     });
     expect(posted.statusCode, posted.body).toBe(200);
-    const res = (
+    return (
       await app.inject({
         method: "GET",
         url: `/presentations/${created.presentation_id}`,
         headers: { authorization: await auth() },
       })
     ).json() as { outcome: string; failed_step: string | null; failed_reason: string | null };
+  };
+
+  it("ADR-0110 IU4: tarayıcı (DC API) yolunda aracılı sunum — kapsam asıl doğrulayıcının aracıya bağlı kullanımından, ACCEPTED", async () => {
+    const res = await intermediatedDcApi("pid-dc-api");
     expect(res.outcome, JSON.stringify([res.failed_step, res.failed_reason])).toBe("ACCEPTED");
+  });
+
+  it("ADR-0110 K4: sunum açıldıktan sonra aracı ilişkisi kalkarsa doğrulama anında E3 reddi (rp: null)", async () => {
+    const self = await pemRpSigner(key("rp-verify"), cert("rp-verify"));
+    const mine = app.trust().relyingParty(self.clientId) as { served_relying_parties?: string[] };
+    const before = mine.served_relying_parties;
+    try {
+      const res = await intermediatedDcApi("pid-dc-api-broken", (dns) => {
+        expect(before).toContain(dns);
+        mine.served_relying_parties = before!.filter((d) => d !== dns);
+      });
+      expect(res.outcome, JSON.stringify([res.failed_step, res.failed_reason])).toBe("REJECTED");
+      expect(res.failed_step).toBe("E3");
+    } finally {
+      mine.served_relying_parties = before;
+    }
   });
 
   it("iptal edilmiş PID REJECTED (D)", async () => {

@@ -131,6 +131,7 @@ Statü sözlüğü: `ACTIVE | SUSPENDED | REVOKED | RETIRED` (+ kök: `ROLLING_O
 (`REVOKED --invalidates-from <tarih>`: ele geçirilme; [[ADR-0099]] VT1 ile o kaydın hiçbir belgesi kabul edilmez, verilme anına
 bakılmaz, tarih kayıt bilgisi olarak kalır; `valid_from` = kurumun bütün belgeleri),
 doğrulayıcı için `rp-status <dns_name> <STATUS>`, tek kullanım ya da kapı grubu için `end-use <dns_name> <id>` (bitiş tarihi).
+Biten kullanım bir aracının son geçerli kullanımıysa `end-use` aracı ilişkisini iki kayıttan da kaldırır ([[ADR-0110]] K6).
 Kullanımın ve kapı grubunun başlangıcı değişmez; bitişi yalnız açık dönemin kapatılması yönünde değişir ve yeni bitiş, satırın
 başlangıcından ya da önceki imzalı listenin yayın anından önce olamaz (önceki listenin "açık" dediği dönem geriye dönük
 kapatılamaz). Dönemin açık olup olmadığı da önceki imzalı listenin yayın anına göre belirlenir.

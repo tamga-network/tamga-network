@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 import { RegistryError, endRpUse, reassignRelyingPartyOut, setIssuerStatus, setRpStatus } from "../src/registry-ops.js";
+import { intermediaryUseProblems } from "../src/source-checks.js";
 
 const env = { now: new Date("2026-10-04T12:00:00Z") };
 const NOW = "2026-10-04T12:00:00.000Z";
@@ -136,6 +137,53 @@ describe("kayıt geri çekme (TL2)", () => {
     expect((rp.terminal_groups[0] as { valid_until?: string }).valid_until).toBe(NOW);
     expect(() => endRpUse(s, "rp.example", "a-1", env)).toThrow(/zaten sona ermiş/);
     expect(() => endRpUse(s, "rp.example", "yok", env)).toThrow(/yok/);
+  });
+
+  describe("ADR-0110 K6/4: aracının son geçerli kullanımı bitince ilişki iki kayıttan da kalkar", () => {
+    const via = (until: string) => {
+      const s = src();
+      const use = { valid_from: "2026-09-24T00:00:00Z", via_intermediary: "hub.example" };
+      return {
+        ...s,
+        relying_parties: [
+          {
+            ...s.relying_parties[0],
+            uses_intermediaries: ["hub.example"],
+            scopes: [
+              { ...use, scope_id: "a-1", valid_until: until },
+              { ...use, scope_id: "b-1", valid_until: "2027-09-24T00:00:00Z" },
+            ],
+          },
+          {
+            dns_name: "hub.example",
+            status: "ACTIVE",
+            scopes: [],
+            served_relying_parties: ["rp.example", "other.example"],
+          },
+        ],
+      };
+    };
+    const OPEN = "2027-09-24T00:00:00Z";
+
+    it("başka geçerli aracılı kullanım varken beyan kalır; sonuncusu bitince kalkar, yayın denetimi geçer", () => {
+      let s = endRpUse(via(OPEN), "rp.example", "a-1", env);
+      expect(s.relying_parties[0].uses_intermediaries).toEqual(["hub.example"]);
+      expect(s.relying_parties[1].served_relying_parties).toEqual(["rp.example", "other.example"]);
+      s = endRpUse(s, "rp.example", "b-1", env);
+      expect(s.relying_parties[0]).not.toHaveProperty("uses_intermediaries");
+      expect(s.relying_parties[1].served_relying_parties).toEqual(["other.example"]);
+      expect(intermediaryUseProblems(s.relying_parties, env.now)).toEqual([]);
+    });
+
+    it("süresi kendiliğinden bitmiş kullanımda komut yalnız kalan beyanı temizler, bitiş tarihi değişmez", () => {
+      const s0 = via("2026-10-01T00:00:00Z");
+      s0.relying_parties[0].scopes = [s0.relying_parties[0].scopes![0]];
+      expect(intermediaryUseProblems(s0.relying_parties, env.now)).toHaveLength(1);
+      const s = endRpUse(s0, "rp.example", "a-1", env);
+      expect(s.relying_parties[0].scopes[0].valid_until).toBe("2026-10-01T00:00:00Z");
+      expect(intermediaryUseProblems(s.relying_parties, env.now)).toEqual([]);
+      expect(() => endRpUse(s, "rp.example", "a-1", env)).toThrow(/zaten sona ermiş/);
+    });
   });
 });
 

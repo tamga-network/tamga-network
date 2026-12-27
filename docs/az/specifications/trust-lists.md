@@ -130,6 +130,7 @@ Status lüğəti: `ACTIVE | SUSPENDED | REVOKED | RETIRED` (+ kök: `ROLLING_OVE
 (`successor_id`) dərc edə bilər (I4). Operator aləti: `trust-publisher status <slug> <STATUS> --reason r`
 (`REVOKED --invalidates-from <tarih>`: həmin andan sonra verilmiş rəqəmsal sənədlər etibarsız olur; `valid_from` = qurumun bütün rəqəmsal sənədləri),
 yoxlayan tərəf üçün `rp-status <dns_name> <STATUS>`, tək istifadə və ya qapı qrupu üçün `end-use <dns_name> <id>` (bitmə tarixi).
+Bitən istifadə bir vasitəçinin son etibarlı istifadəsidirsə, `end-use` vasitəçi əlaqəsini hər iki qeyddən silir ([[ADR-0110]] K6).
 İstifadənin və qapı qrupunun başlanğıcı dəyişmir; bitməsi yalnız açıq dövrün bağlanması istiqamətində dəyişir və yeni bitmə
 sətrin başlanğıcından və ya əvvəlki imzalı siyahının dərc anından əvvəl ola bilməz (əvvəlki siyahının "açıq" dediyi dövr geriyə
 dönük bağlana bilməz). Dövrün açıq olub-olmadığı da əvvəlki imzalı siyahının dərc anına görə müəyyən edilir.

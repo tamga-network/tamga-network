@@ -249,7 +249,7 @@ only on uses that have not ended (the format and "not its own name" check, K6/2,
 tests every use). (2) In a closed record (`REVOKED` / `RETIRED`) every use has ended and the record no longer changes — K6/4 is
 not checked there. In K6/4 only valid (not ended) uses count: if an intermediary written at the root appears only in ended uses,
 publication stops (closed question 3); the declaration is removed from the root or a valid use bound to the intermediary is
-written.
+written. The registration tool's `end-use` command removes the declaration from both records when the ended use was the last valid use of the intermediary; the same command is used for a use that expired on its own.
 
 **Implementation note — 2026-12-26 (binding of the certificate to the use; implementation of K4–K5 and IU4–IU5).** The
 organisation identifier that binds a registration certificate to the request does not separate the paths on its own: an

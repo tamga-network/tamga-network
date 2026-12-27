@@ -466,6 +466,8 @@ export function reassignRelyingPartyOut(
 /**
  * Doğrulayıcının bir kullanımını (`scopes[].scope_id`) ya da kapı grubunu (`terminal_groups[].group_id`) sona erdirir: kayıt
  * kalır, bitiş tarihi (`valid_until`) şimdi olur (TL2; kayıt sertifikası artık üretilmez, AP6 kullanımı kabul etmez).
+ * Biten kullanım bir aracının son geçerli kullanımıysa aracı ilişkisi iki kayıttan da kalkar (ADR-0110 K6/4: kullanılmayan beyan
+ * kalmaz). Süresi kendiliğinden bitmiş kullanımda komut yalnız bu kalan beyanı temizler; bitiş tarihi değişmez.
  */
 export function endRpUse(src: Rec, dnsName: string, id: string, env: Pick<RegistryEnv, "now">): Rec {
   const out = clone(src);
@@ -475,8 +477,26 @@ export function endRpUse(src: Rec, dnsName: string, id: string, env: Pick<Regist
     (x) => x.scope_id === id || x.group_id === id,
   );
   if (!u) throw new RegistryError([`${dnsName}: kullanım ya da kapı grubu yok: ${id}`]);
-  if (!endUse(u, env.now)) throw new RegistryError([`${dnsName}: ${id} zaten sona ermiş`]);
+  const closed = endUse(u, env.now);
+  const dropped = dropUnusedIntermediary(out, rp, u.via_intermediary, env.now);
+  if (!closed && !dropped) throw new RegistryError([`${dnsName}: ${id} zaten sona ermiş`]);
   return out;
+}
+
+/** Aracının bu doğrulayıcıda geçerli kullanımı kalmadıysa ilişkiyi iki kayıttan siler (`uses_intermediaries` ↔ `served_relying_parties`). */
+function dropUnusedIntermediary(src: Rec, rp: Rec, via: unknown, now: Date): boolean {
+  if (typeof via !== "string" || !((rp.uses_intermediaries ?? []) as unknown[]).includes(via)) return false;
+  const open = (s: Rec) => !s.valid_until || Date.parse(s.valid_until) > now.getTime();
+  if (((rp.scopes ?? []) as Rec[]).some((s) => s.via_intermediary === via && open(s))) return false;
+  const remove = (r: Rec, field: string, value: unknown) => {
+    if (!Array.isArray(r[field])) return;
+    r[field] = (r[field] as unknown[]).filter((x) => x !== value);
+    if (!r[field].length) delete r[field];
+  };
+  remove(rp, "uses_intermediaries", via);
+  const hub = ((src.relying_parties ?? []) as Rec[]).find((r) => r.dns_name === via);
+  if (hub) remove(hub, "served_relying_parties", rp.dns_name);
+  return true;
 }
 
 function endUse(u: Rec, now: Date): boolean {

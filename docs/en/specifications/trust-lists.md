@@ -134,6 +134,7 @@ may be published by its successor (`successor_id`) (I4). Operator tool: `trust-p
 (`REVOKED --invalidates-from <date>`: compromise; with [[ADR-0099]] VT1 no credential of that record is accepted, the issuance time
 is not looked at and the date stays as record information; `valid_from` = all of the institution's credentials),
 `rp-status <dns_name> <STATUS>` for a relying party, `end-use <dns_name> <id>` for a single use or gate group (end date).
+If the ended use was the last valid use of an intermediary, `end-use` removes the relationship from both records ([[ADR-0110]] K6).
 The start of a use or a gate group does not change; its end changes only by closing an open period, and the new end cannot be
 earlier than the start of the row or than the publication time of the previous signed list (a period the previous list stated as
 open cannot be closed retroactively). Whether a period is open is also decided by the publication time of the previous signed

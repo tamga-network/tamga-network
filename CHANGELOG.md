@@ -6,6 +6,9 @@ published on npm as test releases; `0.14.0` is the current one on npm (the API m
 
 ## [Unreleased]
 
+- Trust publisher (2026-12-27): `end-use` removes the intermediary relationship from both records when the ended use was the last
+  valid use of that intermediary (ADR-0110 K6). Before, the command was refused because the unused declaration stayed at the root.
+
 ## 0.15.0 — 2026-12-26
 
 Version set on 2026-12-26 (all ten packages, `SDK_VERSION`); published by the release workflow after its dry run.
